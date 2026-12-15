@@ -14,7 +14,7 @@ from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
 from .controller import Controller, Tuning
-from .screen import Viewport, results_visible, song_visible
+from .screen import Viewport, results_visible, song_visible, start_point
 from .timing import Timing
 from .vision import Perception
 
@@ -61,13 +61,11 @@ def hud_visible(bgr, continuity=False):
 
 
 def preview_start(link, which):
-    """A single requested tap in an already open 16:9 local song or results view."""
-    if abs(link.shape[0] / link.shape[1] - 16 / 9) > 0.03:
-        raise ValueError("Manual start required outside 16:9")
+    """A single requested tap in an already open local song or results view."""
     check = {"play": song_visible, "retry": results_visible}[which]
     if not check(link.latest.bgr):
         raise ValueError(f"Cannot confirm the {which} button. Start the song manually and omit --start.")
-    x, y = {"play": (0.892, 0.815), "retry": (0.781, 0.919)}[which]
+    x, y = start_point(*link.shape, which)
     link.send(Touch(Phase.DOWN, 0, x, y))
     time.sleep(0.065)
     link.send(Touch(Phase.UP, 0, x, y))

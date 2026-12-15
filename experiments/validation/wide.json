@@ -1,0 +1,257 @@
+[
+  {
+    "chart": "Slipstream",
+    "display": [
+      1200,
+      540
+    ],
+    "game": {
+      "score": 1000000,
+      "perfect": 168,
+      "good": 0,
+      "bad": 0,
+      "miss": 0,
+      "error_ms": 8
+    },
+    "screenshot_sha256": "567cf32485f54b383e7379924f2bb72069922db6c146fb5f2cc6bfe3985947d3",
+    "start": "manual",
+    "vision": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca",
+    "timing": null,
+    "tuning": {
+      "lead": 0.045,
+      "threshold": 0.48,
+      "q_margin": 0.0,
+      "confirm_holds": true,
+      "readiness": 0.42,
+      "refractory": 0.079,
+      "tap_duration": 0.043,
+      "hold_grace": 0.134,
+      "drag_gap": 0.156,
+      "drag_range": 0.195,
+      "flick_duration": 0.071,
+      "flick_distance": 0.113,
+      "fingers": 8,
+      "reach_limit": 3.8
+    },
+    "performance": {
+      "stream_size": [
+        960,
+        432
+      ],
+      "playfield_left_px": 96,
+      "interruptions": 0,
+      "frames": 3279,
+      "decisions": 168,
+      "downs": 137,
+      "peak_contacts": 2,
+      "latency_ms": [
+        2.896,
+        3.746,
+        4.254
+      ],
+      "elapsed_s": 86.409,
+      "touch": true
+    },
+    "movement": {
+      "events": {
+        "DOWN": 137,
+        "UP": 137,
+        "MOVE": 577
+      },
+      "touches_by_finger": {
+        "0": 59,
+        "1": 57,
+        "3": 11,
+        "2": 10
+      },
+      "peak_contacts": 2,
+      "duration_ms": {
+        "p50": 50.277,
+        "p95": 1353.543,
+        "p99": 1384.298
+      },
+      "motion_widths_per_s": {
+        "p50": 0.144,
+        "p95": 2.125,
+        "p99": 2.266
+      },
+      "between_contacts_widths": 7.732,
+      "between_contacts_widths_per_s": {
+        "p50": 0.068,
+        "p95": 0.513,
+        "p99": 0.723
+      },
+      "reaches_over_4_widths_per_s": 0
+    }
+  },
+  {
+    "chart": "Slipstream",
+    "display": [
+      1200,
+      540
+    ],
+    "game": {
+      "score": 1000000,
+      "perfect": 168,
+      "good": 0,
+      "bad": 0,
+      "miss": 0,
+      "error_ms": 8
+    },
+    "screenshot_sha256": "cfbd311a7f6ba67f1df26c28d5bb82b618644e91ce99dcfad1626fc77ba03ccb",
+    "start": "retry",
+    "vision": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca",
+    "timing": "aafaa2815651a8c49c6603f1eb2d266a3c3cfb422ed07a4c843cc8f9bf38eb6e",
+    "tuning": {
+      "lead": 0.045,
+      "threshold": 0.22,
+      "q_margin": 0.0,
+      "confirm_holds": true,
+      "readiness": 0.42,
+      "refractory": 0.079,
+      "tap_duration": 0.043,
+      "hold_grace": 0.134,
+      "drag_gap": 0.156,
+      "drag_range": 0.195,
+      "flick_duration": 0.071,
+      "flick_distance": 0.113,
+      "fingers": 8,
+      "reach_limit": 3.8
+    },
+    "performance": {
+      "stream_size": [
+        960,
+        432
+      ],
+      "playfield_left_px": 96,
+      "interruptions": 0,
+      "frames": 3300,
+      "decisions": 168,
+      "downs": 137,
+      "peak_contacts": 2,
+      "latency_ms": [
+        2.865,
+        3.457,
+        4.061
+      ],
+      "elapsed_s": 63.072,
+      "touch": true
+    },
+    "movement": {
+      "events": {
+        "DOWN": 137,
+        "UP": 137,
+        "MOVE": 562
+      },
+      "touches_by_finger": {
+        "0": 59,
+        "1": 56,
+        "3": 12,
+        "2": 10
+      },
+      "peak_contacts": 2,
+      "duration_ms": {
+        "p50": 50.326,
+        "p95": 1366.319,
+        "p99": 1377.173
+      },
+      "motion_widths_per_s": {
+        "p50": 0.156,
+        "p95": 2.138,
+        "p99": 2.271
+      },
+      "between_contacts_widths": 7.595,
+      "between_contacts_widths_per_s": {
+        "p50": 0.057,
+        "p95": 0.453,
+        "p99": 0.572
+      },
+      "reaches_over_4_widths_per_s": 0
+    }
+  },
+  {
+    "chart": "Slipstream",
+    "display": [
+      1200,
+      540
+    ],
+    "game": {
+      "score": 1000000,
+      "perfect": 168,
+      "good": 0,
+      "bad": 0,
+      "miss": 0,
+      "error_ms": 11
+    },
+    "screenshot_sha256": "7417bb276cb75616ce3f7bfd166f19390d5f815a2f6c4fb63767743b20f11456",
+    "start": "play",
+    "vision": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca",
+    "timing": "aafaa2815651a8c49c6603f1eb2d266a3c3cfb422ed07a4c843cc8f9bf38eb6e",
+    "tuning": {
+      "lead": 0.045,
+      "threshold": 0.22,
+      "q_margin": -0.025,
+      "confirm_holds": true,
+      "readiness": 0.42,
+      "refractory": 0.079,
+      "tap_duration": 0.043,
+      "hold_grace": 0.134,
+      "drag_gap": 0.156,
+      "drag_range": 0.195,
+      "flick_duration": 0.071,
+      "flick_distance": 0.113,
+      "fingers": 8,
+      "reach_limit": 3.8
+    },
+    "performance": {
+      "stream_size": [
+        960,
+        432
+      ],
+      "playfield_left_px": 96,
+      "interruptions": 0,
+      "frames": 3303,
+      "decisions": 168,
+      "downs": 137,
+      "peak_contacts": 2,
+      "latency_ms": [
+        2.865,
+        3.523,
+        4.081
+      ],
+      "elapsed_s": 66.108,
+      "touch": true
+    },
+    "movement": {
+      "events": {
+        "DOWN": 137,
+        "UP": 137,
+        "MOVE": 568
+      },
+      "touches_by_finger": {
+        "0": 59,
+        "1": 56,
+        "3": 12,
+        "2": 10
+      },
+      "peak_contacts": 2,
+      "duration_ms": {
+        "p50": 50.24,
+        "p95": 1365.671,
+        "p99": 1382.898
+      },
+      "motion_widths_per_s": {
+        "p50": 0.146,
+        "p95": 2.13,
+        "p99": 2.267
+      },
+      "between_contacts_widths": 7.449,
+      "between_contacts_widths_per_s": {
+        "p50": 0.058,
+        "p95": 0.443,
+        "p99": 0.584
+      },
+      "reaches_over_4_widths_per_s": 0
+    }
+  }
+]

@@ -34,3 +34,34 @@ def test_menus_require_buttons_and_contrast():
     blank[491:503, 847:928] = 255
     assert results_visible(blank)
     assert not song_visible(blank)
+
+
+def test_wide_menu_targets_are_anchored_to_the_bottom_of_the_screen():
+    from phiramind.screen import start_point
+
+    wide = np.zeros((432, 960, 3), dtype="uint8")
+    for y in range(410, 470):
+        wide[y - 108, 838 : 886 - abs(y - 439) * 3 // 2] = 255
+    assert song_visible(wide)
+    x, y = start_point(1200, 540, "play")
+    assert x * 1200 == pytest.approx(1070.4)
+    assert y * 540 == pytest.approx(415.125)
+    assert not song_visible(np.roll(wide, 70, axis=0))
+    assert not song_visible(np.zeros((540, 800, 3), np.uint8))
+    assert start_point(960, 540, "play") == (0.892, 0.815)
+
+
+def test_wide_retry_needs_both_buttons_and_is_not_the_play_icon():
+    from phiramind.screen import start_point
+
+    wide = np.zeros((432, 960, 3), np.uint8)
+    wide[365:413, 691:811] = [156, 145, 119]
+    wide[365:413, 821:941] = [190, 86, 63]
+    wide[383:395, 720:788] = 255
+    assert not results_visible(wide)
+    wide[383:395, 847:928] = 255
+    assert results_visible(wide)
+    assert not song_visible(wide)
+    x, y = start_point(1200, 540, "retry")
+    assert x * 1200 == pytest.approx(937.2)
+    assert y * 540 == pytest.approx(485.325)

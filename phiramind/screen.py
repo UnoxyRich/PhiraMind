@@ -30,41 +30,52 @@ class Viewport:
         return replace(touch, x=x)
 
 
-def normalized_patch(bgr, x0, y0, x1, y1):
+def normalized_patch(bgr, x0, y0, x1, y1, *, bottom=False):
     h, w = bgr.shape[:2]
+    if bottom:
+        # Phira's menu coordinates are scaled by width and anchored to the
+        # bottom edge. Gameplay instead uses the central 16:9 viewport.
+        top = h + round((y0 - 540) * w / 960)
+        end = h + round((y1 - 540) * w / 960)
+        return bgr[top:end, round(w * x0 / 960) : round(w * x1 / 960)]
     return bgr[round(h * y0 / 540) : round(h * y1 / 540), round(w * x0 / 960) : round(w * x1 / 960)]
 
 
-def bright_fraction(bgr, box, threshold=215):
-    patch = normalized_patch(bgr, *box)
+def bright_fraction(bgr, box, threshold=215, *, bottom=False):
+    patch = normalized_patch(bgr, *box, bottom=bottom)
     return float((np.min(patch, axis=2) > threshold).mean()) if patch.size else 0.0
 
 
 def song_visible(bgr):
     """Check the filled Play triangle, including the negative space around it."""
     h, w = bgr.shape[:2]
-    if abs(w / h - ASPECT) > 0.03:
+    if not ASPECT - 0.03 <= w / h <= 2.42:
         return False
     bright = [(840, 417, 848, 459), (850, 430, 864, 449), (864, 435, 876, 443)]
     dark = [(860, 400, 883, 415), (860, 463, 883, 478), (814, 423, 829, 449)]
     return (
-        min(bright_fraction(bgr, b) for b in bright) > 0.80
-        and max(bright_fraction(bgr, b) for b in dark) < 0.18
+        min(bright_fraction(bgr, b, bottom=True) for b in bright) > 0.80
+        and max(bright_fraction(bgr, b, bottom=True) for b in dark) < 0.18
     )
 
 
 def results_visible(bgr):
     """Check both result buttons before permitting a retry."""
     h, w = bgr.shape[:2]
-    if abs(w / h - ASPECT) > 0.03:
+    if not ASPECT - 0.03 <= w / h <= 2.42:
         return False
-    retry = normalized_patch(bgr, 692, 475, 809, 519).mean((0, 1))
-    proceed = normalized_patch(bgr, 825, 475, 938, 519).mean((0, 1))
+    retry = normalized_patch(bgr, 692, 475, 809, 519, bottom=True).mean((0, 1))
+    proceed = normalized_patch(bgr, 825, 475, 938, 519, bottom=True).mean((0, 1))
     return bool(
         retry[0] > 118
         and retry[0] > retry[2] + 10
         and proceed[0] > 125
         and proceed[0] > proceed[2] + 60
-        and bright_fraction(bgr, (707, 484, 796, 512), 189) > 0.06
-        and bright_fraction(bgr, (834, 484, 932, 512), 189) > 0.06
+        and bright_fraction(bgr, (707, 484, 796, 512), 189, bottom=True) > 0.06
+        and bright_fraction(bgr, (834, 484, 932, 512), 189, bottom=True) > 0.06
     )
+
+
+def start_point(width, height, which):
+    x, y = {"play": (0.892, 0.815), "retry": (0.781, 0.919)}[which]
+    return x, 1.0 - (1.0 - y) * width / (ASPECT * height)
