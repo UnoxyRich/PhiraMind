@@ -33,12 +33,22 @@ def clip(v, lo, hi):
     return min(hi, max(lo, v))
 
 
-def constrain(x, y):
-    x, y = clip(x, 0.009, 0.991), clip(y, 0.02, 0.98)
-    if x < 0.093 and y < 0.16:
-        # Avoid the pause button. Prefer a displacement perpendicular to a horizontal line.
-        y = 0.16
-    return x, y
+def constrain(x, y, angle=None):
+    """Keep gestures away from Android edge swipes and the pause area.
+
+    For oblique lines compensate along the other axis to preserve note position.
+    Bound the compensation so a nearly horizontal note never jumps vertically.
+    """
+    u, v = clip(x, 0.065, 0.935), clip(y, 0.12, 0.88)
+    if angle is not None and (u != x or v != y):
+        c, s = math.cos(angle), math.sin(angle)
+        if u != x and abs(s) > 0.45:
+            v = clip(v + clip((x - u) * ASPECT * c / s, -0.09, 0.09), 0.12, 0.88)
+        elif v != y and abs(c) > 0.45:
+            u = clip(u + clip((y - v) * s / (ASPECT * c), -0.055, 0.055), 0.065, 0.935)
+    if u < 0.093 and v < 0.16:
+        v = 0.16
+    return u, v
 
 
 @dataclass(slots=True)
@@ -127,7 +137,7 @@ class Controller:
     def _land(self, o):
         dx = clip(o.landing_x - o.x, -0.092, 0.092)
         dy = clip(o.landing_y - o.y, -0.16, 0.16)
-        return constrain(o.x + 0.86 * dx, o.y + 0.86 * dy)
+        return constrain(o.x + 0.86 * dx, o.y + 0.86 * dy, o.angle)
 
     def _follow_holds(self, now):
         candidates = []
@@ -153,7 +163,7 @@ class Controller:
             o = tr.last
             tr.fired = True
             tr.finger = finger
-            c.tx, c.ty = constrain(o.x + tr.vx * 0.025, o.y + tr.vy * 0.025)
+            c.tx, c.ty = constrain(o.x + tr.vx * 0.025, o.y + tr.vy * 0.025, o.angle)
             c.until = now + clip(o.tail + 0.022, 0.072, self.cfg.hold_grace)
 
     def _select(self, now):
@@ -209,7 +219,7 @@ class Controller:
         if kind == FLICK:
             dx = self.cfg.flick_distance * math.sin(o.angle)
             dy = -self.cfg.flick_distance * ASPECT * math.cos(o.angle)
-            if not (0.02 < x + dx < 0.98 and 0.045 < y + dy < 0.955) or (x + dx < 0.093 and y + dy < 0.16):
+            if not (0.065 < x + dx < 0.935 and 0.12 < y + dy < 0.88) or (x + dx < 0.093 and y + dy < 0.16):
                 dx, dy = -dx, -dy
             tx, ty = constrain(x + dx, y + dy)
             duration = self.cfg.flick_duration + 0.032

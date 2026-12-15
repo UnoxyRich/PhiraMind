@@ -57,6 +57,7 @@ def run(a):
     (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
     recording = a.out / "screen.h264" if a.record else None
     start = time.monotonic()
+    interruptions = 0
     last_hud = None
     frames, decisions, downs, max_fingers = 0, 0, 0, 0
     times = []
@@ -67,6 +68,26 @@ def run(a):
         (a.out / "trace.jsonl").open("w", buffering=1) as trace,
         Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
     ):
+
+        def release(f):
+            events = controller.reset()
+            if a.touch:
+                link.release_all()
+            if events:
+                print(
+                    json.dumps(
+                        {
+                            "seq": f.seq,
+                            "pts": f.pts,
+                            "ms": 0.0,
+                            "events": [astuple(e) for e in events],
+                            "gestures": [],
+                            "cleanup": True,
+                        }
+                    ),
+                    file=trace,
+                )
+
         first = link.next(timeout=10.0)
         if a.start:
             if hud_visible(first.bgr):
@@ -93,14 +114,14 @@ def run(a):
                 continue
             if not valid and f.pts - last_hud > 0.12:
                 if active:
-                    if a.touch:
-                        link.release_all()
-                    controller.reset()
+                    release(f)
                     vision.reset()
                     active = False
                 if f.pts - last_hud > 5.7:
                     break
                 continue
+            if frames and not active:
+                interruptions += 1
             active = True
             now = time.monotonic()
             intents = vision.observe(f.bgr, f.pts)
@@ -129,9 +150,9 @@ def run(a):
                     f"{frames} frames, {decisions} decisions, {downs} downs, {max_fingers} fingers, {np.median(times):.2f} ms median",
                     flush=True,
                 )
-        if a.touch:
-            link.release_all()
+        release(link.latest)
         summary = {
+            "interruptions": interruptions,
             "frames": frames,
             "decisions": decisions,
             "downs": downs,

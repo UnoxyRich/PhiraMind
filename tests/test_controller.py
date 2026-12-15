@@ -84,3 +84,28 @@ def test_results_avatar_is_not_the_pause_icon():
     image[19:42, 26:31] = 196
     image[25:40, 820:950] = 201
     assert not hud_visible(image)
+
+
+def test_edge_swipes_stay_inside_the_gesture_insets():
+    from phiramind.controller import constrain
+    from phiramind.spec import ASPECT
+
+    for x in (-0.12, 0, 0.04, 0.9, 1, 1.05):
+        for y in (-0.02, 0.03, 0.24, 0.93, 1.15):
+            for angle in (0, -1, 1, 3.1):
+                u, v = constrain(x, y, angle)
+                assert 0.065 <= u <= 0.935 and 0.12 <= v <= 0.88
+                assert u >= 0.093 or v >= 0.16
+    # On an angled line the clamped point still projects to the same note.
+    u, v = constrain(0.04, 0.32, math.pi / 4)
+    assert math.isclose(u + v / ASPECT, 0.04 + 0.32 / ASPECT)
+
+
+def test_all_contacts_released_once_after_interruption():
+    c = Controller()
+    downs = c.update(1.1, [obs(0.07, FLICK), obs(0.51, HOLD), obs(0.86, DRAG)])
+    ups = c.reset()
+    assert {e.finger for e in ups} == {e.finger for e in downs}
+    assert len(ups) == 3 and all(e.phase == Phase.UP for e in ups)
+    assert c.reset() == []
+    assert c.update(1.12, [obs(0.51)])[0].phase == Phase.DOWN
