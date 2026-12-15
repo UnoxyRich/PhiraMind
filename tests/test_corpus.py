@@ -1,0 +1,32 @@
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+from phiramind.motion import manifest
+from phiramind.samples import sample_ticks, window
+
+
+def test_published_manifest_is_grouped_and_disjoint():
+    rows = manifest(Path(__file__).resolve().parents[1] / "experiments/manifest.jsonl")
+    assert len({r["id"] for r in rows}) == len(rows)
+    assert len({r["sha256"] for r in rows}) == len(rows)
+    assert all(sum(r["counts"]) == r["notes"] for r in rows)
+    counts = Counter(r["split"] for r in rows)
+    assert counts["train"] >= 900 and counts["val"] > 0 and counts["test"] > 0
+    for field in ("events", "audio", "group"):
+        split = {}
+        for r in rows:
+            if r[field]:
+                assert split.setdefault(r[field], r["split"]) == r["split"]
+
+
+def test_sampler_is_reproducible_and_windows_causal():
+    rows = np.zeros((3, 20), dtype=np.float32)
+    rows[:, 0] = [100, 150, 150]
+    rows[:, 4] = [0, 0, 2]
+    first = sample_ticks(rows, 24, np.random.default_rng(27))
+    second = sample_ticks(rows, 24, np.random.default_rng(27))
+    np.testing.assert_array_equal(first, second)
+    assert len(window(rows, rows[:, 0], 150)) == 2
+    assert len(window(rows, rows[:, 0], 149)) == 0
