@@ -14,6 +14,7 @@ from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
 from .controller import Controller, Tuning
+from .screen import Viewport, results_visible, song_visible
 from .timing import Timing
 from .vision import Perception
 
@@ -42,6 +43,9 @@ def preview_start(link, which):
     """A single requested tap in an already open 16:9 local song or results view."""
     if abs(link.shape[0] / link.shape[1] - 16 / 9) > 0.03:
         raise ValueError("Manual start required outside 16:9")
+    check = {"play": song_visible, "retry": results_visible}[which]
+    if not check(link.latest.bgr):
+        raise ValueError(f"Cannot confirm the {which} button. Start the song manually and omit --start.")
     x, y = {"play": (0.892, 0.815), "retry": (0.781, 0.919)}[which]
     link.send(Touch(Phase.DOWN, 0, x, y))
     time.sleep(0.065)
@@ -89,7 +93,7 @@ def run(a):
                             "seq": f.seq,
                             "pts": f.pts,
                             "ms": 0.0,
-                            "events": [astuple(e) for e in events],
+                            "events": [astuple(viewport.contact(e)) for e in events],
                             "gestures": [],
                             "cleanup": True,
                         }
@@ -98,6 +102,7 @@ def run(a):
                 )
 
         first = link.next(timeout=10.0)
+        viewport = Viewport(*link.shape)
         if a.start:
             if hud_visible(first.bgr):
                 raise ValueError("Already in gameplay. Omit --start")
@@ -112,7 +117,8 @@ def run(a):
                 last_check = now
             if time.monotonic() - f.received > 0.07:
                 continue
-            valid = hud_visible(f.bgr)
+            field = viewport.crop(f.bgr)
+            valid = hud_visible(field)
             if valid:
                 last_hud = f.pts
             if last_hud is None:
@@ -133,8 +139,8 @@ def run(a):
                 interruptions += 1
             active = True
             now = time.monotonic()
-            intents = vision.observe(f.bgr, f.pts)
-            events = controller.update(f.pts, intents)
+            intents = vision.observe(field, f.pts)
+            events = [viewport.contact(e) for e in controller.update(f.pts, intents)]
             if a.touch:
                 for e in events:
                     link.send(e)
@@ -161,6 +167,8 @@ def run(a):
                 )
         release(link.latest)
         summary = {
+            "stream_size": list(link.shape),
+            "playfield_left_px": viewport.left,
             "interruptions": interruptions,
             "frames": frames,
             "decisions": decisions,
