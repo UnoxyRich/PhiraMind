@@ -104,6 +104,7 @@ class Controller:
         self.cfg = tuning
         self.tracks = []
         self.active = {}
+        self.lifted = {}
         self.recent = []
         self.last_time = None
         self.debug = []
@@ -111,6 +112,7 @@ class Controller:
     def reset(self):
         events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
         self.active.clear()
+        self.lifted.clear()
         self.tracks.clear()
         self.recent.clear()
         self.last_time = None
@@ -189,6 +191,28 @@ class Controller:
                 continue
             yield tr, x, y
 
+    def _reach(self, finger, x, y, now):
+        """Penalize abrupt repositioning between touches and crossing the other hand."""
+        side = finger % 2
+        rank = finger // 2
+        left_home = max(0.08, 0.36 - 0.13 * rank)
+        home = 1 - left_home if side else left_home
+        effort = 0.060 * rank + 0.40 * abs(x - home)
+        if side != int(x >= 0.5):
+            effort += 0.055 + 0.45 * abs(x - 0.5)
+        if finger in self.lifted:
+            t, u, v = self.lifted[finger]
+            gap = max(0.0, now - t)
+            d = distance(x, y, u, v)
+            # Prefer a rested finger to an instantaneous jump after an UP.
+            effort += 0.85 * d * math.exp(-gap / 0.46)
+            effort += 2.6 * max(0.0, d - 2.8 * gap)
+            effort += max(0.0, 0.041 - gap) * 7
+        for c in self.active.values():
+            if c.finger % 2 != side:
+                effort += 0.8 * max(0, c.x - x if side else x - c.x)
+        return effort
+
     def _begin(self, tr, x, y, now, events):
         o = tr.last
         kind = HOLD if o.kind == SUSTAIN else o.kind
@@ -212,8 +236,7 @@ class Controller:
         free = [k for k in range(self.cfg.fingers) if k not in self.active]
         if not free:
             return
-        # Reserve left/right fingers first. Keep IDs stable for the entire gesture.
-        finger = min(free, key=lambda k: (k % 2 != int(x >= 0.5), k))
+        finger = min(free, key=lambda k: self._reach(k, x, y, now))
         duration = self.cfg.tap_duration
         tx, ty = x, y
         if kind == FLICK:
@@ -241,6 +264,7 @@ class Controller:
                 continue
             if now >= c.until and (c.kind != FLICK or c.moves >= 2 or now - c.start > 0.2):
                 events.append(Touch(Phase.UP, f, c.x, c.y))
+                self.lifted[f] = now, c.x, c.y
                 del self.active[f]
                 continue
             if c.kind == TAP:

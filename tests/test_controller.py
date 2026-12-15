@@ -120,3 +120,12 @@ def test_decoder_suppresses_weaker_neighbor_on_border():
     detections = decode(field)
     assert len(detections) == 2
     assert detections[0].x < 0.01 < 0.99 < detections[1].x
+
+
+def test_adjacent_taps_share_a_hand_but_not_an_impossible_jump():
+    c = Controller()
+    (first,) = c.update(0, [obs(0.46)])
+    up, next_down = c.update(0.05, [obs(0.18)])
+    assert up.finger == first.finger and up.phase == Phase.UP
+    assert next_down.finger != up.finger
+    assert first.finger % 2 == next_down.finger % 2 == 0
