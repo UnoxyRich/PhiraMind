@@ -109,3 +109,14 @@ def test_all_contacts_released_once_after_interruption():
     assert len(ups) == 3 and all(e.phase == Phase.UP for e in ups)
     assert c.reset() == []
     assert c.update(1.12, [obs(0.51)])[0].phase == Phase.DOWN
+
+
+def test_decoder_suppresses_weaker_neighbor_on_border():
+    field = np.full((15, 36, 64), 0.0, dtype=np.float32)
+    field[0] = -6
+    field[0, 0, 0] = 6.0
+    field[0, 1, 1] = 5.0
+    field[0, -1, -1] = 4.0
+    detections = decode(field)
+    assert len(detections) == 2
+    assert detections[0].x < 0.01 < 0.99 < detections[1].x

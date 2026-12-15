@@ -8,8 +8,8 @@ import time
 from dataclasses import asdict, astuple
 from pathlib import Path
 
-import cv2
 import numpy as np
+from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
 from .controller import Controller, Tuning
@@ -45,7 +45,6 @@ def preview_start(link, which):
 
 
 def run(a):
-    cv2.setNumThreads(1)
     vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
     controller = Controller(Tuning(lead=a.lead_ms / 1000.0, threshold=a.threshold))
     if a.start and not a.touch:
@@ -164,7 +163,7 @@ def run(a):
         print(json.dumps(summary), flush=True)
         (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
         if a.record:
-            cv2.imwrite(str(a.out / "last.png"), link.latest.bgr)
+            Image.fromarray(link.latest.bgr[:, :, ::-1]).save(a.out / "last.png")
     return summary
 
 

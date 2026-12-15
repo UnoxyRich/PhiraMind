@@ -6,7 +6,7 @@ import math
 from collections import deque
 from dataclasses import dataclass
 
-import cv2
+import av
 import numpy as np
 import onnxruntime as ort
 
@@ -35,9 +35,16 @@ def sigmoid(z):
 def decode(prediction, threshold=0.28):
     """Local maxima of a learned spatial field. Coordinates are normalized to the viewport."""
     heat = prediction[0]
-    mask = (heat > math.log(threshold / (1 - threshold))) & (
-        heat == cv2.dilate(heat, np.ones((3, 3), np.uint8))
-    )
+    if not (0 < threshold < 1):
+        raise ValueError("Expected a confidence threshold strictly between 0 and 1")
+    # A separable 3x3 maximum filter with clipped boundaries.
+    peaks = heat.copy()
+    np.maximum(peaks[:, 1:], heat[:, :-1], out=peaks[:, 1:])
+    np.maximum(peaks[:, :-1], heat[:, 1:], out=peaks[:, :-1])
+    across = peaks.copy()
+    np.maximum(peaks[1:], across[:-1], out=peaks[1:])
+    np.maximum(peaks[:-1], across[1:], out=peaks[:-1])
+    mask = (heat > math.log(threshold / (1 - threshold))) & (heat == peaks)
     v, u = np.nonzero(mask)
     if len(u) > 32:
         order = np.argsort(heat[v, u])[-32:]
@@ -80,6 +87,7 @@ class Perception:
         self.session = ort.InferenceSession(str(model), so, providers=["CPUExecutionProvider"])
         self.threshold = threshold
         self.frames = deque(maxlen=50)
+        self.scaler = av.video.reformatter.VideoReformatter()
 
     def reset(self):
         self.frames.clear()
@@ -92,7 +100,15 @@ class Perception:
     def observe(self, bgr, ts):
         if self.frames and (ts < self.frames[-1][0] or ts - self.frames[-1][0] > 0.22):
             self.reset()
-        small = cv2.resize(bgr, (s.WIDTH, s.HEIGHT), interpolation=cv2.INTER_AREA)
+        # Preserve BGR chroma through resampling. Scaling the original YUV420
+        # planes directly blurs the colored edges of small, closely spaced notes.
+        small = self.scaler.reformat(
+            av.VideoFrame.from_ndarray(bgr, format="bgr24"),
+            width=s.WIDTH,
+            height=s.HEIGHT,
+            format="bgr24",
+            interpolation="AREA",
+        ).to_ndarray(format="bgr24")
         self.frames.append((ts, small))
         while self.frames and self.frames[0][0] < ts - 0.18:
             self.frames.popleft()
