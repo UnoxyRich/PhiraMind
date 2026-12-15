@@ -1,0 +1,269 @@
+"""Interpret the spatial policy as time-consistent, bounded multi-finger gestures."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from .android import Phase, Touch
+from .spec import ASPECT, DRAG, FLICK, HOLD, SUSTAIN, TAP
+from .vision import Intent
+
+
+@dataclass(frozen=True, slots=True)
+class Tuning:
+    lead: float = 0.048
+    threshold: float = 0.34
+    readiness: float = 0.42
+    refractory: float = 0.079
+    tap_duration: float = 0.043
+    hold_grace: float = 0.134
+    drag_gap: float = 0.156
+    drag_range: float = 0.195
+    flick_duration: float = 0.071
+    flick_distance: float = 0.113
+    fingers: int = 6
+
+
+def distance(x, y, u, v):
+    return math.hypot(x - u, (y - v) / ASPECT)
+
+
+def clip(v, lo, hi):
+    return min(hi, max(lo, v))
+
+
+def constrain(x, y):
+    x, y = clip(x, 0.009, 0.991), clip(y, 0.02, 0.98)
+    if x < 0.093 and y < 0.16:
+        # Avoid the pause button. Prefer a displacement perpendicular to a horizontal line.
+        y = 0.16
+    return x, y
+
+
+@dataclass(slots=True)
+class Track:
+    last: Intent
+    t: float
+    vx: float = 0.0
+    vy: float = 0.0
+    hits: int = 1
+    fired: bool = False
+    finger: int | None = None
+
+    def cost(self, obs, now):
+        dt = now - self.t
+        if dt <= 0 or dt > 0.087:
+            return 1.0
+        old = self.last
+        position = distance(old.x + self.vx * dt, old.y + self.vy * dt, obs.x, obs.y)
+        when = abs(old.eta - dt - obs.eta)
+        related = old.kind == obs.kind or {old.kind, obs.kind} == {HOLD, SUSTAIN}
+        if when > 0.15 and not (old.kind == SUSTAIN or obs.kind == SUSTAIN):
+            return 1.0
+        return position + 0.16 * min(when, 0.2) + (0 if related else 0.023)
+
+    def see(self, obs, t):
+        dt = t - self.t
+        factor = 0.8 if self.hits == 1 else 0.45
+        self.vx += (clip((obs.x - self.last.x) / dt, -4, 4) - self.vx) * factor
+        self.vy += (clip((obs.y - self.last.y) / dt, -6, 6) - self.vy) * factor
+        self.last, self.t = obs, t
+        self.hits += 1
+
+
+@dataclass(slots=True)
+class Contact:
+    finger: int
+    kind: int
+    x: float
+    y: float
+    start: float
+    until: float
+    tx: float
+    ty: float
+    ox: float
+    oy: float
+    moves: int = 0
+
+
+class Controller:
+    def __init__(self, tuning=Tuning()):
+        if not 1 <= tuning.fingers <= 10:
+            raise ValueError("Use between one and ten fingers")
+        self.cfg = tuning
+        self.tracks = []
+        self.active = {}
+        self.recent = []
+        self.last_time = None
+        self.debug = []
+
+    def reset(self):
+        events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
+        self.active.clear()
+        self.tracks.clear()
+        self.recent.clear()
+        self.last_time = None
+        self.debug.clear()
+        return events
+
+    def _associate(self, now, intents):
+        self.tracks = [tr for tr in self.tracks if now - tr.t < 0.087]
+        options = []
+        for i, tr in enumerate(self.tracks):
+            for j, o in enumerate(intents):
+                cost = tr.cost(o, now)
+                if cost < 0.069 + min(0.05, (now - tr.t) * 0.7):
+                    options.append((cost, i, j))
+        used = set()
+        linked = set()
+        for _, i, j in sorted(options):
+            if i not in linked and j not in used:
+                self.tracks[i].see(intents[j], now)
+                used.add(j)
+                linked.add(i)
+        self.tracks.extend(Track(o, now) for j, o in enumerate(intents) if j not in used)
+
+    def _land(self, o):
+        dx = clip(o.landing_x - o.x, -0.092, 0.092)
+        dy = clip(o.landing_y - o.y, -0.16, 0.16)
+        return constrain(o.x + 0.86 * dx, o.y + 0.86 * dy)
+
+    def _follow_holds(self, now):
+        candidates = []
+        for j, tr in enumerate(self.tracks):
+            if tr.t != now or tr.last.kind not in (SUSTAIN, HOLD):
+                continue
+            o = tr.last
+            if o.kind == HOLD and o.eta > 0.038:
+                continue
+            for finger, c in self.active.items():
+                if c.kind == HOLD:
+                    d = distance(c.x, c.y, o.x, o.y)
+                    if d < 0.14:
+                        candidates.append((d - (0.025 if tr.finger == finger else 0), finger, j))
+        used, seen = set(), set()
+        for _, finger, j in sorted(candidates):
+            if finger in used or j in seen:
+                continue
+            used.add(finger)
+            seen.add(j)
+            c = self.active[finger]
+            tr = self.tracks[j]
+            o = tr.last
+            tr.fired = True
+            tr.finger = finger
+            c.tx, c.ty = constrain(o.x + tr.vx * 0.025, o.y + tr.vy * 0.025)
+            c.until = now + clip(o.tail + 0.022, 0.072, self.cfg.hold_grace)
+
+    def _select(self, now):
+        for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
+            o = tr.last
+            if tr.fired or tr.t != now or o.score < self.cfg.threshold:
+                continue
+            if tr.hits == 1 and o.score < 0.63:
+                continue
+            if o.kind == SUSTAIN and (tr.hits < 2 or o.score < 0.46):
+                continue
+            lead = self.cfg.lead + (0.027 if o.kind == FLICK else 0.018 if o.kind == DRAG else 0)
+            if o.eta > lead and not (o.ready > 0.76 and o.eta < lead + 0.03):
+                continue
+            if o.eta > 0.02 and o.ready < self.cfg.readiness and o.kind not in (DRAG, FLICK):
+                continue
+            if o.eta < -0.115:
+                continue
+            x, y = self._land(o)
+            if any(
+                distance(x, y, u, v) < 0.047 and now - t < self.cfg.refractory for t, u, v in self.recent
+            ):
+                continue
+            yield tr, x, y
+
+    def _begin(self, tr, x, y, now, events):
+        o = tr.last
+        kind = HOLD if o.kind == SUSTAIN else o.kind
+        if kind == DRAG:
+            near = [
+                c
+                for c in self.active.values()
+                if c.kind == DRAG
+                and now > c.until - self.cfg.drag_gap + 0.012
+                and distance(x, y, c.x, c.y) < self.cfg.drag_range
+            ]
+            if near:
+                c = min(near, key=lambda c: distance(c.x, c.y, x, y))
+                c.tx, c.ty = x, y
+                c.until = now + self.cfg.drag_gap
+                tr.fired = True
+                tr.finger = c.finger
+                self.recent.append((now, x, y))
+                self.debug.append((kind, c.finger, x, y, o.eta, o.score))
+                return
+        free = [k for k in range(self.cfg.fingers) if k not in self.active]
+        if not free:
+            return
+        # Reserve left/right fingers first. Keep IDs stable for the entire gesture.
+        finger = min(free, key=lambda k: (k % 2 != int(x >= 0.5), k))
+        duration = self.cfg.tap_duration
+        tx, ty = x, y
+        if kind == FLICK:
+            dx = self.cfg.flick_distance * math.sin(o.angle)
+            dy = -self.cfg.flick_distance * ASPECT * math.cos(o.angle)
+            if not (0.02 < x + dx < 0.98 and 0.045 < y + dy < 0.955) or (x + dx < 0.093 and y + dy < 0.16):
+                dx, dy = -dx, -dy
+            tx, ty = constrain(x + dx, y + dy)
+            duration = self.cfg.flick_duration + 0.032
+        elif kind == HOLD:
+            duration = clip(o.tail + 0.015, 0.12, 0.31)
+        elif kind == DRAG:
+            duration = self.cfg.drag_gap
+        c = Contact(finger, kind, x, y, now, now + duration, tx, ty, x, y)
+        self.active[finger] = c
+        self.recent.append((now, x, y))
+        self.debug.append((kind, finger, x, y, o.eta, o.score))
+        tr.fired = True
+        tr.finger = finger
+        events.append(Touch(Phase.DOWN, finger, x, y))
+
+    def _advance(self, now, dt, events):
+        for f, c in list(self.active.items()):
+            if now <= c.start:
+                continue
+            if now >= c.until and (c.kind != FLICK or c.moves >= 2 or now - c.start > 0.2):
+                events.append(Touch(Phase.UP, f, c.x, c.y))
+                del self.active[f]
+                continue
+            if c.kind == TAP:
+                continue
+            if c.kind == FLICK:
+                a = min(1.0, (now - c.start) / self.cfg.flick_duration)
+                if c.moves == 0:
+                    a = min(a, 0.43)
+                a = a * a * (3 - 2 * a)
+                nx, ny = c.ox + a * (c.tx - c.ox), c.oy + a * (c.ty - c.oy)
+            else:
+                d = distance(c.x, c.y, c.tx, c.ty)
+                rate = 3.6 if c.kind == DRAG else 2.7
+                a = min(1 - math.exp(-dt / 0.013), rate * dt / max(1e-5, d))
+                nx, ny = c.x + (c.tx - c.x) * a, c.y + (c.ty - c.y) * a
+            if distance(c.x, c.y, nx, ny) > 0.0018:
+                c.x, c.y = constrain(nx, ny)
+                c.moves += 1
+                events.append(Touch(Phase.MOVE, f, c.x, c.y))
+
+    def update(self, ts: float, intents: list[Intent]) -> list[Touch]:
+        events = []
+        if self.last_time is not None and (ts - self.last_time > 0.22 or ts < self.last_time):
+            events = self.reset()
+        if self.last_time == ts:
+            return events
+        self.debug.clear()
+        dt = ts - self.last_time if self.last_time is not None else 1 / 60
+        self.last_time = ts
+        self.recent = [p for p in self.recent if ts - p[0] < self.cfg.refractory]
+        self._associate(ts, intents)
+        self._follow_holds(ts)
+        self._advance(ts, dt, events)
+        for tr, x, y in self._select(ts):
+            self._begin(tr, x, y, ts, events)
+        return events

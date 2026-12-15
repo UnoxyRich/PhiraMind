@@ -96,8 +96,9 @@ def adb(serial, *args, timeout=10):
 
 
 def in_game_app(serial):
-    focus = adb(serial, "shell", "dumpsys window | grep -m1 mCurrentFocus", timeout=3)
-    return "org.flos.phira/" in focus
+    focus = adb(serial, "shell", "dumpsys window | grep mCurrentFocus", timeout=3)
+    screens = [row for row in focus.splitlines() if "mCurrentFocus=Window" in row]
+    return bool(screens) and all(f"{APP}/" in row for row in screens)
 
 
 class Bridge:

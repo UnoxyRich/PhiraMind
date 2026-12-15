@@ -1,0 +1,170 @@
+"""Run continuous offline play on one selected Android device. Dry run by default."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from dataclasses import asdict, astuple
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from .android import Bridge, Phase, Touch, in_game_app
+from .controller import Controller, Tuning
+from .vision import Perception
+
+
+def hud_visible(bgr):
+    """Conservative gameplay gate based on the on-screen pause bars and score."""
+    h, w = bgr.shape[:2]
+    if w < h or w < 320:
+        return False
+    patch = bgr[round(0.037 * h) : round(0.075 * h), round(0.014 * w) : round(0.048 * w)]
+    bright = patch.min(axis=2) > 175
+    cols = bright.mean(axis=0) > 0.61
+    edges = np.diff(np.concatenate(([0], cols.astype(np.int8), [0])))
+    sizes = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+    if np.count_nonzero((sizes >= max(1, w * 0.0025)) & (sizes <= w * 0.014)) < 2:
+        return False
+    score = bgr[round(0.022 * h) : round(0.083 * h), round(0.81 * w) : round(0.99 * w)]
+    return (score.min(axis=2) > 158).mean() > 0.038
+
+
+def preview_start(link, which):
+    """A single requested tap in an already open 16:9 local song or results view."""
+    if abs(link.shape[0] / link.shape[1] - 16 / 9) > 0.03:
+        raise ValueError("Manual start required outside 16:9")
+    x, y = {"play": (0.892, 0.815), "retry": (0.781, 0.919)}[which]
+    link.send(Touch(Phase.DOWN, 0, x, y))
+    time.sleep(0.065)
+    link.send(Touch(Phase.UP, 0, x, y))
+
+
+def run(a):
+    cv2.setNumThreads(1)
+    vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
+    controller = Controller(Tuning(lead=a.lead_ms / 1000.0, threshold=a.threshold))
+    if a.start and not a.touch:
+        raise ValueError("Automated start requires --touch")
+    a.out.mkdir(exist_ok=False, parents=True)
+    meta = vars(a).copy()
+    meta.pop("serial", None)
+    meta["tuning"] = asdict(controller.cfg)
+    (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
+    recording = a.out / "screen.h264" if a.record else None
+    start = time.monotonic()
+    last_hud = None
+    frames, decisions, downs, max_fingers = 0, 0, 0, 0
+    times = []
+    last_check = 0.0
+    seq = 0
+    active = False
+    with (
+        (a.out / "trace.jsonl").open("w", buffering=1) as trace,
+        Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
+    ):
+        first = link.next(timeout=10.0)
+        if a.start:
+            if hud_visible(first.bgr):
+                raise ValueError("Already in gameplay. Omit --start")
+            preview_start(link, a.start)
+        while time.monotonic() - start < a.duration:
+            f = link.next(seq)
+            seq = f.seq
+            now = time.monotonic()
+            if now - last_check > 1.0:
+                if not in_game_app(a.serial):
+                    raise RuntimeError("Phira lost foreground")
+                last_check = now
+            if time.monotonic() - f.received > 0.07:
+                continue
+            valid = hud_visible(f.bgr)
+            if valid:
+                last_hud = f.pts
+            if last_hud is None:
+                if f.pts - first.pts > a.wait:
+                    raise TimeoutError(
+                        "No gameplay HUD detected. Open a local song and check the aspect ratio."
+                    )
+                continue
+            if not valid and f.pts - last_hud > 0.12:
+                if active:
+                    if a.touch:
+                        link.release_all()
+                    controller.reset()
+                    vision.reset()
+                    active = False
+                if f.pts - last_hud > 5.7:
+                    break
+                continue
+            active = True
+            now = time.monotonic()
+            intents = vision.observe(f.bgr, f.pts)
+            events = controller.update(f.pts, intents)
+            if a.touch:
+                for e in events:
+                    link.send(e)
+            elapsed = 1000 * (time.monotonic() - now)
+            frames += 1
+            times.append(elapsed)
+            decisions += len(controller.debug)
+            downs += sum(e.phase == Phase.DOWN for e in events)
+            max_fingers = max(max_fingers, len(controller.active))
+            row = {
+                "seq": seq,
+                "pts": f.pts,
+                "ms": round(elapsed, 3),
+                "gestures": controller.debug,
+                "events": [astuple(e) for e in events],
+            }
+            if a.details:
+                row["intents"] = [astuple(o) for o in intents]
+            print(json.dumps(row, separators=(",", ":")), file=trace)
+            if frames % 600 == 1:
+                print(
+                    f"{frames} frames, {decisions} decisions, {downs} downs, {max_fingers} fingers, {np.median(times):.2f} ms median",
+                    flush=True,
+                )
+        if a.touch:
+            link.release_all()
+        summary = {
+            "frames": frames,
+            "decisions": decisions,
+            "downs": downs,
+            "peak_contacts": max_fingers,
+            "latency_ms": np.round(np.percentile(times, [50, 95, 99]), 3).tolist() if times else [],
+            "elapsed_s": round(time.monotonic() - start, 3),
+            "touch": a.touch,
+        }
+        print(json.dumps(summary), flush=True)
+        (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
+        if a.record:
+            cv2.imwrite(str(a.out / "last.png"), link.latest.bgr)
+    return summary
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--serial", required=True)
+    p.add_argument("--model", type=Path, default=Path("models/policy.onnx"))
+    p.add_argument("--server", type=Path)
+    p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
+    p.add_argument("--touch", action="store_true", help="Send real multi-finger screen contacts")
+    p.add_argument(
+        "--start", choices=("play", "retry"), help="Press Play on an open local song or Retry on results"
+    )
+    p.add_argument("--record", action="store_true", help="Store screen stream locally in this run")
+    p.add_argument("--details", action="store_true", help="Include model outputs for offline diagnostics")
+    p.add_argument("--duration", type=float, default=360.0)
+    p.add_argument("--wait", type=float, default=45.0)
+    p.add_argument("--size", type=int, default=960)
+    p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--lead-ms", type=float, default=48.0)
+    p.add_argument("--threshold", type=float, default=0.34)
+    run(p.parse_args())
+
+
+if __name__ == "__main__":
+    main()
