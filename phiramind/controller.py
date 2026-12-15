@@ -15,6 +15,7 @@ class Tuning:
     lead: float = 0.045
     threshold: float = 0.48
     q_margin: float = 0.0
+    confirm_holds: bool = False
     readiness: float = 0.42
     refractory: float = 0.079
     tap_duration: float = 0.043
@@ -67,10 +68,13 @@ class Track:
     eta_rate: float = 0.0
     age: float = 0.0
     same_kind: int = 1
+    head_at: float = -math.inf
 
     def __post_init__(self):
         self.peak = self.score_mean = self.last.score
         self.certainty_mean = self.last.certainty
+        if self.last.kind == HOLD and self.last.score >= 0.46:
+            self.head_at = self.t
 
     def cost(self, obs, now):
         dt = now - self.t
@@ -95,6 +99,8 @@ class Track:
         self.eta_rate += (clip((obs.eta - self.last.eta) / dt, -4, 4) - self.eta_rate) * factor
         self.age += dt
         self.same_kind = self.same_kind + 1 if self.last.kind == obs.kind else 1
+        if obs.kind == HOLD and obs.score >= 0.46:
+            self.head_at = t
         self.last, self.t = obs, t
         self.hits += 1
 
@@ -172,6 +178,13 @@ class Controller:
             for finger, c in self.active.items():
                 if c.kind == HOLD:
                     d = distance(c.x, c.y, o.x, o.y)
+                    if self.cfg.confirm_holds:
+                        # A new approaching head belongs to a new gesture. Decorative
+                        # marks near the old tail cannot keep its finger alive.
+                        if o.kind == HOLD and now - c.start > 0.13 and tr.finger != finger:
+                            continue
+                        if o.score < 0.38 or (tr.finger != finger and (o.score < 0.50 or d > 0.085)):
+                            continue
                     if d < 0.14:
                         candidates.append((d - (0.025 if tr.finger == finger else 0), finger, j))
         used, seen = set(), set()
@@ -188,6 +201,18 @@ class Controller:
             c.tx, c.ty = constrain(o.x + tr.vx * 0.025, o.y + tr.vy * 0.025, o.angle)
             c.until = now + clip(o.tail + 0.022, 0.072, self.cfg.hold_grace)
 
+    def _recover(self, tr, now):
+        # A sustain is normally an instruction to move an existing contact.
+        # Starting a new one needs evidence of an approaching hold or a stable
+        # high-confidence body. Leave fingers free for independently arriving notes.
+        o = tr.last
+        if now - tr.head_at < 0.14 and o.score >= 0.5:
+            return True
+        if tr.same_kind < 3 or o.score < 0.80 or tr.score_mean < 0.64 or o.certainty < 0.85:
+            return False
+        holds = [c for c in self.active.values() if c.kind == HOLD]
+        return len(holds) < 2 and not any(distance(c.x, c.y, o.x, o.y) < 0.12 for c in holds)
+
     def _select(self, now):
         for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
             o = tr.last
@@ -202,6 +227,8 @@ class Controller:
                 if tr.hits == 1 and o.score < 0.63:
                     continue
                 if o.kind == SUSTAIN and (tr.hits < 2 or o.score < 0.46):
+                    continue
+                if o.kind == SUSTAIN and self.cfg.confirm_holds and not self._recover(tr, now):
                     continue
                 lead = self.cfg.lead + (0.027 if o.kind == FLICK else 0.018 if o.kind == DRAG else 0)
                 if o.eta > lead and not (o.ready > 0.76 and o.eta < lead + 0.03):

@@ -21,7 +21,7 @@ from .vision import Perception
 DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "policy.onnx"
 
 
-def hud_visible(bgr):
+def hud_visible(bgr, continuity=False):
     """Conservative gameplay gate based on the on-screen pause bars and score."""
     h, w = bgr.shape[:2]
     if w < h or w < 320:
@@ -37,13 +37,24 @@ def hud_visible(bgr):
     # thin high-contrast digits on a shared channel rather than requiring white.
     bars = np.minimum(left, right)
     usable = (bars >= 190) & (bars - center >= 42) & (np.abs(left - right) < 34)
+    if continuity:
+        # During a red-to-blue fade both channels can dip below the initial
+        # brightness threshold. Require flat, symmetric bars and matching digits.
+        for channel in np.flatnonzero(
+            (bars >= 118) & (bars - center >= 68) & (np.abs(left - right) < 12) & ~usable
+        ):
+            a = strip[:, round(0.020 * w) : round(0.025 * w), channel]
+            b = strip[:, round(0.034 * w) : round(0.040 * w), channel]
+            if a.std() < 15 and b.std() < 15:
+                usable[channel] = True
     if not np.any(usable):
         return False
     score = bgr[round(0.024 * h) : round(0.074 * h), round(0.829 * w) : round(0.989 * w)]
     for channel in np.argsort(center - bars):
         if usable[channel]:
             gray = score[:, :, channel]
-            bright = (gray > 196).mean()
+            cutoff = min(196, bars[channel] * 0.83) if continuity else 196
+            bright = (gray > cutoff).mean()
             if 0.049 < bright < 0.80 and gray.std() > 26:
                 return True
     return False
@@ -65,7 +76,13 @@ def preview_start(link, which):
 def run(a):
     vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
     controller = Controller(
-        Tuning(lead=a.lead_ms / 1000.0, threshold=a.threshold, q_margin=a.q_margin, fingers=a.fingers),
+        Tuning(
+            lead=a.lead_ms / 1000.0,
+            threshold=a.threshold,
+            q_margin=a.q_margin,
+            fingers=a.fingers,
+            confirm_holds=a.confirm_holds,
+        ),
         timing=Timing(a.timing) if a.timing else None,
     )
     if a.start and not a.touch:
@@ -128,7 +145,7 @@ def run(a):
             if time.monotonic() - f.received > 0.07:
                 continue
             field = viewport.crop(f.bgr)
-            valid = hud_visible(field)
+            valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
             if valid:
                 last_hud = f.pts
             if last_hud is None:
@@ -216,6 +233,11 @@ def main():
     p.add_argument("--timing", type=Path, help="Optional fitted Q policy for the wait/touch decision")
     p.add_argument(
         "--q-margin", type=float, default=0.0, help="Increase for more conservative learned timing"
+    )
+    p.add_argument(
+        "--confirm-holds",
+        action="store_true",
+        help="Confirm a hold head before starting a sustained contact",
     )
     p.add_argument("--fingers", type=int, choices=range(1, 11), default=Tuning().fingers)
     p.add_argument(

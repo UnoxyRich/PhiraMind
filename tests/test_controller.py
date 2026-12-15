@@ -141,3 +141,36 @@ def test_colored_gameplay_ui_does_not_end_the_song():
         assert hud_visible(image)
         image[18:42, 18:40, channel] = 250
         assert not hud_visible(image)
+
+
+def test_fading_tinted_hud_requires_prior_gameplay():
+    frame = np.full((540, 960, 3), 34, dtype="uint8")
+    frame[18:42, 18:25] = [129, 110, 145]
+    frame[18:42, 32:40] = [129, 110, 145]
+    frame[17:39, 811:942:3] = [120, 100, 136]
+    assert not hud_visible(frame)
+    assert hud_visible(frame, continuity=True)
+
+
+def test_decorative_sustain_does_not_exhaust_contacts():
+    from dataclasses import replace
+
+    from phiramind.controller import Tuning
+
+    c = Controller(Tuning(confirm_holds=True))
+    marks = [replace(obs(x, SUSTAIN), score=0.58) for x in (0.1, 0.22, 0.35, 0.48, 0.62, 0.77)]
+    for tick in range(36):
+        assert c.update(tick / 60, marks) == []
+    assert len(c.update(0.6, [*marks, obs(0.91)])) == 1
+    assert len(c.active) == 1
+
+
+def test_confirmed_hold_survives_brief_occlusion():
+    from phiramind.controller import Tuning
+
+    c = Controller(Tuning(confirm_holds=True))
+    (down,) = c.update(0, [obs(0.3, HOLD)])
+    for tick in range(1, 36):
+        c.update(tick / 60, [] if 7 <= tick <= 10 else [obs(0.3 + tick * 0.002, SUSTAIN)])
+        assert down.finger in c.active
+    assert len(c.active) == 1
