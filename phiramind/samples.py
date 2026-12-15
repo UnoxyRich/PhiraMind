@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 
 from . import motion as m
+from .augment import decorate
 from .spec import HEIGHT, HOLD, SUSTAIN, WIDTH
 
 SS = 2
@@ -284,7 +285,7 @@ def window(rows, frames, tick):
     return rows[frames.searchsorted(tick) : frames.searchsorted(tick + 1)]
 
 
-def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None):
+def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None, decorations=False):
     bg = backdrop(rng)
     style = (
         rng.choice(
@@ -304,6 +305,13 @@ def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None):
             bg = bg * rng.uniform(0.15, 0.76) + rng.uniform(0, 62)
         cutoff = rng.uniform(-0.035, 0.032) if rng.random() < 0.85 else rng.uniform(-0.135, -0.025)
         style = (*style[:5], cutoff, rng.random() < 0.9, style[-1])
+    if decorations:
+        if rng.random() < 0.62:
+            bg = decorate(bg, rng)
+        if rng.random() < 0.23:
+            # Vary line colors independently from note appearance.
+            accent = rng.choice([[245, 182, 70], [0, 0, 253], [249, 113, 190], [181, 251, 120]]).tolist()
+            style = (accent, *style[1:])
     sequence = []
     lag1 = rng.choice([2, 3, 3, 3, 4])
     lag2 = rng.choice([5, 6, 6, 6, 7])
@@ -344,7 +352,7 @@ def sample_ticks(a, count, rng):
 
 
 def _worker(task):
-    chart, root, atlas, dest, start, count, total, seed, effects = task
+    chart, root, atlas, dest, start, count, total, seed, effects, decorations = task
     cv2.setNumThreads(1)
     pack = load_pack(atlas)
     images = np.memmap(dest / "frames.u8", dtype="uint8", mode="r+", shape=(total, *IMAGE_SHAPE))
@@ -357,7 +365,7 @@ def _worker(task):
     schedule = flash_schedule(a) if effects else None
     fx_pack = load_flashes(atlas) if effects else None
     for i, tick in enumerate(ticks, start=start):
-        images[i], targets[i] = example(a, frames, tick, rng, pack, schedule, fx_pack)
+        images[i], targets[i] = example(a, frames, tick, rng, pack, schedule, fx_pack, decorations)
         ids[i] = [chart, tick]
     return chart
 
@@ -374,7 +382,9 @@ def allocate(dest, total):
             f.truncate(total * int(np.prod(shape)) * np.dtype(dtype).itemsize)
 
 
-def make_data(root, atlas, path, dest, split, count, seed, workers, limit=None, effects=False):
+def make_data(
+    root, atlas, path, dest, split, count, seed, workers, limit=None, effects=False, decorations=False
+):
     records = m.manifest(path, split)
     if limit:
         records = records[:limit]
@@ -384,7 +394,8 @@ def make_data(root, atlas, path, dest, split, count, seed, workers, limit=None, 
     dest = dest / split
     allocate(dest, total)
     tasks = [
-        (r["id"], root, atlas, dest, i * count, count, total, seed, effects) for i, r in enumerate(records)
+        (r["id"], root, atlas, dest, i * count, count, total, seed, effects, decorations)
+        for i, r in enumerate(records)
     ]
     begin = time.monotonic()
     ctx = multiprocessing.get_context("spawn")
@@ -425,6 +436,9 @@ if __name__ == "__main__":
     p.add_argument(
         "--effects", action="store_true", help="Include gameplay hit flashes and repeated hold feedback"
     )
+    p.add_argument(
+        "--decorations", action="store_true", help="Overlay procedural stage art and color shifts"
+    )
     args = p.parse_args()
     make_data(
         args.root,
@@ -437,4 +451,5 @@ if __name__ == "__main__":
         args.workers,
         args.limit,
         args.effects,
+        args.decorations,
     )

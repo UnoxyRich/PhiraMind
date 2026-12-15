@@ -47,3 +47,15 @@ def test_flash_history_is_causal_and_repeatable():
     assert flash_at(flashes, 31)[:, 0].tolist() == [9, 18]
     a[:, FAKE] = 1
     assert len(flash_schedule(a)) == 0
+
+
+def test_decorative_negatives_are_seeded_and_keep_background_intact():
+    from phiramind.augment import decorate
+
+    base = np.full((288, 512, 3), 37, dtype="f")
+    for seed in range(6):
+        a = decorate(base, np.random.default_rng(seed))
+        b = decorate(base, np.random.default_rng(seed))
+        np.testing.assert_array_equal(a, b)
+        assert a.shape == base.shape and a.std() > 0.5
+        assert (base == 37).all()
