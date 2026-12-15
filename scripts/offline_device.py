@@ -68,6 +68,17 @@ def device_config(work, port):
     return home, name
 
 
+def restore_size(adb):
+    """Menu coordinates assume the original 960×540 profile across cold starts."""
+    lines = adb("shell", "wm", "size").splitlines()
+    if not lines or lines[0] != "Physical size: 540x960":
+        raise RuntimeError("Unexpected emulator display profile")
+    if any(line.startswith("Override size:") for line in lines):
+        adb("shell", "wm", "size", "reset")
+        if adb("shell", "wm", "size") != "Physical size: 540x960":
+            raise RuntimeError("Could not restore the managed display")
+
+
 @contextlib.contextmanager
 def launch(work, port, apk=None, headless=True):
     sdk = Path(
@@ -141,6 +152,7 @@ def launch(work, port, apk=None, headless=True):
         adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
         if adb("shell", "settings", "get", "global", "airplane_mode_on") != "1":
             raise RuntimeError("Airplane mode was not activated")
+        restore_size(adb)
         result = adb("install", "-r", str(package), timeout=100)
         if "Success" not in result:
             raise RuntimeError(result)

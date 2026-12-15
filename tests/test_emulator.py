@@ -22,3 +22,19 @@ def test_avd_refuses_wrong_ports_and_unverified_installer(tmp_path):
     pkg.write_bytes(b"wrong file")
     with pytest.raises(ValueError, match="official"):
         game_apk(pkg)
+
+
+def test_managed_display_is_restored_after_a_wide_screen_run():
+    from scripts.offline_device import restore_size
+
+    size = "Physical size: 540x960"
+    calls = []
+
+    def virtual(*args):
+        calls.append(args)
+        return size + "\nOverride size: 540x1200" if len(calls) == 1 else size
+
+    restore_size(virtual)
+    assert calls[1] == ("shell", "wm", "size", "reset")
+    with pytest.raises(RuntimeError, match="Unexpected"):
+        restore_size(lambda *args: "Physical size: 720x1280")

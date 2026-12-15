@@ -17,6 +17,7 @@ import requests
 from PIL import Image
 
 from phiramind.android import find_server
+from phiramind.collect import verify_package
 from phiramind.drill import build
 from phiramind.kinematics import measure
 from phiramind.play import DEFAULT_MODEL
@@ -84,9 +85,29 @@ def open_song(device, chart, cache):
     device.wait("song")
 
 
+def library_song(chart_id, directory=None, lock=ROOT / "experiments/manifest.jsonl"):
+    """Resolve and verify in the launcher. The live process never gets the path or ID."""
+    with lock.open() as source:
+        row = next((r for r in map(json.loads, source) if r["id"] == chart_id), None)
+    if row is None:
+        raise ValueError(f"Chart {chart_id} is outside this project's playable library")
+    folders = [directory] if directory else [ROOT / "data", ROOT.parent / "Charts"]
+    for folder in folders:
+        path = folder / "packages" / f"{chart_id}.pez"
+        if path.is_file():
+            verify_package(path, row)
+            print(f"Selected {row['name']}  ·  {row['composer']}  ·  Chart {chart_id}")
+            return path
+    raise FileNotFoundError(
+        f"Missing {chart_id}.pez. Point --library at the directory containing packages/"
+    )
+
+
 def demo(args):
     cache = args.work.resolve()
     cache.mkdir(parents=True, exist_ok=True)
+    if args.chart_id is not None:
+        args.chart = library_song(args.chart_id, args.library)
     chart = args.chart or cache / "Slipstream.pez"
     if not args.chart and not chart.exists():
         build(chart, "mixed")
@@ -175,7 +196,12 @@ if __name__ == "__main__":
     p.add_argument("--apk", type=Path)
     p.add_argument("--port", type=int, default=5584)
     p.add_argument("--headless", action="store_true")
-    p.add_argument("--chart", type=Path)
+    songs = p.add_mutually_exclusive_group()
+    songs.add_argument("--chart", type=Path)
+    songs.add_argument("--chart-id", type=int, help="Play this ID from the local corpus")
+    p.add_argument(
+        "--library", type=Path, help="Directory containing packages/, defaults to data/ or ../Charts/"
+    )
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--timing", type=Path)

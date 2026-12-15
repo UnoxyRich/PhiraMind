@@ -51,3 +51,25 @@ def test_cached_song_reused_only_after_menu_and_content_verification(tmp_path):
     path.write_bytes(b"second")
     demo.open_song(device, path, tmp_path)
     assert device.imports == 4
+
+
+def test_library_selection_rejects_unknown_or_changed_charts(tmp_path):
+    import json
+    from zipfile import ZipFile
+
+    from phiramind.collect import verify_package
+
+    folder = tmp_path / "packages"
+    folder.mkdir()
+    file = folder / "12.pez"
+    with ZipFile(file, "w") as archive:
+        archive.writestr("notes.pec", b"chart" * 30)
+    data = verify_package(file, dict(id=12, name="Example", composer="Composer"))
+    lock = tmp_path / "lock.jsonl"
+    lock.write_text(json.dumps(data))
+    assert demo.library_song(12, tmp_path, lock) == file
+    with pytest.raises(ValueError, match="outside"):
+        demo.library_song(13, tmp_path, lock)
+    file.write_bytes(b"altered")
+    with pytest.raises(ValueError, match="checksum"):
+        demo.library_song(12, tmp_path, lock)
