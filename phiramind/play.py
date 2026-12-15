@@ -26,17 +26,27 @@ def hud_visible(bgr):
     h, w = bgr.shape[:2]
     if w < h or w < 320:
         return False
-    gray = bgr[round(0.039 * h) : round(0.073 * h)].min(axis=2)
+    strip = bgr[round(0.039 * h) : round(0.073 * h)]
 
-    def region(left, right):
-        return gray[:, round(left * w) : round(right * w)]
+    def average(left, right):
+        return strip[:, round(left * w) : round(right * w)].mean(axis=(0, 1))
 
-    bars = min(region(0.020, 0.025).mean(), region(0.034, 0.040).mean())
-    center = region(0.028, 0.032).mean()
-    if bars < 197 or bars - center < 42:
+    left, right = average(0.020, 0.025), average(0.034, 0.040)
+    center = average(0.028, 0.032)
+    # Shaders can tint both HUD elements. Look for the two separated bars and
+    # thin high-contrast digits on a shared channel rather than requiring white.
+    bars = np.minimum(left, right)
+    usable = (bars >= 190) & (bars - center >= 42) & (np.abs(left - right) < 34)
+    if not np.any(usable):
         return False
-    score = bgr[round(0.024 * h) : round(0.074 * h), round(0.829 * w) : round(0.989 * w)].min(axis=2)
-    return bool((score > 202).mean() > 0.056 and score.std() > 29)
+    score = bgr[round(0.024 * h) : round(0.074 * h), round(0.829 * w) : round(0.989 * w)]
+    for channel in np.argsort(center - bars):
+        if usable[channel]:
+            gray = score[:, :, channel]
+            bright = (gray > 196).mean()
+            if 0.049 < bright < 0.80 and gray.std() > 26:
+                return True
+    return False
 
 
 def preview_start(link, which):
@@ -132,7 +142,9 @@ def run(a):
                     release(f)
                     vision.reset()
                     active = False
-                if f.pts - last_hud > 5.7:
+                if f.pts - last_hud > 5.7 and (
+                    results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_hud > 20
+                ):
                     break
                 continue
             if frames and not active:

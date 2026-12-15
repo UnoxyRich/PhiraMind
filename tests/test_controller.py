@@ -129,3 +129,15 @@ def test_adjacent_taps_share_a_hand_but_not_an_impossible_jump():
     assert up.finger == first.finger and up.phase == Phase.UP
     assert next_down.finger != up.finger
     assert first.finger % 2 == next_down.finger % 2 == 0
+
+
+def test_colored_gameplay_ui_does_not_end_the_song():
+    for channel in range(3):
+        image = np.full((540, 960, 3), 40, dtype=np.uint8)
+        image[18:42, 18:25, channel] = 250
+        image[18:42, 32:40, channel] = 250
+        assert not hud_visible(image)
+        image[20:39, 814:942:4, channel] = 250
+        assert hud_visible(image)
+        image[18:42, 18:40, channel] = 250
+        assert not hud_visible(image)
