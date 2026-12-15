@@ -1,0 +1,90 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.results import digest, read_design, record, tally, verify_player
+from scripts.scores import values
+
+
+def outcome(group, game):
+    return dict(
+        group=group,
+        status="recorded",
+        game=game,
+        performance=dict(
+            frames=6000, elapsed_s=116.4, latency_ms=[3.0, 4.0, 5.0], interruptions=0, peak_contacts=4
+        ),
+        movement=dict(events={"DOWN": 45, "UP": 45}, reaches_over_4_widths_per_s=0),
+    )
+
+
+def test_equal_chart_weighting_differs_from_pooled_notes_and_counts_failures():
+    rows = [
+        outcome("A", values(1_000_000, 100, 0, 0, 0)),
+        outcome("A", values(1_000_000, 100, 0, 0, 0)),
+        outcome("B", values(500_000, 200, 0, 0, 200)),
+        dict(status="failed_started"),
+        dict(status="pending"),
+    ]
+    summary = tally(rows)
+    assert summary["scheduled"] == 5 and summary["completed"] == 3 and summary["groups"] == 2
+    assert summary["mean_accuracy_pct"] == pytest.approx(83.33333)
+    assert summary["pooled_accuracy_pct"] == pytest.approx(66.66667)
+    assert summary["mean_accuracy_bootstrap_95_pct"] == [50.0, 100.0]
+    assert summary["all_perfect"] == 2
+    assert summary["events"] == {"DOWN": 135, "MOVE": 0, "UP": 135}
+    assert tally(rows[3:])["completed"] == 0
+
+
+def test_report_rejects_mixed_or_duplicate_shards(tmp_path):
+    def save(i, ids, model="v1"):
+        config = dict(shard=i, shards=2, ids=ids, model=model)
+        (tmp_path / f"shard-{i}.json").write_text(json.dumps(config))
+
+    save(1, [1, 2])
+    with pytest.raises(ValueError, match="Incomplete"):
+        read_design(tmp_path)
+    save(2, [2, 3])
+    with pytest.raises(ValueError, match="Duplicate"):
+        read_design(tmp_path)
+    save(2, [3], "v2")
+    with pytest.raises(ValueError, match="differ"):
+        read_design(tmp_path)
+    save(2, [3])
+    assert read_design(tmp_path)[0]["model"] == "v1"
+
+
+def test_recorded_run_is_bound_to_its_settings_and_screenshot(tmp_path):
+    cfg = dict(split="test", model="v", timing=None)
+    play = dict(touch=True, record=True, start="play", model_sha256="v")
+    verify_player(cfg, play)
+    for extra in [dict(touch=False), dict(model_sha256="other"), dict(timing_sha256="q"), dict(fingers=3)]:
+        with pytest.raises(ValueError):
+            verify_player(cfg, {**play, **extra})
+    directory = tmp_path / "7"
+    directory.mkdir()
+    shot = directory / "result.png"
+    shot.write_bytes(b"original")
+    trial = dict(id=7, split="test", status="recorded", screenshot_sha256=digest(shot))
+    (directory / "trial.json").write_text(json.dumps(trial))
+    shot.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="checksum"):
+        record(tmp_path, cfg, dict(id=7, group="x", notes=200), None, {})
+
+
+def test_published_models_match_training_record():
+    root = Path(__file__).resolve().parents[1]
+    exp = root / "experiments"
+    docs = json.loads((exp / "training.json").read_text())
+    assert docs["corpus"]["manifest_sha256"] == digest(exp / "manifest.jsonl")
+    for stage in docs["vision"]:
+        name = stage["stage"]
+        assert digest(exp / f"visual/{name}.pt") == stage["pt_sha256"]
+        log = exp / f"visual/{name}-history.jsonl"
+        rows = [json.loads(line) for line in log.read_text().splitlines()]
+        best = min(rows, key=lambda x: x["validation"][0])
+        assert best["epoch"] == stage["best_epoch"]
+        assert best["validation"][0] == stage["best_validation_loss"]
+    assert docs["vision"][-1]["onnx_sha256"] == digest(root / "phiramind/models/policy.onnx")
+    assert docs["timing"]["npz_sha256"] == digest(root / "phiramind/models/timing.npz")

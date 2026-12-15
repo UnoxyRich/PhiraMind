@@ -69,7 +69,7 @@ def describe(rows):
 
     return {
         "events": dict(counts),
-        "touches_by_finger": dict(taps),
+        "touches_by_finger": {str(f): count for f, count in taps.items()},
         "peak_contacts": peak,
         "duration_ms": percentiles(duration),
         "motion_widths_per_s": percentiles(motion),
