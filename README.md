@@ -1,16 +1,37 @@
 # PhiraMind
 
-An experimental vision-to-multitouch agent for **offline Phira**. Live decisions must be based on RGB frames and elapsed time. Chart files are reserved for generating demonstrations and evaluating policies. No game account, multiplayer, or score submission is needed.
+A visual agent for offline [Phira](https://github.com/TeamFlos/phira). The host reads an Android screen stream and sends independent touch contacts through scrcpy 4.1. The player has no chart, song audio, replay or game memory input. The policy runs on CPU with ONNX Runtime.
 
-## Local research data
+## Try the trained agent
 
-Use Python 3.11 in a virtual environment. Install with `python -m pip install -e '.[train,dev]'`. Run `python -m phiramind.collect data --count 1300` to fetch public, reviewed community charts. This can take several GB. Existing packages are reused. Only distinct chart payloads count. Keep archives, artwork, audio and signed URLs out of source control.
+Use a computer with Python 3.11+, ADB, scrcpy **4.1** and a dedicated Android device with USB debugging authorized. The reference configuration is Phira 0.8.3 in landscape at 960×540, Android 15, default visuals, normal speed and Guest mode. Enable **Settings → General → Offline Mode** and select a local chart.
 
-## Experiment plan
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+adb devices
+python -m phiramind.drill build/Slipstream.pez
+python scripts/import_chart.py --serial emulator-5580 build/Slipstream.pez
+```
 
-1. Group charts by song and split before training. Turn note timing, line motion and note types into visual demonstrations.
-2. Learn a continuous visual policy. Measure timing, spatial error and false touches on validation songs.
-3. Drive the official Android app via its normal touchscreen interface. Verify simultaneous contacts, hold tracking, drag paths and flicks in offline play.
-4. Report held-out results separately from calibration drills and simulated metrics.
+Replace `emulator-5580` with the serial of the selected device. Open Slipstream from the local library so that its large triangle is visible. The following command presses Play once, observes the screen continuously, injects real multitouch and saves a local recording.
 
-Run `python -m pytest -q` for offline tests. Upstream game and chart credits belong to [TeamFlos](https://github.com/TeamFlos/phira) and the respective creators.
+```bash
+phiramind --serial emulator-5580 --touch --start play --record --out runs/demo
+python -m phiramind.kinematics runs/demo/trace.jsonl
+```
+
+For observation alone, omit both `--touch` and `--start` and start a song manually. Use Ctrl+C to stop. Touch control is opt-in. For manual starts, wait until Phira is in front before launching the player. The player checks foreground and gameplay HUD, releases contacts on interruptions and stops after the HUD disappears. Keep the app open. Use `--server /path/to/scrcpy-server-v4.1` if the server is outside the standard search paths. Screen recordings stay on the host and may contain anything shown on the device.
+
+## What it learned
+
+[The deployment checkpoint](phiramind/models/policy.onnx) is a 431,479-parameter convolutional network. It estimates tap, hold, flick, drag and sustained contact locations, landing positions, remaining times, directions and readiness from three frames spanning 100 ms. The controller links detections over time, chooses fingers by reach and recovery, follows moving holds, connects nearby drags and eases flicks over several frames.
+
+The [trainable PyTorch checkpoint](experiments/visual/feedback.pt) and both stages of training history are included. The [corpus manifest](experiments/manifest.jsonl) contains IDs, credits, hashes and song groups. It covers 1,087 training, 116 validation and 93 test charts. Audio, artwork, chart archives and upstream game assets remain local.
+
+## Development
+
+Install training and test dependencies with `python -m pip install -e '.[train,dev]'`. Use `ruff check .`, `ruff format --check .` and `python -m pytest -q`. Tests exercise the shipped model, compare PyTorch and ONNX outputs, and check gesture sequences, split isolation and the optional offline fitted Q policy.
+
+PhiraMind is an independent experiment. Phira and community materials belong to their respective creators. Use local play only. The project does not need an account, multiplayer session or score submission.

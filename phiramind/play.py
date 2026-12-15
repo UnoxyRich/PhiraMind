@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from dataclasses import asdict, astuple
@@ -15,6 +16,8 @@ from .android import Bridge, Phase, Touch, in_game_app
 from .controller import Controller, Tuning
 from .timing import Timing
 from .vision import Perception
+
+DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "policy.onnx"
 
 
 def hud_visible(bgr):
@@ -56,6 +59,9 @@ def run(a):
     a.out.mkdir(exist_ok=False, parents=True)
     meta = vars(a).copy()
     meta.pop("serial", None)
+    meta["model_sha256"] = hashlib.sha256(a.model.read_bytes()).hexdigest()
+    if a.timing:
+        meta["timing_sha256"] = hashlib.sha256(a.timing.read_bytes()).hexdigest()
     meta["tuning"] = asdict(controller.cfg)
     (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
     recording = a.out / "screen.h264" if a.record else None
@@ -174,7 +180,7 @@ def run(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--serial", required=True)
-    p.add_argument("--model", type=Path, default=Path("models/policy.onnx"))
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--server", type=Path)
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
     p.add_argument("--touch", action="store_true", help="Send real multi-finger screen contacts")

@@ -13,6 +13,12 @@ dependencies = ["numpy>=1.26,<3", "opencv-python-headless>=4.10,<6", "av>=14,<19
 train = ["torch>=2.6", "onnx>=1.17", "onnxscript>=0.5", "scipy>=1.13"]
 dev = ["pytest>=8", "ruff>=0.11"]
 
+[project.scripts]
+phiramind = "phiramind.play:main"
+
+[tool.setuptools.package-data]
+phiramind = ["models/*.onnx", "models/*.npz"]
+
 [tool.setuptools]
 packages = ["phiramind"]
 
