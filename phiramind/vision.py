@@ -6,7 +6,6 @@ import math
 from collections import deque
 from dataclasses import dataclass
 
-import av
 import numpy as np
 import onnxruntime as ort
 
@@ -87,7 +86,7 @@ class Perception:
         self.session = ort.InferenceSession(str(model), so, providers=["CPUExecutionProvider"])
         self.threshold = threshold
         self.frames = deque(maxlen=50)
-        self.scaler = av.video.reformatter.VideoReformatter()
+        self.scaler = None
 
     def reset(self):
         self.frames.clear()
@@ -98,6 +97,10 @@ class Perception:
         return decode(field, self.threshold)
 
     def observe(self, bgr, ts):
+        import av
+
+        if self.scaler is None:
+            self.scaler = av.video.reformatter.VideoReformatter()
         if self.frames and (ts < self.frames[-1][0] or ts - self.frames[-1][0] > 0.22):
             self.reset()
         # Preserve BGR chroma through resampling. Scaling the original YUV420

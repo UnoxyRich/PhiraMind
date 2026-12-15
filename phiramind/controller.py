@@ -12,8 +12,9 @@ from .vision import Intent
 
 @dataclass(frozen=True, slots=True)
 class Tuning:
-    lead: float = 0.048
-    threshold: float = 0.34
+    lead: float = 0.045
+    threshold: float = 0.48
+    q_margin: float = 0.0
     readiness: float = 0.42
     refractory: float = 0.079
     tap_duration: float = 0.043
@@ -60,6 +61,16 @@ class Track:
     hits: int = 1
     fired: bool = False
     finger: int | None = None
+    peak: float = 0.0
+    score_mean: float = 0.0
+    certainty_mean: float = 0.0
+    eta_rate: float = 0.0
+    age: float = 0.0
+    same_kind: int = 1
+
+    def __post_init__(self):
+        self.peak = self.score_mean = self.last.score
+        self.certainty_mean = self.last.certainty
 
     def cost(self, obs, now):
         dt = now - self.t
@@ -78,6 +89,12 @@ class Track:
         factor = 0.8 if self.hits == 1 else 0.45
         self.vx += (clip((obs.x - self.last.x) / dt, -4, 4) - self.vx) * factor
         self.vy += (clip((obs.y - self.last.y) / dt, -6, 6) - self.vy) * factor
+        self.peak = max(self.peak, obs.score)
+        self.score_mean += (obs.score - self.score_mean) * 0.30
+        self.certainty_mean += (obs.certainty - self.certainty_mean) * 0.30
+        self.eta_rate += (clip((obs.eta - self.last.eta) / dt, -4, 4) - self.eta_rate) * factor
+        self.age += dt
+        self.same_kind = self.same_kind + 1 if self.last.kind == obs.kind else 1
         self.last, self.t = obs, t
         self.hits += 1
 
@@ -98,10 +115,13 @@ class Contact:
 
 
 class Controller:
-    def __init__(self, tuning=Tuning()):
+    def __init__(self, tuning=Tuning(), *, timing=None):
         if not 1 <= tuning.fingers <= 10:
             raise ValueError("Use between one and ten fingers")
+        if not (0 < tuning.threshold < 1) or not (0 <= tuning.lead <= 0.15):
+            raise ValueError("Expected 0 < threshold < 1 and a lead between 0 and 150 ms")
         self.cfg = tuning
+        self.timing = timing
         self.tracks = []
         self.active = {}
         self.lifted = {}
@@ -173,17 +193,21 @@ class Controller:
             o = tr.last
             if tr.fired or tr.t != now or o.score < self.cfg.threshold:
                 continue
-            if tr.hits == 1 and o.score < 0.63:
+            if not -0.115 <= o.eta <= 0.18:
                 continue
-            if o.kind == SUSTAIN and (tr.hits < 2 or o.score < 0.46):
-                continue
-            lead = self.cfg.lead + (0.027 if o.kind == FLICK else 0.018 if o.kind == DRAG else 0)
-            if o.eta > lead and not (o.ready > 0.76 and o.eta < lead + 0.03):
-                continue
-            if o.eta > 0.02 and o.ready < self.cfg.readiness and o.kind not in (DRAG, FLICK):
-                continue
-            if o.eta < -0.115:
-                continue
+            if self.timing is not None and o.kind != SUSTAIN:
+                if self.timing.advantage(tr) <= self.cfg.q_margin:
+                    continue
+            else:
+                if tr.hits == 1 and o.score < 0.63:
+                    continue
+                if o.kind == SUSTAIN and (tr.hits < 2 or o.score < 0.46):
+                    continue
+                lead = self.cfg.lead + (0.027 if o.kind == FLICK else 0.018 if o.kind == DRAG else 0)
+                if o.eta > lead and not (o.ready > 0.76 and o.eta < lead + 0.03):
+                    continue
+                if o.eta > 0.02 and o.ready < self.cfg.readiness and o.kind not in (DRAG, FLICK):
+                    continue
             x, y = self._land(o)
             if any(
                 distance(x, y, u, v) < 0.047 and now - t < self.cfg.refractory for t, u, v in self.recent

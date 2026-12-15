@@ -14,7 +14,6 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-import av
 import numpy as np
 
 APP = "org.flos.phira"
@@ -188,6 +187,8 @@ class Bridge:
 
     def _decode(self):
         try:
+            import av
+
             with contextlib.ExitStack() as stack:
                 if self.record:
                     self.record.parent.mkdir(parents=True, exist_ok=True)

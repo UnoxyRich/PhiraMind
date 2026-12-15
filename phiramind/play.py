@@ -13,6 +13,7 @@ from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
 from .controller import Controller, Tuning
+from .timing import Timing
 from .vision import Perception
 
 
@@ -46,7 +47,10 @@ def preview_start(link, which):
 
 def run(a):
     vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
-    controller = Controller(Tuning(lead=a.lead_ms / 1000.0, threshold=a.threshold))
+    controller = Controller(
+        Tuning(lead=a.lead_ms / 1000.0, threshold=a.threshold, q_margin=a.q_margin, fingers=a.fingers),
+        timing=Timing(a.timing) if a.timing else None,
+    )
     if a.start and not a.touch:
         raise ValueError("Automated start requires --touch")
     a.out.mkdir(exist_ok=False, parents=True)
@@ -183,8 +187,15 @@ def main():
     p.add_argument("--wait", type=float, default=45.0)
     p.add_argument("--size", type=int, default=960)
     p.add_argument("--threads", type=int, default=1)
-    p.add_argument("--lead-ms", type=float, default=48.0)
-    p.add_argument("--threshold", type=float, default=0.34)
+    p.add_argument("--timing", type=Path, help="Optional fitted Q policy for the wait/touch decision")
+    p.add_argument(
+        "--q-margin", type=float, default=0.0, help="Increase for more conservative learned timing"
+    )
+    p.add_argument("--fingers", type=int, choices=range(1, 11), default=Tuning().fingers)
+    p.add_argument(
+        "--lead-ms", type=float, default=1000 * Tuning().lead, help="Lead for fixed timing, in ms"
+    )
+    p.add_argument("--threshold", type=float, default=Tuning().threshold, help="Minimum vision confidence")
     run(p.parse_args())
 
 
