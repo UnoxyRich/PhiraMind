@@ -52,3 +52,18 @@ print(json.dumps([feed(0.10,30),feed(1.0,40)]))
     a, b = json.loads(subprocess.check_output([sys.executable, "-c", script], text=True))
     np.testing.assert_allclose(a, [10, 11, 12, 20, 21, 22, 30, 31, 32], atol=1)
     np.testing.assert_allclose(b, [40, 41, 42] * 3, atol=1)
+
+
+def test_fitted_q_uses_the_shipped_vision_weights_and_training_split():
+    import hashlib
+    from pathlib import Path
+
+    from phiramind.timing import FEATURES, Timing
+
+    root = Path(__file__).resolve().parents[1]
+    report = json.loads((root / "experiments/timing/fit.json").read_text())
+    assert hashlib.sha256(DEFAULT_MODEL.read_bytes()).hexdigest() == report["vision"]
+    assert report["train_charts"] == 1087 and report["validation_charts"] == 116
+    assert report["best"]["mean_return"] > report["baseline"]["mean_return"]
+    values = Timing(DEFAULT_MODEL.with_name("timing.npz")).values(np.zeros((4, FEATURES)))
+    assert values.shape == (4, 2) and np.isfinite(values).all()
