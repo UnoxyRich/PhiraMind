@@ -1,0 +1,185 @@
+"""Launch an isolated Android guest and watch the trained agent play a local song."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from zipfile import ZipFile
+
+import numpy as np
+import requests
+from PIL import Image
+
+from phiramind.android import find_server
+from phiramind.drill import build
+from phiramind.kinematics import measure
+from phiramind.play import DEFAULT_MODEL
+
+from .menus import Menus
+from .offline_device import launch
+from .scores import read
+
+SERVER = "scrcpy-server-v4.1"
+SERVER_SHA = "deacb991ed2509715160ffdc7907e47b4160eb30d1566217e9047fd5b8850cae"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sha256(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def video_server(work):
+    try:
+        installed = find_server()
+        if sha256(installed) == SERVER_SHA:
+            return installed
+    except FileNotFoundError:
+        pass
+    dst = work / SERVER
+    if not dst.exists():
+        url = f"https://github.com/Genymobile/scrcpy/releases/download/v4.1/{SERVER}"
+        with requests.get(url, timeout=(10, 50)) as r:
+            r.raise_for_status()
+            if hashlib.sha256(r.content).hexdigest() != SERVER_SHA:
+                raise ValueError("Unexpected video server download")
+            dst.write_bytes(r.content)
+    if sha256(dst) != SERVER_SHA:
+        raise ValueError("Expected the official scrcpy 4.1 server")
+    return dst
+
+
+def open_song(device, chart, cache):
+    state = cache / "selection.json"
+    key = sha256(chart)
+    shelf = device.library(check_offline=True)
+
+    def fingerprint(image):
+        return np.asarray(Image.fromarray(image[94:195, 360:531]).resize((10, 6)), dtype=float)
+
+    if state.exists():
+        prev = json.loads(state.read_text())
+        if prev["sha256"] == key and np.abs(fingerprint(shelf) - prev["shelf"]).mean() < 4:
+            device.tap(430, 138, 1.25)
+            song = device.wait("song")
+            header = song[18:63, 57:641]
+            if np.mean(np.abs(header.astype(float) - np.asarray(prev["header"]))) < 8:
+                return
+            device.library()
+    song = device.load(chart)
+    # Record the local menu appearance to reuse this chart on the next launch.
+    header = song[18:63, 57:641]
+    device.tap(34, 37, 1.2)
+    shelf = device.wait("library")
+    state.write_text(
+        json.dumps(dict(sha256=key, shelf=fingerprint(shelf).tolist(), header=header.tolist()))
+    )
+    device.tap(432, 137, 1.22)
+    device.wait("song")
+
+
+def demo(args):
+    cache = args.work.resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    chart = args.chart or cache / "Slipstream.pez"
+    if not args.chart and not chart.exists():
+        build(chart, "mixed")
+    if not chart.is_file() or chart.suffix.lower() != ".pez":
+        raise FileNotFoundError("Choose a local .pez chart")
+    out = args.out.resolve()
+    if out.exists():
+        raise FileExistsError(f"Choose a fresh run directory, already exists: {out}")
+    if args.threshold is not None and not 0 < args.threshold < 1:
+        raise ValueError("Use a threshold between 0 and 1")
+    server = video_server(cache)
+    with launch(cache, args.port, args.apk, headless=args.headless) as serial:
+        time.sleep(2)
+        device = Menus(serial)
+        device.wait("home", timeout=25)
+        open_song(device, chart, cache)
+        print("Starting live play on", serial, flush=True)
+        cmd = [
+            sys.executable,
+            "-u",
+            "-m",
+            "phiramind.play",
+            "--serial",
+            serial,
+            "--out",
+            str(out),
+            "--server",
+            str(server),
+            "--model",
+            str(args.model),
+            "--start",
+            "play",
+            "--duration",
+            "600",
+            "--touch",
+            "--record",
+            "--details",
+        ]
+        if args.timing:
+            cmd += ["--timing", str(args.timing)]
+        if args.threshold is not None:
+            cmd += ["--threshold", str(args.threshold)]
+        if args.confirm_holds:
+            cmd.append("--confirm-holds")
+        subprocess.run(cmd, check=True)
+        image = device.wait("results", timeout=10)
+        path = out / "result.png"
+        Image.fromarray(image[:, :, ::-1]).save(path)
+        print("Result screenshot", path, flush=True)
+        if not args.headless:
+            time.sleep(4)
+    metrics = {"movement": measure(out / "trace.jsonl")}
+    weights = ROOT / "experiments/reader.npz"
+    if weights.exists():
+        try:
+            with np.load(weights, allow_pickle=False) as f:
+                metrics["result"] = read(path, f["reader"])
+            print("Game judgments", json.dumps(metrics["result"]), flush=True)
+        except ValueError:
+            print("Review the screenshot manually. Automatic reading was inconclusive.")
+    (out / "report.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    if not args.no_replay and shutil.which("ffmpeg"):
+        cmd = [
+            sys.executable,
+            "-m",
+            "phiramind.replay",
+            str(out),
+            str(out / "replay.mp4"),
+            "--title",
+            ("Local session" if args.chart else "Slipstream"),
+            "--subtitle",
+            "Guest   /   Android 15",
+        ]
+        if not args.chart:
+            with ZipFile(chart) as package:
+                (out / "track.wav").write_bytes(package.read("pulse.wav"))
+            cmd += ["--audio", str(out / "track.wav"), "--audio-lag", "0.23"]
+        subprocess.run(cmd, check=True)
+        print("Annotated replay", out / "replay.mp4")
+    print("Session saved to", out)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--work", type=Path, default=Path("build/demo"))
+    p.add_argument("--apk", type=Path)
+    p.add_argument("--port", type=int, default=5584)
+    p.add_argument("--headless", action="store_true")
+    p.add_argument("--chart", type=Path)
+    p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    p.add_argument("--timing", type=Path)
+    p.add_argument("--threshold", type=float)
+    p.add_argument("--confirm-holds", action="store_true")
+    p.add_argument("--no-replay", action="store_true")
+    demo(p.parse_args())
