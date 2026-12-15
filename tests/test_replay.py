@@ -18,3 +18,15 @@ def test_replay_does_not_look_ahead_or_modify_raw_gameplay():
     overlay.paint(frame, 1.21)
     assert not overlay.contacts and sum(overlay.counts) == 2
     assert not np.asarray(frame).any()
+
+
+def test_replay_letterboxes_wide_screens_and_matches_contact_locations():
+    from phiramind.replay import LEFT, TOP, fitted_region
+
+    assert fitted_region((960, 540)) == (LEFT, TOP, 960, 540)
+    assert fitted_region((1200, 540)) == (LEFT, TOP + 54, 960, 432)
+    assert fitted_region((800, 600)) == (LEFT + 120, TOP, 720, 540)
+    rows = [dict(pts=0, gestures=[[0, 1, 0.3, 0, 0.05, 0.94]], events=[[0, 1, 0.3, 0]], ms=2.3)]
+    overlay = Overlay(rows, template("Wide", "Android"))
+    overlay.paint(Image.new("RGB", (1200, 540)), 0)
+    assert overlay.contacts[1].points[-1] == (0, LEFT + round(0.3 * 959), TOP + 54)

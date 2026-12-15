@@ -93,9 +93,18 @@ class Stroke:
     points: deque = field(default_factory=deque)
 
 
+def fitted_region(size):
+    """Letterbox the full display inside the replay panel, preserving its aspect ratio."""
+    w, h = size
+    scale = min(960 / w, 540 / h)
+    width, height = round(w * scale), round(h * scale)
+    return LEFT + (960 - width) // 2, TOP + (540 - height) // 2, width, height
+
+
 class Overlay:
     def __init__(self, rows, base):
         self.base = base
+        self.region = fitted_region((960, 540))
         self.pending = deque(rows)
         self.contacts = {}
         self.strokes = deque()
@@ -122,7 +131,8 @@ class Overlay:
                     self.contacts[f] = s
                     self.strokes.append(s)
                 s = self.contacts[f]
-                s.points.append((ts, LEFT + round(x * 959), TOP + round(y * 539)))
+                left, top, width, height = self.region
+                s.points.append((ts, left + round(x * (width - 1)), top + round(y * (height - 1))))
                 if phase == Phase.UP:
                     s.end = ts
                     del self.contacts[f]
@@ -131,11 +141,13 @@ class Overlay:
             self.strokes.popleft()
 
     def paint(self, frame, t):
+        self.region = fitted_region(frame.size)
         self.update(t)
         canvas = self.base.copy()
-        if frame.size != (960, 540):
-            frame = frame.resize((960, 540), Image.Resampling.LANCZOS)
-        canvas.paste(frame, (LEFT, TOP))
+        left, top, width, height = self.region
+        if frame.size != (width, height):
+            frame = frame.resize((width, height), Image.Resampling.LANCZOS)
+        canvas.paste(frame, (left, top))
         d = ImageDraw.Draw(canvas, "RGBA")
         label(d, 1018, 153, sum(self.counts), 54, WHITE, "bold")
         for i in range(4):
