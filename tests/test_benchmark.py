@@ -39,3 +39,20 @@ def test_judgments_and_combo_must_agree_with_the_score():
         values(959826, 1075, 10, 0, 10, 1094)
     with pytest.raises(ValueError):
         values(999999, 2, 0, 0, 100)
+
+
+def test_controller_switches_propagate_to_the_player():
+    cmd = play_command(
+        "emulator-5582",
+        Path("out"),
+        Path("v.onnx"),
+        timing=Path("q.npz"),
+        threshold=0.22,
+        margin=-0.035,
+        details=True,
+        confirm_holds=True,
+    )
+    assert cmd[cmd.index("--timing") + 1] == "q.npz"
+    assert cmd[cmd.index("--threshold") + 1] == "0.22"
+    assert cmd[cmd.index("--q-margin") + 1] == "-0.035"
+    assert "--details" in cmd and "--confirm-holds" in cmd

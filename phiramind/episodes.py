@@ -29,7 +29,7 @@ def model(path):
     return Perception(path, threshold=0.22)
 
 
-def clip(chart, root, atlas, network, dest, length, seed):
+def clip(chart, root, atlas, network, dest, length, seed, decorations=False):
     cv2.setNumThreads(1)
     policy = model(network)
     rng = np.random.default_rng(seed + chart * 1009)
@@ -51,6 +51,8 @@ def clip(chart, root, atlas, network, dest, length, seed):
         rng.random() < 0.94,
     )
     bg = s.backdrop(rng) * rng.uniform(0.3, 0.85) + rng.uniform(0, 32)
+    if decorations and rng.random() < 0.55:
+        bg = s.decorate(bg, rng)
     sigma = rng.uniform(0.15, 0.56)
     buf, observations, processed = [], [], []
     for tick in range(start - 6, start + length):
@@ -95,6 +97,7 @@ def generate(args):
         ids=[r["id"] for r in rows],
         frames=args.frames,
         seed=args.seed,
+        decorations=args.decorations,
         sha256=hashlib.sha256(args.model.read_bytes()).hexdigest(),
     )
     lock = dest / "config.json"
@@ -109,7 +112,17 @@ def generate(args):
         args.workers, mp_context=multiprocessing.get_context("spawn")
     ) as pool:
         tasks = [
-            pool.submit(clip, chart, args.root, args.atlas, args.model, dest, args.frames, args.seed)
+            pool.submit(
+                clip,
+                chart,
+                args.root,
+                args.atlas,
+                args.model,
+                dest,
+                args.frames,
+                args.seed,
+                args.decorations,
+            )
             for chart in ids
         ]
         for n, job in enumerate(concurrent.futures.as_completed(tasks), 1):
@@ -139,4 +152,5 @@ if __name__ == "__main__":
     p.add_argument("--limit", type=int)
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--seed", type=int, default=371)
+    p.add_argument("--decorations", action="store_true")
     generate(p.parse_args())

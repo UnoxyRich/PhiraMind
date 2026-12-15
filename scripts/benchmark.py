@@ -54,7 +54,17 @@ def tasks(rows, ids, shard, shards):
 
 
 def play_command(
-    serial, out, model, *, timing=None, threshold=0.48, lead=45.0, margin=0.0, details=False, start="play"
+    serial,
+    out,
+    model,
+    *,
+    timing=None,
+    threshold=0.48,
+    lead=45.0,
+    margin=0.0,
+    details=False,
+    start="play",
+    confirm_holds=False,
 ):
     cmd = [
         sys.executable,
@@ -82,6 +92,8 @@ def play_command(
         cmd += ["--timing", str(timing), "--q-margin", str(margin)]
     if details:
         cmd += ["--details"]
+    if confirm_holds:
+        cmd += ["--confirm-holds"]
     return cmd
 
 
@@ -111,6 +123,7 @@ def trial(device, row, args, first):
             lead=args.lead_ms,
             margin=args.q_margin,
             details=args.details,
+            confirm_holds=args.confirm_holds,
         )
         verify_device(args.serial)
         with (dest / "play.log").open("w") as log:
@@ -152,6 +165,7 @@ def benchmark(args):
         threshold=args.threshold,
         lead_ms=args.lead_ms,
         q_margin=args.q_margin,
+        confirm_holds=args.confirm_holds,
     )
     lock = args.out / f"shard-{args.shard}.json"
     if lock.exists() and json.loads(lock.read_text()) != config:
@@ -196,4 +210,5 @@ if __name__ == "__main__":
     p.add_argument("--lead-ms", type=float, default=45.0)
     p.add_argument("--q-margin", type=float, default=0.0)
     p.add_argument("--details", action="store_true")
+    p.add_argument("--confirm-holds", action="store_true")
     benchmark(p.parse_args())
