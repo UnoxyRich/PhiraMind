@@ -20,8 +20,9 @@ from phiramind.android import find_server
 from phiramind.collect import verify_package
 from phiramind.drill import build
 from phiramind.kinematics import measure
-from phiramind.play import DEFAULT_MODEL
+from phiramind.play import add_policy_options, policy_args
 
+from .benchmark import play_command
 from .menus import Menus
 from .offline_device import launch
 from .scores import read
@@ -125,33 +126,20 @@ def demo(args):
         device.wait("home", timeout=25)
         open_song(device, chart, cache)
         print("Starting live play on", serial, flush=True)
-        cmd = [
-            sys.executable,
-            "-u",
-            "-m",
-            "phiramind.play",
-            "--serial",
+        cmd = play_command(
             serial,
-            "--out",
-            str(out),
-            "--server",
-            str(server),
-            "--model",
-            str(args.model),
-            "--start",
-            "play",
-            "--duration",
-            "600",
-            "--touch",
-            "--record",
-            "--details",
-        ]
-        if args.timing:
-            cmd += ["--timing", str(args.timing)]
-        if args.threshold is not None:
-            cmd += ["--threshold", str(args.threshold)]
-        if args.confirm_holds:
-            cmd.append("--confirm-holds")
+            out,
+            args.model,
+            timing=args.timing,
+            threshold=args.threshold,
+            lead=args.lead_ms,
+            margin=args.q_margin,
+            details=True,
+            confirm_holds=args.confirm_holds,
+            fingers=args.fingers,
+            reach_limit=args.reach_limit,
+        )
+        cmd.extend(["--server", str(server)])
         subprocess.run(cmd, check=True)
         image = device.wait("results", timeout=10)
         path = out / "result.png"
@@ -203,9 +191,6 @@ if __name__ == "__main__":
         "--library", type=Path, help="Directory containing packages/, defaults to data/ or ../Charts/"
     )
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
-    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    p.add_argument("--timing", type=Path)
-    p.add_argument("--threshold", type=float)
-    p.add_argument("--confirm-holds", action="store_true")
     p.add_argument("--no-replay", action="store_true")
-    demo(p.parse_args())
+    add_policy_options(p)
+    demo(policy_args(p))

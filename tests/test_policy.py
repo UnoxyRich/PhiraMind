@@ -67,3 +67,31 @@ def test_fitted_q_uses_the_shipped_vision_weights_and_training_split():
     assert report["best"]["mean_return"] > report["baseline"]["mean_return"]
     values = Timing(DEFAULT_MODEL.with_name("timing.npz")).values(np.zeros((4, FEATURES)))
     assert values.shape == (4, 2) and np.isfinite(values).all()
+
+
+def test_player_and_demo_share_motion_controls_and_learned_threshold():
+    import argparse
+
+    import pytest
+
+    from phiramind.play import FITTED_TIMING, add_policy_options, policy_args
+
+    parser = argparse.ArgumentParser()
+    add_policy_options(parser)
+    learned = policy_args(parser, ["--timing"])
+    assert learned.timing == FITTED_TIMING and learned.threshold == 0.22
+    fixed = policy_args(parser, ["--fixed"])
+    assert fixed.timing is None and fixed.threshold == 0.48
+    assert fixed.confirm_holds and fixed.fingers == 8 and fixed.reach_limit == 3.8
+    explicit = policy_args(
+        parser, ["--timing", "--threshold", ".31", "--no-confirm-holds", "--reach-limit", "0"]
+    )
+    assert explicit.threshold == 0.31 and not explicit.confirm_holds and explicit.reach_limit == 0
+    for invalid in [
+        ["--q-margin", "nan"],
+        ["--lead-ms", "199"],
+        ["--reach-limit", "-1"],
+        ["--threshold", "0"],
+    ]:
+        with pytest.raises(SystemExit):
+            policy_args(parser, invalid)

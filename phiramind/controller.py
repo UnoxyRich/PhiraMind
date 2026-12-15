@@ -15,7 +15,7 @@ class Tuning:
     lead: float = 0.045
     threshold: float = 0.48
     q_margin: float = 0.0
-    confirm_holds: bool = False
+    confirm_holds: bool = True
     readiness: float = 0.42
     refractory: float = 0.079
     tap_duration: float = 0.043
@@ -24,8 +24,8 @@ class Tuning:
     drag_range: float = 0.195
     flick_duration: float = 0.071
     flick_distance: float = 0.113
-    fingers: int = 6
-    reach_limit: float = 0.0
+    fingers: int = 8
+    reach_limit: float = 3.8
 
 
 def distance(x, y, u, v):

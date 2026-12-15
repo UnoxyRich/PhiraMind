@@ -22,7 +22,7 @@ from phiramind.collect import verify_package
 from phiramind.controller import Tuning
 from phiramind.kinematics import measure
 from phiramind.motion import manifest
-from phiramind.play import DEFAULT_MODEL
+from phiramind.play import add_policy_options, policy_args
 
 from .menus import Menus, menu, verify_device
 
@@ -67,7 +67,7 @@ def play_command(
     margin=0.0,
     details=False,
     start="play",
-    confirm_holds=False,
+    confirm_holds=DEFAULTS.confirm_holds,
     fingers=DEFAULTS.fingers,
     reach_limit=DEFAULTS.reach_limit,
 ):
@@ -99,10 +99,11 @@ def play_command(
     ]
     if timing:
         cmd += ["--timing", str(timing), "--q-margin", str(margin)]
+    else:
+        cmd.append("--fixed")
     if details:
         cmd += ["--details"]
-    if confirm_holds:
-        cmd += ["--confirm-holds"]
+    cmd.append("--confirm-holds" if confirm_holds else "--no-confirm-holds")
     return cmd
 
 
@@ -217,13 +218,6 @@ if __name__ == "__main__":
     p.add_argument("--ids", type=int, nargs="+")
     p.add_argument("--shard", type=int, default=1)
     p.add_argument("--shards", type=int, default=1)
-    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    p.add_argument("--timing", type=Path)
-    p.add_argument("--threshold", type=float, default=0.48)
-    p.add_argument("--lead-ms", type=float, default=45.0)
-    p.add_argument("--q-margin", type=float, default=0.0)
     p.add_argument("--details", action="store_true")
-    p.add_argument("--confirm-holds", action="store_true")
-    p.add_argument("--fingers", type=int, choices=range(1, 11), default=DEFAULTS.fingers)
-    p.add_argument("--reach-limit", type=float, default=DEFAULTS.reach_limit)
-    benchmark(p.parse_args())
+    add_policy_options(p)
+    benchmark(policy_args(p))

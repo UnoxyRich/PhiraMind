@@ -19,6 +19,8 @@ from .timing import Timing
 from .vision import Perception
 
 DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "policy.onnx"
+FITTED_TIMING = DEFAULT_MODEL.with_name("timing.npz")
+DEFAULT_TIMING = None
 
 
 def hud_visible(bgr, continuity=False):
@@ -213,29 +215,31 @@ def run(a):
     return summary
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--serial", required=True)
+def add_policy_options(p):
+    """One set of model and control options across the player, demo and benchmark."""
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    p.add_argument("--server", type=Path)
-    p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
-    p.add_argument("--touch", action="store_true", help="Send real multi-finger screen contacts")
-    p.add_argument(
-        "--start", choices=("play", "retry"), help="Press Play on an open local song or Retry on results"
+    timing = p.add_mutually_exclusive_group()
+    timing.add_argument(
+        "--timing",
+        nargs="?",
+        const=FITTED_TIMING,
+        type=Path,
+        help="Use learned wait/touch decisions, optionally specifying a .npz file",
     )
-    p.add_argument("--record", action="store_true", help="Store screen stream locally in this run")
-    p.add_argument("--details", action="store_true", help="Include model outputs for offline diagnostics")
-    p.add_argument("--duration", type=float, default=360.0)
-    p.add_argument("--wait", type=float, default=45.0)
-    p.add_argument("--size", type=int, default=960)
-    p.add_argument("--threads", type=int, default=1)
-    p.add_argument("--timing", type=Path, help="Optional fitted Q policy for the wait/touch decision")
+    timing.add_argument(
+        "--fixed", dest="timing", action="store_const", const=None, help="Use a fixed lead time"
+    )
+    p.set_defaults(timing=DEFAULT_TIMING)
     p.add_argument(
-        "--q-margin", type=float, default=0.0, help="Increase for more conservative learned timing"
+        "--q-margin",
+        type=float,
+        default=Tuning().q_margin,
+        help="Increase for more conservative learned timing",
     )
     p.add_argument(
         "--confirm-holds",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().confirm_holds,
         help="Confirm a hold head before starting a sustained contact",
     )
     p.add_argument(
@@ -248,8 +252,41 @@ def main():
     p.add_argument(
         "--lead-ms", type=float, default=1000 * Tuning().lead, help="Lead for fixed timing, in ms"
     )
-    p.add_argument("--threshold", type=float, default=Tuning().threshold, help="Minimum vision confidence")
-    run(p.parse_args())
+    p.add_argument(
+        "--threshold",
+        type=float,
+        help="Minimum vision confidence, defaults to 0.48 for fixed or 0.22 for learned timing",
+    )
+
+
+def policy_args(parser, argv=None):
+    args = parser.parse_args(argv)
+    if args.threshold is None:
+        args.threshold = 0.22 if args.timing else Tuning().threshold
+    if not 0 < args.threshold < 1 or not 0 <= args.lead_ms <= 150:
+        parser.error("Use a confidence between zero and one, and a lead from 0 to 150 ms")
+    if not np.isfinite(args.q_margin) or not np.isfinite(args.reach_limit) or args.reach_limit < 0:
+        parser.error("Use a finite margin and nonnegative reach limit")
+    return args
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--serial", required=True)
+    p.add_argument("--server", type=Path)
+    p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
+    p.add_argument("--touch", action="store_true", help="Send real multi-finger screen contacts")
+    p.add_argument(
+        "--start", choices=("play", "retry"), help="Press Play on an open local song or Retry on results"
+    )
+    p.add_argument("--record", action="store_true", help="Store screen stream locally in this run")
+    p.add_argument("--details", action="store_true", help="Include model outputs for offline diagnostics")
+    p.add_argument("--duration", type=float, default=360.0)
+    p.add_argument("--wait", type=float, default=45.0)
+    p.add_argument("--size", type=int, default=960)
+    p.add_argument("--threads", type=int, default=1)
+    add_policy_options(p)
+    run(policy_args(p))
 
 
 if __name__ == "__main__":
