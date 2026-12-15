@@ -1,0 +1,41 @@
+from pathlib import Path
+
+import pytest
+
+from phiramind.motion import manifest
+from scripts.benchmark import play_command, tasks
+from scripts.menus import verify_device
+from scripts.scores import values
+
+
+def test_designated_emulator_only():
+    with pytest.raises(ValueError, match="dedicated"):
+        verify_device("my-usb-device")
+
+
+def test_live_process_receives_no_ground_truth_or_song_duration():
+    cmd = play_command("emulator-5582", Path("run"), Path("policy.onnx"))
+    assert "--touch" in cmd and "--record" in cmd
+    assert cmd[cmd.index("--duration") + 1] == "600"
+    assert not any(a.endswith((".npy", ".jsonl", ".pez", ".mp3", ".wav")) for a in cmd)
+
+
+def test_all_held_out_charts_are_partitioned_once():
+    table = manifest("experiments/manifest.jsonl", "test")
+    parts = [tasks(table, None, index, 2) for index in [1, 2]]
+    assert not set(r["id"] for r in parts[0]) & set(r["id"] for r in parts[1])
+    assert sorted(x["id"] for p in parts for x in p) == sorted(x["id"] for x in table)
+    with pytest.raises(ValueError):
+        tasks(table, [table[0]["id"]] * 2, 1, 1)
+    with pytest.raises(ValueError):
+        tasks(table, [3591], 1, 1)
+
+
+def test_judgments_and_combo_must_agree_with_the_score():
+    r = values(959826, 1075, 10, 0, 9, 1094)
+    assert r["max_combo"] == 767 and round(r["accuracy_pct"], 2) == 98.86
+    assert values(1000000, 168, 0, 0, 0)["max_combo"] == 168
+    with pytest.raises(ValueError):
+        values(959826, 1075, 10, 0, 10, 1094)
+    with pytest.raises(ValueError):
+        values(999999, 2, 0, 0, 100)

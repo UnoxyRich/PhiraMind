@@ -1,0 +1,199 @@
+"""Play isolated, offline full-song trials in a managed 960×540 Android emulator.
+
+The launcher verifies and opens the local archive. It then starts a separate
+player process with only device, policy and logging options. A partial run is
+recorded as such and never silently retried.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image
+
+from phiramind.collect import verify_package
+from phiramind.kinematics import measure
+from phiramind.motion import manifest
+from phiramind.play import DEFAULT_MODEL
+
+from .menus import Menus, menu, verify_device
+
+
+def stamp():
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+
+def save_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def tasks(rows, ids, shard, shards):
+    if not 1 <= shard <= shards:
+        raise ValueError("Shard numbers start at one")
+    table = {r["id"]: r for r in rows}
+    if ids:
+        if len(set(ids)) != len(ids) or not set(ids).issubset(table):
+            raise ValueError("Every requested ID must be distinct and in the requested split")
+        rows = [table[i] for i in ids]
+    groups = [[] for _ in range(shards)]
+    loads = [0.0] * shards
+    for row in sorted(rows, key=lambda r: (-r["duration"], r["id"])):
+        target = min(range(shards), key=loads.__getitem__)
+        groups[target].append(row)
+        loads[target] += row["duration"] + 20
+    return sorted(groups[shard - 1], key=lambda r: r["id"])
+
+
+def play_command(
+    serial, out, model, *, timing=None, threshold=0.48, lead=45.0, margin=0.0, details=False, start="play"
+):
+    cmd = [
+        sys.executable,
+        "-u",
+        "-m",
+        "phiramind.play",
+        "--serial",
+        serial,
+        "--out",
+        str(out),
+        "--model",
+        str(model),
+        "--start",
+        start,
+        "--record",
+        "--touch",
+        "--duration",
+        "600",
+        "--threshold",
+        str(threshold),
+        "--lead-ms",
+        str(lead),
+    ]
+    if timing:
+        cmd += ["--timing", str(timing), "--q-margin", str(margin)]
+    if details:
+        cmd += ["--details"]
+    return cmd
+
+
+def trial(device, row, args, first):
+    path = args.root / "packages" / f"{row['id']}.pez"
+    verify_package(path, row)
+    dest = args.out / str(row["id"])
+    state = dest / "trial.json"
+    if state.exists():
+        prev = json.loads(state.read_text())
+        print("Retaining", row["id"], prev["status"], flush=True)
+        return prev
+    dest.mkdir(exist_ok=False, parents=True)
+    result = dict(id=row["id"], split=row["split"], started=stamp(), status="opening")
+    save_json(state, result)
+    try:
+        song = device.load(path, check_offline=first)
+        Image.fromarray(song[:, :, ::-1]).save(dest / "entry.png")
+        result["status"] = "started"
+        save_json(state, result)
+        cmd = play_command(
+            args.serial,
+            dest / "play",
+            args.model,
+            timing=args.timing,
+            threshold=args.threshold,
+            lead=args.lead_ms,
+            margin=args.q_margin,
+            details=args.details,
+        )
+        verify_device(args.serial)
+        with (dest / "play.log").open("w") as log:
+            subprocess.run(cmd, check=True, timeout=630, stdout=log, stderr=subprocess.STDOUT)
+        result["performance"] = json.loads((dest / "play/summary.json").read_text())
+        result["movement"] = measure(dest / "play/trace.jsonl")
+        image = device.wait("results", timeout=7)
+        time.sleep(0.45)
+        image = device.snapshot()
+        if menu(image) != "results":
+            raise RuntimeError("No stable Phira result screen")
+        Image.fromarray(image[:, :, ::-1]).save(dest / "result.png")
+        result["screenshot_sha256"] = hashlib.sha256((dest / "result.png").read_bytes()).hexdigest()
+        result["status"] = "recorded"
+    except Exception as exc:
+        result["status"] = "failed_" + result["status"]
+        result["reason"] = f"{type(exc).__name__}: {exc}"
+        try:
+            Image.fromarray(device.snapshot()[:, :, ::-1]).save(dest / "interruption.png")
+        except Exception as capture_exc:
+            result["capture_error"] = type(capture_exc).__name__
+    result["finished"] = stamp()
+    save_json(state, result)
+    return result
+
+
+def benchmark(args):
+    entries = tasks(manifest(args.manifest, args.split), args.ids, args.shard, args.shards)
+    if not entries:
+        raise ValueError("No charts to run")
+    args.out.mkdir(exist_ok=True, parents=True)
+    config = dict(
+        split=args.split,
+        ids=[r["id"] for r in entries],
+        shard=args.shard,
+        shards=args.shards,
+        model=hashlib.sha256(args.model.read_bytes()).hexdigest(),
+        timing=hashlib.sha256(args.timing.read_bytes()).hexdigest() if args.timing else None,
+        threshold=args.threshold,
+        lead_ms=args.lead_ms,
+        q_margin=args.q_margin,
+    )
+    lock = args.out / f"shard-{args.shard}.json"
+    if lock.exists() and json.loads(lock.read_text()) != config:
+        raise ValueError("Output belongs to a different benchmark configuration")
+    save_json(lock, config)
+    device = Menus(args.serial)
+    errors = 0
+    first = True
+    for index, row in enumerate(entries, 1):
+        if (args.out / "STOP").exists():
+            break
+        print(stamp(), index, "/", len(entries), row["id"], row["name"][:60], flush=True)
+        previous = (args.out / str(row["id"]) / "trial.json").exists()
+        outcome = trial(device, row, args, first)
+        if previous:
+            continue
+        print(stamp(), row["id"], outcome["status"], outcome.get("reason", ""), flush=True)
+        if outcome["status"] != "recorded":
+            errors += 1
+            if errors >= 2:
+                raise RuntimeError("Check the guest device before proceeding after consecutive failures")
+            device.restart_app()
+            first = True
+        else:
+            errors = 0
+            first = False
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--serial", required=True)
+    p.add_argument("--manifest", type=Path, default=Path("experiments/manifest.jsonl"))
+    p.add_argument("--split", choices=("val", "test"), default="val")
+    p.add_argument("--ids", type=int, nargs="+")
+    p.add_argument("--shard", type=int, default=1)
+    p.add_argument("--shards", type=int, default=1)
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    p.add_argument("--timing", type=Path)
+    p.add_argument("--threshold", type=float, default=0.48)
+    p.add_argument("--lead-ms", type=float, default=45.0)
+    p.add_argument("--q-margin", type=float, default=0.0)
+    p.add_argument("--details", action="store_true")
+    benchmark(p.parse_args())
