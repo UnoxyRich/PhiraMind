@@ -28,7 +28,9 @@ For observation alone, omit both `--touch` and `--start` and start a song manual
 
 [The deployment checkpoint](phiramind/models/policy.onnx) is a 431,479-parameter convolutional network. It estimates tap, hold, flick, drag and sustained contact locations, landing positions, remaining times, directions and readiness from three frames spanning 100 ms. The controller links detections over time, chooses fingers by reach and recovery, follows moving holds, connects nearby drags and eases flicks over several frames.
 
-The [trainable PyTorch checkpoint](experiments/visual/feedback.pt) and both stages of training history are included. The [corpus manifest](experiments/manifest.jsonl) contains IDs, credits, hashes and song groups. It covers 1,087 training, 116 validation and 93 test charts. Audio, artwork, chart archives and upstream game assets remain local.
+The [trainable PyTorch checkpoint](experiments/visual/texture.pt) and all three stages of training history are included. The [corpus manifest](experiments/manifest.jsonl) contains IDs, credits, hashes and song groups. It covers 1,087 training, 116 validation and 93 test charts. Audio, artwork, chart archives and upstream game assets remain local.
+
+The optional fitted Q model decides whether to act now or keep watching a candidate. To try it, add `--timing phiramind/models/timing.npz --threshold .22` to a local play command. [Training settings and checksums](experiments/training.json) and the [validation return](experiments/timing/fit.json) describe this offline experiment. The timing reward measures individual visual tracks, so compare actual Phira judgments before choosing the playing settings.
 
 ## Development
 

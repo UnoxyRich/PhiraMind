@@ -1,0 +1,83 @@
+{
+  "os": "macOS arm64",
+  "python": "3.11.14",
+  "rustc": "1.98.1",
+  "dependencies": {
+    "torch": "2.15.0",
+    "opencv-python-headless": "5.1.0.95",
+    "numpy": "2.4.6",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "onnxscript": "0.7.2",
+    "scipy": "1.17.1",
+    "av": "18.1.1",
+    "pillow": "13.0.0",
+    "PyYAML": "6.0.5",
+    "requests": "2.34.2"
+  },
+  "corpus": {
+    "manifest_sha256": "86804bfda69fcaa75762c2e82dc8e64207739e8a072a9c53e347cea66e0b4d64",
+    "distinct_downloads": 1300,
+    "retained": 1296,
+    "omitted": {
+      "invalid_playable_count": [
+        7219,
+        8819,
+        44144
+      ],
+      "motion_sample_limit": [
+        53503
+      ]
+    }
+  },
+  "upstream": "36d2669e2e3a2c17dba21bf7d1f868d00b1052ce",
+  "vision": [
+    {
+      "stage": "base",
+      "init_stage": null,
+      "device": "mps",
+      "epochs": 12,
+      "batch": 96,
+      "lr": 0.003,
+      "seed": 27,
+      "best_epoch": 11,
+      "best_validation_loss": 0.41447073221206665,
+      "pt_sha256": "9c7b3f7b540148a39879d042405413010ade6b2d67002975e237adace91b3241",
+      "onnx_sha256": "7f63002ab3949ca9666c5078abf4f084e5ef76488b8794b7f4a84a236b213fbf"
+    },
+    {
+      "stage": "feedback",
+      "init_stage": "base",
+      "device": "mps",
+      "epochs": 8,
+      "batch": 96,
+      "lr": 0.0012,
+      "seed": 91,
+      "best_epoch": 8,
+      "best_validation_loss": 0.38967856764793396,
+      "pt_sha256": "7aede5a375c9836f887169478020a3a9a2ef42d9d9982267c5ba08bfade315ef",
+      "onnx_sha256": "dce0b54af45f97e0ef8a674f25375599a0b048d7090ec717632a401b7feaa9a3"
+    },
+    {
+      "stage": "texture",
+      "init_stage": "feedback",
+      "device": "mps",
+      "epochs": 6,
+      "batch": 96,
+      "lr": 0.0008,
+      "seed": 143,
+      "best_epoch": 6,
+      "best_validation_loss": 0.40383875370025635,
+      "pt_sha256": "edcf846165d31faf56bb609c950e137b7dd21d2ba4cd8eb2e4f65699f27b8caf",
+      "onnx_sha256": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca"
+    }
+  ],
+  "timing": {
+    "decorations": true,
+    "seed_episodes": 371,
+    "frames": 300,
+    "seed_fit": 128,
+    "selected_epoch": 27,
+    "npz_sha256": "aafaa2815651a8c49c6603f1eb2d266a3c3cfb422ed07a4c843cc8f9bf38eb6e"
+  }
+}

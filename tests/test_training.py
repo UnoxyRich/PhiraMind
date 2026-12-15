@@ -48,7 +48,7 @@ def test_trained_weights_agree_with_shipped_onnx():
     from phiramind.play import DEFAULT_MODEL
     from phiramind.vision import Perception
 
-    source = Path(__file__).resolve().parents[1] / "experiments/visual/feedback.pt"
+    source = Path(__file__).resolve().parents[1] / "experiments/visual/texture.pt"
     model = load_model(source)
     x = torch.rand((1, 9, 144, 256), generator=torch.Generator().manual_seed(781)) * 255
     with torch.no_grad():
