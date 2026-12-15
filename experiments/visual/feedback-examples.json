@@ -1,0 +1,52 @@
+[
+  {
+    "split": "train",
+    "seed": 1194,
+    "examples": 104352,
+    "charts": 1087,
+    "count_per_chart": 96,
+    "visible_labels": 556565,
+    "negative_only_charts": [
+      16711
+    ],
+    "sources_sha256": "c7f913c4133ba3fb7b09629389226e15cf7dfc23e2a23aa7061e36eabfee57ce",
+    "labels_sha256": "1b6d1a0207772161c9f1ede02b77d897b68c96bcd5e954ce18b7c9ad4de4b2f3",
+    "reproduced_windows": [
+      0,
+      1,
+      2,
+      52128,
+      52129,
+      52130,
+      104256,
+      104257,
+      104258
+    ],
+    "effects": true,
+    "decorations": false
+  },
+  {
+    "split": "val",
+    "seed": 1194,
+    "examples": 5568,
+    "charts": 116,
+    "count_per_chart": 48,
+    "visible_labels": 29908,
+    "negative_only_charts": [],
+    "sources_sha256": "a7888b6ada46d3f5f7b1252428f433b6fa52b5b7f82880cf30831caabf23141d",
+    "labels_sha256": "4029344c2ea9d170bb5235f0bdbcb4113d65e8e256ccc58333edd9147c38c1a1",
+    "reproduced_windows": [
+      0,
+      1,
+      2,
+      2784,
+      2785,
+      2786,
+      5520,
+      5521,
+      5522
+    ],
+    "effects": true,
+    "decorations": false
+  }
+]

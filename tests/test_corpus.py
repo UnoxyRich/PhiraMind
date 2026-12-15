@@ -59,3 +59,27 @@ def test_decorative_negatives_are_seeded_and_keep_background_intact():
         np.testing.assert_array_equal(a, b)
         assert a.shape == base.shape and a.std() > 0.5
         assert (base == 37).all()
+
+
+def test_group_split_is_reproducible_from_the_original_metadata():
+    from phiramind.motion import split_groups
+
+    records = manifest(Path(__file__).resolve().parents[1] / "experiments/manifest.jsonl")
+    computed = [dict(r) for r in records]
+    split_groups(computed)
+    assert records == computed
+    assert all(len(r["package_sha256"]) == 64 for r in records)
+
+
+def test_each_stage_contains_all_training_and_validation_charts():
+    import json
+
+    directory = Path(__file__).resolve().parents[1] / "experiments/visual"
+    for name in ("base", "feedback", "texture"):
+        reports = json.loads((directory / (name + "-examples.json")).read_text())
+        assert [row["split"] for row in reports] == ["train", "val"]
+        assert [row["charts"] for row in reports] == [1087, 116]
+        assert reports[0]["examples"] == 1087 * 96
+        assert reports[0]["negative_only_charts"] == [16711]
+        assert reports[0]["visible_labels"] > 500_000
+        assert all(len(row["reproduced_windows"]) == 9 for row in reports)
