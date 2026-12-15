@@ -74,3 +74,13 @@ def test_decode_and_hud_gate():
     assert not hud_visible(blank)
     blank[20:30, 811:935] = 255
     assert hud_visible(blank)
+
+
+def test_results_avatar_is_not_the_pause_icon():
+    # The result page can have a bright portrait and text on a light stage.
+    image = np.full((540, 960, 3), 148, dtype=np.uint8)
+    image[19:42, 18:25] = 235
+    image[19:42, 32:40] = 217
+    image[19:42, 26:31] = 196
+    image[25:40, 820:950] = 201
+    assert not hud_visible(image)

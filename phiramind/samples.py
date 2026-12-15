@@ -149,7 +149,72 @@ def effect(image, x, y, age, uid):
     )
 
 
-def render(rows, pack, bg, style, frame, with_labels=True):
+@functools.lru_cache(maxsize=2)
+def load_flashes(directory):
+    """Local effects atlas. A judged note must not become a new touch target."""
+    path = Path(directory) / "hit_fx.png"
+    texture = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if texture is None or texture.shape[2] != 4:
+        raise FileNotFoundError(path)
+    height, width = texture.shape[:2]
+    atlas = (
+        texture.reshape(7, height // 7, 8, width // 8, 4)
+        .transpose(0, 2, 1, 3, 4)
+        .reshape(56, height // 7, width // 8, 4)
+    )
+    atlas = atlas.astype("f")
+    atlas[:, :, :, 3] /= 255.0
+    atlas[:, :, :, :3] *= atlas[:, :, :, 3:]
+    result = []
+    for bgr in [(159, 236, 255), (255, 225, 180)]:
+        colored = atlas.copy()
+        colored[:, :, :, :3] *= np.array(bgr, dtype="f") / 255.0
+        result.append([(tile, 0.18 * W, 0.18 * W) for tile in colored])
+    return result
+
+
+def flash_schedule(a):
+    # An initial burst on each note, repeated on long holds. Positions come from
+    # the moving line at emission time. A burst keeps its world position after that.
+    arrival = m.label_frame(a)
+    held = (a[:, m.KIND] == HOLD) & (a[:, m.FAKE] == 0) & (a[:, m.ETA] < -0.14) & (a[:, m.END] > 0.0)
+    sustain = held & (np.abs(a[:, m.ETA] * m.FPS - np.rint(a[:, m.ETA] * m.FPS / 9) * 9) <= 0.5)
+    burst = a[arrival | sustain]
+    return np.ascontiguousarray(burst[:, [m.FRAME, m.TX, m.TY, m.UID]])
+
+
+def flash_at(schedule, frame):
+    times = schedule[:, 0]
+    return schedule[times.searchsorted(frame - 30) : times.searchsorted(frame + 1)]
+
+
+def game_fx(image, flashes, atlas, frame, scale):
+    for birth, u, v, uid in flashes.tolist():
+        age = (frame - birth) / 60.0
+        if not 0 <= age < 0.5 or not (-0.3 < u < 1.3 and -0.4 < v < 1.4):
+            continue
+        x, y = u * W, v * H
+        gold = int(uid) % 13 != 0
+        color = (159, 236, 255) if gold else (255, 225, 180)
+        alpha = 0.89 * (1.0 - age * 1.2 if age < 0.25 else 1.4 - 2.8 * age)
+        tile = atlas[0 if gold else 1][min(55, int(age * 112))]
+        stamp(image, tile, x, y, 0.0, scale, alpha, tile[2] * scale)
+        for j in range(4):
+            angle = uid * 2.3 + birth * 0.123 + j * 1.737
+            # Scattered square particles, tinted and fading as they move.
+            d = W * scale * min(0.24, 1.10 * age - 1.35 * age**2)
+            radius = round(0.0092 * W * scale)
+            px = round(x + math.cos(angle) * d)
+            py = round(y + math.sin(angle) * d)
+            patch = image[
+                max(0, py - radius) : max(0, py + radius), max(0, px - radius) : max(0, px + radius)
+            ]
+            if patch.size:
+                patch *= 1.0 - alpha
+                patch += np.asarray(color, dtype="f") * alpha
+
+
+def render(rows, pack, bg, style, frame, with_labels=True, flashes=None, fx_pack=None):
     image = bg.astype(np.uint8)
     line_color, note_scale, progress, score, combo, hit_cutoff, show_fx, mult = style
     hud(image, progress, score, combo)
@@ -175,7 +240,7 @@ def render(rows, pack, bg, style, frame, with_labels=True):
         if not (0.03 < scale < 5.0) or not (-6 * W < x < W * 7 and -6 * H < y < H * 7):
             continue
         active = kind == HOLD and eta <= 0
-        if eta < 0 and show_fx and not fake and -1 < tx < 2 and -1 < ty < 2:
+        if flashes is None and eta < 0 and show_fx and not fake and -1 < tx < 2 and -1 < ty < 2:
             age = (-eta) % 0.15 if active and end >= 0 else -eta
             if age < 0.2:
                 effects.append((tx * W, ty * H, age, int(uid)))
@@ -209,6 +274,8 @@ def render(rows, pack, bg, style, frame, with_labels=True):
             labels[i] = candidate
     for fx in effects:
         effect(image, *fx)
+    if flashes is not None and show_fx:
+        game_fx(image, flashes, fx_pack, frame, note_scale)
     out = cv2.resize(image, (WIDTH, HEIGHT), interpolation=cv2.INTER_AREA)
     return np.clip(out, 0, 255).astype(np.uint8), labels
 
@@ -217,7 +284,7 @@ def window(rows, frames, tick):
     return rows[frames.searchsorted(tick) : frames.searchsorted(tick + 1)]
 
 
-def example(a, frames, tick, rng, pack):
+def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None):
     bg = backdrop(rng)
     style = (
         rng.choice(
@@ -231,12 +298,25 @@ def example(a, frames, tick, rng, pack):
         rng.random() < 0.6,
         rng.random() < 0.92,
     )
+    if schedule is not None:
+        # Dark stages and pale illustrations have different contrast after background dimming.
+        if rng.random() < 0.68:
+            bg = bg * rng.uniform(0.15, 0.76) + rng.uniform(0, 62)
+        cutoff = rng.uniform(-0.035, 0.032) if rng.random() < 0.85 else rng.uniform(-0.135, -0.025)
+        style = (*style[:5], cutoff, rng.random() < 0.9, style[-1])
     sequence = []
     lag1 = rng.choice([2, 3, 3, 3, 4])
     lag2 = rng.choice([5, 6, 6, 6, 7])
     for offset in (-lag2, -lag1, 0):
         image, labels = render(
-            window(a, frames, tick + offset), pack, bg, style, tick + offset, offset == 0
+            window(a, frames, tick + offset),
+            pack,
+            bg,
+            style,
+            tick + offset,
+            offset == 0,
+            None if schedule is None else flash_at(schedule, tick + offset),
+            fx_pack,
         )
         sequence.append(image)
     if rng.random() < 0.7:
@@ -264,7 +344,7 @@ def sample_ticks(a, count, rng):
 
 
 def _worker(task):
-    chart, root, atlas, dest, start, count, total, seed = task
+    chart, root, atlas, dest, start, count, total, seed, effects = task
     cv2.setNumThreads(1)
     pack = load_pack(atlas)
     images = np.memmap(dest / "frames.u8", dtype="uint8", mode="r+", shape=(total, *IMAGE_SHAPE))
@@ -274,14 +354,17 @@ def _worker(task):
     frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
     rng = np.random.default_rng(seed + chart * 1009)
     ticks = sample_ticks(a, count, rng)
+    schedule = flash_schedule(a) if effects else None
+    fx_pack = load_flashes(atlas) if effects else None
     for i, tick in enumerate(ticks, start=start):
-        images[i], targets[i] = example(a, frames, tick, rng, pack)
+        images[i], targets[i] = example(a, frames, tick, rng, pack, schedule, fx_pack)
         ids[i] = [chart, tick]
     return chart
 
 
 def allocate(dest, total):
     dest.mkdir(exist_ok=True, parents=True)
+    (dest / "complete").unlink(missing_ok=True)
     for name, dtype, shape in (
         ("frames.u8", "uint8", IMAGE_SHAPE),
         ("labels.f32", "float32", TARGET_SHAPE),
@@ -291,7 +374,7 @@ def allocate(dest, total):
             f.truncate(total * int(np.prod(shape)) * np.dtype(dtype).itemsize)
 
 
-def make_data(root, atlas, path, dest, split, count, seed, workers, limit=None):
+def make_data(root, atlas, path, dest, split, count, seed, workers, limit=None, effects=False):
     records = m.manifest(path, split)
     if limit:
         records = records[:limit]
@@ -300,7 +383,9 @@ def make_data(root, atlas, path, dest, split, count, seed, workers, limit=None):
         raise ValueError("empty split")
     dest = dest / split
     allocate(dest, total)
-    tasks = [(r["id"], root, atlas, dest, i * count, count, total, seed) for i, r in enumerate(records)]
+    tasks = [
+        (r["id"], root, atlas, dest, i * count, count, total, seed, effects) for i, r in enumerate(records)
+    ]
     begin = time.monotonic()
     ctx = multiprocessing.get_context("spawn")
     with concurrent.futures.ProcessPoolExecutor(workers, mp_context=ctx) as pool:
@@ -337,6 +422,9 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=905)
     p.add_argument("--limit", type=int)
+    p.add_argument(
+        "--effects", action="store_true", help="Include gameplay hit flashes and repeated hold feedback"
+    )
     args = p.parse_args()
     make_data(
         args.root,
@@ -348,4 +436,5 @@ if __name__ == "__main__":
         args.seed,
         args.workers,
         args.limit,
+        args.effects,
     )

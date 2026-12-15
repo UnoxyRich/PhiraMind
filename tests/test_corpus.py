@@ -30,3 +30,20 @@ def test_sampler_is_reproducible_and_windows_causal():
     np.testing.assert_array_equal(first, second)
     assert len(window(rows, rows[:, 0], 150)) == 2
     assert len(window(rows, rows[:, 0], 149)) == 0
+
+
+def test_flash_history_is_causal_and_repeatable():
+    from phiramind.motion import END, ETA, FAKE, FRAME, KIND
+    from phiramind.samples import flash_at, flash_schedule
+
+    a = np.zeros((33, 20), dtype=np.float32)
+    a[:, FRAME] = np.arange(33)
+    a[:, ETA] = -a[:, FRAME] / 60
+    a[:, END] = 0.4 + a[:, ETA]
+    a[:, KIND] = 1
+    flashes = flash_schedule(a)
+    assert flashes[:, 0].tolist() == [0, 9, 18]
+    assert flash_at(flashes, 10)[:, 0].tolist() == [0, 9]
+    assert flash_at(flashes, 31)[:, 0].tolist() == [9, 18]
+    a[:, FAKE] = 1
+    assert len(flash_schedule(a)) == 0

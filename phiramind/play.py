@@ -21,15 +21,17 @@ def hud_visible(bgr):
     h, w = bgr.shape[:2]
     if w < h or w < 320:
         return False
-    patch = bgr[round(0.037 * h) : round(0.075 * h), round(0.014 * w) : round(0.048 * w)]
-    bright = patch.min(axis=2) > 175
-    cols = bright.mean(axis=0) > 0.61
-    edges = np.diff(np.concatenate(([0], cols.astype(np.int8), [0])))
-    sizes = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
-    if np.count_nonzero((sizes >= max(1, w * 0.0025)) & (sizes <= w * 0.014)) < 2:
+    gray = bgr[round(0.039 * h) : round(0.073 * h)].min(axis=2)
+
+    def region(left, right):
+        return gray[:, round(left * w) : round(right * w)]
+
+    bars = min(region(0.020, 0.025).mean(), region(0.034, 0.040).mean())
+    center = region(0.028, 0.032).mean()
+    if bars < 197 or bars - center < 42:
         return False
-    score = bgr[round(0.022 * h) : round(0.083 * h), round(0.81 * w) : round(0.99 * w)]
-    return (score.min(axis=2) > 158).mean() > 0.038
+    score = bgr[round(0.024 * h) : round(0.074 * h), round(0.829 * w) : round(0.989 * w)].min(axis=2)
+    return bool((score > 202).mean() > 0.056 and score.std() > 29)
 
 
 def preview_start(link, which):
