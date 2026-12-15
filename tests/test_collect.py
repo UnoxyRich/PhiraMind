@@ -27,3 +27,28 @@ def test_missing_chart(tmp_path):
 def test_disallow_unrelated_hosts(tmp_path):
     with pytest.raises(ValueError, match="host"):
         download(tmp_path, {"file": "https://example.org/test.pez"})
+
+
+def test_locked_collection_verifies_cached_media_and_preserves_previous_index(tmp_path):
+    import json
+
+    from phiramind.collect import restore
+
+    packages = tmp_path / "packages"
+    packages.mkdir()
+    path = packages / "83.pez"
+    with ZipFile(path, "w") as archive:
+        archive.writestr("notes.json", b"abc" * 40)
+    record = download(packages, {"id": 83, "file": "https://phira.5wyxi.com/files/83"})
+    lock = tmp_path / "lock.jsonl"
+    lock.write_text(json.dumps(record))
+    restore(tmp_path, lock)
+    index = tmp_path / "downloads.jsonl"
+    assert json.loads(index.read_text()) == record
+    with ZipFile(path, "a") as archive:
+        archive.writestr("changed.mp3", b"added")
+    with pytest.raises(RuntimeError, match="83"):
+        restore(tmp_path, lock)
+    assert json.loads(index.read_text()) == record
+    with pytest.raises(ValueError, match="Archive checksum"):
+        download(packages, record)

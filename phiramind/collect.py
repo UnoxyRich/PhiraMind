@@ -112,6 +112,18 @@ def read_chart(path: Path) -> bytes:
         return zf.read(member)
 
 
+def verify_package(path: Path, item: dict) -> dict:
+    """Reproduce both the chart payload and the associated local media exactly."""
+    with path.open("rb") as f:
+        package = hashlib.file_digest(f, "sha256").hexdigest()
+    if package != item.get("package_sha256", package):
+        raise ValueError(f"Archive checksum mismatch for {item['id']}")
+    raw = hashlib.sha256(read_chart(path)).hexdigest()
+    if raw != item.get("sha256", raw):
+        raise ValueError(f"Chart checksum mismatch for {item['id']}")
+    return dict(item, sha256=raw, package_sha256=package, size=path.stat().st_size)
+
+
 def download(directory: Path, item: dict) -> dict:
     url = item["file"]
     endpoint = urlparse(url)
@@ -132,13 +144,46 @@ def download(directory: Path, item: dict) -> dict:
                     if out.tell() + len(chunk) > MAX_PACKAGE:
                         raise ValueError("oversized package")
                     out.write(chunk)
-            raw = read_chart(tmp)
+            result = verify_package(tmp, item)
             tmp.replace(path)
         finally:
             tmp.unlink(missing_ok=True)
     else:
-        raw = read_chart(path)
-    return dict(item, sha256=hashlib.sha256(raw).hexdigest(), size=path.stat().st_size)
+        result = verify_package(path, item)
+    return result
+
+
+def restore(root: Path, manifest: Path, workers: int = 2):
+    """Refresh a dataset from the locked revision. Do not silently substitute songs."""
+    items = [json.loads(row) for row in manifest.read_text().splitlines() if row.strip()]
+    if not items or len({int(r["id"]) for r in items}) != len(items):
+        raise ValueError("Expected one manifest record per chart ID")
+    if any(not r.get("sha256") or not r.get("package_sha256") for r in items):
+        raise ValueError("Expected SHA-256 for both archive and chart")
+    directory = root / "packages"
+    directory.mkdir(exist_ok=True, parents=True)
+    results = {}
+    failures = []
+    with futures.ThreadPoolExecutor(workers) as pool:
+        jobs = {pool.submit(download, directory, r): r["id"] for r in items}
+        for job in futures.as_completed(jobs):
+            chart_id = jobs[job]
+            try:
+                results[chart_id] = job.result()
+            except Exception as exc:
+                failures.append(chart_id)
+                print("unavailable", chart_id, type(exc).__name__, flush=True)
+            if len(results) % 50 == 0:
+                print(f"{len(results)}/{len(items)} verified", flush=True)
+    if failures:
+        raise RuntimeError(f"Locked chart IDs missing or changed: {sorted(failures)}")
+    path = root / "downloads.jsonl"
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w") as out:
+        for row in items:
+            print(json.dumps(results[row["id"]], ensure_ascii=False, sort_keys=True), file=out)
+    temporary.replace(path)
+    print(len(items), "verified packages", flush=True)
 
 
 def collect(root: Path, count: int, workers: int = 2):
@@ -171,7 +216,12 @@ def collect(root: Path, count: int, workers: int = 2):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
-    p.add_argument("--count", type=int, default=1300)
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--manifest", type=Path, help="Fetch the exact locked corpus and verify all hashes")
+    source.add_argument("--count", type=int, default=1300)
     p.add_argument("--workers", type=int, choices=(1, 2, 3), default=2)
     args = p.parse_args()
-    collect(args.directory, args.count, args.workers)
+    if args.manifest:
+        restore(args.directory, args.manifest, args.workers)
+    else:
+        collect(args.directory, args.count, args.workers)
