@@ -55,3 +55,15 @@ def test_trained_weights_agree_with_shipped_onnx():
         expected = model(x).numpy()
     actual = Perception(DEFAULT_MODEL).session.run(["policy"], {"frames": x.numpy()})[0]
     np.testing.assert_allclose(actual, expected, rtol=2e-4, atol=2e-4)
+
+
+def test_timing_comparison_respects_the_deployed_confidence_cutoff():
+    from phiramind.controller import Tuning
+    from phiramind.train_timing import baseline
+
+    samples = torch.zeros(2, 24)
+    samples[:, 4] = torch.tensor([Tuning().threshold, Tuning().threshold - 0.01])
+    samples[:, 9] = 0.5
+    data = (samples, torch.ones(2), torch.full((2,), -1), torch.zeros(2))
+    outcome = baseline(data)
+    assert outcome["positive"] == 1 and outcome["mean_return"] == 0.5

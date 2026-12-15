@@ -15,6 +15,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .controller import Tuning
 from .timing import FEATURES, Timing
 
 
@@ -75,13 +76,14 @@ def save(net, path):
     path.with_suffix(".tmp").replace(path)
 
 
-def baseline(data, threshold=0.52):
+def baseline(data):
+    cfg = Tuning()
     x = data[0].numpy()
-    lead = 0.045 + x[:, 2] * 0.027 + x[:, 3] * 0.018
+    lead = cfg.lead + x[:, 2] * 0.027 + x[:, 3] * 0.018
     eta, ready = x[:, 7] * 0.1, x[:, 6]
-    within = (eta < lead) | ((ready > 0.76) & (eta < lead + 0.03))
-    within &= (ready > 0.42) | (eta <= 0.02) | (x[:, 2] + x[:, 3] > 0.5)
-    confident = (x[:, 4] > threshold) & ((x[:, 9] >= 0.3) | (x[:, 4] >= 0.63))
+    within = (eta <= lead) | ((ready > 0.76) & (eta < lead + 0.03))
+    within &= (ready >= cfg.readiness) | (eta <= 0.02) | (x[:, 2] + x[:, 3] > 0.5)
+    confident = (x[:, 4] >= cfg.threshold) & ((x[:, 9] >= 0.3) | (x[:, 4] >= 0.63))
     return evaluate(data, within & confident & (eta >= -0.115))
 
 
@@ -104,6 +106,9 @@ def fit(args):
         batch=args.batch,
         epochs=args.epochs,
         seed=args.seed,
+        baseline_threshold=Tuning().threshold,
+        baseline_lead_ms=round(1000 * Tuning().lead),
+        train_tracks=int((train[2] < 0).sum()),
         baseline=baseline(val),
     )
     print(config, flush=True)
