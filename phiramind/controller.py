@@ -25,6 +25,7 @@ class Tuning:
     flick_duration: float = 0.071
     flick_distance: float = 0.113
     fingers: int = 6
+    reach_limit: float = 0.0
 
 
 def distance(x, y, u, v):
@@ -126,6 +127,8 @@ class Controller:
             raise ValueError("Use between one and ten fingers")
         if not (0 < tuning.threshold < 1) or not (0 <= tuning.lead <= 0.15):
             raise ValueError("Expected 0 < threshold < 1 and a lead between 0 and 150 ms")
+        if not math.isfinite(tuning.reach_limit) or tuning.reach_limit < 0:
+            raise ValueError("Use a nonnegative reach speed")
         self.cfg = tuning
         self.timing = timing
         self.tracks = []
@@ -242,6 +245,13 @@ class Controller:
                 continue
             yield tr, x, y
 
+    def _reachable(self, finger, x, y, now):
+        """Leave one fingertip time to lift and move before reassigning it."""
+        if not self.cfg.reach_limit or finger not in self.lifted:
+            return True
+        t, u, v = self.lifted[finger]
+        return now - t >= max(0.012, distance(u, v, x, y) / self.cfg.reach_limit)
+
     def _reach(self, finger, x, y, now):
         """Penalize abrupt repositioning between touches and crossing the other hand."""
         side = finger % 2
@@ -284,7 +294,9 @@ class Controller:
                 self.recent.append((now, x, y))
                 self.debug.append((kind, c.finger, x, y, o.eta, o.score))
                 return
-        free = [k for k in range(self.cfg.fingers) if k not in self.active]
+        free = [
+            k for k in range(self.cfg.fingers) if k not in self.active and self._reachable(k, x, y, now)
+        ]
         if not free:
             return
         finger = min(free, key=lambda k: self._reach(k, x, y, now))

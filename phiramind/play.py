@@ -81,6 +81,7 @@ def run(a):
             threshold=a.threshold,
             q_margin=a.q_margin,
             fingers=a.fingers,
+            reach_limit=a.reach_limit,
             confirm_holds=a.confirm_holds,
         ),
         timing=Timing(a.timing) if a.timing else None,
@@ -238,6 +239,12 @@ def main():
         "--confirm-holds",
         action="store_true",
         help="Confirm a hold head before starting a sustained contact",
+    )
+    p.add_argument(
+        "--reach-limit",
+        type=float,
+        default=Tuning().reach_limit,
+        help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
     )
     p.add_argument("--fingers", type=int, choices=range(1, 11), default=Tuning().fingers)
     p.add_argument(

@@ -19,11 +19,14 @@ from pathlib import Path
 from PIL import Image
 
 from phiramind.collect import verify_package
+from phiramind.controller import Tuning
 from phiramind.kinematics import measure
 from phiramind.motion import manifest
 from phiramind.play import DEFAULT_MODEL
 
 from .menus import Menus, menu, verify_device
+
+DEFAULTS = Tuning()
 
 
 def stamp():
@@ -65,6 +68,8 @@ def play_command(
     details=False,
     start="play",
     confirm_holds=False,
+    fingers=DEFAULTS.fingers,
+    reach_limit=DEFAULTS.reach_limit,
 ):
     cmd = [
         sys.executable,
@@ -87,6 +92,10 @@ def play_command(
         str(threshold),
         "--lead-ms",
         str(lead),
+        "--fingers",
+        str(fingers),
+        "--reach-limit",
+        str(reach_limit),
     ]
     if timing:
         cmd += ["--timing", str(timing), "--q-margin", str(margin)]
@@ -124,6 +133,8 @@ def trial(device, row, args, first):
             margin=args.q_margin,
             details=args.details,
             confirm_holds=args.confirm_holds,
+            fingers=args.fingers,
+            reach_limit=args.reach_limit,
         )
         verify_device(args.serial)
         with (dest / "play.log").open("w") as log:
@@ -166,6 +177,8 @@ def benchmark(args):
         lead_ms=args.lead_ms,
         q_margin=args.q_margin,
         confirm_holds=args.confirm_holds,
+        fingers=args.fingers,
+        reach_limit=args.reach_limit,
     )
     lock = args.out / f"shard-{args.shard}.json"
     if lock.exists() and json.loads(lock.read_text()) != config:
@@ -211,4 +224,6 @@ if __name__ == "__main__":
     p.add_argument("--q-margin", type=float, default=0.0)
     p.add_argument("--details", action="store_true")
     p.add_argument("--confirm-holds", action="store_true")
+    p.add_argument("--fingers", type=int, choices=range(1, 11), default=DEFAULTS.fingers)
+    p.add_argument("--reach-limit", type=float, default=DEFAULTS.reach_limit)
     benchmark(p.parse_args())

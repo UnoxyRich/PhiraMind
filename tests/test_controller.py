@@ -174,3 +174,31 @@ def test_confirmed_hold_survives_brief_occlusion():
         c.update(tick / 60, [] if 7 <= tick <= 10 else [obs(0.3 + tick * 0.002, SUSTAIN)])
         assert down.finger in c.active
     assert len(c.active) == 1
+
+
+def test_reassigned_finger_has_time_to_reach_its_new_target():
+    import pytest
+
+    from phiramind.controller import Tuning
+
+    with pytest.raises(ValueError, match="nonnegative reach"):
+        Controller(Tuning(reach_limit=float("nan")))
+    c = Controller(Tuning(fingers=1, reach_limit=3.8))
+    (first,) = c.update(0, [obs(0.33)])
+    (up,) = c.update(0.05, [obs(0.52)])
+    assert first.finger == up.finger and up.phase == Phase.UP
+    assert not c.update(0.083, [obs(0.52, eta=0.0)])
+    (second,) = c.update(0.105, [obs(0.52, eta=-0.023)])
+    assert second.phase == Phase.DOWN and second.finger == up.finger
+    assert abs(second.x - up.x) / 0.055 <= 3.8
+
+
+def test_reach_limit_prefers_a_spare_finger_to_delaying_a_chord():
+    from phiramind.controller import Tuning
+
+    c = Controller(Tuning(fingers=4, reach_limit=3.8))
+    first = c.update(0, [obs(0.35), obs(0.65)])
+    events = c.update(0.05, [obs(0.17), obs(0.83)])
+    downs = [e for e in events if e.phase == Phase.DOWN]
+    assert len(downs) == 2
+    assert {e.finger for e in first}.isdisjoint(e.finger for e in downs)
