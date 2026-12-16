@@ -65,3 +65,34 @@ python -m scripts.check_release --directory "$out" --media "$out/Evidence/test"
 ```
 
 Open `Results.html` in the replication report directory. Keep the adjacent Evidence folder available for video and result screens. The contact overlay also supports a trace-only view when videos are missing.
+
+## Evaluate the visual model on rendered scenes
+
+[The visual evaluation](../experiments/holdout/visual.json) used 48 windows per test chart, each containing three frames. These 4,464 windows are simulated views of chart motion. Backgrounds, hit flashes, lighting, occlusion and shaders can differ from the Android recordings. Sampling favors times near a note and includes randomly timed frames. The resulting label counts should not be treated as a census of the songs.
+
+The [matcher](../phiramind/evaluate.py) considers predictions in descending confidence order. A prediction must be within 3% of screen width and have the same type as a reference. Each reference can be used once. The table pools detections across windows. Scores describe the raw detector. The live agent tracks observations over time and takes hand position and timing into account.
+
+| Confidence | Precision | Recall | F1 | Near-contact matches | Median absolute time error | Median landing error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.30 | 94.78% | 93.15% | 93.96% | 6,976 of 7,755 | 5.10 ms | 0.47% of field width |
+| 0.48 | 97.58% | 91.01% | 94.18% | 6,775 of 7,755 | 4.99 ms | 0.46% of field width |
+
+Near-contact labels range from 150 ms before to 40 ms after the scheduled landing and exclude sustained bodies. Only matched predictions contribute to time and position errors. At 0.48 confidence, the median position error corresponds to 0.96 mm on a simulated 210 mm field. The 90th percentile was 4.59 mm. These figures describe the predicted landing, which can differ from where a finger touches. The detector's F1 at that confidence was highest on taps (98.32%) and lowest on drags (89.15%). The setting for the player was chosen on the separate validation panel.
+
+To reproduce the window set, finish corpus preparation in [Training](TRAINING.md). Use the same local Phira assets as in the training runs. The commands below render twice into separate directories. The [evidence file](../experiments/holdout/visual-examples.json) records hashes for every array. The audit checks chart IDs and source times, pixel and label equality across the two runs and the reported detection counts. Image processing libraries can produce different bytes on other machines.
+
+```bash
+atlas=build/phira/assets/respack
+for workers in 2 1; do
+  python -m phiramind.samples data --manifest experiments/manifest.jsonl \
+    --dest "runs/test-render-$workers" --split test --workers "$workers" \
+    --seed 9041 --count 48 --atlas "$atlas" \
+    --effects --decorations --shaders --fades --playable-only
+done
+python -m phiramind.evaluate phiramind/models/policy.onnx \
+  runs/test-render-2/test runs/test-visual.json --thresholds .30 .48
+python -m scripts.check_visual runs/test-render-2/test runs/test-render-1/test \
+  runs/test-examples.json --scores runs/test-visual.json
+cmp runs/test-examples.json experiments/holdout/visual-examples.json
+cmp runs/test-visual.json experiments/holdout/visual.json
+```

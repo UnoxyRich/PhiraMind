@@ -35,3 +35,25 @@ def test_decoy_probe_credits_a_real_target_first_and_keeps_the_original_cap():
     assert detections([cue], available, decoys) == (1, 0)
     assert detections([cue], [], decoys) == (0, 1)
     assert detections([cue, cue], available, decoys) == (1, 1)
+
+
+def test_frozen_visual_report_counts_and_model_identity():
+    import pytest
+
+    from scripts.check_visual import verify
+    from scripts.protocol import PROTOCOL
+    from scripts.results import load
+
+    plan = load(PROTOCOL)
+    evidence = load(PROTOCOL.with_name("visual-examples.json"))
+    results = load(PROTOCOL.with_name("visual.json"))
+    verify(plan, evidence, results)
+    assert results["examples"] == 4464
+    assert results["reports"][1]["threshold"] == plan["settings"]["threshold"]
+    with pytest.raises(ValueError, match="model"):
+        verify(plan, evidence, dict(results, model_sha256="0" * 64))
+    with pytest.raises(ValueError, match="counts"):
+        verify(plan, dict(evidence, near_contact=1), results)
+    results["reports"][1]["all"]["f1"] = 1
+    with pytest.raises(ValueError, match="metrics"):
+        verify(plan, evidence, results)
