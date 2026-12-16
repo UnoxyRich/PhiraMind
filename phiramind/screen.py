@@ -100,8 +100,8 @@ def paused_visible(bgr):
     )
 
 
-def departing_hud(bgr):
-    """Recognize the pause bars and score moving off the top edge together.
+def departing_hud(bgr, *, require_progress=False):
+    """Recognize a departing pause icon with either score digits or a full progress bar.
 
     The results illustration can sweep in before its buttons are visible.
     In that interval, a moving pattern alone must never reactivate play.
@@ -118,6 +118,17 @@ def departing_hud(bgr):
     below = normalized_patch(bgr, 18, 32, 40, 40).mean((0, 1))
     bars = np.minimum(left, right)
     valid = (bars > 94) & (bars - gap > 54) & (bars - below > 30) & (np.abs(left - right) < 32)
+    if not np.any(valid):
+        return False
+    # Some charts hide the score completely in their closing seconds.
+    # Check the horizontal edge of the progress bar all the way to its tip.
+    progress = normalized_patch(bgr, 0, 0, 960, 4).mean((0, 2))
+    lower = normalized_patch(bgr, 0, 7, 960, 11).mean((0, 2))
+    full = (progress > 88) & (progress - lower > 45)
+    if full.mean() > 0.90 and full[-max(1, w // 80) :].mean() > 0.85:
+        return True
+    if require_progress:
+        return False
     for channel in np.flatnonzero(valid):
         digits = normalized_patch(bgr, 796, 3, 949, 21)[:, :, channel]
         if digits.std() >= 28 and 0.032 <= (digits > 151).mean() <= 0.68:

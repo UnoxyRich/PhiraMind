@@ -101,3 +101,17 @@ def test_departing_hud_requires_quiet_gameplay_and_both_moving_ui_elements():
     assert not departing_hud(np.roll(frame, 18, axis=0))
     frame[:19, 25:33] = 199
     assert not departing_hud(frame)
+
+
+def test_departing_bars_with_hidden_score_require_progress_to_reach_the_right_edge():
+    from phiramind.play import quiet_exit
+
+    frame = np.full((540, 960, 3), 18, dtype=np.uint8)
+    frame[5:25, 18:25] = frame[5:25, 33:40] = 198
+    frame[:5, :940] = 155
+    assert not quiet_exit(frame, 104, 7, False, {})
+    frame[:5, 940:] = 155
+    assert quiet_exit(frame, 104, 7, False, {})
+    assert not quiet_exit(frame, 104, 7, True, {})
+    frame[5:25, 18:25] = 18
+    assert not quiet_exit(frame, 104, 7, False, {})

@@ -139,7 +139,12 @@ def tracking_body(intents, active):
 
 def quiet_exit(field, elapsed, since_hud, motion, active):
     """A chart can move the same HUD elements in the middle of a song."""
-    return elapsed > 1.5 and since_hud < 0.60 and not motion and not active and departing_hud(field)
+    return (
+        elapsed > 1.5
+        and not motion
+        and not active
+        and departing_hud(field, require_progress=since_hud >= 0.60)
+    )
 
 
 def preview_start(link, which):
