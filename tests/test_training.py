@@ -70,3 +70,89 @@ def test_timing_comparison_respects_the_deployed_confidence_cutoff():
     data = (samples, torch.ones(2), torch.full((2,), -1), torch.zeros(2))
     outcome = baseline(data)
     assert outcome["positive"] == 1 and outcome["mean_return"] == 0.5
+
+
+def test_cpu_training_exports_a_standalone_policy(tmp_path):
+    import argparse
+    import json
+
+    onnx = pytest.importorskip("onnx")
+    from phiramind.samples import IMAGE_SHAPE, TARGET_SHAPE, allocate
+    from phiramind.train import train
+    from phiramind.vision import Perception
+
+    for split, count in (("train", 8), ("val", 2)):
+        folder = tmp_path / split
+        allocate(folder, count)
+        grid = np.memmap(folder / "frames.u8", dtype="uint8", mode="r+", shape=(count, *IMAGE_SHAPE))
+        labels = np.memmap(folder / "labels.f32", dtype="f", mode="r+", shape=(count, *TARGET_SHAPE))
+        labels[:, :, 2] = -1
+        for n in range(count):
+            # A local marker fixture exercises optimization and export without game assets.
+            x, y = 64 + n * 5, 72 + n
+            grid[n, y - 2 : y + 3, x - 6 : x + 7] = 225
+            labels[n, 0] = [x / 256, y / 144, 0, 0.05, 0.05, x / 256, y / 144, 0, n]
+        grid.flush()
+        labels.flush()
+        (folder / "complete").write_text(str(count))
+    out = tmp_path / "weights"
+    train(
+        argparse.Namespace(
+            data=tmp_path,
+            out=out,
+            device="cpu",
+            batch=2,
+            epochs=1,
+            lr=0.001,
+            seed=127,
+            init=None,
+            steps=None,
+            smoke=False,
+            log_every=100,
+        )
+    )
+    history = json.loads((out / "history.jsonl").read_text())
+    assert history["epoch"] == 1 and np.isfinite(history["validation"]).all()
+    path = out / "policy.onnx"
+    onnx.checker.check_model(str(path))
+    policy = Perception(path)
+    assert isinstance(policy.predict(np.zeros(IMAGE_SHAPE, dtype=np.uint8)), list)
+
+
+def test_fit_timing_rejects_overlapping_charts_and_reloads_best_epoch(tmp_path):
+    import argparse
+    import json
+
+    from phiramind.timing import Timing
+    from phiramind.train_timing import fit
+
+    def fixture(split, chart):
+        np.savez(
+            tmp_path / f"{split}.npz",
+            split=split,
+            ids=[chart],
+            vision="synthetic",
+            states=np.zeros((4, 24), dtype="f"),
+            reward=np.asarray([-0.7, 0.96, 0, 0.9], dtype="f"),
+            successor=np.asarray([1, -1, 3, -1]),
+            discount=np.asarray([0.96, 0, 0.96, 0], dtype="f"),
+        )
+
+    fixture("train", 12)
+    fixture("val", 12)
+    args = argparse.Namespace(
+        train=tmp_path / "train.npz",
+        val=tmp_path / "val.npz",
+        out=tmp_path / "fit",
+        batch=2,
+        epochs=3,
+        seed=28,
+    )
+    with pytest.raises(ValueError, match="disjoint"):
+        fit(args)
+    fixture("val", 13)
+    fit(args)
+    meta = json.loads((args.out / "config.json").read_text())
+    assert meta["train_tracks"] == 2 and meta["best"]["tracks"] == 2
+    q = Timing(args.out / "timing.npz")
+    assert np.isfinite(q.values(np.zeros(24))).all()
