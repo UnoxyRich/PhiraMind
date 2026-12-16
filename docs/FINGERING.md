@@ -84,6 +84,8 @@ On the other 21 songs there were 17,311 eligible tablet presses and 17,026 phone
 
 Use `python -m scripts.song_pairs ../Compare-songs.html` in a prepared checkout. Select song 26 and choose **Largest change in reach**. At 98.99 s the right middle finger travels 0.4 mm on the tablet. The phone uses the right index with 217 ms available for a 58.3 mm reach that requires 133 ms under the planner's limits.
 
+We reran inference from the 44 silent recordings, including the song that could not be paired. The [phone ledger](../experiments/validation/matched/phone-verified.json) matched 73,687 events across 188,805 controller frames. The [tablet ledger](../experiments/validation/matched/tablet-verified.json) matched 77,995 events across 199,955 controller frames. Both checks reproduced each event's screen pixel and the saved free-finger positions from the original frame schedule.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.

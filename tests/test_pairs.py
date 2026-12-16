@@ -75,6 +75,22 @@ def test_two_profile_evidence_can_rebuild_the_song_comparison(tmp_path):
     assert all(s["phone"]["movie"] is s["tablet"]["movie"] is None for s in result["songs"])
 
 
+@pytest.mark.parametrize(
+    ("profile", "frames", "events", "presses"),
+    [("phone", 188805, 73687, 19545), ("tablet", 199955, 77995, 20149)],
+)
+def test_all_profile_recordings_reproduce_the_pixel_ledger(profile, frames, events, presses):
+    from scripts.check_release import check_pixels
+    from scripts.results import load
+    from scripts.song_pairs import MATCHED
+
+    folder = MATCHED / profile
+    index = load(folder / "index.json")
+    assert len(index["charts"]) == 22
+    result = check_pixels(folder, index, load(MATCHED / f"{profile}-verified.json"))
+    assert (result["controller_frames"], result["events"], result["presses"]) == (frames, events, presses)
+
+
 def test_only_known_checked_recordings_can_be_served(tmp_path):
     import json
 
