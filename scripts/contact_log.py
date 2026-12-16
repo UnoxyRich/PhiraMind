@@ -105,9 +105,7 @@ def encode_air(rows, origin):
         if "pose" in row:
             # A physical hand can lift beyond the bezel. Preserve it in
             # the 3D trace and omit it from the screen-only 2D overlay.
-            hover = [
-                (f, x, y) for f, x, y in hover if not (x < 0 or x > 1 or y < 0 or y > 1)
-            ]
+            hover = [(f, x, y) for f, x, y in hover if not (x < 0 or x > 1 or y < 0 or y > 1)]
         used = set()
         for f, x, y in hover:
             if f in used or not isinstance(f, int) or not 0 <= f < 10 or not (0 <= x <= 1 and 0 <= y <= 1):

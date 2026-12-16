@@ -760,10 +760,11 @@ def test_studio_compare_page_loads_without_gameplay_or_local_videos(browser, tmp
 
 
 def test_3d_offline_orbit_and_step_to_an_eight_note_chord(browser, tmp_path):
+    from scripts.hand_view import LIVE
     from scripts.hand_view import build as render
 
     target = tmp_path / "Hands in 3D.html"
-    assert render(target, featured=True) == dict(sessions=7, recordings=0)
+    assert render(target, featured=True) == dict(sessions=7 + len(LIVE), recordings=0)
     page = browser.new_page(viewport={"width": 1240, "height": 790}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -771,6 +772,7 @@ def test_3d_offline_orbit_and_step_to_an_eight_note_chord(browser, tmp_path):
         page.goto(target.as_uri() + "#44539/press/47")
         pw.expect(page.locator("#loading")).to_be_hidden(timeout=20000)
         pw.expect(page.locator("#gesture")).to_contain_text("#47")
+        pw.expect(page.locator("#sourceMode")).to_have_text("Reconstructed")
         pw.expect(page.locator(".fingers .down")).to_have_count(8)
         pw.expect(page.locator("#field")).to_be_visible()
         page.get_by_role("button", name="X-ray").click()
@@ -783,6 +785,11 @@ def test_3d_offline_orbit_and_step_to_an_eight_note_chord(browser, tmp_path):
         pw.expect(page.locator("#gesture")).to_contain_text("#46")
         page.get_by_role("button", name="Next press").click()
         pw.expect(page.locator("#gesture")).to_contain_text("#47")
+        page.locator("#session").select_option("live-eight")
+        pw.expect(page.locator("#sourceMode")).to_have_text("Recorded motion")
+        pw.expect(page.locator(".fingers .down")).to_have_count(8)
+        pw.expect(page.locator(".fingers .limited")).to_have_count(0)
+        pw.expect(page.locator("#mechanics")).to_contain_text("mm")
         page.set_viewport_size({"width": 390, "height": 844})
         page.locator("#session").select_option("six")
         pw.expect(page.locator("#facts")).to_contain_text("736 presses", timeout=12000)

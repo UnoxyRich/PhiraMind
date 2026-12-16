@@ -11,14 +11,14 @@ import tempfile
 from pathlib import Path
 
 from .catalog import ROOT
-from .hand_view import DEMOS, calibration, sessions, source
+from .hand_view import STUDIES, calibration, sessions, source
 from .report import movie
 from .results import digest
 
 TOOLS = ROOT / "tools/hands"
 
 
-def select(key="six", run=None):
+def select(key="live-six", run=None):
     """Resolve a session without trusting filenames embedded in JSON."""
     if run is not None:
         study = json.loads((run / "study.json").read_text())
@@ -28,7 +28,7 @@ def select(key="six", run=None):
         elif digest(clip) != study.get("movie_sha256"):
             raise ValueError("The capture does not match the study")
         return dict(key="current", title=study["title"], replay=study["replay"]), clip
-    if key in DEMOS:
+    if key in STUDIES:
         return calibration(key), source(key)
     for item in sessions():
         if item["key"] == key:
@@ -80,7 +80,9 @@ def screen_video(clip, path, meta):
     )
 
 
-def export(path, *, key="six", run=None, fps=60, start=None, seconds=None, contacts=True, screen=False):
+def export(
+    path, *, key="live-six", run=None, fps=60, start=None, seconds=None, contacts=True, screen=False
+):
     if path.suffix.lower() != ".glb":
         raise ValueError("Choose a .glb destination")
     if path.resolve() == (ROOT / "scripts/assets/hand.glb").resolve():
@@ -122,7 +124,7 @@ def main():
     parser.add_argument("output", type=Path, help="Destination .glb file")
     source_group = parser.add_mutually_exclusive_group()
     source_group.add_argument(
-        "--session", default="six", help="six, relay, two, phone, wide or a benchmark ID"
+        "--session", default="live-six", help=", ".join(STUDIES) + " or a benchmark ID"
     )
     source_group.add_argument("--run", type=Path, help="Studio run folder containing study.json")
     parser.add_argument(

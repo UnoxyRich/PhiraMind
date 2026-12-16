@@ -27,13 +27,15 @@ jobs:
         run: python -m pip install 'playwright>=1.49,<2'
       - run: ruff check . && ruff format --check .
       - name: Check the local player and report scripts
-        run: for file in scripts/web/*.js; do node --check "$file" || exit 1; done
+        run: for file in scripts/web/*.js tools/{hands,biomechanics}/*.mjs; do node --check "$file" || exit 1; done
       - name: Bake two animated hands and validate both glTF files
         if: matrix.python-version == '3.11'
         run: |
           npm ci --prefix tools/hands --ignore-scripts --no-audit --no-fund
-          python -m scripts.hand_export "$RUNNER_TEMP/animated.glb" --session six
+          python -m scripts.hand_export "$RUNNER_TEMP/animated.glb" --session live-eight --start 76.65 --seconds 6
           node tools/hands/validate.mjs scripts/assets/hand.glb "$RUNNER_TEMP/animated.glb"
+          python -m scripts.baked_audit "$RUNNER_TEMP/animated.glb"
+          python -m scripts.pose_audit experiments/physical/live-*
       - name: Compile and verify the test-only Android receiver
         if: matrix.python-version == '3.11'
         run: bash scripts/android/receiver/build.sh "$RUNNER_TEMP/receiver.apk"
@@ -43,12 +45,13 @@ jobs:
       - name: Verify scores, schedules, dispatched pixels and hand geometry for the reserved songs
         if: matrix.python-version == '3.11'
         run: python -m scripts.check_release
-      - name: Install the wheel outside the source tree and load all three models
+      - name: Load the three models and the hand solver from an installed wheel
         run: |
           python -m pip install --no-deps --force-reinstall .
           cd "$RUNNER_TEMP"
           phiramind --help
           python - <<'PY'
+          from phiramind.body import Body
           from phiramind.chords import Chords
           from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
           from phiramind.timing import Timing
@@ -56,6 +59,7 @@ jobs:
           Perception(DEFAULT_MODEL)
           Timing(FITTED_TIMING)
           Chords()
+          assert Body(210).check() > 0.08999
           PY
 
   training-smoke:

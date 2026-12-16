@@ -19,6 +19,14 @@ from .results import digest
 
 ASSETS = ROOT / "scripts/assets"
 LIBRARY = ROOT / "experiments/calibration"
+PHYSICAL = ROOT / "experiments/physical"
+LIVE = {
+    "live-eight": ("京剧猫", "physical/eight", 78.926),
+    "live-six": ("BenzenE", "physical/six", 19.898),
+    "live-two": ("Slipstream", "physical/two", 53.984),
+    "live-relay": ("Relay", "physical/relay", 54.420),
+    "live-phone": ("Relay", "physical/phone", 23.582),
+}
 SCRIPTS = ("contacts.js", "hand_model.js", "hand_motion.js", "hand_scene.js", "hand_view.js")
 DEMOS = {
     "six": ("BenzenE", "Six-finger-study", 19.950),
@@ -28,21 +36,22 @@ DEMOS = {
     "wide": ("Slipstream", "Wide-study", 14.385),
 }
 FEATURED = {"44539": 12.905, "24135": 35.418}
+STUDIES = LIVE | DEMOS
 
 
 def source(key):
-    if key not in DEMOS:
+    if key not in STUDIES:
         return None
     for folder in (ROOT / "data", ROOT.parent):
-        p = folder / "Evidence" / (DEMOS[key][1] + ".mp4")
+        p = folder / "Evidence" / (STUDIES[key][1] + ".mp4")
         if p.is_file() and not p.is_symlink():
             return p
     return None
 
 
 def calibration(key, output=None):
-    title, stem, start = DEMOS[key]
-    folder = LIBRARY / key
+    title, stem, start = STUDIES[key]
+    folder = (PHYSICAL if key in LIVE else LIBRARY) / key
     doc = read_bundle(folder)
     item = doc["item"]
     raw = (folder / "touch.bin").read_bytes()
@@ -56,6 +65,12 @@ def calibration(key, output=None):
     )
     for field, suffix in (("events", "bin"), ("sent", "sent"), ("air", "air")):
         replay[field] = base64.b64encode((folder / f"touch.{suffix}").read_bytes()).decode("ascii")
+    if key in LIVE:
+        replay.update(
+            pose=base64.b64encode((folder / "hands.pose").read_bytes()).decode("ascii"),
+            hand_sha256=doc["settings"]["hand"],
+            duration=item["duration_us"] / 1_000_000,
+        )
     clip = None
     path = source(key) if output is None else output / "Evidence" / (stem + ".mp4")
     if path and path.is_file() and not path.is_symlink():
@@ -67,7 +82,7 @@ def calibration(key, output=None):
 
 def sessions(output=None, *, featured=False, verify=False):
     """Keep recordings local. Without a capture the virtual glass shows the trace."""
-    data = [calibration(k, output) for k in DEMOS]
+    data = [calibration(k, output) for k in STUDIES]
     report = (
         dataset()
         if output is None
@@ -126,7 +141,7 @@ def build(output, *, featured=False, verify=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--featured", action="store_true", help="Include only seven selected performances")
+    parser.add_argument("--featured", action="store_true", help="Include only selected performances")
     parser.add_argument("--verify", action="store_true", help="Hash the local benchmark recordings too")
     args = parser.parse_args()
     print(build(args.output, featured=args.featured, verify=args.verify))

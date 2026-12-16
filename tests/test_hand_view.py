@@ -15,7 +15,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_standalone_replay_works_without_media_and_never_inlines_metadata_as_code(tmp_path):
     bank = hand_view.sessions(tmp_path, featured=True)
-    assert {row["key"] for row in bank} == {"six", "two", "phone", "relay", "wide", "44539", "24135"}
+    assert {row["key"] for row in bank} == set(hand_view.LIVE) | {
+        "six",
+        "two",
+        "phone",
+        "relay",
+        "wide",
+        "44539",
+        "24135",
+    }
+    assert bank[0]["key"] in hand_view.LIVE
+    assert all(("pose" in r["replay"]) == (r["key"] in hand_view.LIVE) for r in bank)
     assert not any(row["clip"] for row in bank)
     label = "</script><script>window.untrusted=true</script>"
     bank[0]["title"] = label
@@ -61,11 +71,14 @@ def test_bimanual_replay_preserves_contact_pixels_and_bone_lengths(tmp_path):
         timeout=75,
     )
     summary = json.loads(data.stdout)
-    assert summary["sessions"] == 7
+    assert summary["sessions"] == 7 + len(hand_view.LIVE)
+    assert summary["max_recorded_error_mm"] < 0.16
     assert summary["max_target_error_mm"] < 0.001
     assert all(r["min_capsule_gap_mm"] >= 0.08999 for r in summary["runs"])
     assert summary["max_bone_error_mm"] < 0.000001
     runs = {r["key"]: r for r in summary["runs"]}
+    for key in hand_view.LIVE:
+        assert runs[key]["recorded"] and runs[key]["limited_targets"] == 0
     assert runs["six"]["presses"] == 736
     assert runs["six"]["limited_targets"] > 0
     assert not runs["six"]["recorded"]
@@ -81,7 +94,8 @@ def test_exported_glb_animates_independent_hands_and_lands_at_the_contact_marker
     from scripts.hand_export import export
 
     path = tmp_path / "chord.glb"
-    meta = export(path, key="44539", start=12.905, seconds=0.37, fps=30)
+    meta = export(path, key="live-eight", start=78.926, seconds=0.37, fps=30)
+    assert meta["motion_source"] == "recorded"
     assert meta["fingers"] == 8 and meta["samples"] > 12
     raw = path.read_bytes()
     signature, version, size, n, chunk = struct.unpack_from("<4s4I", raw)
@@ -135,6 +149,14 @@ def test_exported_glb_animates_independent_hands_and_lands_at_the_contact_marker
             pad = world(names[f"{finger}.Pad.{side[0]}"])
             assert np.allclose(pad[[0, 2]], ring["translation"][[0, 2]], atol=2e-6)
             assert 0.004 < pad[1] < 0.007
+    if shutil.which("c++"):
+        from scripts.baked_audit import audit
+
+        report = audit(path)
+        assert report["peak_contacts"] == 8
+        assert report["intersections"] == 0
+        assert report["min_skin_z_mm"] > -0.05
+        assert report["max_marker_error_mm"] < 0.05
 
 
 def test_export_rejects_bad_destinations_and_invalid_timing(tmp_path):
