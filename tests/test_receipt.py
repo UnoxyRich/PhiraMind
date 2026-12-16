@@ -122,3 +122,28 @@ def test_native_timestamp_regressions_must_be_repeated_move_samples_only():
     samples[2][-1] = [7, 957, 0, 1, 1]
     with pytest.raises(ValueError, match="changed sample"):
         measure(schedule, times, samples)
+
+
+def test_articulated_gestures_survive_the_android_input_boundary(tmp_path):
+    import csv
+
+    from scripts.receipt import report_for
+
+    folder = ROOT / "experiments/physical/receiver"
+    target = tmp_path / "physical.csv"
+    report = report_for(folder, csv_path=target, physical=True)
+    assert report == load(folder / "summary.json")
+    assert set(report) == {"live-two", "live-six", "live-phone", "live-relay", "live-eight"}
+    assert sum(item["packets"] for item in report.values()) == 13868
+    assert max(item["peak_contacts"] for item in report.values()) == 8
+    for item in report.values():
+        assert item["presses"] == item["releases"]
+        assert item["landing_error_px"]["max"] == 0
+        assert item["moving_strokes"] == item["all_moves_in_order_exact"]
+        assert item["distinct_move_steps"] == item["within_one_px"]
+    with target.open() as source:
+        rows = list(csv.DictReader(source))
+    assert len(rows) == 2812
+    assert sum(int(row["planned_moves"]) for row in rows) == 5587
+    assert sum(float(row["lift_error_px"]) > 0 for row in rows) == 21
+    assert max(float(row["lift_error_px"]) for row in rows) == pytest.approx(7.0711)

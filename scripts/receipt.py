@@ -227,9 +227,9 @@ def validate(directory, profile, *, records=None):
     )
 
 
-def report_for(directory, chart=None, csv_path=None):
+def report_for(directory, chart=None, csv_path=None, *, physical=False):
     report, rows = {}, []
-    for profile in profiles(chart):
+    for profile in profiles(chart, physical=physical):
         records = [] if csv_path else None
         report[profile] = validate(directory, profile, records=records)
         if records:
@@ -247,9 +247,11 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path, nargs="?", default=ROOT / "experiments/calibration/native")
     p.add_argument("--out", type=Path)
     p.add_argument("--csv", type=Path, help="Match each host press to its native pointer lifetime")
-    p.add_argument("--chart", type=int, help="Verify the native delivery log of a complete test chart")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--chart", type=int, help="Verify the native delivery log of a complete test chart")
+    source.add_argument("--physical", action="store_true", help="Verify all articulated performances")
     args = p.parse_args()
-    report = report_for(args.folder, args.chart, args.csv)
+    report = report_for(args.folder, args.chart, args.csv, physical=args.physical)
     if args.out:
         save_json(args.out, report)
     print(json.dumps(report, indent=2))

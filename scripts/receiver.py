@@ -22,6 +22,7 @@ from .benchmark import save_json
 from .catalog import ROOT
 from .contact_log import check_sent
 from .demo import video_server
+from .hand_view import LIVE, PHYSICAL
 from .offline_device import launch
 from .pixel_check import read_bundle, viewport
 from .presses import packets
@@ -32,7 +33,11 @@ SOURCE = ROOT / "scripts/android/receiver"
 PROFILES = ("relay", "phone")
 
 
-def profiles(chart=None):
+def profiles(chart=None, *, physical=False):
+    if physical:
+        if chart is not None:
+            raise ValueError("Pick one source of recorded touches")
+        return tuple(LIVE)
     if chart is None:
         return PROFILES
     if not isinstance(chart, int) or not 0 < chart < 1_000_000_000:
@@ -41,8 +46,8 @@ def profiles(chart=None):
 
 
 def inputs(profile):
-    if profile in PROFILES:
-        folder = ROOT / "experiments/calibration" / profile
+    if profile in PROFILES or profile in LIVE:
+        folder = (PHYSICAL if profile in LIVE else ROOT / "experiments/calibration") / profile
         item = read_bundle(folder)["item"]
         display = viewport(item)
         if (display.width, display.height) != (960, 540):
@@ -120,10 +125,10 @@ def deliver(serial, server, schedule, simple):
     return offsets
 
 
-def run(dest, work, port, apk, simple=False, chart=None):
+def run(dest, work, port, apk, simple=False, chart=None, *, physical=False):
     if dest.exists():
         raise FileExistsError("Use a fresh destination for Android evidence")
-    fixtures = {name: inputs(name) for name in profiles(chart)}
+    fixtures = {name: inputs(name) for name in profiles(chart, physical=physical)}
     work.mkdir(parents=True, exist_ok=True)
     server = video_server(work)
     with TemporaryDirectory(dir=work) as temp:
@@ -169,6 +174,16 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5588)
     parser.add_argument("--single-sleep", action="store_true", help="Repeat the initial timer comparison")
     parser.add_argument("--apk", type=Path, help="Optional cached official Phira APK for the managed guest")
-    parser.add_argument("--chart", type=int, help="Replay a complete test chart on the native receiver")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--chart", type=int, help="Replay a complete test chart on the native receiver")
+    source.add_argument("--physical", action="store_true", help="Replay all articulated performances")
     args = parser.parse_args()
-    run(args.destination, args.work, args.port, args.apk, args.single_sleep, args.chart)
+    run(
+        args.destination,
+        args.work,
+        args.port,
+        args.apk,
+        args.single_sleep,
+        args.chart,
+        physical=args.physical,
+    )
