@@ -10,8 +10,10 @@ import math
 import struct
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 
@@ -21,6 +23,64 @@ def metadata(path):
         if (signature, version, chunk) != (b"glTF", 2, 0x4E4F534A):
             raise ValueError("Expected a binary glTF animation")
         return json.loads(stream.read(size))["extras"]["phiramind"]
+
+
+def import_motion(glb, fps):
+    """Keep the exact render-frame key when Blender coalesces adjacent keys.
+
+    Our glTF includes sub-frame contacts and adaptive in-betweens. Blender
+    can merge keys separated by under 0.01 frames, keeping the later pose.
+    Filter the crowded sub-frames in a private copy only. Retain every
+    original STEP transition and every whole render-frame sample.
+    """
+    raw = glb.read_bytes()
+    end = 20 + struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:end])
+    binary = bytearray(raw[end + 8 :])
+
+    def values(index):
+        a = doc["accessors"][index]
+        view = doc["bufferViews"][a["bufferView"]]
+        width = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[a["type"]]
+        if a["componentType"] != 5126 or "byteStride" in view:
+            raise ValueError("Expected tightly packed animation channels")
+        offset = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+        return np.frombuffer(binary, "<f4", a["count"] * width, offset).reshape(-1, width)
+
+    tracks = doc["animations"][0]["samplers"]
+    clock = tracks[0]["input"]
+    times = values(clock).ravel()
+    frames = times.astype(float) * fps
+    nearest = np.rint(frames)
+    whole = (nearest / fps).astype("<f4") == times
+    keep = whole | (np.abs(frames - nearest) >= 0.02)
+    keep[0] = keep[-1] = True
+    indices = {clock} | {s["output"] for s in tracks if s["input"] == clock}
+    for i in indices:
+        data = values(i)
+        reduced = data[keep]
+        data[: len(reduced)] = reduced
+        doc["accessors"][i]["count"] = len(reduced)
+    # A STEP just after a render frame must not light the marker early.
+    for i in {s["input"] for s in tracks if s["interpolation"] == "STEP"}:
+        data = values(i).ravel()
+        frame = data.astype(float) * fps
+        boundary = np.rint(frame)
+        after = (data > (boundary / fps).astype("<f4")) & (frame - boundary < 0.02)
+        data[after] = (boundary[after] + 0.02) / fps
+        doc["accessors"][i].update(min=[float(data[0])], max=[float(data[-1])])
+    payload = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+    payload += b" " * (-len(payload) % 4)
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / glb.name
+        with path.open("wb") as file:
+            file.write(
+                struct.pack("<4s4I", b"glTF", 2, 28 + len(payload) + len(binary), len(payload), 0x4E4F534A)
+            )
+            file.write(payload)
+            file.write(struct.pack("<2I", len(binary), 0x004E4942))
+            file.write(binary)
+        bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True)
 
 
 def material(name):
@@ -271,7 +331,7 @@ def main():
     scene.render.fps = meta["fps"]
     frames = math.ceil(meta["seconds"] * meta["fps"] - 1e-7)
     # Both hand actions begin at time 0 when the glTF is imported at its own fps.
-    bpy.ops.import_scene.gltf(filepath=str(glb), disable_bone_shape=True)
+    import_motion(glb, meta["fps"])
     scene.frame_start = 0
     scene.frame_end = max(0, frames - 1)
     scene.sync_mode = "FRAME_DROP"

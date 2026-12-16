@@ -1,0 +1,213 @@
+{
+  "platform": "Offline Android 15 emulator",
+  "totals": {
+    "video_frames": 29620,
+    "controller_frames": 26435,
+    "poses": 26445,
+    "packets": 13868,
+    "presses": 2812
+  },
+  "runs": [
+    {
+      "session": "live-eight",
+      "chart": "京剧猫",
+      "width_mm": 210.0,
+      "available_fingers": 8,
+      "game": {
+        "score": 820523,
+        "accuracy_pct": 89.63214,
+        "perfect": 3747,
+        "good": 27,
+        "bad": 12,
+        "miss": 414,
+        "notes": 4200,
+        "max_combo": 581
+      },
+      "video_frames": 10663,
+      "controller_frames": 9928,
+      "poses": 9930,
+      "packets": 9357,
+      "presses": 1520,
+      "per_finger": {
+        "L1": 279,
+        "L2": 188,
+        "L3": 198,
+        "L4": 103,
+        "R1": 252,
+        "R2": 191,
+        "R3": 185,
+        "R4": 124
+      },
+      "peak_contacts": 8,
+      "minimum_clearance_mm": 0.09001,
+      "closest_pair": [
+        "R3",
+        "R2"
+      ],
+      "max_rounding_mm": 0.15282,
+      "peak_tip_mm_s": 1074.99256,
+      "peak_wrist_mm_s": 603.14274,
+      "minimum_cycle_ms": 149.477,
+      "minimum_dwell_ms": 34.181,
+      "minimum_repeat_lift_mm": 2.35049
+    },
+    {
+      "session": "live-six",
+      "chart": "BenzenE",
+      "width_mm": 180.0,
+      "available_fingers": 6,
+      "game": {
+        "score": 843150,
+        "accuracy_pct": 92.01465,
+        "perfect": 751,
+        "good": 4,
+        "bad": 4,
+        "miss": 60,
+        "notes": 819,
+        "max_combo": 123
+      },
+      "video_frames": 7227,
+      "controller_frames": 6569,
+      "poses": 6571,
+      "packets": 2031,
+      "presses": 713,
+      "per_finger": {
+        "L1": 152,
+        "L2": 140,
+        "L3": 66,
+        "R1": 170,
+        "R2": 132,
+        "R3": 53
+      },
+      "peak_contacts": 2,
+      "minimum_clearance_mm": 0.09018,
+      "closest_pair": [
+        "L2",
+        "L1"
+      ],
+      "max_rounding_mm": 0.13136,
+      "peak_tip_mm_s": 1019.79896,
+      "peak_wrist_mm_s": 589.46725,
+      "minimum_cycle_ms": 131.077,
+      "minimum_dwell_ms": 34.073,
+      "minimum_repeat_lift_mm": 2.51657
+    },
+    {
+      "session": "live-two",
+      "chart": "Slipstream",
+      "width_mm": 148.0,
+      "available_fingers": 2,
+      "game": {
+        "score": 1000000,
+        "accuracy_pct": 100.0,
+        "perfect": 168,
+        "good": 0,
+        "bad": 0,
+        "miss": 0,
+        "notes": 168,
+        "max_combo": 168
+      },
+      "video_frames": 3921,
+      "controller_frames": 3319,
+      "poses": 3321,
+      "packets": 681,
+      "presses": 137,
+      "per_finger": {
+        "L1": 68,
+        "R1": 69
+      },
+      "peak_contacts": 2,
+      "minimum_clearance_mm": 0.10133,
+      "closest_pair": [
+        "R2",
+        "R1"
+      ],
+      "max_rounding_mm": 0.10652,
+      "peak_tip_mm_s": 882.46171,
+      "peak_wrist_mm_s": 415.20436,
+      "minimum_cycle_ms": 200.485,
+      "minimum_dwell_ms": 36.747,
+      "minimum_repeat_lift_mm": 4.11673
+    },
+    {
+      "session": "live-relay",
+      "chart": "Relay",
+      "width_mm": 210.0,
+      "available_fingers": 8,
+      "game": {
+        "score": 964759,
+        "accuracy_pct": 98.75926,
+        "perfect": 266,
+        "good": 1,
+        "bad": 0,
+        "miss": 3,
+        "notes": 270,
+        "max_combo": 205
+      },
+      "video_frames": 3864,
+      "controller_frames": 3269,
+      "poses": 3271,
+      "packets": 899,
+      "presses": 222,
+      "per_finger": {
+        "L1": 56,
+        "L2": 32,
+        "L3": 22,
+        "R1": 50,
+        "R2": 40,
+        "R3": 22
+      },
+      "peak_contacts": 4,
+      "minimum_clearance_mm": 0.09245,
+      "closest_pair": [
+        "R2",
+        "R1"
+      ],
+      "max_rounding_mm": 0.14939,
+      "peak_tip_mm_s": 706.92741,
+      "peak_wrist_mm_s": 507.86581,
+      "minimum_cycle_ms": 130.219,
+      "minimum_dwell_ms": 34.802,
+      "minimum_repeat_lift_mm": 4.14589
+    },
+    {
+      "session": "live-phone",
+      "chart": "Relay",
+      "width_mm": 148.0,
+      "available_fingers": 4,
+      "game": {
+        "score": 969259,
+        "accuracy_pct": 99.25926,
+        "perfect": 268,
+        "good": 0,
+        "bad": 0,
+        "miss": 2,
+        "notes": 270,
+        "max_combo": 205
+      },
+      "video_frames": 3945,
+      "controller_frames": 3350,
+      "poses": 3352,
+      "packets": 900,
+      "presses": 220,
+      "per_finger": {
+        "L1": 63,
+        "L2": 46,
+        "R1": 61,
+        "R2": 50
+      },
+      "peak_contacts": 4,
+      "minimum_clearance_mm": 0.09208,
+      "closest_pair": [
+        "R1",
+        "L1"
+      ],
+      "max_rounding_mm": 0.10443,
+      "peak_tip_mm_s": 747.87258,
+      "peak_wrist_mm_s": 384.45822,
+      "minimum_cycle_ms": 132.666,
+      "minimum_dwell_ms": 34.71,
+      "minimum_repeat_lift_mm": 4.15807
+    }
+  ]
+}
