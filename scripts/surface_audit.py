@@ -14,21 +14,26 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from phiramind.body import MODEL, RADII
+
 from .hand_view import ASSETS, sessions
 from .results import digest
 
 TOOLS = ASSETS.parents[1] / "tools/biomechanics"
 
 
-def geometry(path=ASSETS / "hand.glb"):
+def glb(path):
+    """Read tightly packed accessors written by our sculptor and motion exporter."""
     raw = path.read_bytes()
+    if struct.unpack_from("<4sII", raw) != (b"glTF", 2, len(raw)):
+        raise ValueError("Unexpected binary glTF header")
     n = struct.unpack_from("<I", raw, 12)[0]
     doc = json.loads(raw[20 : 20 + n])
 
     def read(i):
         a = doc["accessors"][i]
         view = doc["bufferViews"][a["bufferView"]]
-        width = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[a["type"]]
+        width = {"SCALAR": 1, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
         dtype = {5126: "<f4", 5123: "<u2", 5121: "u1", 5125: "<u4"}[a["componentType"]]
         return np.frombuffer(
             raw,
@@ -37,6 +42,11 @@ def geometry(path=ASSETS / "hand.glb"):
             offset=28 + n + view.get("byteOffset", 0) + a.get("byteOffset", 0),
         ).reshape(-1, width)
 
+    return doc, read
+
+
+def geometry(path=ASSETS / "hand.glb"):
+    doc, read = glb(path)
     origin = np.array([r[2] for r in doc["extras"]["nodes"]], dtype="d")
     vertices = []
     faces = []
@@ -87,6 +97,14 @@ def evaluate(bones, geom, lib):
     return out
 
 
+def pad_height(bones, report):
+    """Distance from the glass to the lowest skin vertex on each planted digit."""
+    centers = bones.reshape(-1, 2, 22, 12)[:, :, [5, 9, 13, 17], 2]
+    on_glass = np.abs(centers - RADII) < 1e-5
+    skin = report[:, 1:].reshape(-1, 2, 6)[:, :, 1:5]
+    return round(float(np.max(np.abs(skin[on_glass]), initial=0.0)), 6)
+
+
 def build(tmp):
     name = tmp / "surface.so"
     subprocess.run(
@@ -134,6 +152,7 @@ def inspect(record, geom, lib, tmp, options):
         intersections=len(results),
         examples=examples,
         min_skin_z_mm=round(float(check[:, 1:].min()), 5),
+        max_planted_skin_distance_mm=pad_height(bones, check),
         min_capsule_gap_mm=round(float(frames[:, 1].min()), 5),
         adjusted_interpolations=int(frames[:, 2].sum()),
     )
@@ -152,6 +171,7 @@ def audit(records, *, fps=60, start=None, seconds=None, workers=1):
     return dict(
         sampling=opts,
         mesh_sha256=digest(ASSETS / "hand.glb"),
+        kernel_sha256=digest(MODEL),
         triangles_per_hand=len(mesh[1]),
         frames=sum(r["frames"] for r in reports),
         intersections=sum(r["intersections"] for r in reports),
@@ -178,7 +198,10 @@ def main():
     if args.out:
         args.out.write_text(text)
     print(text, end="")
-    if any(r["intersections"] or r["min_skin_z_mm"] < -0.05 for r in result["runs"]):
+    if any(
+        r["intersections"] or r["min_skin_z_mm"] < -0.05 or r["max_planted_skin_distance_mm"] > 0.08
+        for r in result["runs"]
+    ):
         raise SystemExit("Detected a skin crossing or a pad below the glass tolerance")
 
 

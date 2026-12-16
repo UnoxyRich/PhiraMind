@@ -216,8 +216,53 @@ function stamp(t) {
 }
 for (let k = 0; k <= (stop - begin) * fps; k++) stamp(begin + k / fps);
 stamp(stop);
-if (motion.live) for (const t of motion.times) stamp(t);
+for (const t of motion.times) stamp(t);
 for (const g of motion.gestures) for (const [t] of g.points) stamp(t);
+
+// Interpolating local joint rotations along an arc can push a planted pad
+// through the screen, even if both endpoints are perfect. Compose glTF's
+// interpolated skeleton at the midpoint, compare against the player, and
+// split only the intervals that would visibly depart from the solved pose.
+const offsetsFromParent = hand.rig.nodes.map(([, parent, point]) => {
+  if (parent < 0) return null;
+  return new T.Vector3(...point).sub(new T.Vector3(...hand.rig.nodes[parent][2]));
+});
+function localRotation(s, i, parent) {
+  return parent < 0 ? s.rot[i].clone() : s.rot[parent].clone().invert().multiply(s.rot[i]);
+}
+function drifts(a, b, mid) {
+  const positions = [],
+    rotations = [];
+  for (const [i, [, parent]] of hand.rig.nodes.entries()) {
+    const q = localRotation(a, i, parent).slerp(localRotation(b, i, parent), 0.5);
+    const p =
+      parent < 0
+        ? a.pos[i].clone().lerp(b.pos[i], 0.5)
+        : offsetsFromParent[i].clone().applyQuaternion(rotations[parent]).add(positions[parent]);
+    if (parent >= 0) q.premultiply(rotations[parent]);
+    if (p.distanceToSquared(mid.pos[i]) > 0.015 ** 2 || Math.abs(q.dot(mid.rot[i])) < 0.9999995) return true;
+    positions.push(p);
+    rotations.push(q);
+  }
+  return false;
+}
+function refine(start, a, end, b, depth = 0) {
+  if (end - start < 0.00025 || depth >= 7) return;
+  const middle = (start + end) * 0.5,
+    mid = motion.pose(middle);
+  if (!mid.some((state, i) => drifts(a[i], b[i], state))) return;
+  stamp(middle);
+  refine(start, a, middle, mid, depth + 1);
+  refine(middle, mid, end, b, depth + 1);
+}
+const initial = [...stamps.values()].sort((a, b) => a - b);
+let previous = motion.pose(initial[0]);
+for (let i = 1; i < initial.length; i++) {
+  const next = motion.pose(initial[i]);
+  refine(initial[i - 1], previous, initial[i], next);
+  previous = next;
+}
+meta.refined_samples = stamps.size - initial.length;
 const timeline = [...stamps].sort((a, b) => a[0] - b[0]);
 const times = Float32Array.from(timeline, ([t]) => t);
 const input = add(times, "SCALAR", undefined, true);

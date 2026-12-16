@@ -278,6 +278,9 @@ def main():
     scene["Recording offset (s)"] = meta["start"]
     scene["Touch count"] = meta["presses"]
     scene["Playfield (mm)"] = meta["active_width_mm"]
+    scene["Motion source"] = meta.get("motion_source", "reconstructed")
+    if meta.get("solver_sha256"):
+        scene["Hand solver SHA256"] = meta["solver_sha256"]
     surfaces()
     image = screen(movie, frames)
     studio(scene)
