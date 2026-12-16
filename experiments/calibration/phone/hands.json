@@ -1,0 +1,118 @@
+{
+  "clock": "host-send",
+  "stream_size": [
+    960,
+    540
+  ],
+  "playfield_left_px": 0,
+  "width_mm": 148.0,
+  "fingers": 4,
+  "sha256": "2d1de1afddd589e38c56615670846d42ec751d891a7529ee144ee3598f12e786",
+  "summary": {
+    "checks": {
+      "short_flights": 0,
+      "unreachable_hand_switches": 0,
+      "crowded_pairs": 0,
+      "overspan_pairs": 0,
+      "inverted_pairs": 0,
+      "crossed_pairs": 0
+    },
+    "counts": {
+      "alternated_repeats": 27,
+      "combined_flick_holds": 4,
+      "contact_pairs": 127,
+      "continued_drag_targets": 44,
+      "drag_targets": 52,
+      "drags_under_holds": 0,
+      "flicks_during_hold": 4,
+      "index_middle": 222,
+      "left": 111,
+      "lift_under_38ms": 0,
+      "opposite_half": 8,
+      "opposite_hand_repeats": 13,
+      "other_presses_during_hold": 48,
+      "presses": 222,
+      "quick_repeats": 27,
+      "short_flights": 0,
+      "songs": 1,
+      "unreachable_hand_switches": 0
+    },
+    "fingers": {
+      "L1": 62,
+      "L2": 49,
+      "R1": 65,
+      "R2": 46
+    },
+    "index_middle_pct": 100.0,
+    "repeat_alternation_pct": 100.0,
+    "tap_ms": {
+      "min": 38.333,
+      "p05": 48.064,
+      "median": 65.621,
+      "p95": 71.159,
+      "max": 102.635
+    },
+    "flight_ms": {
+      "min": 132.758,
+      "p05": 182.604,
+      "median": 452.433,
+      "p95": 2218.158,
+      "max": 6199.235
+    },
+    "flight_distance_mm": {
+      "min": 0.0,
+      "p05": 0.154,
+      "median": 4.92,
+      "p95": 30.808,
+      "max": 37.35
+    },
+    "estimated_peak_flight_mm_s": {
+      "min": 0.0,
+      "p05": 0.412,
+      "median": 11.415,
+      "p95": 103.022,
+      "max": 193.523
+    },
+    "contact_speed_mm_s": {
+      "min": 0.335,
+      "p05": 3.699,
+      "median": 41.986,
+      "p95": 326.176,
+      "max": 353.07
+    },
+    "straight_line_reach_total_mm": 1771.003,
+    "on_glass_total_mm": 763.408,
+    "stroke_clearance": {
+      "move_pairs": 345,
+      "below_pad_spacing": 0,
+      "center_distance_mm": {
+        "min": 23.245,
+        "p05": 28.177,
+        "median": 58.969,
+        "p95": 94.496,
+        "max": 94.835
+      }
+    },
+    "pair_distance_at_press_mm": {
+      "min": 10.158,
+      "p05": 23.483,
+      "median": 59.263,
+      "p95": 82.898,
+      "max": 95.066
+    },
+    "same_hand_span_at_press_mm": {
+      "min": 23.316,
+      "p05": 23.452,
+      "median": 28.011,
+      "p95": 29.343,
+      "max": 29.518
+    },
+    "cross_at_press_mm": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    }
+  }
+}

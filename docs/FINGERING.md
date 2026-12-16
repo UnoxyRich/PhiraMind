@@ -105,6 +105,28 @@ The checker decodes the original video, applies the recorded frame schedule and 
 
 For another complete Studio session, pass its run directory as the first argument and use `--bundle runs/example-log` in place of `--clip`. Include the original weights if different from the defaults. Archive the corresponding `capture.mp4` privately.
 
+### Four fingers on two smaller playfields
+
+The same two index and two middle fingers played two additional exercises in Android 15 Guest mode. They used the same fixed-lead model and linked hands. The screen width in millimeters controls the reach calculation. These are emulator results. The two exercises use different songs and cannot measure an effect of device size on accuracy.
+
+| Exercise | Active width | Game result | Presses | Median tap | 95th percentile reach | Events reproduced from pixels |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Relay](../experiments/calibration/phone/session.json) | 148 mm | 270 Perfect, ±10 ms | 222 | 65.6 ms | 30.8 mm | 833 / 833 |
+| [Slipstream](../experiments/calibration/wide/session.json) | 120 mm | 168 Perfect, ±8 ms | 137 | 66.4 ms | 18.2 mm | 624 / 624 |
+
+On Relay, each hand pressed 111 times. All 27 nearby rapid repeats changed fingers. Both studies passed all six host checks and the moving-segment clearance check. For comparison, the eight-finger Relay trial on 210 mm used 2.43 m of total straight-line travel between contacts. The four-finger run used 1.77 m. Travel on glass was 1.05 m and 0.76 m respectively. These measures sum distances across fingers.
+
+The [wide-screen exercise](../scripts/wide.py) uses a 1200 × 540 guest. The stream is 960 × 432. The model sees the center 768 pixels and the player adds 96 pixels at the left edge for touch delivery. In the 150 mm display model the resulting field is 120 mm wide. The 20:9 score was read directly from the guest's result screen. The log stores a hash of that image. The standard score reader expects a 16:9 menu.
+
+```bash
+python -m scripts.pixel_check experiments/calibration/phone --clip ../Evidence/Phone-study.mp4
+python -m scripts.pixel_check experiments/calibration/wide --clip ../Evidence/Wide-study.mp4
+python -m scripts.wide runs/new-wide
+python -m scripts.study runs/new-wide runs/new-wide/Study.html --title "Slipstream on a wide screen"
+```
+
+The last two commands create a new play and study. They require an unused emulator port 5584 and an Android setup as described in the README. An individual device capture can omit the game score. The study still measures the contact packets.
+
 ## Anticipating the next beat
 
 With `--hands --anticipate`, a free finger heads toward the predicted landing instead of following the falling image. While choosing a digit, the planner estimates how hard it will be for the remaining fingers to cover up to four visible cues. A nearby strike can shorten the end of a drag after 91 ms if there is no visible continuation. Two taps approaching the same line from opposite sides can land together when their speed, closing time and earlier frame predictions agree. A second tap in a roll has to show both a new beat and a distinct landing before it splits from an already-played track.
