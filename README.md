@@ -4,6 +4,8 @@ PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by wat
 
 The [one-attempt evaluation](docs/EVALUATION.md#reserved-android-results) completed **90 of 93 reserved charts** in offline Android 15 emulators. Mean in-game accuracy was **97.61%** on the 90 completed runs, including four All Perfect scores. Three attempts ended without a result. The [finger planner](docs/FINGERING.md#reserved-song-movement) alternated fingers on 96.1% of rapid repeats. Its movement constraints are engineered estimates. No physical phone or human motion capture was used for these measurements.
 
+**Start with the hands.** Open **Start here.html** in the prepared folder. Choose one of six techniques and press **Replay the move**. Playback starts 750 ms before contact at half speed and returns to that finger's landing. Solid rings are dispatched contacts. Dashed rings show estimated positions before a press. To build a standalone tour from the committed touch logs, run `python -m scripts.tour "Start here.html"` after installing the package. It works without the local recordings or Android.
+
 ## Play on a Mac
 
 Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.

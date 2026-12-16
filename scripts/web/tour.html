@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>PhiraMind · Watch the hands</title>
+  <style>__BASE__</style>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="app-head">
+    <div class="head-inner">
+      <span class="brand">__BRAND__ PhiraMind</span>
+      <nav aria-label="Explore">
+        <a href="Results.html">Benchmark</a>
+        <a href="Compare-songs.html">Compare hands</a>
+      </nav>
+      <button id="launch" type="button">Run on this Mac</button>
+    </div>
+  </header>
+  <main class="bench">
+    <div class="title-line">
+      <div>
+        <p class="eyebrow">Android 15 · Offline guest</p>
+        <h1>Watch the hands</h1>
+      </div>
+      <p class="explain">The model sees three screen frames at a time. Solid rings show touches. Dashed rings show where free fingers are preparing to land.</p>
+    </div>
+    <div class="walk">
+      <section class="study-field" aria-label="Recorded gameplay">
+        <div id="view"></div>
+        <div class="track">
+          <div><h2 id="name"></h2><p id="artist"></p></div>
+          <a id="score" target="_blank" rel="noreferrer"></a>
+        </div>
+      </section>
+      <section class="lessons" aria-label="Six examples">
+        <div class="description" aria-live="polite">
+          <div class="counter"><span id="position"></span><span id="digit"></span></div>
+          <h2 id="title"></h2>
+          <p id="detail"></p>
+        </div>
+        <button type="button" id="preview">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z" fill="currentColor"/></svg>
+          Replay the move
+        </button>
+        <label class="mobile-menu">Choose a technique<select id="choose"></select></label>
+        <div class="steps" id="steps"></div>
+      </section>
+    </div>
+    <section class="run-summary" aria-labelledby="tests">
+      <div class="summary-head">
+        <h2 id="tests">One attempt per reserved chart</h2>
+        <a href="Results.html">Explore all results ↗</a>
+      </div>
+      <dl id="facts"></dl>
+      <p id="note"></p>
+    </section>
+    <section class="more">
+      <div>
+        <h2>Study finger placement</h2>
+        <p>Compare the same passages at two screen sizes or inspect the travel budget of a single finger.</p>
+        <a href="Compare-songs.html">Phone and tablet on 21 songs ↗</a>
+        <a href="Compare-hands.html">Two perfect runs on Relay ↗</a>
+        <a href="Finger-study.html">Step through the tablet run ↗</a>
+      </div>
+      <div>
+        <h2>Try the player</h2>
+        <p>Open the PhiraMind folder in Finder. Double-click <strong>PhiraMind Studio.command</strong>, choose a chart and press <strong>Play with AI</strong>.</p>
+        <a href="Lay-Down.mp4">Watch the annotated Lay Down video ↗</a>
+        <a href="Relay-demo.mp4">Watch Relay with audio ↗</a>
+        <a href="https://github.com/UnoxyRich/PhiraMind" rel="noreferrer" target="_blank">Code and trained models on GitHub ↗</a>
+      </div>
+    </section>
+  </main>
+  <dialog id="instructions" aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="Close instructions">×</button></form>
+    <h2 id="guide-title">Play on this Mac</h2>
+    <ol>
+      <li>In Finder, open the <strong>PhiraMind</strong> folder next to this page. Double-click <strong>PhiraMind Studio.command</strong>.</li>
+      <li>Try <strong>Relay</strong> or search for <strong>24135</strong> to play Lay Down. Select the simulated field width and finger count. The recordings here used eight fingers and 210 mm.</li>
+      <li>Choose <strong>Play with AI</strong>. Studio starts a local Android guest and shows the live touches. Use <strong>Stop</strong> to end a run.</li>
+    </ol>
+    <p>Close other emulators and heavy apps to keep touches on time. This page replays recorded sessions and can be used with Studio closed.</p>
+  </dialog>
+  <script>__PLAYER__</script>
+  <script>__GUIDE__</script>
+  <script>guide(__DATA__);</script>
+</body>
+</html>

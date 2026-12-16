@@ -27,6 +27,36 @@ def browser():
         chrome.close()
 
 
+def test_finger_tour_without_movies_rewinds_to_the_chosen_contact(browser, tmp_path):
+    from scripts.tour import build as guide
+
+    output = tmp_path / "Start here.html"
+    data = guide(output)
+    assert len(data["clips"]) == 6 and len(data["songs"]) == 5
+    assert not data["available"]
+    page = browser.new_page(viewport={"width": 1360, "height": 900})
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    try:
+        page.goto(output.as_uri())
+        page.locator("#steps button").nth(4).click()
+        pw.expect(page.locator(".trace-count")).to_have_text("8 fingers")
+        assert not page.locator("a[href]:not([href^='https:'])").count()
+        initial = page.locator(".trace-clock").inner_text()
+        page.locator("#preview").click()
+        pw.expect(page.locator(".trace-play")).to_have_text("Pause")
+        pw.expect(page.locator(".trace-play")).to_have_text("Play", timeout=10000)
+        pw.expect(page.locator(".trace-clock")).to_have_text(initial)
+        pw.expect(page.locator(".trace-count")).to_have_text("8 fingers")
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.locator("#choose").select_option("5")
+        pw.expect(page.locator("#title")).to_have_text("Combine a hold and flick")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_browser_local_song_search_and_shutdown(browser, tmp_path):
     studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
     page = browser.new_page(viewport={"width": 390, "height": 844})

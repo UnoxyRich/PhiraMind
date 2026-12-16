@@ -1,0 +1,81 @@
+.head-inner,.bench { max-width:1470px }
+#launch { margin-left:auto; padding:11px 19px; border-radius:11px; background:var(--soft); color:#4137b5; font-weight:650; font-size:15px }
+#launch:hover { background:#dcd8ff }
+.title-line,.track,.summary-head,.counter { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.title-line { margin:35px 0 24px; align-items:end }
+.eyebrow,.counter { font:700 12px var(--display); color:var(--accent); text-transform:uppercase; letter-spacing:.09em }
+.eyebrow { margin-bottom:5px }
+h1 { font-size:clamp(30px,3vw,44px) }
+.explain { max-width:530px; color:var(--muted); font-size:16px; text-wrap:pretty }
+.walk { display:grid; grid-template-columns:minmax(0,1fr) minmax(350px,30%); align-items:start; gap:26px }
+.study-field { border-radius:16px; overflow:hidden }
+.track { padding:21px 2px 8px; flex-wrap:wrap }
+.track h2 { font-size:23px; overflow-wrap:anywhere }
+.track p,.description p,.more p,#note,#instructions p { color:var(--muted); margin-top:6px; text-wrap:pretty }
+.track a,.summary-head a,.more a { font-size:15px; font-weight:600 }
+.track a { color:#106951; background:#daf5ed; padding:8px 13px; border-radius:28px }
+.lessons,.run-summary { background:white; border:1px solid var(--rule); border-radius:16px; padding:26px }
+.counter { flex-wrap:wrap; gap:4px }
+#digit { color:var(--muted); letter-spacing:0; text-transform:none; font-size:13px }
+.description h2 { font-size:clamp(22px,1.9vw,29px); margin:19px 0 10px }
+.description p { line-height:1.5; min-height:4.5em }
+#preview { display:flex; align-items:center; justify-content:center; gap:9px; border-radius:10px; padding:13px; width:100%; margin:21px 0 19px; color:white; font-weight:650; background:var(--accent) }
+#preview:hover { background:#4137c7 }
+.steps { display:grid; gap:3px; padding-top:16px; border-top:1px solid var(--rule) }
+.steps button { display:flex; align-items:center; gap:12px; border-radius:9px; text-align:left; padding:14px 11px; font-size:15px }
+.steps strong { font-weight:550; line-height:1.2 }
+.steps span { color:var(--muted); font-size:13px }
+.steps button span:last-child { margin-left:auto }
+.steps button:hover { background:#f5f6fa }
+.steps button[aria-pressed=true] { background:var(--soft); color:#4339c1 }
+.steps button[aria-pressed=true] span { color:#4339c1 }
+.mobile-menu { display:none }
+.run-summary { margin:33px 0 }
+.summary-head { flex-wrap:wrap }
+#facts { margin:25px 0 18px; display:grid; grid-template-columns:repeat(5,1fr); gap:14px }
+#facts dt { font-size:14px; color:var(--muted) }
+#facts dd { margin:2px 0; font:700 clamp(22px,2.2vw,33px)/1.22 var(--display); letter-spacing:-.035em }
+#note { font-size:15px; max-width:1040px }
+.more { display:grid; grid-template-columns:1fr 1fr; gap:42px; margin:38px 0 65px }
+.more a { display:block; margin-top:12px; width:fit-content }
+#instructions { border:0; border-radius:18px; color:var(--ink); padding:30px; max-width:min(92vw,530px) }
+#instructions::backdrop { background:#111b2b99 }
+#instructions form { float:right }
+#instructions button { width:32px; height:32px; border-radius:50%; background:var(--paper); font:24px/1 sans-serif }
+#instructions ol { padding-left:22px; margin:24px 0 }
+#instructions li { padding:4px 0 9px 5px }
+@media (max-width:1160px) {
+  .walk { gap:18px; grid-template-columns:minmax(0,1fr) 310px }
+  .lessons { padding:19px }
+  .steps button { padding:11px 7px; font-size:14px; gap:7px }
+  .explain { max-width:440px; font-size:15px }
+}
+@media (max-width:1000px) {
+  .walk { grid-template-columns:minmax(0,1fr) }
+  .lessons { grid-row:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(205px,34%); align-items:center; gap:12px 20px }
+  .description { grid-row:span 2 }
+  .description h2 { margin:9px 0 4px }
+  .description p { min-height:0; font-size:15px }
+  .steps { display:none }
+  .mobile-menu { display:grid; grid-row:1; grid-column:2; gap:5px; color:var(--muted); font-size:13px }
+  #choose { width:100%; min-width:0; font-size:14px; color:var(--ink); padding:9px 4px; background:var(--paper); border:1px solid var(--rule); border-radius:8px }
+  #preview { margin:0; padding:10px; font-size:15px }
+  .title-line { margin-top:21px; flex-wrap:wrap; gap:8px }
+  .explain { max-width:none }
+}
+@media (max-width:730px) {
+  .head-inner nav { display:none }
+  #launch { padding:9px 11px; font-size:13px }
+  .lessons { display:flex; flex-direction:column; align-items:stretch; padding:16px }
+  .mobile-menu { order:-1; font-size:0; gap:0 }
+  #facts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .run-summary { margin-top:18px; padding:18px }
+  .summary-head { gap:8px }
+  .more { grid-template-columns:1fr; gap:27px }
+  .track { gap:11px; padding-top:14px }
+  .title-line { margin-bottom:16px }
+  .eyebrow { font-size:11px }
+  .counter { font-size:11px }
+  #digit { font-size:12px }
+  .explain { font-size:14px }
+}

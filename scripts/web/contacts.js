@@ -263,6 +263,16 @@ window.renderContacts = function(root, info, clip, start={}) {
   }
   chooseCategory();
   const target=gestures[start.index];
+  let excerptEnd=null;
+  if (start.preview && target) {
+    rate.value=".5";
+    start.preview.onclick=()=>{
+      pause();
+      jump(target.time-0.75);
+      excerptEnd=Math.min(duration,target.time+1.15);
+      play();
+    };
+  }
   pinned=target && selected.includes(target) ? target : selected[0]||null;
   position=Math.min(duration,pinned ? pinned.time+.006 : 0);
   filter.onchange=()=>{
@@ -356,12 +366,17 @@ window.renderContacts = function(root, info, clip, start={}) {
   function loop(now) {
     if (!playing || disposed) return;
     position=video ? media.currentTime : Math.min(duration,position+(now-last)*Number(rate.value)/1000);
+    if (excerptEnd!==null && position>=excerptEnd) {
+      goTo(target);
+      return;
+    }
     last=now;
     draw(position);
     if (position>=duration) pause();
     else frame=requestAnimationFrame(loop);
   }
   function pause() {
+    excerptEnd=null;
     playing=false;
     media.pause();
     button.textContent="Play";
@@ -412,7 +427,7 @@ window.renderContacts = function(root, info, clip, start={}) {
   button.onclick=()=>playing ? pause() : play();
   find(".trace-prev").onclick=previous;
   find(".trace-next").onclick=next;
-  seek.oninput=()=>jump(Number(seek.value));
+  seek.oninput=()=>{excerptEnd=null;jump(Number(seek.value));};
   rate.onchange=()=>{ media.playbackRate=Number(rate.value); };
   plans.onclick=()=>{
     showPlans=!showPlans;
@@ -446,6 +461,7 @@ window.renderContacts = function(root, info, clip, start={}) {
   draw(position);
   return function dispose() {
     disposed=true;
+    if (start.preview) start.preview.onclick=null;
     pause();
     media.onended=media.onerror=media.onloadedmetadata=null;
     media.removeAttribute("src");
