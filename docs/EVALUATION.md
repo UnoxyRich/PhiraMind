@@ -37,6 +37,21 @@ The horizontal group uses a 75% threshold on the manifest's flat-note fraction. 
 
 The prepared folder's **Results.html** includes the failed attempts and links to their recordings. Incomplete trials contribute to coverage. They do not contribute partial notes, motion or timing to the completed-run aggregates.
 
+### Changes after the reserved run
+
+Studio now checks the playhead and score inside an inset interface after it detects consistent motion. A second path recognizes a pale top bar accompanied by seven score digits when the pause icon is absent. The live player also normalizes bright, low-contrast images before inference. The learned weights, finger planner and timing settings are unchanged. The updated player can still miss a custom interface with neither a recognizable pause icon nor a top progress bar.
+
+We evaluated the changes on two original calibration exercises. The old player [timed out](../experiments/calibration/daylight-control.json) on the 48-note Daylight drill. With the new interface detector and the previous image processing, it got [12 Perfect and 36 Miss](../experiments/calibration/daylight-session/session.json). With contrast adjustment it got [48 Perfect](../experiments/calibration/daylight-normalized/session.json). The new player also got [270 Perfect](../experiments/calibration/inset-session/session.json) on a 3∶2 version of Relay. These small exercises measure particular failure modes. None of the reserved charts were retried.
+
+Generate the exercises or verify their recorded inputs with the following commands. The last command needs the adjacent local video archive.
+
+```bash
+python -m scripts.gate_drill daylight runs/Daylight.pez
+python -m scripts.gate_drill inset runs/Inset-Relay.pez
+./"Play PhiraMind.command" --chart runs/Daylight.pez
+python -m scripts.pixel_check experiments/calibration/daylight-normalized --clip ../Evidence/calibration/daylight-normalized.mp4
+```
+
 ## Three questions
 
 1. **What did Phira award?** The reference is the result screen in an unmodified Phira 0.8.3 Android guest. The launcher stores the score, judgments, maximum combo and displayed timing error. The agent sees none of this while choosing touches.
@@ -70,15 +85,17 @@ cmp experiments/holdout/pixels.json replay.json
 
 ## Run an independent replication
 
-Prepare the chart packages and Android emulator as described in [Training](TRAINING.md). Use a new output directory for the replication. The commands below use a single dedicated guest for all shards, in sequence. Separate managed guests can run distinct shards concurrently. The number and assignment of shards are part of the frozen protocol.
+Prepare the chart packages and Android emulator as described in [Training](TRAINING.md). Use a new output directory for the replication. The commands below create a separate copy of the original player and check all its hashes against the frozen protocol. The current player remains in place. The commands use a single dedicated guest for all shards, in sequence. Separate managed guests can run distinct shards concurrently if the host has sufficient capacity. The number and assignment of shards are part of the protocol.
 
 ```bash
 raw=runs/replication
 out=runs/replication-report
+here="$PWD"
+python -m scripts.reference runs/frozen
 mkdir -p "$out"
 cp experiments/holdout/protocol.json "$out/"
 for shard in $(python -c 'import json; print(*(s["shard"] for s in json.load(open("experiments/holdout/protocol.json"))["shards"]))'); do
-  python -m scripts.protocol run data "$raw" --serial emulator-5580 --shard "$shard" || exit 1
+  (cd runs/frozen && python -m scripts.protocol run "$here/data" "$here/$raw" --serial emulator-5580 --shard "$shard") || exit 1
 done
 python -m scripts.results "$raw" --audit --out "$out/results.json"
 python -m scripts.review "$raw" "$out/results.json" "$out/screens" --blind

@@ -1,0 +1,170 @@
+--- a/phiramind/play.py
++++ b/phiramind/play.py
+@@ -23,7 +23,6 @@
+     MotionGate,
+     ProgressGate,
+     Viewport,
+-    bright_playhead,
+     departing_hud,
+     paused_visible,
+     results_visible,
+@@ -105,22 +104,6 @@
+     return False
+
+
+-def inset_hud_visible(field, motion):
+-    """Confirm the narrow HUD only inside an acquired moving playfield.
+-
+-    A blue illustration and a white line can resemble both results buttons.
+-    Require the current playhead at its learned margin plus the matching
+-    pause bars and score. Never rescale the pixels passed to the policy.
+-    """
+-    if not motion.active or not motion.inset:
+-        return False
+-    left = motion.inset
+-    if not hud_visible(field[:, left:-left]):
+-        return False
+-    bar = bright_playhead(field)
+-    return bar is not None and abs(bar[0] - left) <= 1
+-
+-
+ class MotionEvidence:
+     """Bridge a brief hidden HUD using the time course of a confident moving note.
+
+@@ -202,9 +185,7 @@
+
+
+ def run(a):
+-    vision = Perception(
+-        a.model, threads=a.threads, threshold=min(0.22, a.threshold), adapt_light=a.adapt_light
+-    )
++    vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
+     chords = Chords() if a.merge_flicks else None
+     controller = Controller(
+         Tuning(
+@@ -309,8 +290,6 @@
+             field = viewport.crop(f.bgr)
+             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
+             paused = paused_visible(field)
+-            if not valid and not blocked and not paused:
+-                valid = inset_hud_visible(field, meter_motion)
+             if (
+                 a.start
+                 and not valid
+@@ -604,12 +583,6 @@
+         default=DEFAULT_DURATION,
+         help="Session limit in seconds, including loading",
+     )
+-    p.add_argument(
+-        "--adapt-light",
+-        action=argparse.BooleanOptionalAction,
+-        default=True,
+-        help="Normalize bright, low-contrast fields before estimating contacts",
+-    )
+     p.add_argument("--wait", type=float, default=45.0)
+     p.add_argument("--size", type=int, default=960)
+     p.add_argument("--threads", type=int, default=1)
+--- a/phiramind/screen.py
++++ b/phiramind/screen.py
+@@ -235,34 +235,6 @@
+         return 0 <= now - self.partial < 0.95
+
+
+-def pale_playhead(bgr, edge, lower, unit):
+-    """Read the white bar on a bright field, where the ordinary contrast test fails.
+-
+-    Phira composites the bar at 60% opacity and uses an opaque leading cap.
+-    Require that profile across the top edge, a flat gap beyond the cap,
+-    and light digits in the seven score cells. MotionGate still requires
+-    monotonic growth and independent moving notes after a confirmed start.
+-    """
+-    remaining = 255 - lower
+-    marks = edge - lower > np.maximum(12, remaining * 0.30)
+-    stop = int(np.argmin(marks))
+-    if not 8 * unit < stop < len(edge) - 5 * unit:
+-        return None
+-    tip = edge[stop - 2 * unit : stop]
+-    gap = slice(stop, stop + 5 * unit)
+-    if tip.min() < 230 or np.max(np.abs(edge[gap] - lower[gap])) > 12:
+-        return None
+-    body = slice(0, stop - 4 * unit)
+-    expected = lower[body] + 0.6 * remaining[body]
+-    if tip.mean() < edge[body].mean() + 8 or (np.abs(edge[body] - expected) < 12).mean() < 0.9:
+-        return None
+-    score = normalized_patch(bgr, 804, 14, 944, 38).mean(axis=2)
+-    cells = np.array_split(score, 7, axis=1)
+-    if sum(cell.max() > 225 and 0.05 < (cell > cell.min() + 18).mean() < 0.85 for cell in cells) < 6:
+-        return None
+-    return 0, stop
+-
+-
+ def bright_playhead(bgr):
+     """A growing bar can begin inside a narrower, centered playfield."""
+     h, w = bgr.shape[:2]
+@@ -271,15 +243,11 @@
+     edge = normalized_patch(bgr, 0, 0, 960, 4).mean((0, 2))
+     lower = normalized_patch(bgr, 0, 7, 960, 11).mean((0, 2))
+     marks = (edge > 88) & (edge - lower > 45)
+-    unit = max(1, round(w / 960))
+-    if not marks[0] and lower[0] > 140 and edge[0] > lower[0] + 12:
+-        pale = pale_playhead(bgr, edge, lower, unit)
+-        if pale is not None:
+-            return pale
+     start = int(np.argmax(marks))
+     if start > w * 0.29:
+         return None
+     stop = start + int(np.argmin(marks[start:]))
++    unit = max(1, round(w / 960))
+     if not start + 6 * unit < stop < w - start - 5 * unit:
+         return None
+     tip = edge[stop - 2 * unit : stop]
+--- a/phiramind/vision.py
++++ b/phiramind/vision.py
+@@ -75,37 +75,16 @@
+     return out
+
+
+-def adaptive_contrast(image):
+-    """Darken a broad pale wash while retaining whites and saturated note colors.
+-
+-    Work on the small image. Leave ordinary playfields byte-identical, and
+-    decide from one frame so a cut needn't wait for an exposure estimate.
+-    """
+-    sample = image[::8, ::8]
+-    # The minimum channel excludes saturated blue, yellow and red notes.
+-    low = sample.min(axis=2)
+-    if ((low > 165) & (low < 232) & (sample.max(axis=2) - low < 45)).mean() < 0.72:
+-        return image
+-    b, g, r = image.astype(np.int16).transpose(2, 0, 1)
+-    gray = np.minimum(np.minimum(b, g), r)
+-    high = np.maximum(np.maximum(b, g), r)
+-    # Preserve narrow white outlines, even when the center is almost gray.
+-    darken = np.minimum(np.clip(gray - 80, 0, 140), (250 - high) * 3)
+-    darken = np.maximum(darken - 2 * (high - gray), 0)
+-    return (image - darken[:, :, None]).astype(np.uint8)
+-
+-
+ class Perception:
+     """A temporal window uses the nearest past frame to each lag, never a future frame."""
+
+-    def __init__(self, model, *, threads=1, threshold=0.28, adapt_light=False):
++    def __init__(self, model, *, threads=1, threshold=0.28):
+         so = ort.SessionOptions()
+         so.intra_op_num_threads = threads
+         so.inter_op_num_threads = 1
+         so.add_session_config_entry("session.intra_op.allow_spinning", "0")
+         self.session = ort.InferenceSession(str(model), so, providers=["CPUExecutionProvider"])
+         self.threshold = threshold
+-        self.adapt_light = adapt_light
+         self.frames = deque(maxlen=50)
+         self.scaler = None
+
+@@ -133,8 +112,6 @@
+             format="bgr24",
+             interpolation="AREA",
+         ).to_ndarray(format="bgr24")
+-        if self.adapt_light:
+-            small = adaptive_contrast(small)
+         self.frames.append((ts, small))
+         while self.frames and self.frames[0][0] < ts - 0.18:
+             self.frames.popleft()

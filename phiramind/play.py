@@ -23,6 +23,7 @@ from .screen import (
     MotionGate,
     ProgressGate,
     Viewport,
+    bright_playhead,
     departing_hud,
     paused_visible,
     results_visible,
@@ -102,6 +103,22 @@ def hud_visible(bgr, continuity=False):
             if 0.049 < bright < 0.80 and gray.std() > 26:
                 return True
     return False
+
+
+def inset_hud_visible(field, motion):
+    """Confirm the narrow HUD only inside an acquired moving playfield.
+
+    A blue illustration and a white line can resemble both results buttons.
+    Require the current playhead at its learned margin plus the matching
+    pause bars and score. Never rescale the pixels passed to the policy.
+    """
+    if not motion.active or not motion.inset:
+        return False
+    left = motion.inset
+    if not hud_visible(field[:, left:-left]):
+        return False
+    bar = bright_playhead(field)
+    return bar is not None and abs(bar[0] - left) <= 1
 
 
 class MotionEvidence:
@@ -185,7 +202,9 @@ def preview_start(link, which):
 
 
 def run(a):
-    vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
+    vision = Perception(
+        a.model, threads=a.threads, threshold=min(0.22, a.threshold), adapt_light=a.adapt_light
+    )
     chords = Chords() if a.merge_flicks else None
     controller = Controller(
         Tuning(
@@ -290,6 +309,8 @@ def run(a):
             field = viewport.crop(f.bgr)
             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
             paused = paused_visible(field)
+            if not valid and not blocked and not paused:
+                valid = inset_hud_visible(field, meter_motion)
             if (
                 a.start
                 and not valid
@@ -582,6 +603,12 @@ def main():
         type=float,
         default=DEFAULT_DURATION,
         help="Session limit in seconds, including loading",
+    )
+    p.add_argument(
+        "--adapt-light",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Normalize bright, low-contrast fields before estimating contacts",
     )
     p.add_argument("--wait", type=float, default=45.0)
     p.add_argument("--size", type=int, default=960)

@@ -75,16 +75,37 @@ def decode(prediction, threshold=0.28):
     return out
 
 
+def adaptive_contrast(image):
+    """Darken a broad pale wash while retaining whites and saturated note colors.
+
+    Work on the small image. Leave ordinary playfields byte-identical, and
+    decide from one frame so a cut needn't wait for an exposure estimate.
+    """
+    sample = image[::8, ::8]
+    # The minimum channel excludes saturated blue, yellow and red notes.
+    low = sample.min(axis=2)
+    if ((low > 165) & (low < 232) & (sample.max(axis=2) - low < 45)).mean() < 0.72:
+        return image
+    b, g, r = image.astype(np.int16).transpose(2, 0, 1)
+    gray = np.minimum(np.minimum(b, g), r)
+    high = np.maximum(np.maximum(b, g), r)
+    # Preserve narrow white outlines, even when the center is almost gray.
+    darken = np.minimum(np.clip(gray - 80, 0, 140), (250 - high) * 3)
+    darken = np.maximum(darken - 2 * (high - gray), 0)
+    return (image - darken[:, :, None]).astype(np.uint8)
+
+
 class Perception:
     """A temporal window uses the nearest past frame to each lag, never a future frame."""
 
-    def __init__(self, model, *, threads=1, threshold=0.28):
+    def __init__(self, model, *, threads=1, threshold=0.28, adapt_light=False):
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
         so.add_session_config_entry("session.intra_op.allow_spinning", "0")
         self.session = ort.InferenceSession(str(model), so, providers=["CPUExecutionProvider"])
         self.threshold = threshold
+        self.adapt_light = adapt_light
         self.frames = deque(maxlen=50)
         self.scaler = None
 
@@ -112,6 +133,8 @@ class Perception:
             format="bgr24",
             interpolation="AREA",
         ).to_ndarray(format="bgr24")
+        if self.adapt_light:
+            small = adaptive_contrast(small)
         self.frames.append((ts, small))
         while self.frames and self.frames[0][0] < ts - 0.18:
             self.frames.popleft()

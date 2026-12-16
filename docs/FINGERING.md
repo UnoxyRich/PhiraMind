@@ -134,6 +134,10 @@ The [host dispatch audit](../experiments/holdout/hands.json) covers the 90 compl
 
 No recorded press violated the modeled flight time, wrist transfer, spacing, span or ordering checks. The moving paths also passed the crossing check. This establishes consistency with the planner's limits. It does not establish biological realism or the comfort of playing an entire song by hand. The figures do not measure off-glass height, fatigue, contact force or physical digit motion.
 
+The replay's **Anchored holds** filter requires the held pointer to have been down for more than 55 ms. It finds 12,287 presses, a subset of the 14,462 overlaps that include newly pressed chords. The filters also identify 31,994 presses in chords, 1,776 drag paths of at least 24 mm and 4,615 reaches of at least 50 mm. Technique tags can overlap.
+
+The [approach audit](../experiments/holdout/approaches.json) found a planned fingertip position immediately before 69,952 of the 71,737 presses. The final step from that position to the landing had a median length of 1.38 mm. None of the 1,115,395 measured free-finger steps exceeded the modeled speed limit. In 150 projected pairs the centers came within 6 mm. The planner can separate them in time or move above the glass, but the projection cannot tell whether a physical hand could clear every pass.
+
 ## Recheck a compact archive
 
 The archive preserves frame actions (`.bin`), host send times and integer coordinates (`.sent`), and optional hover estimates (`.air`). To reproduce the six contact checks, fingertip counts, travel, speed and timing distributions from the first two files, run the following command in a checkout that includes the test results.

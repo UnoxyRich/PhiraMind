@@ -235,6 +235,34 @@ class ExitProgress:
         return 0 <= now - self.partial < 0.95
 
 
+def pale_playhead(bgr, edge, lower, unit):
+    """Read the white bar on a bright field, where the ordinary contrast test fails.
+
+    Phira composites the bar at 60% opacity and uses an opaque leading cap.
+    Require that profile across the top edge, a flat gap beyond the cap,
+    and light digits in the seven score cells. MotionGate still requires
+    monotonic growth and independent moving notes after a confirmed start.
+    """
+    remaining = 255 - lower
+    marks = edge - lower > np.maximum(12, remaining * 0.30)
+    stop = int(np.argmin(marks))
+    if not 8 * unit < stop < len(edge) - 5 * unit:
+        return None
+    tip = edge[stop - 2 * unit : stop]
+    gap = slice(stop, stop + 5 * unit)
+    if tip.min() < 230 or np.max(np.abs(edge[gap] - lower[gap])) > 12:
+        return None
+    body = slice(0, stop - 4 * unit)
+    expected = lower[body] + 0.6 * remaining[body]
+    if tip.mean() < edge[body].mean() + 8 or (np.abs(edge[body] - expected) < 12).mean() < 0.9:
+        return None
+    score = normalized_patch(bgr, 804, 14, 944, 38).mean(axis=2)
+    cells = np.array_split(score, 7, axis=1)
+    if sum(cell.max() > 225 and 0.05 < (cell > cell.min() + 18).mean() < 0.85 for cell in cells) < 6:
+        return None
+    return 0, stop
+
+
 def bright_playhead(bgr):
     """A growing bar can begin inside a narrower, centered playfield."""
     h, w = bgr.shape[:2]
@@ -243,11 +271,15 @@ def bright_playhead(bgr):
     edge = normalized_patch(bgr, 0, 0, 960, 4).mean((0, 2))
     lower = normalized_patch(bgr, 0, 7, 960, 11).mean((0, 2))
     marks = (edge > 88) & (edge - lower > 45)
+    unit = max(1, round(w / 960))
+    if not marks[0] and lower[0] > 140 and edge[0] > lower[0] + 12:
+        pale = pale_playhead(bgr, edge, lower, unit)
+        if pale is not None:
+            return pale
     start = int(np.argmax(marks))
     if start > w * 0.29:
         return None
     stop = start + int(np.argmin(marks[start:]))
-    unit = max(1, round(w / 960))
     if not start + 6 * unit < stop < w - start - 5 * unit:
         return None
     tip = edge[stop - 2 * unit : stop]

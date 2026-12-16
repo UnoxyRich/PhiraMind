@@ -164,8 +164,14 @@ def create(runtime, settings, model, timing):
         raise ValueError("Use the original chord weights")
     if settings["timing"] and digest(timing) != settings["timing"]:
         raise ValueError("Use the original timing weights")
+    options = {"adapt_light": True} if runtime.get("adapt_light") or settings.get("adapt_light") else {}
     return (
-        Perception(model, threads=runtime["threads"], threshold=min(0.22, runtime["tuning"]["threshold"])),
+        Perception(
+            model,
+            threads=runtime["threads"],
+            threshold=min(0.22, runtime["tuning"]["threshold"]),
+            **options,
+        ),
         Chords() if settings["chords"] else None,
         Timing(timing) if settings["timing"] else None,
     )
@@ -194,6 +200,8 @@ def single(run, model, timing, bundle=None):
     settings = dict(
         model=cfg["model_sha256"], chords=cfg.get("chords_sha256"), timing=cfg.get("timing_sha256")
     )
+    if cfg.get("adapt_light"):
+        settings["adapt_light"] = True
     agent = create(cfg, settings, model, timing)
     raw, air, xy = reproduce(movie, log, item, cfg, agent)
     with (run / "trace.jsonl").open() as source:
@@ -281,6 +289,8 @@ def archive(directory, movies, model, timing, workers):
     ):
         raise ValueError("Expected a complete, matching report")
     runtime = {k: index[k] for k in ("tuning", "threads")}
+    if index.get("adapt_light"):
+        runtime["adapt_light"] = True
     jobs = [(row, movies, folder, runtime, report["settings"], model, timing) for row in index["charts"]]
     output = []
     with ProcessPoolExecutor(max_workers=workers) as pool:

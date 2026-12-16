@@ -255,6 +255,8 @@ def export(captures, report, folder, movies=None):
                 **cfg["tuning"],
             }
             parameters = {"tuning": tuning, "threads": cfg["threads"]}
+            if cfg.get("adapt_light"):
+                parameters["adapt_light"] = True
             if runtime and runtime != parameters:
                 raise ValueError("Trial controllers differ")
             runtime = parameters

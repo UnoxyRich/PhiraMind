@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from phiramind import frame_log
 from phiramind.motion import manifest
 
-from . import presses, protocol
+from . import presses, protocol, reference
 from .catalog import entries
 from .interrupted import evidence
 from .patterns import summarize
@@ -21,7 +21,7 @@ from .scores import FIELDS, values
 
 def check_games(plan, report, readings):
     protocol.verify_report(plan, report)
-    locked = {r["id"]: r for r in manifest(protocol.LOCK, "test")}
+    locked = {r["id"]: r for r in manifest(protocol.LOCK, plan["settings"]["split"])}
     for row in report["charts"]:
         key = row["id"]
         source = locked[key]
@@ -82,7 +82,7 @@ def check_pixels(folder, index, pixels, media=None):
 
 def check(directory, media=None):
     plan = load(directory / "protocol.json")
-    protocol.check_lock(plan)
+    reference.verify(plan)
     report = load(directory / "results.json")
     check_games(plan, report, load(directory / "readings.json"))
     interrupted = directory / "interrupted"
@@ -97,7 +97,7 @@ def check(directory, media=None):
         raise ValueError("Chart pattern groups or metrics changed")
     contacts = directory / "contacts"
     index = load(contacts / "index.json")
-    if index["tuning"] != plan["tuning"] or index["threads"] != 1:
+    if index.get("adapt_light", False) or index["tuning"] != plan["tuning"] or index["threads"] != 1:
         raise ValueError("Archived policy differs from protocol")
     total = check_pixels(contacts, index, load(directory / "pixels.json"), media)
     with TemporaryDirectory() as work:

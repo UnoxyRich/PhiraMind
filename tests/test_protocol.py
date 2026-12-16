@@ -114,9 +114,44 @@ def test_scorecard_can_never_silently_drop_or_switch_trials():
 
 def test_published_schedule_uses_the_selected_defaults_and_exact_runtime():
     plan = protocol.load(protocol.PROTOCOL)
-    assert plan == protocol.design(shards=len(plan["shards"]))
-    protocol.check_lock(plan)
+    from scripts import reference
+
+    current = protocol.design(shards=len(plan["shards"]))
+    changed = {key for key, sha in current["runtime_sha256"].items() if plan["runtime_sha256"][key] != sha}
+    assert changed == set(reference.RESTORE)
+    assert dict(current, runtime_sha256=plan["runtime_sha256"]) == plan
+    with pytest.raises(ValueError, match="Protocol"):
+        protocol.check_lock(plan)
+    reference.verify(plan)
     ids = {key for shard in plan["shards"] for key in shard["ids"]}
     assert len(ids) == plan["expected_charts"]
     for split in ("train", "val"):
         assert ids.isdisjoint(row["id"] for row in protocol.manifest(protocol.LOCK, split))
+
+
+def test_reference_does_not_overwrite_or_accept_an_unrelated_patch(tmp_path):
+    import subprocess
+
+    from scripts import reference
+
+    with pytest.raises(FileExistsError):
+        reference.materialize(tmp_path)
+    corrupt = tmp_path / "altered.patch"
+    corrupt.write_text(reference.PATCH.read_text().replace("-    bright_playhead,", "-    not_the_bar,", 1))
+    with pytest.raises((ValueError, subprocess.CalledProcessError)):
+        reference.materialize(tmp_path / "invalid", patch=corrupt)
+    assert not (tmp_path / "invalid").exists()
+
+
+def test_extra_validation_plan_is_the_remaining_validation_split():
+    from scripts import extra_validation
+
+    plan = protocol.load(extra_validation.PLAN)
+    assert plan == extra_validation.design()
+    selected = {
+        row["id"] for row in protocol.load(extra_validation.PANEL / "transfer-linked.json")["charts"]
+    }
+    all_ids = {row["id"] for row in protocol.manifest(protocol.LOCK, "val")}
+    assert set(plan["ids"]) == all_ids - selected
+    assert sorted(i for row in plan["shards"] for i in row["ids"]) == plan["ids"]
+    assert len(plan["ids"]) == 94

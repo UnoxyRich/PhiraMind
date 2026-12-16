@@ -132,3 +132,21 @@ def test_packaged_patch_network_reads_only_current_non_sustain_crops():
     pairs = net.scores(image, [note, *excluded, replace(note, x=0.02, y=0.97, angle=1.3)])
     assert [i for i, _ in pairs] == [0, 4]
     assert all(0 <= p <= 1 for _, p in pairs)
+
+
+def test_bright_field_transform_is_selective_and_preserves_note_colors():
+    from phiramind.vision import adaptive_contrast
+
+    for value in [[50, 40, 50], [242, 178, 179], [255, 255, 255]]:
+        regular = np.full((144, 256, 3), value, dtype=np.uint8)
+        assert adaptive_contrast(regular) is regular
+    wash = np.full((144, 256, 3), [205, 201, 195], dtype=np.uint8)
+    wash[:2] = 255
+    wash[60:64, 88:118] = [220, 157, 67]
+    wash[75:79, 164:194] = [87, 158, 240]
+    adjusted = adaptive_contrast(wash)
+    assert adjusted.shape == wash.shape and adjusted.dtype == np.uint8
+    assert adjusted[15, 7].max() < 128 and wash[15, 7].min() == 195
+    assert np.array_equal(adjusted[:2], wash[:2])
+    assert np.array_equal(adjusted[60, 88:118], wash[60, 88:118])
+    assert np.array_equal(adjusted[75, 164:194], wash[75, 164:194])

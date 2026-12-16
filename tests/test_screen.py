@@ -209,3 +209,66 @@ def test_hidden_pause_inset_needs_motion_even_after_the_bar_advances():
     white[:5, 75:93] = 255
     assert not bright_playhead(white)
     assert not bright_playhead(blank)
+
+
+def test_centered_hud_needs_a_confirmed_margin_and_present_playhead():
+    from phiramind.play import hud_visible, inset_hud_visible
+    from phiramind.screen import MotionGate
+
+    # A guide line passing through two blue patches can resemble result buttons.
+    bgr = np.full((540, 960, 3), 35, np.uint8)
+    bgr[475:520, 685:945] = (190, 83, 38)
+    bgr[495:500, 680:956] = 252
+    bgr[:5, 75:128] = 155
+    bgr[:5, 125:128] = 255
+    bgr[19:39, 90:96] = bgr[19:39, 102:108] = 255
+    bgr[16:35, 750:872:4] = 255
+    assert results_visible(bgr) and not hud_visible(bgr)
+    gate = MotionGate()
+    gate.inset = 75
+    assert not inset_hud_visible(bgr, gate)
+    gate.confirm()
+    assert inset_hud_visible(bgr, gate)
+    gate.inset = 0
+    assert not inset_hud_visible(bgr, gate)
+    gate.inset = 75
+    missing = bgr.copy()
+    missing[:5] = 0
+    assert not inset_hud_visible(missing, gate)
+    missing = bgr.copy()
+    missing[:, 750:872] = 0
+    assert not inset_hud_visible(missing, gate)
+    bgr[19:39, 90:109] = 255
+    assert not inset_hud_visible(bgr, gate)
+
+
+@pytest.mark.parametrize("base", [184, 200, 212])
+def test_bright_field_requires_a_moving_capped_bar_and_score(base):
+    from phiramind.screen import MotionGate, bright_playhead
+
+    def frame(stop):
+        bgr = np.full((540, 960, 3), base, np.uint8)
+        bgr[:5, :stop] = round(0.6 * 255 + 0.4 * base)
+        bgr[:5, stop - 3 : stop] = 254
+        for x in range(804, 944, 20):
+            bgr[16:36, x + 2 : x + 5] = bgr[16:36, x + 16 : x + 19] = 250
+        return bgr
+
+    gate = MotionGate()
+    sample = frame(100)
+    assert bright_playhead(sample) == (0, 100)
+    assert not any(gate.update(sample, n / 60) for n in range(65))
+    for n in range(80):
+        growing = gate.update(frame(100 + n // 5), 1.1 + n / 60)
+    assert growing and not gate.active
+    assert gate.inset == 0
+    gate.confirm()
+    assert gate.active
+    flat = sample.copy()
+    flat[:5, :100] = 254
+    assert bright_playhead(flat) is None
+    plain = sample.copy()
+    plain[10:42] = base
+    assert bright_playhead(plain) is None
+    sample[0:5, 97:100] = sample[0, 15]
+    assert bright_playhead(sample) is None
