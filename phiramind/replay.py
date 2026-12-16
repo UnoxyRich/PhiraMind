@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from .android import Phase
+from .hands import label as finger_name
 from .kinematics import describe
 from .spec import NAMES
 
@@ -56,7 +57,7 @@ def label(draw, x, y, text, size=15, color=WHITE, style="body", right=False):
     draw.text((x, y), str(text), font=font(size, style), fill=color, anchor="rm" if right else "lm")
 
 
-def template(title, subtitle):
+def template(title, subtitle, show_hover=False):
     image = Image.new("RGB", (W, H), INK)
     d = ImageDraw.Draw(image)
     for i, h in enumerate([10, 22, 35, 17, 27]):
@@ -79,8 +80,10 @@ def template(title, subtitle):
     label(d, 1020, 600, "Median over 60 frames", 14, MUTED)
     label(d, LEFT, 651, "Touch history", 17, WHITE, "medium")
     label(d, LEFT, 679, "Last 4 seconds", 14, MUTED)
-    label(d, 1020, 651, "Recorded inputs", 17, WHITE, "medium")
-    label(d, 1020, 679, "Overlay added after play", 14, MUTED)
+    label(
+        d, 1020, 651, "Solid rings show touches" if show_hover else "Recorded inputs", 16, WHITE, "medium"
+    )
+    label(d, 1020, 679, "Dashed rings show plans" if show_hover else "Overlay added after play", 14, MUTED)
     return image
 
 
@@ -91,6 +94,7 @@ class Stroke:
     start: float
     end: float | None = None
     points: deque = field(default_factory=deque)
+    combined: bool = False
 
 
 def fitted_region(size):
@@ -112,12 +116,17 @@ class Overlay:
         self.counts = [0] * 4
         self.spark = [-10.0] * 4
         self.peak = 0
-        self.slots = sorted({e[1] for r in rows for e in r["events"]})
+        self.slots = sorted(
+            {e[1] for r in rows for e in r["events"]}, key=lambda f: f + 1 if f % 2 else -1 - f
+        )
+        self.hover = []
+        self.last_update = -float("inf")
 
     def update(self, t):
         while self.pending and self.pending[0]["pts"] <= t:
             row = self.pending.popleft()
-            ts = row["pts"]
+            ts = self.last_update = row["pts"]
+            self.hover = row.get("hover", [])
             if not row.get("cleanup"):
                 self.latency.append(row["ms"])
             kinds = {}
@@ -127,7 +136,7 @@ class Overlay:
                 kinds[f] = k
             for phase, f, x, y in row["events"]:
                 if phase == Phase.DOWN:
-                    s = Stroke(f, kinds[f], ts)
+                    s = Stroke(f, kinds[f], ts, combined=f in row.get("hold_flicks", ()))
                     self.contacts[f] = s
                     self.strokes.append(s)
                 s = self.contacts[f]
@@ -177,7 +186,16 @@ class Overlay:
         for i, f in enumerate(self.slots):
             y = round(666 + (i - (len(self.slots) - 1) * 0.5) * step)
             d.line((202, y, 986, y), RULE, 2)
-            label(d, 165, y, f"F{f + 1}", 11 if step >= 11 else 8, MUTED, "mono")
+            label(d, 165, y, finger_name(f), 11 if step >= 11 else 8, MUTED, "mono")
+        # Display plans only while current. Never look ahead to a future press.
+        if t - self.last_update < 0.07:
+            for f, u, v in self.hover:
+                x, y = left + round(u * (width - 1)), top + round(v * (height - 1))
+                box = (x - 16, y - 16, x + 16, y + 16)
+                d.ellipse(box, fill=(*INK, 85))
+                for angle in range(0, 360, 36):
+                    d.arc(box, angle, angle + 20, fill=(*WHITE, 208), width=2)
+                d.text((x, y), finger_name(f), font=font(12, "mono"), fill=(*WHITE, 235), anchor="mm")
         for s in self.strokes:
             y = round(666 + (self.slots.index(s.finger) - (len(self.slots) - 1) * 0.5) * step)
             color = COLORS[s.kind]
@@ -202,14 +220,17 @@ class Overlay:
             x, y = last
             radius = 17 + round(11 * (1 - opacity))
             box = (x - radius, y - radius, x + radius, y + radius)
-            d.ellipse(
-                box, fill=(*color, round(55 * opacity)), outline=(*INK, round(210 * opacity)), width=5
-            )
+            d.ellipse(box, fill=(*INK, round(216 * opacity)), outline=(*INK, round(210 * opacity)), width=5)
             d.ellipse(box, outline=(*color, round(250 * opacity)), width=3)
-            d.ellipse(
-                (x - 4, y - 4, x + 4, y + 4),
-                fill=(*WHITE, round(245 * opacity)),
-                outline=(*INK, round(150 * opacity)),
+            if s.combined:
+                r = radius + 5
+                d.ellipse((x - r, y - r, x + r, y + r), outline=(*COLORS[2], round(240 * opacity)), width=2)
+            d.text(
+                (x, y),
+                finger_name(s.finger),
+                font=font(14, "mono"),
+                fill=(*WHITE, round(255 * opacity)),
+                anchor="mm",
             )
         return canvas
 
@@ -250,7 +271,11 @@ def render(a):
     if not rows:
         raise ValueError("Empty run")
     describe(rows)
-    overlay = Overlay(rows, template(a.title, a.subtitle))
+    show_hover = not a.hide_approach and any(r.get("hover") for r in rows)
+    if not show_hover:
+        for r in rows:
+            r.pop("hover", None)
+    overlay = Overlay(rows, template(a.title, a.subtitle, show_hover))
     pts = timestamps(a.run)
     start = max(pts[0], rows[0]["pts"] - 1)
     end = pts[-1] + a.freeze
@@ -323,6 +348,9 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--title", default="Offline play")
+    parser.add_argument(
+        "--hide-approach", action="store_true", help="Show only contacts received by Android"
+    )
     parser.add_argument("--subtitle", default="Android  /  screen capture")
     parser.add_argument("--audio", type=Path, help="Optional original audio to synchronize in post")
     parser.add_argument(

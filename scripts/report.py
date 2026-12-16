@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 from .catalog import LOCK, ROOT, entries, public
-from .contact_log import event_counts
+from .contact_log import AIR, event_counts
 from .results import digest, load, tally
 
 WEB = ROOT / "scripts/web"
@@ -45,6 +45,14 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
     expected = {r["id"] for r in data["charts"] if r["trial"]["status"] == "recorded"}
     if set(entries) != expected or len(entries) != len(info["charts"]):
         raise ValueError("Touch archive coverage mismatch")
+    postures = {}
+    hand_report = source.parent / "hands.json"
+    if hand_report.is_file() and data["settings"].get("hands"):
+        metrics = load(hand_report)
+        postures = {item["id"]: item for item in metrics["charts"]}
+        if set(postures) != expected or len(postures) != len(metrics["charts"]):
+            raise ValueError("Hand audit coverage mismatch")
+        data["hands"] = metrics["summary"]
     for row in data["charts"]:
         key, trial = row["id"], row["trial"]
         if key not in entries:
@@ -65,6 +73,23 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
             events=base64.b64encode(blob).decode("ascii"),
             video=video,
         )
+        if "hover_sha256" in item:
+            air = contacts / f"{int(key)}.air"
+            if (
+                digest(air) != item["hover_sha256"]
+                or air.stat().st_size != AIR.size * item["hover_samples"]
+            ):
+                raise ValueError("Unexpected hover archive")
+            row["replay"]["air"] = base64.b64encode(air.read_bytes()).decode("ascii")
+        if key in postures:
+            metrics = postures[key]
+            if (
+                metrics["sha256"] != item["trace_sha256"]
+                or metrics["counts"]["presses"] != trial["performance"]["downs"]
+                or metrics["width_mm"] != data["settings"]["width_mm"]
+            ):
+                raise ValueError("Hand audit does not describe these contacts")
+            row["hands"] = metrics
     return data
 
 

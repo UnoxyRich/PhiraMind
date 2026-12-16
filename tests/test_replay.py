@@ -30,3 +30,15 @@ def test_replay_letterboxes_wide_screens_and_matches_contact_locations():
     overlay = Overlay(rows, template("Wide", "Android"))
     overlay.paint(Image.new("RGB", (1200, 540)), 0)
     assert overlay.contacts[1].points[-1] == (0, LEFT + round(0.3 * 959), TOP + 54)
+
+
+def test_hovers_are_visually_distinct_and_expire_without_creating_touches():
+    rows = [dict(pts=1, gestures=[], ms=3, events=[], hover=[[0, 0.25, 0.7]])]
+    overlay = Overlay(rows, template("Hands", "Android", show_hover=True))
+    frame = Image.new("RGB", (960, 540))
+    pre = np.asarray(overlay.paint(frame, 0.9))
+    now = np.asarray(overlay.paint(frame, 1.03))
+    after = np.asarray(overlay.paint(frame, 1.1))
+    assert np.any(pre[420:490, 230:305] != now[420:490, 230:305])
+    assert np.array_equal(pre[420:490, 230:305], after[420:490, 230:305])
+    assert not overlay.contacts and not sum(overlay.counts)

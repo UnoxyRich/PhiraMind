@@ -121,10 +121,10 @@ def test_active_session_exposes_stop_and_recovers_after_cancellation(browser, tm
 def test_touch_replay_is_usable_without_local_movie(browser):
     import base64
 
-    from scripts.contact_log import encode
+    from scripts.contact_log import encode, encode_air
 
     rows = [
-        dict(pts=0.4, events=[[0, 0, 0.25, 0.75]]),
+        dict(pts=0.4, events=[[0, 0, 0.25, 0.75]], hover=[[1, 0.69, 0.62]]),
         dict(pts=0.46, events=[[1, 0, 0.25, 0.75]]),
         dict(pts=1.5, events=[[0, 1, 0.60, 0.55], [0, 2, 0.14, 0.62]]),
         dict(pts=1.75, events=[[1, 1, 0.60, 0.55], [1, 2, 0.14, 0.62]]),
@@ -137,12 +137,17 @@ def test_touch_replay_is_usable_without_local_movie(browser):
         page.set_content("<main></main>")
         page.add_script_tag(path=str(ROOT / "scripts/web/contacts.js"))
         page.evaluate(
-            """events=>{
-        window.stopTrace=renderContacts(document.querySelector('main'),{events,duration:6},null)
+            """({events,air})=>{
+        window.stopTrace=renderContacts(document.querySelector('main'),{events,air,duration:6},null)
         }""",
-            base64.b64encode(encode(rows, 0)).decode("ascii"),
+            dict(
+                events=base64.b64encode(encode(rows, 0)).decode("ascii"),
+                air=base64.b64encode(encode_air(rows, 0)).decode("ascii"),
+            ),
         )
         assert page.locator(".trace-count").inner_text() == "1 finger"
+        page.get_by_role("button", name="Plans on").click()
+        assert page.get_by_role("button", name="Plans off").get_attribute("aria-pressed") == "false"
         page.get_by_role("button", name="Next press").click()
         assert page.locator(".trace-count").inner_text() == "2 fingers"
         page.get_by_role("button", name="Previous press").click()

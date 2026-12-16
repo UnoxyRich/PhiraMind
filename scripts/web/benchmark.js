@@ -123,6 +123,13 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         " presses, "+fmt(tr.movement.events.MOVE||0)+" moves and "+fmt(tr.movement.events.UP||0)+" releases. " +
         "Peak simultaneous touches reached "+tr.performance.peak_contacts+".","proof-note");
       details.append(post);
+      if (row.hands) {
+        const audit=row.hands, text=[];
+        if (audit.counts.quick_repeats) text.push(fmt(audit.counts.alternated_repeats)+" of "+fmt(audit.counts.quick_repeats)+" quick repeat taps changed fingers.");
+        if (audit.tap_ms) text.push("Median tap duration was "+Math.round(audit.tap_ms.median)+" ms.");
+        if (audit.flight_distance_mm) text.push("Median travel between lifts and new presses was "+audit.flight_distance_mm.median.toFixed(1)+" mm.");
+        details.append(name("p",text.join(" "),"proof-note"));
+      }
       if(Number.isInteger(tr.display_error_ms)) {
         details.append(name("p","Phira displayed a timing error of ±" + tr.display_error_ms + " ms.","proof-note"));
       }
@@ -223,6 +230,11 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   const settings = data.settings;
   if(rows.some(row=>row.replay)) {
     note.append(name("p","Open a song to inspect its touch replay. Markers show contacts at the frame that prompted them. Their timing excludes device input latency."));
+  }
+  if (data.hands) {
+    const h=data.hands, c=h.counts;
+    note.append(name("p","The hand model assumes a "+settings.width_mm+" mm playfield. Solid rings show Android inputs. Dashed rings show planned positions before contact. These are engineering estimates. The agent has no human hand recordings."));
+    note.append(name("p",fmt(c.alternated_repeats)+" of "+fmt(c.quick_repeats)+" repeat taps switched fingers. A repeat is a tap within 13 mm of an earlier tap 50 to 157 ms ago. "+fmt(c.continued_drag_targets)+" drag cues continued an existing slide, and "+fmt(c.drags_under_holds)+" passed under a held finger."));
   }
   if(summary.visually_checked) {
     note.append(name("p", "Each of the "+fmt(summary.visually_checked)+" verified result screens was read back against its score, combo and four judgments. The median of Phira’s displayed timing errors was ±"+summary.median_display_error_ms+" ms."));

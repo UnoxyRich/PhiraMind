@@ -63,3 +63,21 @@ def test_screen_timestamp_checks(tmp_path):
         pts.write_text("1 3 0\n" + line + "\n")
         with pytest.raises(ValueError):
             times(pts)
+
+
+def test_air_samples_stay_separate_from_contacts_and_clear_when_idle():
+    from scripts.contact_log import AIR, CLEAR, encode_air
+
+    rows = [
+        dict(pts=1, hover=[[1, 0.50, 0.5]], events=[]),
+        dict(pts=1.05, events=[]),
+        dict(pts=1.07, events=[]),
+    ]
+    assert encode(rows, 1) == b""
+    assert list(AIR.iter_unpack(encode_air(rows, 1))) == [
+        (0, (1 << 28) | (8192 << 14) | 8192),
+        (50000, CLEAR),
+    ]
+    for bad in ([-1, 0.3, 0.1], [1, 0.3, 1.4], [3, float("nan"), 0.1], [10, 0.4, 0.6], [1, 0.1, 0.6]):
+        with pytest.raises(ValueError):
+            encode_air([dict(pts=4, hover=[[1, 0.4, 0.6], bad])], 1)

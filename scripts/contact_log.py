@@ -22,6 +22,10 @@ from .results import digest, load
 # Flags carry two kind bits, a four-bit finger ID, and two phase bits.
 # Phase 3 is a combined flick-and-hold DOWN.
 ACTION = struct.Struct("<IBHH")
+# Frame time and a four-bit ID with two 14-bit positions. ID 15 clears
+# previous estimates. Air samples are separate from real touchscreen events.
+AIR = struct.Struct("<II")
+CLEAR = 15 << 28
 TIME_BASE = Fraction(1, 1_000_000)
 
 
@@ -56,6 +60,29 @@ def encode(rows, origin):
                 del active[finger]
     if active:
         raise ValueError("Missing lift")
+    return bytes(result)
+
+
+def encode_air(rows, origin):
+    result = bytearray()
+    previous = 0
+    shown = False
+    for row in rows:
+        at = round((row["pts"] - origin) * 1000000)
+        if not previous <= at < 2**32:
+            raise ValueError("Invalid hover clock")
+        previous = at
+        hover = row.get("hover", [])
+        used = set()
+        for f, x, y in hover:
+            if f in used or not isinstance(f, int) or not 0 <= f < 10 or not (0 <= x <= 1 and 0 <= y <= 1):
+                raise ValueError("Invalid hover pose")
+            used.add(f)
+            bits = (f << 28) | (round(x * 16383) << 14) | round(y * 16383)
+            result.extend(AIR.pack(at, bits))
+        if shown and not hover:
+            result.extend(AIR.pack(at, CLEAR))
+        shown = bool(hover)
     return bytes(result)
 
 
@@ -167,6 +194,11 @@ def export(captures, report, folder, movies=None):
             trace_sha256=digest(trace),
             screenshot_sha256=row["screenshot_sha256"],
         )
+        if source["settings"].get("hands"):
+            with trace.open() as log:
+                air = encode_air(map(json.loads, log), origin)
+            (folder / f"{key}.air").write_bytes(air)
+            item.update(hover_sha256=hashlib.sha256(air).hexdigest(), hover_samples=len(air) // AIR.size)
         if movies:
             movie = movies / f"{key}.mp4"
             remux(play / "screen.h264", ticks, movie)

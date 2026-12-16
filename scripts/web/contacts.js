@@ -4,6 +4,25 @@
 window.renderContacts = function(root, info, clip) {
   const palette = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
   const data = new DataView(Uint8Array.from(atob(info.events), c=>c.charCodeAt(0)).buffer);
+  const air = new DataView(Uint8Array.from(atob(info.air || ""), c=>c.charCodeAt(0)).buffer);
+  function plansAt(t) {
+    const limit=t*1e6;
+    let lo=0,hi=air.byteLength/8;
+    while (lo<hi) {
+      const mid=(lo+hi)>>>1;
+      if (air.getUint32(mid*8,true)<=limit) lo=mid+1;
+      else hi=mid;
+    }
+    if (!lo) return [];
+    const pts=air.getUint32((lo-1)*8,true), points=[];
+    if (limit-pts>70000) return points;
+    for (let i=(lo-1)*8; i>=0 && air.getUint32(i,true)===pts; i-=8) {
+      const value=air.getUint32(i+4,true);
+      if (value>>>28===15) break;
+      points.push([value>>>28,((value>>>14)&16383)/16383,(value&16383)/16383]);
+    }
+    return points;
+  }
   const gestures = [], current = new Map(), starts = [];
   for (let b=0;b<data.byteLength;b+=9) {
     const time = data.getUint32(b,true)/1e6, bits=data.getUint8(b+4);
@@ -34,6 +53,7 @@ window.renderContacts = function(root, info, clip) {
     '<button class="trace-next" title="Next press" aria-label="Next press">›</button>' +
     '<output class="trace-clock"></output><select aria-label="Playback speed">' +
     '<option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>' +
+    '<button class="trace-air" aria-pressed="true" type="button" title="Dashed rings show planned positions in the air">Plans on</button>'+
     '<button class="trace-toggle" aria-pressed="true" type="button">Touches on</button></div>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
@@ -41,7 +61,9 @@ window.renderContacts = function(root, info, clip) {
   const overlay=find(".trace-surface canvas"), ctx=overlay.getContext("2d");
   const media=find("video"), button=find(".trace-play"), seek=find('input'), rate=find("select");
   const status=find(".trace-label"), count=find(".trace-count"), clock=find(".trace-clock");
-  const toggle=find(".trace-toggle"), duration=info.duration;
+  const toggle=find(".trace-toggle"), plans=find(".trace-air"), duration=info.duration;
+  let showPlans=Boolean(air.byteLength);
+  plans.hidden=!showPlans;
   const pretty=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
   let frame=null, showing=true, playing=false, last=performance.now(), disposed=false;
   let position=Math.min(duration,starts.length ? starts[0]+.006 : 0);
@@ -67,6 +89,7 @@ window.renderContacts = function(root, info, clip) {
       for(let y=60;y<540;y+=60) {ctx.moveTo(0,y);ctx.lineTo(960,y);}
       ctx.stroke();
     }
+    if (showing && showPlans) window.drawHover(ctx,plansAt(t));
     let n=0;
     for (const g of gestures) {
       if (t<g.time) break;
@@ -158,7 +181,7 @@ window.renderContacts = function(root, info, clip) {
     media.hidden=true;
     status.textContent=clip?"Touch log · Video unavailable":"Touch log";
     showing=true;
-    toggle.hidden=true;
+    toggle.hidden=true; plans.disabled=false;
     last=performance.now();
     draw(position);
   }
@@ -167,8 +190,15 @@ window.renderContacts = function(root, info, clip) {
   find(".trace-next").onclick=next;
   seek.oninput=()=>jump(Number(seek.value));
   rate.onchange=()=>{ media.playbackRate=Number(rate.value); };
+  plans.onclick=()=>{
+    showPlans=!showPlans;
+    plans.setAttribute("aria-pressed",String(showPlans));
+    plans.textContent=showPlans?"Plans on":"Plans off";
+    draw(position);
+  };
   toggle.onclick=()=>{
     showing=!showing;
+    plans.disabled=!showing;
     toggle.setAttribute("aria-pressed",String(showing));
     toggle.textContent=showing ? "Touches on" : "Touches off";
     draw(position);
