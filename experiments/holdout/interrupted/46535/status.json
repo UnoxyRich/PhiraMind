@@ -1,0 +1,13 @@
+{
+  "id": 46535,
+  "status": "failed_started",
+  "started": "2026-12-16T06:02:18+00:00",
+  "kind": "timeout",
+  "duration_us": 45009903,
+  "frames": 2687,
+  "movie_bytes": 14575499,
+  "movie_sha256": "ed4c464696cfece6350bd38472cd8257f8b00c9d14ae750bffd5c5c1980d6fa2",
+  "interruption_sha256": "cbb53f508195660011ed57a74aa8a6c7e4992d6412a0d3257ab3b288182a35e9",
+  "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "reason": "The pause icon was hidden against a bright backdrop. The player could not confirm gameplay during its 45-second startup window. It never sent a note press."
+}

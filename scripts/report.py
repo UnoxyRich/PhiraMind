@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .catalog import LOCK, ROOT, entries, public
 from .contact_log import AIR, check_sent, event_counts
+from .interrupted import partial
 from .patterns import category, summarize
 from .results import digest, load, tally
 
@@ -65,6 +66,12 @@ def movie(key, folder=EVIDENCE):
 
 def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
     data = merge(load(source), folder=folder)
+    for row in data["charts"]:
+        stopped = source.parent / "interrupted" / str(int(row["id"]))
+        if row["trial"]["status"] == "failed_started" and stopped.exists():
+            row["interrupted"] = partial(
+                stopped, row["trial"], data["settings"], movie(row["id"], folder), verify_movies
+            )
     contacts = source.parent / "contacts"
     index = contacts / "index.json"
     if not index.is_file():

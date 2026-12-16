@@ -1,0 +1,12 @@
+{
+  "id": 35826,
+  "status": "failed_started",
+  "started": "2026-12-16T05:49:33+00:00",
+  "frame": 6351,
+  "at_us": 112994468,
+  "duration_us": 120626792,
+  "session_sha256": "2f12916384ffb8babd696d0ef30b0cbc294e1c6d7418109a080cd3e67377fa06",
+  "movie_bytes": 107939354,
+  "interruption_sha256": "4e003f8cabf5d201843d805ef25874620ea17c3c869b7a34ff065775cdd930d2",
+  "reason": "The player mistook a blue background and a white line for the results buttons. It stopped sending touches while the song continued. The pause bars and score were inset by 75 pixels on each side."
+}

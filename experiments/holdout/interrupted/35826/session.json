@@ -1,0 +1,61 @@
+{
+  "settings": {
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "timing": null
+  },
+  "tuning": {
+    "lead": 0.045,
+    "threshold": 0.48,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "readiness": 0.42,
+    "refractory": 0.079,
+    "tap_duration": 0.043,
+    "hold_grace": 0.134,
+    "merge_flicks": true,
+    "drag_confidence": 0.77,
+    "drag_gap": 0.156,
+    "drag_range": 0.195,
+    "flick_duration": 0.071,
+    "flick_distance": 0.113,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "linked_fingers": true,
+    "timing_history": true,
+    "width_mm": 210.0
+  },
+  "threads": 1,
+  "item": {
+    "stream_size": [
+      960,
+      540
+    ],
+    "playfield_left_px": 0,
+    "movie_sha256": "596c199353fc37f84268b3eddd738d09b84cf3df039472628953057bc602c98c",
+    "steps_sha256": "2a0816b69df3d4ba66e5dc3ba0306670036c3a8d13855f56c6a9d73021ec563a",
+    "first_frame_us": 53203908756,
+    "frames": 6809,
+    "controller_frames": 5400,
+    "sha256": "51295e3227cf6d8d9dcac88dea84ac4d93d6c5b1a9ad0438f4092e283d80d892",
+    "hover_sha256": "7e79ee5dfe899708c4a08d8e71495f7c746eefd7cc327b1b1c527ef458d6d7c2",
+    "send_sha256": "7b07d54b36426f4defce0e711c2c7b86b138731c5421111ee84c85c832aa2c74"
+  },
+  "game": null,
+  "screenshot_sha256": null,
+  "trace_sha256": "b75f124f2c793e25a62f27d513dbd584c5221965a14671fc55a21cf1e7a254d0",
+  "verification": {
+    "frames": 6809,
+    "controller_frames": 5400,
+    "events": 1120,
+    "presses": 323,
+    "actions_sha256": "51295e3227cf6d8d9dcac88dea84ac4d93d6c5b1a9ad0438f4092e283d80d892",
+    "hover_sha256": "7e79ee5dfe899708c4a08d8e71495f7c746eefd7cc327b1b1c527ef458d6d7c2",
+    "movie_sha256": "596c199353fc37f84268b3eddd738d09b84cf3df039472628953057bc602c98c",
+    "steps_sha256": "2a0816b69df3d4ba66e5dc3ba0306670036c3a8d13855f56c6a9d73021ec563a",
+    "packet_pixels_match": true
+  }
+}

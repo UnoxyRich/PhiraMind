@@ -63,3 +63,50 @@ def test_local_verifier_checks_schedule_totals_replayed_positions_and_media(tmp_
     (tmp_path / "1.steps").write_bytes(b"changed")
     with pytest.raises(ValueError, match="Schedule"):
         check_pixels(tmp_path, index, report)
+
+
+def test_stopped_attempt_remains_playable_without_receiving_a_grade(tmp_path):
+    from shutil import copytree
+
+    from scripts.interrupted import evidence, partial
+
+    base = ROOT / "experiments/holdout"
+    plan = load(base / "protocol.json")
+    settings = plan["settings"]
+    folder = copytree(base / "interrupted/35826", tmp_path / "35826")
+    status = load(folder / "status.json")
+    trial = {k: status[k] for k in ("id", "started", "status")}
+    _, doc = evidence(folder, trial, settings, tuning=plan["tuning"])
+    assert doc["game"] is None
+    replay = partial(folder, trial, settings, None, False)
+    assert replay["presses"] == 323
+    assert replay["at"] == pytest.approx(112.994468)
+    assert not replay["replay"]["video"] and replay["replay"]["sent"]
+    for altered in (dict(trial, game={}), dict(trial, id=14), dict(trial, status="recorded")):
+        with pytest.raises(ValueError, match="unscored"):
+            evidence(folder, altered, settings)
+    with pytest.raises(ValueError, match="policy"):
+        evidence(folder, trial, settings, tuning={})
+    with pytest.raises(ValueError, match="changed"):
+        evidence(folder, trial, settings, media=tmp_path)
+    save_json(folder / "status.json", dict(status, frame=status["frame"] - 1))
+    with pytest.raises(ValueError, match="interruption point"):
+        evidence(folder, trial, settings)
+
+
+def test_timeout_has_no_gestures_and_cannot_impersonate_a_played_song(tmp_path):
+    from shutil import copytree
+
+    from scripts.interrupted import evidence, partial
+
+    base = ROOT / "experiments/holdout"
+    plan = load(base / "protocol.json")
+    folder = copytree(base / "interrupted/46535", tmp_path / "46535")
+    status = load(folder / "status.json")
+    trial = {k: status[k] for k in ("id", "started", "status")}
+    clip = partial(folder, trial, plan["settings"], None, False)
+    assert "replay" not in clip and not clip["video"] and clip["presses"] == 0
+    assert 45 <= clip["at"] < 46
+    (folder / "touch.sent").write_bytes(b"fake")
+    with pytest.raises(ValueError, match="empty trace"):
+        evidence(folder, trial, plan["settings"], tuning=plan["tuning"])

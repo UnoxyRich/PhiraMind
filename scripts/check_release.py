@@ -12,6 +12,7 @@ from phiramind.motion import manifest
 
 from . import presses, protocol
 from .catalog import entries
+from .interrupted import evidence
 from .patterns import summarize
 from .pixel_check import positions, verify
 from .results import digest, load, tally, verify_readings
@@ -84,6 +85,12 @@ def check(directory, media=None):
     protocol.check_lock(plan)
     report = load(directory / "results.json")
     check_games(plan, report, load(directory / "readings.json"))
+    interrupted = directory / "interrupted"
+    stopped = {str(row["id"]): row for row in report["charts"] if row["status"] == "failed_started"}
+    if {p.name for p in interrupted.glob("*") if p.is_dir()} != set(stopped):
+        raise ValueError("Interrupted trial coverage mismatch")
+    for key, row in stopped.items():
+        evidence(interrupted / key, row, report["settings"], tuning=plan["tuning"], media=media)
     patterns = load(directory / "patterns.json")
     expected = dict(report_sha256=digest(directory / "results.json"), **summarize(report, entries()))
     if patterns != expected:

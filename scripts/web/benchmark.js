@@ -158,6 +158,27 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       if (Number.isFinite(row.rate)) {
         details.append(name("p",row.rate.toFixed(2)+" notes per second · "+pct(100*row.flat)+" of notes near horizontal at contact.","proof-note"));
       }
+    } else if (row.interrupted) {
+      const stop=row.interrupted, visual=name("div",undefined,"journey");
+      details.append(name("p","Stopped at "+stop.at.toFixed(2)+" s · "+fmt(stop.presses)+" presses. "+
+        stop.reason,"proof-note"));
+      const hint=stop.replay?"The replay opens on the last press. ":"";
+      details.append(visual,name("p",hint+"This attempt counts toward coverage. It has no score and is "+
+        "excluded from the accuracy and movement summaries.","proof-note"));
+      const src=imageSuffix ? imagePrefix+row.id+".mp4" : "movie/"+row.id;
+      if (stop.replay) {
+        disposeTrace = window.renderContacts(visual,stop.replay,stop.replay.video?src:null,{index:stop.presses-1});
+      } else if (stop.video) {
+        const raw=name("video");
+        raw.controls=true;
+        raw.muted=true;
+        raw.playsInline=true;
+        raw.src=src;
+        raw.setAttribute("aria-label","Unscored attempt on "+row.name);
+        raw.style.width="100%";
+        visual.append(raw);
+        disposeTrace=()=>{raw.pause(); raw.removeAttribute("src"); raw.load();};
+      }
     } else {
       details.append(name("p","No verified result. The trial was recorded as "+tr.status.replaceAll("_"," ")+".","proof-note"));
     }
