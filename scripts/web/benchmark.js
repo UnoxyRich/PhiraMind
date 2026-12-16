@@ -67,7 +67,14 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   const dialog = $(".proof");
   const details = $(".proof-content");
   const level = row => String(Number(row.difficulty).toFixed(1));
+  let disposeTrace = null;
+  function clearTrace() {
+    if (disposeTrace) disposeTrace();
+    disposeTrace = null;
+  }
+  dialog.addEventListener("close", clearTrace);
   function inspect(row) {
+    clearTrace();
     const tr = row.trial, game = result(row);
     details.replaceChildren();
     const head=name("div",undefined,"proof-heading");
@@ -78,15 +85,40 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       grid.append(bt("Score",fmt(game.score)),bt("Accuracy",pct(game.accuracy_pct)),bt("Max combo",fmt(game.max_combo)),
         ...["Perfect","Good","Bad","Miss"].map(k => bt(k,fmt(game[k.toLowerCase()]))));
       details.append(grid);
-      if(row.proof) {
+      const visual = name("div",undefined,"journey");
+      function screenshot() {
+        clearTrace();
+        visual.replaceChildren();
+        if (!row.proof) return;
         const picture = name("img");
         picture.alt="Phira result screen for "+row.name;
         picture.addEventListener("error",() => {
           picture.replaceWith(name("p","Keep the Evidence folder beside the report to see this result screen.","proof-note"));
         });
         picture.src=imagePrefix+row.id+imageSuffix;
-        details.append(picture);
+        visual.append(picture);
       }
+      function replay() {
+        clearTrace();
+        const clip = !row.replay.video ? null : imageSuffix ? imagePrefix+row.id+".mp4" : "movie/"+row.id;
+        disposeTrace = window.renderContacts(visual, row.replay, clip);
+      }
+      if (row.replay && row.proof) {
+        const tabs=name("div",undefined,"view-switch");
+        const score=name("button","Result screen"), touches=name("button","Touch replay");
+        function change(show) {
+          score.setAttribute("aria-pressed",String(!show));
+          touches.setAttribute("aria-pressed",String(show));
+          if (show) replay(); else screenshot();
+        }
+        score.onclick=()=>change(false);
+        touches.onclick=()=>change(true);
+        tabs.append(score,touches);
+        details.append(tabs);
+        change(false);
+      } else if (row.replay) replay();
+      else screenshot();
+      details.append(visual);
       const post = name("p",fmt(tr.performance.frames)+" gameplay frames, "+fmt(tr.movement.events.DOWN||0)+
         " presses, "+fmt(tr.movement.events.MOVE||0)+" moves and "+fmt(tr.movement.events.UP||0)+" releases. " +
         "Peak simultaneous touches reached "+tr.performance.peak_contacts+".","proof-note");
@@ -189,6 +221,9 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
 
   const note=$(".method");
   const settings = data.settings;
+  if(rows.some(row=>row.replay)) {
+    note.append(name("p","Open a song to inspect its touch replay. Markers show contacts at the frame that prompted them. Their timing excludes device input latency."));
+  }
   if(summary.visually_checked) {
     note.append(name("p", "Each of the "+fmt(summary.visually_checked)+" verified result screens was read back against its score, combo and four judgments. The median of Phira’s displayed timing errors was ±"+summary.median_display_error_ms+" ms."));
   }

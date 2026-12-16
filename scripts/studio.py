@@ -24,7 +24,7 @@ from .catalog import ROOT, Catalog
 from .monitor import Observer
 
 WEB = ROOT / "scripts/web"
-FILES = {"", "studio.css", "studio.js", "benchmark.js", "benchmark.css", "brand.svg"}
+FILES = {"", "studio.css", "studio.js", "benchmark.js", "contacts.js", "benchmark.css", "brand.svg"}
 IDLE = {"ready", "done", "failed", "stopped"}
 
 
@@ -307,6 +307,12 @@ class Handler(BaseHTTPRequestHandler):
             from .report import dataset
 
             return self.respond(dataset())
+        if match := re.fullmatch(r"movie/([0-9]{1,9})", key):
+            from .report import movie
+
+            path = movie(int(match[1]))
+            if path:
+                return self.send_file(path)
         if match := re.fullmatch(r"proof/([0-9]{1,9})", key):
             from .report import screen
 

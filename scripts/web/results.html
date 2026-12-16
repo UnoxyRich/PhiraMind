@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
   <title>PhiraMind · Android benchmark</title>
   <style>__STYLES__</style>
 </head>
@@ -16,6 +16,7 @@
     </div>
   </header>
   <main class="bench" id="result"></main>
+  <script>__PLAYER__</script>
   <script>__SCRIPT__</script>
   <script>window.renderBenchmark(document.getElementById("result"),__DATA__,"Evidence/test/",".png");</script>
 </body>

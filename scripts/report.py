@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import functools
 import io
@@ -11,6 +12,7 @@ import shutil
 from pathlib import Path
 
 from .catalog import LOCK, ROOT, entries, public
+from .contact_log import event_counts
 from .results import digest, load, tally
 
 WEB = ROOT / "scripts/web"
@@ -23,6 +25,47 @@ def screen(key, folder=EVIDENCE):
     if path.is_file() and not path.is_symlink():
         return path
     return None
+
+
+def movie(key, folder=EVIDENCE):
+    path = folder / f"{int(key)}.mp4"
+    return path if path.is_file() and not path.is_symlink() else None
+
+
+def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
+    data = merge(load(source), folder=folder)
+    contacts = source.parent / "contacts"
+    index = contacts / "index.json"
+    if not index.is_file():
+        return data
+    info = load(index)
+    if info["version"] != 1 or info["report_sha256"] != digest(source):
+        raise ValueError("Unexpected touch archive or scorecard")
+    entries = {r["id"]: r for r in info["charts"]}
+    expected = {r["id"] for r in data["charts"] if r["trial"]["status"] == "recorded"}
+    if set(entries) != expected or len(entries) != len(info["charts"]):
+        raise ValueError("Touch archive coverage mismatch")
+    for row in data["charts"]:
+        key, trial = row["id"], row["trial"]
+        if key not in entries:
+            continue
+        item = entries[key]
+        path = contacts / f"{int(key)}.bin"
+        if digest(path) != item["sha256"] or item["screenshot_sha256"] != trial["screenshot_sha256"]:
+            raise ValueError("Unexpected touch trace or screenshot")
+        blob = path.read_bytes()
+        if event_counts(blob) != trial["movement"]["events"]:
+            raise ValueError("Unexpected event totals")
+        mp4 = movie(key, folder)
+        video = bool(mp4 and item.get("movie_bytes") == mp4.stat().st_size)
+        if verify_movies and video and digest(mp4) != item["movie_sha256"]:
+            raise ValueError("Screen recording checksum mismatch")
+        row["replay"] = dict(
+            duration=item["duration_us"] / 1_000_000,
+            events=base64.b64encode(blob).decode("ascii"),
+            video=video,
+        )
+    return data
 
 
 def merge(report, lock=LOCK, folder=EVIDENCE):
@@ -44,7 +87,7 @@ def merge(report, lock=LOCK, folder=EVIDENCE):
 
 @functools.lru_cache(maxsize=1)
 def saved(path, stamp):
-    return merge(load(path))
+    return with_contacts(path)
 
 
 def dataset():
@@ -125,11 +168,12 @@ def build(source, output, captures=None):
             if digest(shot) != row["screenshot_sha256"]:
                 raise ValueError(f"Evidence mismatch for {row['id']}")
             shutil.copyfile(shot, folder / (str(row["id"]) + ".png"))
-    data = merge(report, folder=folder)
+    data = with_contacts(source, folder, verify_movies=True)
     template = (WEB / "results.html").read_text()
     for marker, name in (
         ("__STYLES__", "benchmark.css"),
         ("__SCRIPT__", "benchmark.js"),
+        ("__PLAYER__", "contacts.js"),
         ("__MARK__", "brand.svg"),
     ):
         template = template.replace(marker, (WEB / name).read_text())

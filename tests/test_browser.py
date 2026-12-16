@@ -108,3 +108,41 @@ def test_active_session_exposes_stop_and_recovers_after_cancellation(browser, tm
             server.shutdown()
             thread.join(timeout=2)
             page.close()
+
+
+def test_touch_replay_is_usable_without_local_movie(browser):
+    import base64
+
+    from scripts.contact_log import encode
+
+    rows = [
+        dict(pts=0.4, events=[[0, 0, 0.25, 0.75]]),
+        dict(pts=0.46, events=[[1, 0, 0.25, 0.75]]),
+        dict(pts=1.5, events=[[0, 1, 0.60, 0.55], [0, 2, 0.14, 0.62]]),
+        dict(pts=1.75, events=[[1, 1, 0.60, 0.55], [1, 2, 0.14, 0.62]]),
+    ]
+    page = browser.new_page()
+    page.set_default_timeout(4000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.set_content("<main></main>")
+        page.add_script_tag(path=str(ROOT / "scripts/web/contacts.js"))
+        page.evaluate(
+            """events=>{
+        window.stopTrace=renderContacts(document.querySelector('main'),{events,duration:6},null)
+        }""",
+            base64.b64encode(encode(rows, 0)).decode("ascii"),
+        )
+        assert page.locator(".trace-count").inner_text() == "1 finger"
+        page.get_by_role("button", name="Next press").click()
+        assert page.locator(".trace-count").inner_text() == "2 fingers"
+        page.get_by_role("button", name="Previous press").click()
+        assert page.locator(".trace-count").inner_text() == "1 finger"
+        page.get_by_role("button", name="Play", exact=True).click()
+        page.wait_for_function("Number(document.querySelector('input').value) > .55")
+        page.get_by_role("button", name="Pause", exact=True).click()
+        page.evaluate("window.stopTrace()")
+        assert not errors
+    finally:
+        page.close()
