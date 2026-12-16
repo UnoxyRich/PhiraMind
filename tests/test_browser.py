@@ -269,3 +269,46 @@ def test_angle_and_density_group_filter_is_reversible_on_small_screens(browser, 
         assert not errors
     finally:
         page.close()
+
+
+def test_wide_phone_study_measures_from_the_active_field(browser, tmp_path, monkeypatch):
+    """A flight between margins is one playfield wide and a half field tall."""
+    import json
+
+    from scripts import study
+
+    config = dict(
+        touch=True,
+        record=True,
+        details=True,
+        model_sha256="0" * 64,
+        tuning=dict(hands=True, width_mm=120, fingers=4, reach_limit=3.8),
+    )
+    stats = dict(stream_size=[960, 432], playfield_left_px=96, peak_contacts=1, downs=2, dispatch={})
+    rows = [
+        dict(pts=1.0, events=[[0, 0, 96 / 959, 0.0]], sent_us=[8000]),
+        dict(pts=1.05, events=[[1, 0, 96 / 959, 0.0]], sent_us=[58000]),
+        dict(pts=1.58, events=[], hover=[[0, 800 / 959, 0.5]]),
+        dict(pts=1.6, events=[[0, 0, 863 / 959, 216 / 431]], sent_us=[608000]),
+        dict(pts=1.65, events=[[1, 0, 863 / 959, 216 / 431]], sent_us=[658000]),
+    ]
+    (tmp_path / "summary.json").write_text(json.dumps(stats))
+    (tmp_path / "config.json").write_text(json.dumps(config))
+    (tmp_path / "trace.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    (tmp_path / "screen.pts").write_text("1 0.5 9\n2 1.05 10\n3 1.6 11\n4 1.7 12\n")
+    monkeypatch.setattr(study, "remux", lambda source, ticks, dest: dest.write_bytes(b"movie"))
+    path = tmp_path / "Study.html"
+    data = study.build(tmp_path, "Android", path)
+    assert data["game"] is None
+    page = browser.new_page(viewport=dict(width=390, height=860))
+    try:
+        page.goto(path.as_uri())
+        page.get_by_role("button", name="Next press").click()
+        assert "120.0 mm from left · 33.8 mm from top" in page.locator(".trace-placement").inner_text()
+        assert "9.9 mm in 20 ms" in page.locator(".trace-placement").inner_text()
+        assert page.locator(".touch-reach strong").inner_text() == "124.7 mm"
+        assert page.locator(".trace-surface canvas").get_attribute("height") == "432"
+        bounds = page.locator(".trace-surface").bounding_box()
+        assert bounds["width"] / bounds["height"] == pytest.approx(20 / 9, abs=0.01)
+    finally:
+        page.close()

@@ -17,6 +17,7 @@ from pathlib import Path
 import av
 
 from phiramind import frame_log
+from phiramind.android import Phase, Touch
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.chords import Chords
 from phiramind.controller import Controller, Tuning
@@ -25,11 +26,22 @@ from phiramind.timing import Timing
 from phiramind.vision import Perception
 
 from .benchmark import save_json
-from .contact_log import SEND, check_sent, encode, encode_air, encode_sent, event_counts, remux, times
+from .contact_log import (
+    REFERENCE,
+    SEND,
+    check_sent,
+    encode,
+    encode_air,
+    encode_sent,
+    event_counts,
+    recorded_viewport,
+    remux,
+    times,
+)
 from .results import digest, load
 
 
-def infer(movie, steps, origin_us, vision, chords, controller):
+def infer(movie, steps, origin_us, vision, chords, controller, display=REFERENCE):
     """Feed original presentation times and decoded pixels through the live Python models."""
     rows = []
     previous = -1
@@ -38,8 +50,8 @@ def infer(movie, steps, origin_us, vision, chords, controller):
         stream = video.streams.video[0]
         stream.codec_context.thread_count = 1
         for n, frame in enumerate(video.decode(video=0), 1):
-            if frame.width != 960 or frame.height != 540 or frame.pts is None:
-                raise ValueError("Expected timed, full-size 960x540 frames")
+            if frame.width != display.width or frame.height != display.height or frame.pts is None:
+                raise ValueError("Expected timed frames matching the recorded Android screen size")
             tick = round(frame.pts * frame.time_base * 1_000_000)
             if tick <= previous or (n == 1 and tick != 0):
                 raise ValueError("Unexpected video clock")
@@ -50,7 +62,7 @@ def infer(movie, steps, origin_us, vision, chords, controller):
             ts = (origin_us + tick) / 1_000_000
             observations = None
             if step & frame_log.OBSERVE:
-                observations = vision.observe(frame.to_ndarray(format="bgr24"), ts)
+                observations = vision.observe(display.crop(frame.to_ndarray(format="bgr24")), ts)
             if step & frame_log.CLEAR:
                 vision.reset()
             if step & frame_log.ACT:
@@ -62,14 +74,22 @@ def infer(movie, steps, origin_us, vision, chords, controller):
                 rows.append(
                     dict(
                         pts=ts,
-                        events=[dataclasses.astuple(e) for e in events],
+                        events=[dataclasses.astuple(display.contact(e)) for e in events],
                         gestures=controller.debug.copy(),
-                        hover=[[f, round(x, 6), round(y, 6)] for f, x, y in hover],
+                        hover=[
+                            [f, round(display.contact(Touch(Phase.DOWN, f, x, y)).x, 6), round(y, 6)]
+                            for f, x, y in hover
+                        ],
                         hold_flicks=[f for f, c in controller.active.items() if c.sweep and c.start == ts],
                     )
                 )
             if step & frame_log.RELEASE:
-                rows.append(dict(pts=ts, events=[dataclasses.astuple(e) for e in controller.reset(ts)]))
+                rows.append(
+                    dict(
+                        pts=ts,
+                        events=[dataclasses.astuple(display.contact(e)) for e in controller.reset(ts)],
+                    )
+                )
     if controller.active or n < len(steps):
         raise ValueError("Video ended before the final release")
     return n, rows
@@ -83,6 +103,13 @@ def positions(sent):
     return [(x, y) for _, x, y in SEND.iter_unpack(sent)]
 
 
+def viewport(item):
+    # The original calibration and scheduled benchmark use the reference grid.
+    if "stream_size" not in item and "playfield_left_px" not in item:
+        return REFERENCE
+    return recorded_viewport(item)
+
+
 def reproduce(movie, log, item, runtime, agent):
     steps = log.read_bytes()
     if digest(movie) != item["movie_sha256"] or hash_bytes(steps) != item["steps_sha256"]:
@@ -92,12 +119,17 @@ def reproduce(movie, log, item, runtime, agent):
     vision, chords, timing = agent
     vision.reset()
     controller = Controller(Tuning(**runtime["tuning"]), timing=timing)
-    n, rows = infer(movie, steps, first, vision, chords, controller)
+    display = viewport(item)
+    n, rows = infer(movie, steps, first, vision, chords, controller, display)
     if n != item["frames"]:
         raise ValueError("Frame count differs")
     raw = encode(rows, first / 1e6)
     air = encode_air(rows, first / 1e6)
-    xy = [(round(x * 959), round(y * 539)) for row in rows for _, _, x, y in row["events"]]
+    xy = [
+        (round(x * (display.width - 1)), round(y * (display.height - 1)))
+        for row in rows
+        for _, _, x, y in row["events"]
+    ]
     return raw, air, xy
 
 
@@ -144,14 +176,15 @@ def single(run, model, timing, bundle=None):
     stats = load(run / "summary.json")
     if not cfg.get("details") or "dispatch" not in stats or not cfg.get("record"):
         raise ValueError("Record with --record --details --hands and --touch")
-    if stats.get("stream_size") != [960, 540] or stats.get("playfield_left_px") != 0:
-        raise ValueError("Expected full 960 by 540 viewport")
+    display = recorded_viewport(stats)
     first, ticks = times(run / "screen.pts")
     movie = run / "capture.mp4"
     if not movie.exists():
         remux(run / "screen.h264", ticks, movie)
     log = run / "screen.steps"
     item = dict(
+        stream_size=stats["stream_size"],
+        playfield_left_px=display.left,
         movie_sha256=digest(movie),
         steps_sha256=digest(log),
         first_frame_us=round(first * 1e6),
@@ -165,7 +198,7 @@ def single(run, model, timing, bundle=None):
     raw, air, xy = reproduce(movie, log, item, cfg, agent)
     with (run / "trace.jsonl").open() as source:
         reference = list(map(json.loads, source))
-    sent = encode_sent(reference)
+    sent = encode_sent(reference, display)
     item.update(
         sha256=hash_bytes(encode(reference, first)),
         hover_sha256=hash_bytes(encode_air(reference, first)),
@@ -173,8 +206,8 @@ def single(run, model, timing, bundle=None):
     )
     result = verify(raw, air, xy, item, sent)
     if bundle is not None:
-        report = load(run / "report.json")
-        if report["movement"]["events"] != event_counts(raw):
+        report = load(run / "report.json") if (run / "report.json").exists() else {}
+        if report and report["movement"]["events"] != event_counts(raw):
             raise ValueError("Calibration report and trace disagree")
         # Exclude device IDs, absolute paths, video, art and chart packages.
         bundle.mkdir(parents=True, exist_ok=True)
@@ -189,8 +222,8 @@ def single(run, model, timing, bundle=None):
                 tuning=cfg["tuning"],
                 threads=cfg["threads"],
                 item=item,
-                game=report["result"],
-                screenshot_sha256=digest(run / "result.png"),
+                game=report.get("result"),
+                screenshot_sha256=digest(run / "result.png") if (run / "result.png").exists() else None,
                 trace_sha256=digest(run / "trace.jsonl"),
                 verification=result,
             ),
@@ -208,7 +241,7 @@ def read_bundle(folder):
     raw = (folder / "touch.bin").read_bytes()
     sent = (folder / "touch.sent").read_bytes()
     air = (folder / "touch.air").read_bytes()
-    check_sent(raw, sent)
+    check_sent(raw, sent, viewport(item))
     if verify(raw, air, positions(sent), item, sent) != doc["verification"]:
         raise ValueError("Inconsistent session evidence")
     return doc

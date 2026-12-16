@@ -47,13 +47,15 @@ phiramind --serial YOUR_SERIAL
 Replace `YOUR_SERIAL` with the chosen device. The command above observes only. Start the song manually within 45 seconds. Press Ctrl+C to stop. To enable touch injection and press Play once on the open song, use
 
 ```bash
-phiramind --serial YOUR_SERIAL --touch --start play --record --hands --fingers 4 --width-mm 148 --out runs/first
+phiramind --serial YOUR_SERIAL --touch --start play --record --details --hands --fingers 4 --width-mm 148 --out runs/first
 python -m phiramind.kinematics runs/first/trace.jsonl
 python -m scripts.hand_audit --session runs/first --out runs/first/hands.json
+python -m scripts.study runs/first runs/first/Study.html --title "Local session"
+python -m scripts.pixel_check runs/first
 python -m phiramind.replay runs/first runs/first/replay.mp4 --title "Local session"
 ```
 
-Set `--width-mm` to the physical width of the active playfield in landscape. The example assumes 148 mm. Use `--server /path/to/scrcpy-server-v4.1` if the binary is elsewhere. For manual starts with touch control, omit `--start play`. Keep Phira in the foreground. The player releases contacts on a pause or loss of visual evidence. Recordings can contain anything shown on the device. Keep them private.
+Set `--width-mm` to the physical width of the active playfield in landscape. The example assumes 148 mm. On a 20:9 display measuring 150 mm across, the central 16:9 field measures 120 mm. Use `--width-mm 120` in that case. The exported study keeps the full display in view and measures finger travel inside that field. Use `--server /path/to/scrcpy-server-v4.1` if the binary is elsewhere. For manual starts with touch control, omit `--start play`. Keep Phira in the foreground. The player releases contacts on a pause or loss of visual evidence. Recordings can contain anything shown on the device. Keep them private.
 
 ## How it works
 

@@ -46,6 +46,7 @@ class BrightPixel:
 
     def __init__(self):
         self.ticks = []
+        self.shapes = []
         self.resets = 0
 
     def reset(self):
@@ -53,19 +54,21 @@ class BrightPixel:
 
     def observe(self, frame, ts):
         self.ticks.append(ts)
+        self.shapes.append(frame.shape)
         if frame[300, 400, 0] < 150:
             return []
         return [Intent(0.25, 0.75, TAP, 0.03, 0.4, 0.25, 0.75, 0, 0.95, 0.9, 1.0)]
 
 
-def test_movie_schedule_and_packet_reproduction(tmp_path):
+@pytest.mark.parametrize("height,left", [(540, 0), (432, 96)])
+def test_movie_schedule_and_packet_reproduction(tmp_path, height, left):
     movie = tmp_path / "standin.mp4"
     with av.open(str(movie), "w") as container:
         stream = container.add_stream("mpeg4", rate=50)
-        stream.width, stream.height = 960, 540
+        stream.width, stream.height = 960, height
         stream.pix_fmt = "yuv420p"
         for i, pixel in enumerate([10, 255, 230, 0, 80, 255]):
-            frame = av.VideoFrame.from_ndarray(np.full((540, 960, 3), pixel, np.uint8), format="bgr24")
+            frame = av.VideoFrame.from_ndarray(np.full((height, 960, 3), pixel, np.uint8), format="bgr24")
             frame.pts = i
             container.mux(stream.encode(frame))
         container.mux(stream.encode())
@@ -79,18 +82,34 @@ def test_movie_schedule_and_packet_reproduction(tmp_path):
         controller_frames=1,
     )
     vision = BrightPixel()
+    if left:
+        item.update(stream_size=[960, height], playfield_left_px=left)
     cfg = dict(tuning=asdict(Tuning()))
     raw, air, xy = reproduce(movie, sched, item, cfg, (vision, None, None))
     assert vision.ticks == [1.451709, 1.491709]
+    assert vision.shapes == [(height, 960 - 2 * left, 3)] * 2
     assert vision.resets == 2
+    x = (left + 0.25 * (959 - 2 * left)) / 959
     assert raw == encode(
-        [dict(pts=0.04, events=[[0, 0, 0.25, 0.75]]), dict(pts=0.08, events=[[1, 0, 0.25, 0.75]])], 0
+        [dict(pts=0.04, events=[[0, 0, x, 0.75]]), dict(pts=0.08, events=[[1, 0, x, 0.75]])], 0
     )
-    assert xy == [(240, 404)] * 2 and not air
+    pixel = (288, 323) if left else (240, 404)
+    assert xy == [pixel] * 2 and not air
     assert event_counts(raw) == {"DOWN": 1, "UP": 1}
-    sent = b"".join(SEND.pack(t, 240, 404) for t in (48000, 90000))
+    sent = b"".join(SEND.pack(t, *pixel) for t in (48000, 90000))
     item.update(sha256=hash_bytes(raw), hover_sha256=hash_bytes(air), send_sha256=hash_bytes(sent))
     assert verify(raw, air, xy, item, sent)["presses"] == 1
+    if left:
+        with pytest.raises(ValueError, match="viewport"):
+            reproduce(movie, sched, dict(item, playfield_left_px=0), cfg, (vision, None, None))
+        with pytest.raises(ValueError, match="screen size"):
+            reproduce(
+                movie,
+                sched,
+                dict(item, stream_size=[960, 540], playfield_left_px=0),
+                cfg,
+                (vision, None, None),
+            )
     for args in ((raw[:-9], air, xy), (raw, b"x", xy), (raw, air, [(241, 404), xy[1]])):
         with pytest.raises(ValueError):
             verify(*args, item, sent)

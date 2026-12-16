@@ -1,4 +1,4 @@
-"""Make an interactive finger study from one local 960x540 Android run."""
+"""Make an interactive finger study from a recorded landscape Android run."""
 
 from __future__ import annotations
 
@@ -7,10 +7,17 @@ import base64
 import json
 from pathlib import Path
 
-from phiramind.screen import Viewport
-
 from .benchmark import save_json
-from .contact_log import check_sent, encode, encode_air, encode_sent, event_counts, remux, times
+from .contact_log import (
+    check_sent,
+    encode,
+    encode_air,
+    encode_sent,
+    event_counts,
+    recorded_viewport,
+    remux,
+    times,
+)
 from .hand_audit import Audit
 from .report import WEB, json_for_html
 from .results import digest, load
@@ -29,7 +36,7 @@ def compact(trace):
 
 def prepare(run, title, movie):
     config = load(run / "config.json")
-    result = load(run / "report.json")
+    result = load(run / "report.json") if (run / "report.json").exists() else {}
     stats = load(run / "summary.json")
     tuning = config["tuning"]
     if not (
@@ -40,23 +47,24 @@ def prepare(run, title, movie):
         and "dispatch" in stats
     ):
         raise ValueError("Record a complete touch session with hand planning and details")
-    if stats["stream_size"] != [960, 540] or stats["playfield_left_px"] != 0:
-        raise ValueError("Expected the standard 960x540 Android guest")
+    display = recorded_viewport(stats)
     origin, ticks = times(run / "screen.pts")
     trace = run / "trace.jsonl"
     rows = list(compact(trace))
     raw = encode(rows, origin)
-    sent = encode_sent(rows)
-    check_sent(raw, sent)
-    if event_counts(raw) != result["movement"]["events"]:
+    sent = encode_sent(rows, display)
+    check_sent(raw, sent, display)
+    if result and event_counts(raw) != result["movement"]["events"]:
         raise ValueError("The trace differs from the recorded result")
     audit = Audit()
-    audit.add(rows, tuning["width_mm"], dispatch=Viewport(960, 540))
+    audit.add(rows, tuning["width_mm"], dispatch=display)
     if stats["downs"] != audit.counts["presses"]:
         raise ValueError("Press count differs from the live run")
     info = dict(
         duration=int(ticks[-1]) / 1e6,
         width_mm=tuning["width_mm"],
+        stream_size=stats["stream_size"],
+        playfield_left_px=display.left,
         fingers=tuning["fingers"],
         reach_limit=tuning["reach_limit"],
         events=base64.b64encode(raw).decode("ascii"),

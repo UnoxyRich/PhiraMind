@@ -24,8 +24,13 @@ window.renderContacts = function(root, info, clip) {
   }
   const sent = new DataView(Uint8Array.from(atob(info.sent || ""), c=>c.charCodeAt(0)).buffer);
   const width = info.width_mm || 210;
+  // Packets and the raw film cover the whole display. Millimeters start
+  // at the edge of the active field, excluding Android's two side margins.
+  const [columns,rows] = info.stream_size || [960,540];
+  const left = info.playfield_left_px || 0;
+  const spanX = columns-1-2*left, spanY = rows-1;
   const hand = f=>(f%2 ? "R" : "L") + String(1 + Math.floor(f/2));
-  const length = (p,q)=>width*Math.hypot((p[1]-q[1])/959,(p[2]-q[2])*9/(16*539));
+  const length = (p,q)=>width*Math.hypot((p[1]-q[1])/spanX,(p[2]-q[2])*9/(16*spanY));
   // Follow consecutive estimates for this digit backwards, starting strictly
   // before DOWN. Never connect a gap, a cleared plan, or a different finger.
   function approach(g) {
@@ -35,7 +40,7 @@ window.renderContacts = function(root, info, clip) {
       const {pts,points}=plansAt(before-1);
       const point=points.find(([f])=>f===g.finger);
       if (!point || end-pts>175000 || before-pts>70000) break;
-      trail.push([pts/1e6,point[1]*959,point[2]*539]);
+      trail.push([pts/1e6,point[1]*(columns-1),point[2]*spanY]);
       before=pts;
     }
     return trail;
@@ -46,7 +51,7 @@ window.renderContacts = function(root, info, clip) {
     const time = data.getUint32(b,true)/1e6, bits=data.getUint8(b+4);
     const packet=(b/9)*8, us=sent.byteLength ? sent.getUint32(packet,true) : Math.round(1e6*time);
     const xy=sent.byteLength ? [time,sent.getUint16(packet+4,true),sent.getUint16(packet+6,true)] :
-      [time,data.getUint16(b+5,true)*959/65535,data.getUint16(b+7,true)*539/65535];
+      [time,data.getUint16(b+5,true)*(columns-1)/65535,data.getUint16(b+7,true)*spanY/65535];
     const phase=bits&3, finger=(bits>>2)&15;
     if (phase===0 || phase===3) {
       const gesture={time,us,end:info.duration,points:[xy],finger,kind:bits>>6,dual:phase===3,path:0};
@@ -112,6 +117,9 @@ window.renderContacts = function(root, info, clip) {
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
   const overlay=find(".trace-surface canvas"), ctx=overlay.getContext("2d");
+  overlay.width=columns;
+  overlay.height=rows;
+  find(".trace-surface").style.aspectRatio=columns+" / "+rows;
   const media=find("video"), button=find(".trace-play"), seek=find('input'), rate=find("select");
   const status=find(".trace-label"), count=find(".trace-count"), clock=find(".trace-clock");
   const toggle=find(".trace-toggle"), plans=find(".trace-air"), duration=info.duration;
@@ -208,7 +216,7 @@ window.renderContacts = function(root, info, clip) {
       values[3]=Math.round((g.lift-g.us)/1000)+" ms";
       values[4]=g.path.toFixed(1)+" mm";
       const p=g.points[0];
-      const x=(width*p[1]/959).toFixed(1), y=(width*9*p[2]/(16*539)).toFixed(1);
+      const x=(width*(p[1]-left)/spanX).toFixed(1), y=(width*9*p[2]/(16*spanY)).toFixed(1);
       landing.textContent=hand(g.finger)+" landed "+x+" mm from left · "+y+" mm from top";
       if (air.byteLength) {
         trail=approach(g);
@@ -236,13 +244,13 @@ window.renderContacts = function(root, info, clip) {
   function draw(t) {
     seek.value=String(t);
     clock.textContent=pretty(t)+"."+Math.floor(t*10%10)+" / "+pretty(duration);
-    ctx.clearRect(0,0,960,540);
+    ctx.clearRect(0,0,columns,rows);
     if (!video) {
       ctx.strokeStyle="#ffffff13";
       ctx.lineWidth=1;
       ctx.beginPath();
-      for(let x=60;x<960;x+=60) {ctx.moveTo(x,0);ctx.lineTo(x,540);}
-      for(let y=60;y<540;y+=60) {ctx.moveTo(0,y);ctx.lineTo(960,y);}
+      for(let x=60;x<columns;x+=60) {ctx.moveTo(x,0);ctx.lineTo(x,rows);}
+      for(let y=60;y<rows;y+=60) {ctx.moveTo(0,y);ctx.lineTo(columns,y);}
       ctx.stroke();
     }
     const focused=selected.findLast(g=>g.time<=t);
@@ -411,7 +419,7 @@ window.drawHover = function(ctx, points) {
   ctx.textBaseline="middle";
   ctx.font='bold 13px system-ui';
   for (const [f,x,y] of points) {
-    const u=x*959,v=y*539;
+    const u=x*(ctx.canvas.width-1),v=y*(ctx.canvas.height-1);
     ctx.beginPath();
     ctx.arc(u,v,16,0,2*Math.PI);
     ctx.fillStyle="#0b182947";

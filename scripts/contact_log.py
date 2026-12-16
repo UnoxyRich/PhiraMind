@@ -14,6 +14,7 @@ import numpy as np
 from phiramind import frame_log
 from phiramind.android import Phase
 from phiramind.kinematics import measure
+from phiramind.screen import Viewport
 from phiramind.spec import HOLD, TAP
 
 from .benchmark import save_json
@@ -90,7 +91,21 @@ def encode_air(rows, origin):
     return bytes(result)
 
 
-def encode_sent(rows):
+REFERENCE = Viewport(960, 540)
+
+
+def recorded_viewport(stats):
+    """Recover the same display and center crop used during live play."""
+    width, height = stats["stream_size"]
+    if not all(type(n) is int and 1 < n < 65536 for n in (width, height)) or width < height:
+        raise ValueError("Expected a landscape Android stream")
+    display = Viewport(width, height)
+    if stats["playfield_left_px"] != display.left:
+        raise ValueError("Recorded viewport differs from the screen size")
+    return display
+
+
+def encode_sent(rows, display=REFERENCE):
     result = bytearray()
     before = 0
     for row in rows:
@@ -98,21 +113,23 @@ def encode_sent(rows):
             if not isinstance(at, int) or not before <= at < 2**32 or not (0 <= x <= 1 and 0 <= y <= 1):
                 raise ValueError("Invalid host timestamp or packet position")
             before = at
-            result.extend(SEND.pack(at, round(x * 959), round(y * 539)))
+            result.extend(SEND.pack(at, round(x * (display.width - 1)), round(y * (display.height - 1))))
     return bytes(result)
 
 
-def check_sent(blob, sent):
+def check_sent(blob, sent, display=REFERENCE):
     if len(sent) % SEND.size or len(blob) % ACTION.size:
         raise ValueError("Truncated packet trace")
     before = 0
+    # Integer pixel rounding plus half a normalized uint16 step.
+    xmax, ymax = display.width - 1, display.height - 1
     for (_, _, u, v), (at, x, y) in zip(ACTION.iter_unpack(blob), SEND.iter_unpack(sent), strict=True):
         if (
             at < before
-            or x >= 960
-            or y >= 540
-            or abs(u * 959 / 65535 - x) > 0.508
-            or abs(v * 539 / 65535 - y) > 0.505
+            or x > xmax
+            or y > ymax
+            or 2 * abs(u * xmax - x * 65535) > 65535 + xmax
+            or 2 * abs(v * ymax - y * 65535) > 65535 + ymax
         ):
             raise ValueError("Dispatch is inconsistent with the controller trace")
         before = at
