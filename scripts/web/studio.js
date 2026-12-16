@@ -257,12 +257,37 @@
     if(!visible.length) $("songs").append(node("p","No matches. Try another title or level.","empty"));
     else if(songs.length===2) $("songs").append(node("p","Two original charts are installed. Add local packages to data/packages for more songs.","empty"));
   }
+  let disposeStudy;
+  $("studyDialog").onclose=()=>{
+    if (disposeStudy) disposeStudy();
+    disposeStudy=null;
+    $("studyPage").replaceChildren();
+  };
+  $("studyOpen").onclick=async()=>{
+    const id=run, base="run/"+id+"/";
+    $("studyOpen").disabled=true;
+    try {
+      const response=await fetch(base+"study.json");
+      if (!response.ok) throw new Error("No replay file");
+      const data=await response.json();
+      if (id!==run || phase!=="done") return;
+      const chosen=songs.find(song=>song.id===selected?.id);
+      if (chosen) data.title=chosen.name;
+      disposeStudy=window.showStudy($("studyPage"),data,base+"capture.mp4");
+      $("studyDialog").showModal();
+      $("studyDialog").scrollTop=0;
+    } catch {
+      message("The finger study could not load. You can still open the replay and touch log.");
+    } finally {
+      $("studyOpen").disabled=false;
+    }
+  };
   function complete(s) {
     const outcome=s.report?.result;
     const base = "run/" + s.run + "/";
     $("sheet").href = base+"result.png"; $("watch").href=base+"replay.mp4";
     $("log").href=base+"trace.jsonl"; $("log").download=s.run+".jsonl";
-    show("sheet",s.result); show("watch", s.replay); show("downloads",true);
+    show("studyOpen",s.study); show("sheet",s.result); show("watch", s.replay); show("downloads",true);
     if (s.result) {
       $("screen").src=base+"result.png";
       show("screen",true); show("intro",false);
@@ -351,6 +376,7 @@
     if(listed<visible.length && scroller.scrollTop+scroller.clientHeight>scroller.scrollHeight-100) addRows();
   });
   window.addEventListener("keydown", e=>{
+    if ($("studyDialog").open) return;
     if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !$("playPage").hidden &&
        !e.target.matches("input, textarea, select")) { e.preventDefault();$("find").focus(); }
   });

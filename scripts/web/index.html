@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="benchmark.css">
   <link rel="stylesheet" href="studio.css">
   <script src="contacts.js" defer></script>
+  <script src="study.js" defer></script>
   <script src="benchmark.js" defer></script>
   <script src="studio.js" defer></script>
 </head>
@@ -62,6 +63,7 @@
       </div>
       <div id="message" role="status" aria-live="polite" hidden></div>
       <div id="downloads" class="downloads" hidden>
+        <button id="studyOpen" type="button" hidden>Finger study</button>
         <a href="#" id="watch" target="_blank" rel="noreferrer">Watch replay</a>
         <a href="#" id="sheet" target="_blank" rel="noreferrer">Result screen</a>
         <a href="#" id="log" download>Touch log</a>
@@ -121,6 +123,10 @@
       <div id="songs" role="list" aria-label="Available songs" tabindex="0"></div>
     </aside>
   </main>
+  <dialog class="proof study-dialog" aria-label="Finger study" id="studyDialog">
+    <form method="dialog"><button class="close-proof" aria-label="Close finger study">×</button></form>
+    <div class="study-page" id="studyPage"></div>
+  </dialog>
   <main class="bench" id="resultsPage" hidden></main>
   <main id="closed" hidden>
     <h2>Studio is closed</h2>

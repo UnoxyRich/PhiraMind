@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>PhiraMind · Finger study</title>
+  <style>__STYLES__</style>
+</head>
+<body>
+  <header class="app-head">
+    <div class="head-inner">
+      <div class="brand">__MARK__ PhiraMind</div>
+      <span class="connection">Offline guest</span>
+    </div>
+  </header>
+  <main class="study-page"></main>
+  <script>__PLAYER__</script>
+  <script>__STUDY__</script>
+  <script>
+    const {session,clip}=__INFO__;
+    window.showStudy(document.querySelector("main"),session,clip);
+  </script>
+</body>
+</html>

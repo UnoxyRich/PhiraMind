@@ -181,6 +181,11 @@ def demo(args):
             cmd += ["--audio", str(out / "track.wav"), "--audio-lag", "0.23"]
         subprocess.run(cmd, check=True)
         print("Annotated replay", out / "replay.mp4")
+    if args.hands and not args.no_replay:
+        from .study import local
+
+        local(out, "Local session" if args.chart else title)
+        print("Interactive finger study", out / "study.json")
     print("Session saved to", out)
 
 

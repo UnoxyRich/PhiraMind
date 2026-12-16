@@ -24,7 +24,16 @@ from .catalog import ROOT, Catalog
 from .monitor import Observer
 
 WEB = ROOT / "scripts/web"
-FILES = {"", "studio.css", "studio.js", "benchmark.js", "contacts.js", "benchmark.css", "brand.svg"}
+FILES = {
+    "",
+    "studio.css",
+    "studio.js",
+    "benchmark.js",
+    "contacts.js",
+    "study.js",
+    "benchmark.css",
+    "brand.svg",
+}
 IDLE = {"ready", "done", "failed", "stopped"}
 
 
@@ -176,6 +185,7 @@ class Studio:
                 report=report,
                 result=(dest / "result.png").is_file(),
                 replay=(dest / "replay.mp4").is_file(),
+                study=(dest / "study.json").is_file() and (dest / "capture.mp4").is_file(),
             )
         except Exception as exc:
             self._set(phase="failed", error=f"{exc}. See {log.name} in the runs folder.")
@@ -191,7 +201,14 @@ class Studio:
                     self.state.update(phase="stopped")
 
     def artifact(self, run, name):
-        if name not in ("result.png", "report.json", "replay.mp4", "trace.jsonl"):
+        if name not in (
+            "result.png",
+            "report.json",
+            "replay.mp4",
+            "trace.jsonl",
+            "study.json",
+            "capture.mp4",
+        ):
             return None
         with self.lock:
             if self.directory is None or self.state["phase"] != "done" or run != self.state["run"]:
