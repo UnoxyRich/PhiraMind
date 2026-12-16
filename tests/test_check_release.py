@@ -65,6 +65,44 @@ def test_local_verifier_checks_schedule_totals_replayed_positions_and_media(tmp_
         check_pixels(tmp_path, index, report)
 
 
+def test_combined_replay_requires_matching_inputs_and_complete_unique_coverage(tmp_path):
+    from scripts.pixel_check import combine, summary
+
+    def make(name, ids):
+        root = tmp_path / name
+        folder = root / "contacts"
+        folder.mkdir(parents=True)
+        relay = ROOT / "experiments/calibration/relay"
+        doc = load(relay / "session.json")
+        for key in ids:
+            for suffix in ("air", "bin", "sent"):
+                copyfile(relay / f"touch.{suffix}", folder / f"{key}.{suffix}")
+            copyfile(relay / "screen.steps", folder / f"{key}.steps")
+        report = root / "results.json"
+        save_json(report, dict(settings={}, charts=[dict(id=k, status="recorded") for k in ids]))
+        index = dict(report_sha256=digest(report), charts=[dict(id=k, **doc["item"]) for k in ids])
+        save_json(folder / "index.json", index)
+        save_json(root / "pixels.json", summary(folder, [dict(id=k, **doc["verification"]) for k in ids]))
+        return root
+
+    first, second, full = make("a", [1]), make("b", [2]), make("both", [2, 1])
+    assert combine(full, [first, second]) == load(full / "pixels.json")
+    with pytest.raises(ValueError, match="Incomplete"):
+        combine(full, [first])
+    with pytest.raises(ValueError, match="duplicate"):
+        combine(full, [first, second, first])
+    target = full / "contacts/index.json"
+    data = load(target)
+    data["charts"][0]["movie_sha256"] = "different"
+    save_json(target, data)
+    with pytest.raises(ValueError, match="Changed"):
+        combine(full, [first, second])
+    data["adapt_light"] = True
+    save_json(target, data)
+    with pytest.raises(ValueError, match="configuration"):
+        combine(full, [first, second])
+
+
 def test_stopped_attempt_remains_playable_without_receiving_a_grade(tmp_path):
     from shutil import copytree
 

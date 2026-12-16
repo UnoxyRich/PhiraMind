@@ -277,26 +277,37 @@ def repeat_one(args):
     return dict(id=key, **result)
 
 
-def archive(directory, movies, model, timing, workers):
+def read_archive(directory):
     folder = directory / "contacts"
     index = load(folder / "index.json")
     report = load(directory / "results.json")
     expected = sorted(r["id"] for r in report["charts"] if r["status"] == "recorded")
     if (
         not expected
+        or len(expected) != len(set(expected))
         or expected != sorted(r["id"] for r in index["charts"])
         or index["report_sha256"] != digest(directory / "results.json")
     ):
         raise ValueError("Expected a complete, matching report")
+    return index, report["settings"]
+
+
+def archive(directory, movies, model, timing, workers):
+    folder = directory / "contacts"
+    index, settings = read_archive(directory)
     runtime = {k: index[k] for k in ("tuning", "threads")}
     if index.get("adapt_light"):
         runtime["adapt_light"] = True
-    jobs = [(row, movies, folder, runtime, report["settings"], model, timing) for row in index["charts"]]
+    jobs = [(row, movies, folder, runtime, settings, model, timing) for row in index["charts"]]
     output = []
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for n, item in enumerate(pool.map(repeat_one, jobs), 1):
             output.append(item)
             print(n, "/", len(jobs), item["id"], item["events"], "touch events match", flush=True)
+    return summary(folder, output)
+
+
+def summary(folder, output):
     return dict(
         index_sha256=digest(folder / "index.json"),
         description="Silent screen pixels with recorded frame selection and controller boundaries.",
@@ -307,11 +318,41 @@ def archive(directory, movies, model, timing, workers):
     )
 
 
+def combine(directory, parts):
+    """Attach independent pixel replays to the audited report in its original order."""
+    from .check_release import check_pixels
+
+    target, settings = read_archive(directory)
+    expected = {row["id"]: row for row in target["charts"]}
+    collected = {}
+    for part in parts:
+        index, opts = read_archive(part)
+        for field in ("version", "tuning", "threads", "adapt_light"):
+            if index.get(field) != target.get(field):
+                raise ValueError(f"Different replay configuration for {field}")
+        if opts != settings:
+            raise ValueError("Different player settings")
+        pixels = load(part / "pixels.json")
+        check_pixels(part / "contacts", index, pixels)
+        for entry, result in zip(index["charts"], pixels["charts"], strict=True):
+            key = entry["id"]
+            if expected.get(key) != entry or key in collected:
+                raise ValueError(f"Changed or duplicate recording for {key}")
+            collected[key] = result
+    if expected.keys() != collected.keys():
+        raise ValueError("Incomplete pixel replay coverage")
+    folder = directory / "contacts"
+    output = summary(folder, [collected[key] for key in expected])
+    check_pixels(folder, target, output)
+    return output
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--movies", type=Path, help="Use the per-chart MP4s for an exported scorecard")
+    mode.add_argument("--combine", type=Path, nargs="+", help="Validate and join disjoint replay batches")
     mode.add_argument("--bundle", type=Path, help="Export a verified calibration log without images")
     mode.add_argument("--clip", type=Path, help="Recheck an exported calibration log with its original MP4")
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
@@ -321,6 +362,8 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.movies:
         result = archive(args.directory, args.movies, args.model, args.timing, args.workers)
+    elif args.combine:
+        result = combine(args.directory, args.combine)
     elif args.clip:
         result = check_clip(args.directory, args.clip, args.model, args.timing)
     else:

@@ -83,6 +83,8 @@ python -m scripts.pixel_check experiments/holdout --movies ../Evidence/test --wo
 cmp experiments/holdout/pixels.json replay.json
 ```
 
+Long validations can replay completed recordings in batches while the game is still playing later songs. Each batch needs its own `results.json`, `contacts/` and `pixels.json` from the same settings. Once the final archive is ready, use `python -m scripts.pixel_check runs/full --combine runs/early runs/late --out runs/full/pixels.json`. It checks the original index hashes, settings, timings, movie and touch digests for each recording and requires every completed trial exactly once. A single run of `--movies` over the complete set should produce the same ledger.
+
 ## Run an independent replication
 
 Prepare the chart packages and Android emulator as described in [Training](TRAINING.md). Use a new output directory for the replication. The commands below create a separate copy of the original player and check all its hashes against the frozen protocol. The current player remains in place. The commands use a single dedicated guest for all shards, in sequence. Separate managed guests can run distinct shards concurrently if the host has sufficient capacity. The number and assignment of shards are part of the protocol.
