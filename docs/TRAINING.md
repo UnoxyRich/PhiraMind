@@ -1,0 +1,96 @@
+# Reproducing PhiraMind
+
+Use the repository root as the working directory. The deployed checkpoints are already trained. This guide describes the offline experiment and how to repeat it.
+
+## Data and isolation
+
+The collector requested public, reviewed charts in the regular division, ordered by difficulty and rating. The corpus is a convenience sample. It does not establish performance on every song, custom appearance, device or latency profile.
+
+| Partition | Charts | Song groups | Playable notes | Role |
+| --- | ---: | ---: | ---: | --- |
+| Train | 1,087 | 986 | 1,094,865 | Visual demonstrations and timing trajectories |
+| Validation | 116 | 100 | 108,035 | Select checkpoints, tune gestures, compare Android runs |
+| Test | 93 | 87 | 91,122 | Evaluate one frozen configuration |
+
+Of 1,300 distinct packages, three had fewer than 24 or more than 14,000 playable labels. One exceeded the 1,200,000-record trajectory cap. The four exclusions are listed in [training.json](../experiments/training.json). Every retained chart has an archive digest and a chart digest. The split takes connected components sharing a normalized title, exact music-file hash or exact quantized event sequence. A stable group hash assigns the split. Retitled remixes or different encodings can evade these checks.
+
+The launcher imports the verified package into Phira. It launches a separate player with device, policy and logging arguments and the same session limit for all songs. The player has no song parser, track ID feature, audio input, game hooks or replay input. It uses decoded BGR screens, the stream clock and its own past state. The touch trail in the viewer is composited after capture. Only the offline teacher, evaluation and library tools use chart data.
+
+## Prepare the corpus
+
+The run used macOS arm64, Python 3.11 and PyTorch on MPS. The [environment record](../experiments/training.json) lists versions and seeds. Requirements include a Rust toolchain, Git, platform build tools and room for approximately 8.5 GiB of local packages, 11 GiB of motion arrays, and a reusable 34 GiB frame cache. Leave additional space for the build, models and recordings.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[train,dev]'
+bash scripts/build_teacher.sh
+python -m phiramind.collect data --manifest experiments/manifest.jsonl --workers 2
+python -m phiramind.motion data --workers 4
+cmp data/manifest.jsonl experiments/manifest.jsonl
+```
+
+To reuse the prepared local downloads, start with a fresh `data` directory and link the adjacent package directory **before** running the collector.
+
+```bash
+mkdir -p data
+ln -s "$PWD/../Charts/packages" data/packages
+```
+
+The collector verifies files already present and retrieves missing packages from their recorded URLs. It stops on changed or unavailable charts. The public catalog may change. To start a different experiment, use a new data directory and `--count 1300` instead of the manifest. Do not combine new charts with the published split or scorecard.
+
+The [Rust teacher](../tools/motion.rs) builds as an example in a separate [pinned Phira checkout](https://github.com/TeamFlos/phira/tree/36d2669e2e3a2c17dba21bf7d1f868d00b1052ce). It samples note and line geometry at 60 Hz. This step does not train on the holdout. The prepared manifest was reproduced byte-for-byte from the retained archives.
+
+## Vision training
+
+```bash
+SMOKE=1 WORKERS=3 bash scripts/train_vision.sh data runs/check
+WORKERS=8 bash scripts/train_vision.sh data runs/visual
+```
+
+The first command exercises each stage for one epoch on three charts per split. It is a pipeline check only. The second trains from scratch. Each command requires a fresh output directory. Use the third positional argument to specify a different local `assets/respack` directory. A failed run retains its scratch folder for diagnosis.
+
+The renderer uses actual chart motion and the default local pack. Backgrounds, lighting and occlusion are simulated. Each stage samples 96 windows per training chart. Each example contains three 256×144 frames and up to 24 labels. Samples include quiet frames, dense patterns and rare gestures. Chart 16711 contributes negative examples only. Its note centers have zero opacity at the teacher's contact frames. The [sample checks](../scripts/check_examples.py) verify every chart ID and frame index, report label counts and re-render representative windows.
+
+| Stage | Changes | Render seed | Fit seed | Epochs | Peak learning rate |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Base | Motion, lines, note geometry and timing | 905 | 27 | 12 | 0.003 |
+| Feedback | Hit effects and repeated hold flashes | 1194 | 91 | 8 | 0.0012 |
+| Texture | Decorations and variable line colors | 3364 | 143 | 6 | 0.0008 |
+| Optics | Blur, light shifts and color separation | 5093 | 272 | 8 | 0.0006 |
+| Contrast | Fades, halos and monochrome passages | 7781 | 481 | 6 | 0.0004 |
+
+Each stage starts with the prior stage's lowest validation loss. AdamW uses batches of 96 and a one-cycle learning rate. There are 56 validation windows per chart for the base stage and 48 for each later stage. The exact weights can vary by accelerator, compiler and library. Use the shipped files for an exact policy. Histories, trainable weights and visual evaluations are in [experiments/visual](../experiments/visual).
+
+The convolutional policy takes BGR frames at approximately −100, −50 and 0 ms, with no future frames. It predicts a 15×36×64 spatial map. Targets include a center score, five classes, subcell offsets, time to contact, time to release, landing displacement, orientation and readiness. The detector uses focal, classification and regression losses. Detection F1 requires the correct class within 3% of the playfield width, matched one-to-one. Timing and position errors use matched near-contact detections. A chart's individual notes can occur in many frames.
+
+## Fitted Q timing
+
+```bash
+WORKERS=6 bash scripts/train_timing.sh data runs/visual/contrast/policy.onnx runs/stopping
+```
+
+Each training and validation chart supplies a short rendered trajectory of 300 ticks with some simulated frame loss. The vision policy produces candidate tracks. A 24-feature state summarizes class, confidence, readiness, predicted timing, motion and stability. A two-action network with 64 and 32 hidden units estimates the value of waiting versus acting now. A touch terminates a track. Waiting proceeds to its next observation or ends without reward on track loss. The discount is 0.963 per tick.
+
+The [reward](../phiramind/rewards.py) compares a candidate to the offline demonstrations using type, time and distance. The timing targets lead the displayed contact by 42 ms for taps and holds, 69 ms for flicks and 63 ms for drags. The function ranges from −0.85 to 1. A [fitted Q iteration](../phiramind/train_timing.py) pass bootstraps the wait value from the previous iteration. The best of 28 epochs is chosen by discounted validation return. This is offline reinforcement learning on visual tracks. It does not optimize the game's score directly or train the whole controller end to end.
+
+The controller retains responsibility for assignment and movement. It considers up to eight fingertips, remembers lift positions, favors the nearer hand and gives a lifted finger time to reach its next contact. Adjacent drag points can share a press. Holds use repeated body detections. Flicks follow a smooth trajectory. These motion constraints are engineered. Human hand trajectories were unavailable for training.
+
+## Android validation
+
+Use the reference display, default appearance, normal speed and offline Guest mode. In a second terminal with the same Python environment active, start a dedicated Android 15 guest. Leave it running for the benchmark.
+
+```bash
+python -m scripts.offline_device --port 5580
+```
+
+Once the home screen is visible, a short validation run can compare controllers. Use unique output folders. The strict benchmark expects the official scrcpy 4.1 server installed locally or set in `SCRCPY_SERVER_PATH`.
+
+```bash
+python -m scripts.benchmark data runs/val-fixed --serial emulator-5580 --split val --ids 3591 11286 --fixed --details
+python -m scripts.benchmark data runs/val-timing --serial emulator-5580 --split val --ids 3591 11286 --timing --details
+python -m scripts.results runs/val-timing --audit --out runs/val-timing.json
+python -m scripts.review runs/val-timing runs/val-timing.json runs/review
+```
+
+Inspect each screenshot before accepting a score. The automatic reader checks total judgments and the score formula. Ambiguous rows are marked for review. The trace audit replays each contact's lifecycle and counts large jumps. All results are local. Time spent on decoding, Android input dispatch and game presentation falls outside the reported model and controller processing time.

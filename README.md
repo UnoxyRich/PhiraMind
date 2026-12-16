@@ -1,39 +1,74 @@
 # PhiraMind
 
-A visual agent for offline [Phira](https://github.com/TeamFlos/phira). The host reads an Android screen stream and sends independent touch contacts through scrcpy 4.1. The player has no chart, song audio, replay or game memory input. The policy runs on CPU with ONNX Runtime.
+PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by watching an Android screen and sending multitouch events. It runs on the host computer. The player gets pixels and frame timestamps. The song file, audio, note schedule and game memory stay outside the live decision loop.
 
-## Try the trained agent
+## Play on a Mac
 
-Use a computer with Python 3.11+, ADB, scrcpy **4.1** and a dedicated Android device with USB debugging authorized. The reference configuration is Phira 0.8.3 in landscape at 960×540, Android 15, default visuals, normal speed and Guest mode. Enable **Settings → General → Offline Mode** and select a local chart.
+Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.
+
+- Press **/** to search by song, artist, author or chart ID. Select a song to inspect the note mix. The library looks in `data/packages/` and the adjacent `../Charts/packages/`.
+- **Touches on** toggles the overlay. Numbers identify fingertips. The history below the video shows the last six seconds of contact. These graphics are drawn after inference.
+- **Stop** ends a session and closes its emulator. After a completed song you can open the result screen, watch the annotated replay or download the touch log. The power button quits Studio.
+- **Benchmark** opens the evaluation results when installed. No network service is needed to view them.
+
+The prepared Mac has the runtime installed. A fresh checkout on Apple silicon needs Python 3.11+ or uv, Android SDK Platform Tools, the Android emulator and the Android 15 Google APIs ARM64 image. Set `ANDROID_HOME` if the SDK is outside `~/Library/Android/sdk`. Install FFmpeg for MP4 export. The launchers set up a local virtual environment and check the official Phira 0.8.3 ARM64 APK and scrcpy 4.1 server by SHA-256. First launch may need internet access for dependencies. The guest runs in airplane mode. Keep emulator port 5584 free.
+
+With the SDK command line tools on your path, the image and tools can be installed with
+
+```bash
+sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;arm64-v8a"
+```
+
+**[Play PhiraMind.command](Play%20PhiraMind.command)** opens a visible Android window directly. The first command below uses the calibration chart. The others use an installed chart ID or your own local archive.
+
+```bash
+./"Play PhiraMind.command"
+./"Play PhiraMind.command" --chart-id 3591
+./"Play PhiraMind.command" --chart /path/to/your.pez --headless
+```
+
+Each run gets a fresh folder under `runs/`. Allow space for the screen recording, touch log and video. The calibration replay uses a synthesized soundtrack. Community chart replays are silent. PhiraMind uses no account or online score submission.
+
+## Connect a dedicated Android device
+
+Physical phone timing has **not been validated**. The measured setup uses Android 15 on an ARM64 emulator, landscape 960×540, the default resource pack and normal speed. For an authorized Android device install [ADB](https://developer.android.com/tools/adb) and [scrcpy 4.1](https://github.com/Genymobile/scrcpy/releases/tag/v4.1) on the host. Open Phira, use Guest mode, enable **Settings → General → Offline Mode**, and open the details of an imported local song.
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 adb devices
-python -m phiramind.drill build/Slipstream.pez
-python scripts/import_chart.py --serial emulator-5580 build/Slipstream.pez
+phiramind --serial YOUR_SERIAL
 ```
 
-Replace `emulator-5580` with the serial of the selected device. Open Slipstream from the local library so that its large triangle is visible. The following command presses Play once, observes the screen continuously, injects real multitouch and saves a local recording.
+Replace `YOUR_SERIAL` with the chosen device. The command above observes only. Start the song manually within 45 seconds. Press Ctrl+C to stop. To enable touch injection and press Play once on the open song, use
 
 ```bash
-phiramind --serial emulator-5580 --touch --start play --record --out runs/demo
-python -m phiramind.kinematics runs/demo/trace.jsonl
+phiramind --serial YOUR_SERIAL --touch --start play --record --out runs/first
+python -m phiramind.kinematics runs/first/trace.jsonl
+python -m phiramind.replay runs/first runs/first/replay.mp4 --title "Local session"
 ```
 
-For observation alone, omit both `--touch` and `--start` and start a song manually. Use Ctrl+C to stop. Touch control is opt-in. For manual starts, wait until Phira is in front before launching the player. The player checks foreground and gameplay HUD, releases contacts on interruptions and stops after the HUD disappears. Keep the app open. Use `--server /path/to/scrcpy-server-v4.1` if the server is outside the standard search paths. Screen recordings stay on the host and may contain anything shown on the device.
+Use `--server /path/to/scrcpy-server-v4.1` if the binary is elsewhere. For manual starts with touch control, omit `--start play`. Keep Phira in the foreground. The player releases contacts on a pause or loss of visual evidence. Recordings can contain anything shown on the device. Keep them private.
 
-## What it learned
+## How it works
 
-[The deployment checkpoint](phiramind/models/policy.onnx) is a 431,479-parameter convolutional network. It estimates tap, hold, flick, drag and sustained contact locations, landing positions, remaining times, directions and readiness from three frames spanning 100 ms. The controller links detections over time, chooses fingers by reach and recovery, follows moving holds, connects nearby drags and eases flicks over several frames.
+1. A [431,479-parameter network](phiramind/models/policy.onnx) observes three BGR images spanning 100 ms. It estimates note type, location, landing time, destination, orientation and readiness.
+2. A [controller](phiramind/controller.py) tracks notes across frames. Use `--timing` for the [learned wait-or-touch policy](phiramind/models/timing.npz) or `--fixed` for fixed lead times. Both modes use the same visual model.
+3. The controller selects a reachable finger, keeps holds attached to moving targets, joins drag chains and eases flicks over several frames. [The Android bridge](phiramind/android.py) sends independent DOWN, MOVE and UP events through the scrcpy control channel.
+4. The launcher reads the result screen after play. Game judgments and visual detection metrics are reported separately.
 
-The [trainable PyTorch checkpoint](experiments/visual/texture.pt) and all three stages of training history are included. The [corpus manifest](experiments/manifest.jsonl) contains IDs, credits, hashes and song groups. It covers 1,087 training, 116 validation and 93 test charts. Audio, artwork, chart archives and upstream game assets remain local.
-
-The optional fitted Q model decides whether to act now or keep watching a candidate. To try it, add `--timing phiramind/models/timing.npz --threshold .22` to a local play command. [Training settings and checksums](experiments/training.json) and the [validation return](experiments/timing/fit.json) describe this offline experiment. The timing reward measures individual visual tracks, so compare actual Phira judgments before choosing the playing settings.
+The local collection contains 1,300 distinct downloads. The [locked manifest](experiments/manifest.jsonl) covers 1,087 training, 116 validation and 93 test charts. Chart packages, music, screenshots and upstream assets remain outside Git. The [reproduction guide](docs/TRAINING.md) covers data preparation, training, controller selection and evaluation. Full settings and weight hashes are in [training.json](experiments/training.json).
 
 ## Development
 
-Install training and test dependencies with `python -m pip install -e '.[train,dev]'`. Use `ruff check .`, `ruff format --check .` and `python -m pytest -q`. Tests exercise the shipped model, compare PyTorch and ONNX outputs, and check gesture sequences, split isolation and the optional offline fitted Q policy.
+```bash
+python -m pip install -e '.[train,dev]'
+ruff check .
+ruff format --check .
+python -m pytest -q
+```
 
-PhiraMind is an independent experiment. Phira and community materials belong to their respective creators. Use local play only. The project does not need an account, multiplayer session or score submission.
+The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.13, Chrome interaction, wheel installation and CPU training. For local browser tests install Playwright and Google Chrome, then set `STUDIO_BROWSER_TESTS=1`. Android runs require a dedicated guest and are recorded separately.
+
+This is an independent offline research project. Phira and the community charts belong to their respective creators.
