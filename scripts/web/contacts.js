@@ -26,6 +26,9 @@ function readPresses(info, compare) {
       // mistake an occupied finger for one that has already lifted.
       if (compare && info.fingers && sent.byteLength) {
         gesture.before=Array.from({length:info.fingers},(_,f)=>current.has(f) ? "down" : prior.get(f));
+        // Freeze the most recent coordinates, not the eventual lift of an
+        // active stroke. A different finger can move before this one lands.
+        gesture.occupied=Array.from(current,([f,q])=>[f,q.points.at(-1)]);
       }
       const old=prior.get(finger);
       if (old) {
@@ -58,6 +61,59 @@ function readPresses(info, compare) {
     }
   }
   return {gestures,hand,length,width,columns,rows,left,spanX,spanY,sent};
+}
+
+// Apply the host audit's spacing, ordering and wrist checks at the sent
+// pixel. This is a retrospective comparison, not a trace of policy scores.
+function fitAtLanding(g,f,{hand,width,spanX,length},limit) {
+  const old=g.before[f], target=g.points[0];
+  const name=hand(f), mm=d=>d.toFixed(1)+" mm", ms=t=>t.toFixed(1)+" ms";
+  const order=x=>x>=8?-1:Math.floor(x/2);
+  const check=(other,point)=>{
+    const same=f%2===other%2, apart=Math.abs(order(f)-order(other));
+    const span=Math.max(f,other)>=8 ? 74+20*apart : [0,51,76,98][apart];
+    const left=same ? (order(f)>order(other))===(f%2===0) : f%2===0;
+    const over=width*(target[1]-point[1])*(left?1:-1)/spanX;
+    return {same,span,over,allow:same?10:14,d:length(target,point),other:hand(other)};
+  };
+  if (old==="down") {
+    const p=g.occupied.find(([i])=>i===f)[1];
+    return {state:"On glass",blocked:true,detail:name+" is already down, "+mm(length(target,p))+
+      " from this landing. A new press needs a lift first."};
+  }
+  const row={state:"No lift yet",blocked:false};
+  const reasons=[];
+  if (old) {
+    const d=length(target,old.points.at(-1)), elapsed=(g.us-old.lift)/1000;
+    const min=1000*Math.max(.038,1.875*d/1150,Math.sqrt(10*d/(Math.sqrt(3)*19000)),limit?d/(limit*width):0);
+    row.reach=mm(d);
+    row.available=ms(elapsed);
+    row.need=ms(min);
+    row.state=elapsed+.001>=min?"In time":"Too soon";
+    if (row.state==="Too soon") reasons.push(name+" needs "+ms(min-elapsed)+" more to cover "+mm(d)+".");
+  }
+  let nearest;
+  for (const [i,p] of g.occupied) {
+    const a=check(i,p);
+    if (!nearest || nearest.d>a.d) nearest=a;
+    if (a.d<9.5-1e-6) reasons.push(name+" would be only "+mm(a.d)+" from "+a.other+". Pads need 9.5 mm.");
+    else if (a.same && a.d>a.span+1e-6) reasons.push(name+" would stretch "+mm(a.d)+" from "+a.other+
+      ". Their span limit is "+a.span+" mm.");
+    else if (a.over>a.allow) reasons.push(name+" would cross "+a.other+" by "+mm(a.over)+
+      ". The limit is "+a.allow+" mm.");
+  }
+  for (const [i,q] of g.before.entries()) {
+    if (!q || q==="down" || i===f) continue;
+    const gap=(g.us-q.lift)/1e6;
+    if (gap>.55) continue;
+    const a=check(i,q.points.at(-1));
+    const short=Math.max(a.over-a.allow,a.same?a.d-a.span:0)-700*gap;
+    if (short>1e-6) reasons.push("Since "+a.other+" lifted, the wrist is "+mm(short)+" short of reaching this position.");
+  }
+  row.blocked=!!reasons.length;
+  row.detail=reasons[0] || name+(old?" has enough travel time.":" has no previous lift to time.")+
+    (nearest?" Nearest contact is "+nearest.other+", "+mm(nearest.d)+" away.":" No other finger is down.");
+  return row;
 }
 
 function pressCategories(hand) {
@@ -153,8 +209,9 @@ window.renderContacts = function(root, info, clip, start={}) {
     '<p class="map-selected"></p><p class="map-scale"></p>'+
     '<p>Choose a dot to jump to a press. The dashed line measures reach from the last lift. The solid line follows the stroke on glass.</p></div></div></details>'+
     '<details class="trace-budget" hidden><summary>Compare finger travel</summary>'+
+    '<p>Select a finger to test the same landing.</p>'+
     '<table><thead><tr><th>Finger</th><th>Reach</th><th>Time off</th><th>Needed</th><th>At press</th></tr></thead>'+
-    '<tbody></tbody></table><p>From each previous lift to this spot, using host send times. A free finger can still be out of position or reserved for another note. The timing check alone cannot determine the assignment.</p></details>' +
+    '<tbody></tbody></table><p class="fit-detail"></p><p>Time off starts at the last lift. The table uses host send times. The selected finger also gets a spacing and wrist check. The live planner also considers upcoming notes and where free fingers are moving.</p></details>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
@@ -174,31 +231,42 @@ window.renderContacts = function(root, info, clip, start={}) {
   const panel=find(".technique"), filter=panel.querySelector("select");
   const placement=find(".trace-placement"), [landing,step]=placement.children;
   const budget=find(".trace-budget"), table=budget.querySelector("tbody");
+  const explanation=budget.querySelector(".fit-detail");
+  let inspectFinger;
   const map=landingMap(find(".trace-map"),{width,left,spanX,spanY,hand,goTo,previous,next});
   function compareTravel(g) {
     budget.hidden=!g?.before;
     if (budget.hidden || !budget.open) return;
     table.replaceChildren();
-    const ms=v=>v.toFixed(1)+" ms";
-    for (const [f,old] of g.before.entries()) {
+    const inspect=inspectFinger ?? g.finger;
+    const options=[];
+    function highlight(f) {
+      for (const [i,{button}] of options.entries()) button.setAttribute("aria-pressed",String(i===f));
+      const {fit}=options[f];
+      explanation.textContent=fit.detail;
+      explanation.classList.toggle("blocked",fit.blocked);
+    }
+    for (const f of g.before.keys()) {
       const row=table.insertRow(), chosen=f===g.finger;
       row.classList.toggle("chosen",chosen);
-      let reach="—", available="—", need="—", state=old==="down"?"On glass":"No lift yet";
-      if (old && old!=="down") {
-        const d=length(g.points[0],old.points.at(-1)), elapsed=(g.us-old.lift)/1000;
-        const min=1000*Math.max(.038,1.875*d/1150,Math.sqrt(10*d/(Math.sqrt(3)*19000)),
-          info.reach_limit ? d/(info.reach_limit*width) : 0);
-        reach=d.toFixed(1)+" mm";
-        available=ms(elapsed);
-        need=ms(min);
-        state=elapsed+.001>=min ? "In time" : "Too soon";
-      }
+      const fit=fitAtLanding(g,f,{hand,width,spanX,length},info.reach_limit);
+      const {reach="—",available="—",need="—",state}=fit;
       const title=document.createElement("th");
       title.scope="row";
-      title.textContent=hand(f);
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=hand(f);
+      button.setAttribute("aria-label","Check "+hand(f)+" at this landing");
+      button.onclick=()=>{
+        inspectFinger=chosen?undefined:f;
+        highlight(f);
+      };
+      options.push({button,fit});
+      title.append(button);
       row.append(title);
       for (const text of [reach,available,need,chosen?"Played":state]) row.insertCell().textContent=text;
     }
+    highlight(inspect);
   }
   budget.ontoggle=()=>compareTravel(lastGesture);
   if (air.byteLength) {

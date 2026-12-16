@@ -16,7 +16,11 @@ Open **Explore landing positions** in a touch replay. The map plots every select
 
 Click a dot to seek to that moment. Click it again to cycle through presses at the same location. The left and right arrows on the focused map inspect individual fingers, including chord members sharing a video frame. Home and End select the first and last matching presses. Filtering by digit or technique updates the map, counts and playback together.
 
-Open **Compare finger travel** and step through **Anchored holds**. For each press the table shows the finger that played, fingers already on the glass, and the time available to travel from each free finger's last lift to that same point. **Too soon** means the travel budget exceeds the elapsed time. **In time** checks travel alone. It leaves wrist position, spacing, anticipated beats and the cost of a repeated press to the planner. **No lift yet** means there is no previous contact from which to measure travel. Two events with the same timestamp are processed in the order they were sent.
+Open **Compare finger travel** and step through **Anchored holds**. For each press the table shows the finger that played, fingers already on the glass, and the time available to travel from each free finger's last lift to that same point. **Too soon** means the travel budget exceeds the elapsed time. **In time** checks travel alone. **No lift yet** means there is no previous contact from which to measure travel. Two events with the same timestamp are processed in the order they were sent.
+
+Select a finger label in the table to check what would happen if it tried to play the same pixel. The explanation checks pad separation, finger ordering, span and wrist movement using the sent coordinates and the position of each active contact just before the press. It reports the first obstacle it finds. A finger that passes may still be poorly positioned for the upcoming notes. The live planner can also adjust the landing along a lane.
+
+In **Start here.html**, open **Tap under a hold**. At press 112 in Lay Down, the left index traveled 75.2 mm while the right middle stayed down. The right index had enough time to get there. Select **R1** to see the problem. The target is 84.1 mm from the held finger, well beyond the model's 51 mm span between adjacent digits. In **Play with eight fingers**, the left little finger is the only free digit. It lands 10.3 mm from the left ring finger.
 
 | Label | Left / right pointer IDs | Typical role |
 | --- | --- | --- |

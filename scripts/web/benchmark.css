@@ -372,6 +372,11 @@ select:hover { color: var(--accent) }
 .trace-budget tr :first-child { text-align:left }
 .trace-budget .chosen { background:#123f41; color:#79f9d4; font-weight:700 }
 .trace-budget p { margin:10px; font:inherit; line-height:1.5 }
+.trace-budget th button { font:inherit; font-weight:700; color:inherit; padding:4px 7px; min-height:28px; border:1px solid #52627d; border-radius:5px; background:#24354e; text-align:center }
+.trace-budget th button:hover { border-color:#79f9d4 }
+.trace-budget th button[aria-pressed=true] { background:#79f9d4; color:#092338; border-color:#79f9d4 }
+.trace-budget .fit-detail { padding:10px; background:#133a42; color:#9cffe3; border-radius:6px }
+.trace-budget .fit-detail.blocked { color:#ffdfb1; background:#403530 }
 @media(max-width:590px) {
   .trace-budget table { font-size:10px }
   .trace-budget :is(th,td) { padding:5px 2px }
