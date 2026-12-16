@@ -156,3 +156,21 @@ def test_fit_timing_rejects_overlapping_charts_and_reloads_best_epoch(tmp_path):
     assert meta["train_tracks"] == 2 and meta["best"]["tracks"] == 2
     q = Timing(args.out / "timing.npz")
     assert np.isfinite(q.values(np.zeros(24))).all()
+
+
+def test_trained_chord_net_matches_dynamic_onnx_batches(tmp_path):
+    from pathlib import Path
+
+    from phiramind.chords import MODEL, Chords
+    from phiramind.train_chords import export
+
+    root = Path(__file__).resolve().parents[1]
+    output = tmp_path / "new.onnx"
+    network = export(root / "experiments/chords/best.pt", output)
+    for n in [1, 4]:
+        x = torch.rand(n, 3, 48, 48) * 255
+        with torch.inference_mode():
+            expected = network(x).numpy()
+        for path in [MODEL, output]:
+            pred = Chords(path).net.run(["overlap"], {"patch": x.numpy()})[0]
+            np.testing.assert_allclose(pred, expected, atol=2e-5, rtol=2e-5)

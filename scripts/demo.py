@@ -140,6 +140,7 @@ def demo(args):
             fingers=args.fingers,
             reach_limit=args.reach_limit,
             drag_confidence=args.drag_confidence,
+            merge_flicks=args.merge_flicks,
         )
         cmd.extend(["--server", str(server)])
         subprocess.run(cmd, check=True)

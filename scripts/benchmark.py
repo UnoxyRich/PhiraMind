@@ -17,6 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.collect import verify_package
 from phiramind.controller import Tuning
 from phiramind.kinematics import measure
@@ -71,6 +72,7 @@ def play_command(
     fingers=DEFAULTS.fingers,
     reach_limit=DEFAULTS.reach_limit,
     drag_confidence=DEFAULTS.drag_confidence,
+    merge_flicks=DEFAULTS.merge_flicks,
 ):
     cmd = [
         sys.executable,
@@ -101,6 +103,7 @@ def play_command(
         str(reach_limit),
         "--drag-confidence",
         str(drag_confidence),
+        "--merge-flicks" if merge_flicks else "--no-merge-flicks",
     ]
     if timing:
         cmd += ["--timing", str(timing), "--q-margin", str(margin)]
@@ -143,6 +146,7 @@ def trial(device, row, args, first):
             fingers=args.fingers,
             reach_limit=args.reach_limit,
             drag_confidence=args.drag_confidence,
+            merge_flicks=args.merge_flicks,
         )
         verify_device(args.serial)
         with (dest / "play.log").open("w") as log:
@@ -179,6 +183,7 @@ def benchmark(args):
         shards=args.shards,
         model=hashlib.sha256(args.model.read_bytes()).hexdigest(),
         timing=hashlib.sha256(args.timing.read_bytes()).hexdigest() if args.timing else None,
+        chords=hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest() if args.merge_flicks else None,
         threshold=args.threshold,
         lead_ms=args.lead_ms,
         repeat_ms=args.repeat_ms,
@@ -187,6 +192,7 @@ def benchmark(args):
         fingers=args.fingers,
         reach_limit=args.reach_limit,
         drag_confidence=args.drag_confidence,
+        merge_flicks=args.merge_flicks,
     )
     lock = args.out / f"shard-{args.shard}.json"
     if lock.exists() and json.loads(lock.read_text()) != config:

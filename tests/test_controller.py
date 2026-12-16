@@ -293,3 +293,56 @@ def test_low_contrast_drag_needs_approach_or_an_established_chain():
     assert list(c.active) == [finger] and c.active[finger].tx == 0.525
     c.reset()
     assert c.update(0, [obs(0.83, DRAG)])[0].phase == Phase.DOWN
+
+
+def test_two_approaching_heads_merge_into_one_continuous_flick_and_hold():
+    from phiramind.controller import Tuning, distance
+
+    c = Controller(Tuning(merge_flicks=True))
+    for step in range(6):
+        eta = 0.205 - step / 60
+        assert not c.update(step / 60, [obs(0.51, FLICK, eta=eta)], overlaps=[(0, 0.98)])
+    # The hold is hidden behind the flick in the last frame.
+    (down,) = c.update(0.15, [obs(0.50, FLICK, eta=0.055)])
+    contact = c.active[down.finger]
+    assert contact.kind == HOLD and contact.sweep is not None
+    positions = [(contact.x, contact.y)]
+    for step in range(1, 20):
+        events = c.update(0.15 + step / 60, [obs(0.5, SUSTAIN, eta=-0.01)])
+        assert all(e.phase == Phase.MOVE and e.finger == down.finger for e in events)
+        positions.append((contact.x, contact.y))
+    assert min(v for _, v in positions) < 0.64 and abs(positions[-1][1] - 0.75) < 0.005
+    assert max(distance(*a, *b) * 60 for a, b in zip(positions, positions[1:], strict=False)) < 2.71
+    assert contact.sweep is None
+    (up,) = c.reset()
+    assert up.phase == Phase.UP and up.finger == down.finger
+    assert not c.approaches
+
+
+def test_flick_overlap_requires_spatial_and_temporal_agreement_in_multiple_frames():
+    from phiramind.controller import Tuning
+
+    for x, eta, count, prob in [
+        (0.2, 0.205, 6, 0.99),
+        (0.5, 0.244, 6, 0.99),
+        (0.5, 0.205, 1, 0.99),
+        (0.5, 0.205, 6, 0.88),
+        (0.5, 0.205, 4, 0.99),
+    ]:
+        c = Controller(Tuning(merge_flicks=True))
+        for k in range(count):
+            # Even ten detections at a single instant give just one vote.
+            assert not c.update(k / 60, [obs(x, FLICK, eta=eta - k / 60)], overlaps=[(0, prob)] * 10)
+        (down,) = c.update(0.15, [obs(0.50, HOLD, eta=0.025)])
+        assert c.active[down.finger].sweep is None
+
+
+def test_nearby_detections_alone_do_not_imply_a_combination():
+    from phiramind.controller import Tuning
+
+    c = Controller(Tuning(merge_flicks=True))
+    for k in range(6):
+        eta = 0.205 - k / 60
+        assert not c.update(k / 60, [obs(0.51, FLICK, eta=eta), obs(0.49, HOLD, eta=eta)])
+    (down,) = c.update(0.15, [obs(0.50, HOLD, eta=0.025)])
+    assert c.active[down.finger].sweep is None

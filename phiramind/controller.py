@@ -20,6 +20,7 @@ class Tuning:
     refractory: float = 0.079
     tap_duration: float = 0.043
     hold_grace: float = 0.134
+    merge_flicks: bool = False
     drag_confidence: float = 0.0
     drag_gap: float = 0.156
     drag_range: float = 0.195
@@ -120,6 +121,7 @@ class Contact:
     ox: float
     oy: float
     moves: int = 0
+    sweep: tuple[float, float] | None = None
 
 
 class Controller:
@@ -138,6 +140,7 @@ class Controller:
         self.active = {}
         self.lifted = {}
         self.recent = []
+        self.approaches = []
         self.last_time = None
         self.debug = []
 
@@ -152,6 +155,7 @@ class Controller:
         self.active.clear()
         self.tracks.clear()
         self.recent.clear()
+        self.approaches.clear()
         self.last_time = None
         self.debug.clear()
         return events
@@ -295,9 +299,43 @@ class Controller:
             return True
         return any(c.kind == DRAG and distance(x, y, c.x, c.y) < 0.152 for c in self.active.values())
 
+    def _remember(self, now, intents, overlaps):
+        # An isolated crop can contain another, unrelated note crossing this
+        # lane. Vote once per frame at the projected landing time and location.
+        self.approaches = [a for a in self.approaches if 0 < now - a[0] < 0.215]
+        for index, probability in overlaps:
+            o = intents[index]
+            if probability >= 0.90 and o.kind != SUSTAIN:
+                self.approaches.append((now, now + o.eta, *self._land(o)))
+
+    def _overlap(self, now, o, x, y):
+        support = {
+            seen
+            for seen, when, u, v in self.approaches
+            if abs(now + o.eta - when) <= 0.062 and distance(x, y, u, v) < 0.068
+        }
+        return len(support) >= 5
+
+    @staticmethod
+    def _flick_endpoint(x, y, angle, length):
+        dx = length * math.sin(angle)
+        dy = -length * ASPECT * math.cos(angle)
+        if not (0.065 < x + dx < 0.935 and 0.12 < y + dy < 0.88) or (x + dx < 0.093 and y + dy < 0.16):
+            dx, dy = -dx, -dy
+        return constrain(x + dx, y + dy)
+
     def _begin(self, tr, x, y, now, events):
         o = tr.last
         kind = HOLD if o.kind == SUSTAIN else o.kind
+        sweep = None
+        angle, tail = o.angle, o.tail
+        if self.cfg.merge_flicks and o.kind != SUSTAIN and self._overlap(now, o, x, y):
+            # A single fingertip presses the hold, strokes normal to the
+            # line, then glides back to follow the moving sustain.
+            kind = HOLD
+            tail = max(0.16, tail)
+            u, v = self._flick_endpoint(x, y, angle, 0.080)
+            sweep = u - x, v - y
         if kind == DRAG:
             if not self._valid_drag(tr, x, y):
                 return
@@ -326,17 +364,13 @@ class Controller:
         duration = self.cfg.tap_duration
         tx, ty = x, y
         if kind == FLICK:
-            dx = self.cfg.flick_distance * math.sin(o.angle)
-            dy = -self.cfg.flick_distance * ASPECT * math.cos(o.angle)
-            if not (0.065 < x + dx < 0.935 and 0.12 < y + dy < 0.88) or (x + dx < 0.093 and y + dy < 0.16):
-                dx, dy = -dx, -dy
-            tx, ty = constrain(x + dx, y + dy)
+            tx, ty = self._flick_endpoint(x, y, angle, self.cfg.flick_distance)
             duration = self.cfg.flick_duration + 0.032
         elif kind == HOLD:
-            duration = clip(o.tail + 0.015, 0.12, 0.31)
+            duration = clip(tail + 0.015, 0.12, 0.31)
         elif kind == DRAG:
             duration = self.cfg.drag_gap
-        c = Contact(finger, kind, x, y, now, now + duration, tx, ty, x, y)
+        c = Contact(finger, kind, x, y, now, now + duration, tx, ty, x, y, sweep=sweep)
         self.active[finger] = c
         self.recent.append((now, x, y))
         self.debug.append((kind, finger, x, y, o.eta, o.score))
@@ -362,16 +396,24 @@ class Controller:
                 a = a * a * (3 - 2 * a)
                 nx, ny = c.ox + a * (c.tx - c.ox), c.oy + a * (c.ty - c.oy)
             else:
-                d = distance(c.x, c.y, c.tx, c.ty)
+                tx, ty = c.tx, c.ty
+                if c.sweep:
+                    phase = (now - c.start) / 0.128
+                    if phase < 1:
+                        lift = math.sin(math.pi * phase) ** 2
+                        tx, ty = constrain(tx + c.sweep[0] * lift, ty + c.sweep[1] * lift)
+                    else:
+                        c.sweep = None
+                d = distance(c.x, c.y, tx, ty)
                 rate = 3.6 if c.kind == DRAG else 2.7
                 a = min(1 - math.exp(-dt / 0.013), rate * dt / max(1e-5, d))
-                nx, ny = c.x + (c.tx - c.x) * a, c.y + (c.ty - c.y) * a
+                nx, ny = c.x + (tx - c.x) * a, c.y + (ty - c.y) * a
             if distance(c.x, c.y, nx, ny) > 0.0018:
                 c.x, c.y = constrain(nx, ny)
                 c.moves += 1
                 events.append(Touch(Phase.MOVE, f, c.x, c.y))
 
-    def update(self, ts: float, intents: list[Intent]) -> list[Touch]:
+    def update(self, ts: float, intents: list[Intent], *, overlaps=()) -> list[Touch]:
         events = []
         if self.last_time is not None and (ts - self.last_time > 0.22 or ts < self.last_time):
             events = self.reset(ts if ts >= self.last_time else None)
@@ -382,6 +424,8 @@ class Controller:
         self.last_time = ts
         self.recent = [p for p in self.recent if ts - p[0] < self.cfg.refractory]
         self._associate(ts, intents)
+        if self.cfg.merge_flicks:
+            self._remember(ts, intents, overlaps)
         self._follow_holds(ts)
         self._advance(ts, dt, events)
         for tr, x, y in self._select(ts):

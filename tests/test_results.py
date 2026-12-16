@@ -110,3 +110,14 @@ def test_observed_timing_requires_matching_score_counts_combo_and_pixels():
         verify_readings(report, [])
     assert verify_readings(report, [record])["summary"]["median_display_error_ms"] == 12
     assert row["display_error_ms"] == 12
+
+
+def test_player_binds_overlap_predictions_to_locked_weights():
+    cfg = dict(split="test", model="v", timing=None, merge_flicks=True, chords="c")
+    play = dict(
+        touch=True, record=True, start="play", model_sha256="v", merge_flicks=True, chords_sha256="c"
+    )
+    verify_player(cfg, play)
+    for extra in (dict(chords_sha256=None), dict(chords_sha256="other"), dict(merge_flicks=False)):
+        with pytest.raises(ValueError):
+            verify_player(cfg, play | extra)

@@ -99,3 +99,31 @@ def test_player_and_demo_share_motion_controls_and_learned_threshold():
     ]:
         with pytest.raises(SystemExit):
             policy_args(parser, invalid)
+
+
+def test_packaged_patch_network_reads_only_current_non_sustain_crops():
+    import hashlib
+    from dataclasses import replace
+    from pathlib import Path
+
+    from phiramind.chords import MODEL, Chords, crop
+    from phiramind.spec import FLICK, SUSTAIN
+    from phiramind.vision import Intent
+
+    root = Path(__file__).resolve().parents[1]
+    report = json.loads((root / "experiments/chords/fit.json").read_text())
+    assert hashlib.sha256(MODEL.read_bytes()).hexdigest() == report["onnx_sha256"]
+    assert (
+        hashlib.sha256((root / "experiments/chords/best.pt").read_bytes()).hexdigest()
+        == report["pt_sha256"]
+    )
+    assert report["train_charts"] == 1086 and report["validation_charts"] == 116
+    net = Chords()
+    image = np.random.default_rng(1).integers(256, size=(144, 256, 3), dtype=np.uint8)
+    np.testing.assert_array_equal(crop(image, 0.5, 0.5, 0), image[48:96, 104:152])
+    note = Intent(0.5, 0.5, FLICK, 0.08, 0.4, 0.52, 0.62, 0, 0.95, 0.88, 0.99)
+    excluded = [replace(note, kind=SUSTAIN), replace(note, eta=0.3), replace(note, score=0.29)]
+    assert net.scores(image, excluded) == []
+    pairs = net.scores(image, [note, *excluded, replace(note, x=0.02, y=0.97, angle=1.3)])
+    assert [i for i, _ in pairs] == [0, 4]
+    assert all(0 <= p <= 1 for _, p in pairs)

@@ -1,0 +1,20 @@
+[
+  {
+    "split": "val",
+    "seed": 3171,
+    "charts": 116,
+    "patches": 6560,
+    "positive": 1981,
+    "index_sha256": "8a743f6fcb6e1ffda0f48928e0dbb96d5f834dde97c5a46669a8791b67c61e94",
+    "images_sha256": "d22f03ea016ef8c4d4945acd7257c8746fcd78fc5ccd07b3e96abd97506bddd3"
+  },
+  {
+    "split": "train",
+    "seed": 3171,
+    "charts": 1086,
+    "patches": 64250,
+    "positive": 21563,
+    "index_sha256": "9c08796f4c0565c7735f69af88d56937820868265a4659dc3b4a2e359aa423fd",
+    "images_sha256": "de806b965436aff5fd5f20ea80a0c51f0a656485c39381da02c031e20435aad3"
+  }
+]

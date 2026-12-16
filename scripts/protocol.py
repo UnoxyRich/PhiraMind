@@ -9,6 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from phiramind.android import APP, VERSION, adb, find_server
+from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.controller import Tuning
 from phiramind.motion import manifest
 from phiramind.play import DEFAULT_MODEL
@@ -22,7 +23,7 @@ from .results import digest, load
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "experiments/manifest.jsonl"
 PROTOCOL = ROOT / "experiments/holdout/protocol.json"
-RUNTIME = ("__init__", "android", "controller", "play", "screen", "spec", "timing", "vision")
+RUNTIME = ("__init__", "android", "chords", "controller", "play", "screen", "spec", "timing", "vision")
 
 
 def design(shards=2, learned=False, threshold=None):
@@ -37,6 +38,7 @@ def design(shards=2, learned=False, threshold=None):
         shards=shards,
         model=digest(DEFAULT_MODEL),
         timing=digest(q) if learned else None,
+        chords=digest(CHORD_MODEL) if tuning.merge_flicks else None,
         threshold=confidence,
         lead_ms=round(1000 * tuning.lead, 6),
         repeat_ms=round(1000 * tuning.refractory, 6),
@@ -45,6 +47,7 @@ def design(shards=2, learned=False, threshold=None):
         fingers=tuning.fingers,
         reach_limit=tuning.reach_limit,
         drag_confidence=tuning.drag_confidence,
+        merge_flicks=tuning.merge_flicks,
     )
     schedule = [
         dict(shard=i, ids=[r["id"] for r in tasks(rows, None, i, shards)]) for i in range(1, shards + 1)

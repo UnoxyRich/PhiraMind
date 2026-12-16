@@ -30,17 +30,19 @@ jobs:
       - run: python -m pytest -q
         env:
           STUDIO_BROWSER_TESTS: '1'
-      - name: Install the wheel outside the source tree and load both models
+      - name: Install the wheel outside the source tree and load all three models
         run: |
           python -m pip install --no-deps --force-reinstall .
           cd "$RUNNER_TEMP"
           phiramind --help
           python - <<'PY'
+          from phiramind.chords import Chords
           from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
           from phiramind.timing import Timing
           from phiramind.vision import Perception
           Perception(DEFAULT_MODEL)
           Timing(FITTED_TIMING)
+          Chords()
           PY
 
   training-smoke:

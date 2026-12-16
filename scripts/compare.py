@@ -21,7 +21,13 @@ def combine(files):
     sources = {}
     for path in files:
         report = load(path)
-        current = {"repeat_ms": 79.0, "drag_confidence": 0.0, **report["settings"]}
+        current = {
+            "repeat_ms": 79.0,
+            "drag_confidence": 0.0,
+            "merge_flicks": False,
+            "chords": None,
+            **report["settings"],
+        }
         current.pop("shards")
         if current["split"] != "val" or (settings is not None and settings != current):
             raise ValueError("Compare only consistent validation settings within a candidate")

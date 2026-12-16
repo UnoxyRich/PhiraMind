@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
+from .chords import MODEL as CHORD_MODEL
+from .chords import Chords
 from .controller import Controller, Tuning, distance
 from .screen import Viewport, paused_visible, results_visible, song_visible, start_point
 from .timing import Timing
@@ -136,6 +138,7 @@ def preview_start(link, which):
 
 def run(a):
     vision = Perception(a.model, threads=a.threads, threshold=min(0.22, a.threshold))
+    chords = Chords() if a.merge_flicks else None
     controller = Controller(
         Tuning(
             lead=a.lead_ms / 1000.0,
@@ -145,6 +148,7 @@ def run(a):
             fingers=a.fingers,
             reach_limit=a.reach_limit,
             drag_confidence=a.drag_confidence,
+            merge_flicks=a.merge_flicks,
             confirm_holds=a.confirm_holds,
         ),
         timing=Timing(a.timing) if a.timing else None,
@@ -157,6 +161,8 @@ def run(a):
     meta["model_sha256"] = hashlib.sha256(a.model.read_bytes()).hexdigest()
     if a.timing:
         meta["timing_sha256"] = hashlib.sha256(a.timing.read_bytes()).hexdigest()
+    if chords:
+        meta["chords_sha256"] = hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest()
     meta["tuning"] = asdict(controller.cfg)
     (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
     recording = a.out / "screen.h264" if a.record else None
@@ -248,7 +254,8 @@ def run(a):
                 interruptions += 1
             active = True
             motion_only_frames += int(f.pts - last_hud > 0.12)
-            events = [viewport.contact(e) for e in controller.update(f.pts, intents)]
+            marks = chords.scores(vision.frames[-1][1], intents) if chords and intents else ()
+            events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
             if a.touch:
                 for e in events:
                     link.send(e)
@@ -267,6 +274,11 @@ def run(a):
             }
             if a.details:
                 row["intents"] = [astuple(o) for o in intents]
+                if marks:
+                    row["overlaps"] = marks
+                sweeps = [key for key, c in controller.active.items() if c.sweep and c.start == f.pts]
+                if sweeps:
+                    row["hold_flicks"] = sweeps
             print(json.dumps(row, separators=(",", ":")), file=trace)
             if frames % 600 == 1:
                 print(
@@ -326,6 +338,12 @@ def add_policy_options(p):
         type=float,
         default=Tuning().reach_limit,
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
+    )
+    p.add_argument(
+        "--merge-flicks",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().merge_flicks,
+        help="Use one continuous stroke for overlapping flick and press cues",
     )
     p.add_argument(
         "--drag-confidence",

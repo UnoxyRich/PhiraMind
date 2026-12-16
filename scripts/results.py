@@ -60,10 +60,15 @@ def verify_player(cfg, play):
         raise ValueError("Expected recorded touch play")
     if cfg["model"] != play["model_sha256"] or cfg["timing"] != play.get("timing_sha256"):
         raise ValueError("Player weights differ from the schedule")
+    if cfg.get("chords") != play.get("chords_sha256") or bool(cfg.get("chords")) != cfg.get(
+        "merge_flicks", False
+    ):
+        raise ValueError("Overlap classifier differs from the schedule")
     for key, default in (
         ("confirm_holds", False),
         ("reach_limit", 0),
         ("drag_confidence", 0),
+        ("merge_flicks", False),
         ("fingers", 6),
         ("threshold", 0.48),
         ("lead_ms", 45),
