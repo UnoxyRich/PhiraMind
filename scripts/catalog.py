@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
+import yaml
 from PIL import Image, ImageOps
 
 from phiramind.drill import cover, pattern
@@ -52,6 +53,25 @@ def entries(lock=LOCK):
 
 def public(row):
     return {key: row[key] for key in FIELDS}
+
+
+def media_issue(path):
+    """Report a missing introductory movie without modifying the local archive."""
+    try:
+        with ZipFile(path) as archive:
+            files = set(archive.namelist())
+            if "info.yml" not in files or archive.getinfo("info.yml").file_size > 128 * 1024:
+                return None
+            raw = archive.read("info.yml")
+            if b"unlockVideo" not in raw or b"\nunlockVideo: null\n" in raw:
+                return None
+            info = yaml.safe_load(raw)
+            movie = info.get("unlockVideo") if isinstance(info, dict) else None
+            if isinstance(movie, str) and movie and movie not in files:
+                return "Phira needs an intro video missing from this package. Choose another chart."
+    except (BadZipFile, OSError, RuntimeError, yaml.YAMLError, RecursionError):
+        return "PhiraMind could not read this chart package. Check the local copy."
+    return None
 
 
 def image_bytes(path, expected):
@@ -99,6 +119,8 @@ class Catalog:
                 archive = root / "packages" / f"{key}.pez"
                 if archive.is_file() and not archive.is_symlink():
                     self.rows[key] = public(r)
+                    if issue := media_issue(archive):
+                        self.rows[key]["issue"] = issue
                     self.paths[key] = archive
                     self.hashes[key] = r["package_sha256"]
                     break

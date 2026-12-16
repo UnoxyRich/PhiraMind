@@ -69,6 +69,27 @@ def test_catalog_exposes_only_installed_ids_and_checked_illustrations(tmp_path):
         cat.art(11, True)
 
 
+def test_missing_intro_video_is_flagged_before_arming_android(tmp_path):
+    from scripts.catalog import media_issue
+
+    (tmp_path / "packages").mkdir()
+    package = tmp_path / "packages" / "4.pez"
+    with ZipFile(package, "w") as z:
+        z.writestr("info.yml", 'unlockVideo: "opening.mp4"\n')
+    original = digest(package)
+    lock = tmp_path / "manifest.jsonl"
+    lock.write_text(json.dumps({**entries()[4], "package_sha256": original}))
+    catalog = Catalog(tmp_path, lock)
+    assert "intro video" in catalog.rows[4]["issue"]
+    studio = Studio(catalog, tmp_path / "runs", tmp_path / "cache")
+    with pytest.raises(ValueError, match="intro video"):
+        studio.start(4)
+    assert not (tmp_path / "runs").exists() and digest(package) == original
+    with ZipFile(package, "a") as z:
+        z.writestr("opening.mp4", b"placeholder")
+    assert media_issue(package) is None
+
+
 def test_service_limits_playback_to_the_local_app(tmp_path):
     studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
     with Server(studio) as server:

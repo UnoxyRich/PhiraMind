@@ -97,6 +97,8 @@ class Studio:
             raise ValueError("Choose one to four fingers on each hand.")
         if type(key) is not int or key not in self.catalog.rows:
             raise ValueError("Choose a chart installed in this library.")
+        if issue := self.catalog.rows[key].get("issue"):
+            raise ValueError(issue)
         with self.lock:
             if self.closed or (self.worker and self.worker.is_alive()):
                 raise RuntimeError("A session is already running.")

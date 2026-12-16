@@ -167,7 +167,7 @@
     return (kind ? kind[0] + " " : "Lv. ") + value;
   }
   function controls() {
-    $("action").disabled = !selected || pending || phase === "stopping" || phase === "save";
+    $("action").disabled = !selected || (!busy && !!selected.issue) || pending || phase === "stopping" || phase === "save";
     $("action").classList.toggle("stop", busy);
     $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
     show("playIcon",!busy); show("stopIcon",busy);
@@ -195,7 +195,7 @@
     text("subline",level(song) + "   /   " + time(song.duration) + "   /   " + (welcome ? "All four gestures" : relay ? "Rolls, chords and handoffs" : "Chart by " + song.charter));
     show("cover",true); show("intro",true); show("tools",false);
     show("screen",false); show("loading",false); show("downloads",false);
-    drawHands(null); showMix(song); message("");
+    drawHands(null); showMix(song); message(song.issue || "", Boolean(song.issue));
     lastFrame = null;
     phase = "ready";
     controls();
@@ -214,7 +214,7 @@
       art.width=art.height=49; art.loading="lazy"; art.alt="";
       art.src = "thumb/" + song.id;
       const track = node("div",undefined,"track");
-      track.append(node("span", song.name),node("small",song.composer || song.charter));
+      track.append(node("span", song.name),node("small",song.issue ? "Missing media" : song.composer || song.charter));
       const meta = node("div",level(song),"level");
       meta.appendChild(node("small",time(song.duration)));
       button.append(art,track,meta);

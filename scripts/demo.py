@@ -23,6 +23,7 @@ from phiramind.kinematics import measure
 from phiramind.play import add_policy_options, policy_args
 
 from .benchmark import play_command
+from .catalog import media_issue
 from .menus import Menus
 from .offline_device import launch
 from .scores import read
@@ -115,6 +116,8 @@ def demo(args):
         build(chart, "relay" if args.relay else "mixed")
     if not chart.is_file() or chart.suffix.lower() != ".pez":
         raise FileNotFoundError("Choose a local .pez chart")
+    if issue := media_issue(chart):
+        raise ValueError(issue)
     out = args.out.resolve()
     if out.exists():
         raise FileExistsError(f"Choose a fresh run directory, already exists: {out}")
