@@ -19,6 +19,36 @@ from .results import digest, load, tally
 WEB = ROOT / "scripts/web"
 RESULTS = ROOT / "experiments/holdout/results.json"
 EVIDENCE = ROOT.parent / "Evidence/test"
+TECHNIQUES = {
+    "rolls": "Alternating repeats",
+    "chords": "Chord presses",
+    "anchors": "Presses during a hold",
+    "sweeps": "Combined holds and flicks",
+    "slides": "Drag paths of 24 mm or more",
+    "reaches": "Reaches of 50 mm or more",
+}
+
+
+def technique_index(path, index, expected):
+    """Only attach counts from the exact movie and packet index being viewed."""
+    report = load(path)
+    if report["index_sha256"] != digest(index):
+        raise ValueError("Technique counts belong to a different packet archive")
+    rows = {row["id"]: row for row in report["charts"]}
+    if rows.keys() != expected or len(rows) != len(report["charts"]):
+        raise ValueError("Technique counts do not cover the completed charts")
+    if "techniques" not in report:
+        return {}
+    for row in rows.values():
+        counts = row["techniques"]
+        if counts.keys() != TECHNIQUES.keys() or any(
+            type(n) is not int or not 0 <= n <= row["presses"] for n in counts.values()
+        ):
+            raise ValueError("Invalid technique totals")
+    totals = {k: sum(row["techniques"][k] for row in rows.values()) for k in TECHNIQUES}
+    if totals != report["techniques"]:
+        raise ValueError("Technique totals differ from the individual games")
+    return rows
 
 
 def screen(key, folder=EVIDENCE):
@@ -47,6 +77,8 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
     if set(entries) != expected or len(entries) != len(info["charts"]):
         raise ValueError("Touch archive coverage mismatch")
     postures = {}
+    approaches = source.parent / "approaches.json"
+    techniques = technique_index(approaches, index, expected) if approaches.is_file() else {}
     hand_report = source.parent / "hands.json"
     if hand_report.is_file() and data["settings"].get("hands"):
         metrics = load(hand_report)
@@ -66,6 +98,11 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
         blob = path.read_bytes()
         if event_counts(blob) != trial["movement"]["events"]:
             raise ValueError("Unexpected event totals")
+        if key in techniques:
+            detail = techniques[key]
+            if "send_sha256" not in item or detail["presses"] != trial["movement"]["events"].get("DOWN", 0):
+                raise ValueError("Technique counts and sent presses disagree")
+            row["techniques"] = detail["techniques"]
         mp4 = movie(key, folder)
         video = bool(mp4 and item.get("movie_bytes") == mp4.stat().st_size)
         if verify_movies and video and digest(mp4) != item["movie_sha256"]:
@@ -177,6 +214,7 @@ def csv_table(data):
             "Result SHA-256",
             "Notes per second",
             "Near-horizontal notes (%)",
+            *TECHNIQUES.values(),
         ]
     )
     for row in data["charts"]:
@@ -200,6 +238,7 @@ def csv_table(data):
             trial.get("screenshot_sha256"),
             row["rate"],
             round(row["flat"] * 100, 2),
+            *(row.get("techniques", {}).get(key) for key in TECHNIQUES),
         ]
         writer.writerow(
             [

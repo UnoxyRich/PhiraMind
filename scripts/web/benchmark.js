@@ -37,8 +37,10 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     '<div class="chart"><div class="scale"></div><div class="bar-field"></div></div>' +
     '<div class="chart-key"><span class="top">99% and up</span><span class="high">95 to 99%</span><span class="low">Below 95%</span></div></div></div>' +
     '<dl class="result-stats"></dl>' +
-    '<details class="pattern-panel" hidden><summary>Compare note angles and density</summary>' +
-    '<div class="pattern-grid"></div><p></p></details>' +
+    '<details class="group-panel pattern-panel" hidden><summary>Compare note angles and density</summary>' +
+    '<div class="group-grid pattern-grid"></div><p></p></details>' +
+    '<details class="group-panel technique-panel" hidden><summary>Find finger techniques</summary>' +
+    '<div class="group-grid technique-grid"></div><p aria-live="polite"></p></details>' +
     '<section class="logbook"><div class="ledger-head"><h2>Song results</h2><span class="found"></span>' +
     '<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>' +
     '<input type="search" aria-label="Find a result" placeholder="Title, artist or ID"></label>' +
@@ -69,6 +71,8 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   const dialog = $(".proof");
   const details = $(".proof-content");
   const level = row => String(Number(row.difficulty).toFixed(1));
+  let technique=null;
+  const matches=row=>technique ? row.techniques?.[technique.key] || 0 : 0;
   let disposeTrace = null;
   function clearTrace() {
     if (disposeTrace) disposeTrace();
@@ -104,6 +108,13 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         clearTrace();
         const clip = !row.replay.video ? null : imageSuffix ? imagePrefix+row.id+".mp4" : "movie/"+row.id;
         disposeTrace = window.renderContacts(visual, row.replay, clip);
+        if (matches(row)) {
+          const selector=visual.querySelector(".technique select");
+          if (selector?.querySelector('option[value="'+technique.category+'"]')) {
+            selector.value=String(technique.category);
+            selector.dispatchEvent(new Event("change"));
+          }
+        }
       }
       if (row.replay && row.proof) {
         const tabs=name("div",undefined,"view-switch");
@@ -117,7 +128,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         touches.onclick=()=>change(true);
         tabs.append(score,touches);
         details.append(tabs);
-        change(false);
+        change(Boolean(matches(row)));
       } else if (row.replay) replay();
       else screenshot();
       details.append(visual);
@@ -212,7 +223,6 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       button.onclick=()=>{
         selectedGroup=selectedGroup===group.category ? null : group.category;
         for(const other of grid.children)other.setAttribute("aria-pressed",String(other===button && selectedGroup!==null));
-        ordered.forEach((row,i)=>plot.children[i].classList.toggle("muted-bar",selectedGroup!==null && row.category!==selectedGroup));
         draw();
       };
       grid.append(button);
@@ -221,10 +231,53 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       if(!panel.open && selectedGroup!==null)grid.querySelector('[aria-pressed="true"]').click();
     };
   }
+  if (done.some(row=>row.techniques)) {
+    const picker=$(".technique-panel"), buttons=$(".technique-grid");
+    const explanation=picker.querySelector("p");
+    const hint="Choose a technique to list songs by matching presses. Open a song to jump to the first example. Presses can count toward several techniques.";
+    const examples=new Option("Most examples","examples");
+    examples.hidden=examples.disabled=true;
+    sort.add(examples);
+    let oldOrder=sort.value;
+    picker.hidden=false;
+    explanation.textContent=hint;
+    const options=[
+      ["rolls","Finger rolls","A different finger tapped within 13 mm of an earlier tap, 50–157 ms later."],
+      ["chords","Chords","These presses came within 35 ms of another press. Each finger counts separately."],
+      ["anchors","Anchored holds","Another finger was already holding for more than 55 ms."],
+      ["sweeps","Hold + flick","One finger swept across the line and returned to the hold without lifting."],
+      ["slides","Long slides","A drag traced at least 24 mm on the glass."],
+      ["reaches","Wide reaches","A finger landed at least 50 mm from its previous lift."],
+    ];
+    for (const [i,[key,title,description]] of options.entries()) {
+      const games=done.filter(row=>row.techniques?.[key]>0);
+      const total=games.reduce((sum,row)=>sum+row.techniques[key],0);
+      const button=name("button");
+      button.type="button";
+      button.disabled=!total;
+      button.setAttribute("aria-pressed","false");
+      button.append(name("span",title), name("strong",fmt(total)),name("small","presses in "+fmt(games.length)+(games.length===1?" song":" songs")));
+      button.onclick=()=>{
+        if (sort.value!=="examples") oldOrder=sort.value;
+        technique=technique?.key===key ? null : {key,category:i+1};
+        examples.hidden=examples.disabled=!technique;
+        sort.value=technique?"examples":oldOrder;
+        explanation.textContent=technique?description+" Open a listed song to step through examples.":hint;
+        for (const other of buttons.children) other.setAttribute("aria-pressed",String(other===button && Boolean(technique)));
+        draw();
+      };
+      buttons.append(button);
+    }
+    picker.ontoggle=()=>{
+      if (!picker.open && technique) buttons.querySelector('[aria-pressed="true"]').click();
+    };
+  }
   function draw() {
     const q=search.value.trim().toLocaleLowerCase();
+    const include=row=>(selectedGroup===null || row.category===selectedGroup) && (!technique || matches(row)>0);
+    ordered.forEach((row,i)=>plot.children[i].classList.toggle("muted-bar",!include(row)));
     const view=rows.filter(row=>{
-      if(selectedGroup!==null && row.category!==selectedGroup)return false;
+      if (!include(row))return false;
       const g=result(row);
       if(filter.value==="ap" && badge(row)!=="All Perfect")return false;
       if(filter.value==="fc" && (!g||g.max_combo!==g.notes))return false;
@@ -234,6 +287,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     });
     view.sort((a,b)=>{
       const x=result(a),y=result(b);
+      if(sort.value==="examples")return matches(b)-matches(a) || a.id-b.id;
       if(sort.value==="id")return a.id-b.id;
       if(sort.value==="level")return b.difficulty-a.difficulty;
       if(sort.value==="notes")return b.notes-a.notes;
@@ -252,6 +306,10 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       button.title=row.name;
       button.setAttribute("aria-label","Open "+row.name+" results");
       const subtitle=name("div",row.composer+"   /   #"+row.id);
+      if (technique) {
+        const n=matches(row);
+        subtitle.prepend(name("span",fmt(n)+(n===1?" match":" matches")+" · ","technique-matches"));
+      }
       start.append(button,subtitle);
       tr.append(start,name("td",level(row)),name("td",fmt(g?.notes || row.notes)),
         name("td",g?fmt(g.perfect):"—"),name("td",g?fmt(g.miss):"—"),
@@ -294,7 +352,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   note.append(name("p","The interval comes from 10,000 bootstrap samples of "+summary.groups+" song groups. Full combos include All Perfect runs. Incomplete trials are listed separately and excluded from averages."));
   note.append(name("p","The processing figure is the median of each chart’s median frame processing time. It excludes video transport and Android display delay. The trace contains "+fmt(summary.events.DOWN)+" presses, "+fmt(summary.events.MOVE)+" moves and "+fmt(summary.events.UP)+" releases. "+fmt(summary.reaches_over_4_widths_per_s)+" finger reassignments exceeded four screen widths per second."));
   note.append(name("p",(signed?"The model and controller were frozen before these songs were played. Each song was scheduled once. ":"Validation songs were used for model selection. ")+
-    "The controller used "+(settings.timing?"learned timing":"a fixed timing threshold")+" and up to "+settings.fingers+" fingers. The model was trained on 1,087 charts."));
+    "The controller used "+(settings.timing?"learned timing":"fixed gesture lead times")+" and up to "+settings.fingers+" fingers. The model was trained on 1,087 charts."));
   const check=name("details");
   check.append(name("summary","Model checksums"),name("p","Vision"),name("code",settings.model));
   if(settings.chords)check.append(name("p","Overlap classifier"),name("code",settings.chords));

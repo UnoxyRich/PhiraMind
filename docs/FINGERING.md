@@ -19,6 +19,21 @@ Open **Compare finger travel** and step through **Anchored holds**. For each pre
 
 Use **Download presses (CSV)** in a study for a row per contact, ordered by press time. Each row identifies the finger and its gesture, landing pixel, millimeters from the playfield corner, prior lift, minimum travel time, duration and on-glass distance. The chart ID stays blank in standalone studies. Timing of contact and release uses the host send clock. The final forecast uses the video clock. A roll, chord, or anchored hold describes the relationship to other contacts. A single press can participate in more than one technique. The CSV is generated locally and requires no network connection.
 
+### Find a technique across songs
+
+Open **Benchmark → Find finger techniques**. Choose a movement to rank songs by the number of matching presses. Open a song to jump to the first example, then step between examples with ‹ and ›. The angle and density filter, text search and grade filter still apply. Click the selected movement again or close its panel to return to the full list. **Result screen** switches back to the game's judgments when a screenshot is installed.
+
+| Movement | Criterion on the host send clock |
+| --- | --- |
+| Finger rolls | A tap used a different finger from a nearby tap 50–157 ms earlier and less than 13 mm away. |
+| Chords | Another finger pressed within 35 ms. Both presses count. |
+| Anchored holds | A different finger had been holding for more than 55 ms when this press began. |
+| Hold + flick | A single press started a combined sweep and hold. |
+| Long slides | One drag covered at least 24 mm on glass. |
+| Wide reaches | A finger landed at least 50 mm from its own last lift. |
+
+A quick repeat in the aggregate audit includes same-finger taps. The roll filter shows only the ones that switched fingers. The audit counts any press during a hold. The replay's 55 ms threshold distinguishes an established hold from a simultaneous chord. These categories describe what the controller attempted. The game supplies no individual judgment labels in this log.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.

@@ -322,3 +322,76 @@ def test_wide_phone_study_measures_from_the_active_field(browser, tmp_path, monk
         assert b["flight_ms"] == "550.0" and b["contact_ms"] == "50.0"
     finally:
         page.close()
+
+
+def test_technique_search_jumps_into_matching_contacts_and_restores_order(browser, tmp_path):
+    import base64
+
+    from scripts.pixel_check import read_bundle, viewport
+    from scripts.presses import presses, techniques
+    from scripts.report import merge
+    from scripts.results import load
+
+    # Exercise the results controls with the real packet logs from two
+    # separate calibration runs. These are isolated, in-memory UI fixtures.
+    data = merge(load(ROOT / "experiments/validation/transfer-linked.json"), folder=tmp_path)
+    for row, tag in zip(data["charts"][:2], ("phone", "relay"), strict=True):
+        p = ROOT / "experiments/calibration" / tag
+        doc = read_bundle(p)
+        item = doc["item"]
+        t = doc["tuning"]
+        display = viewport(item)
+        raw, sent = (p / "touch.bin").read_bytes(), (p / "touch.sent").read_bytes()
+        hits = presses(row["id"], raw, sent, t["width_mm"], t["reach_limit"], display)
+        row["name"] = tag
+        row["replay"] = dict(
+            events=base64.b64encode(raw).decode(),
+            sent=base64.b64encode(sent).decode(),
+            duration=66,
+            width_mm=t["width_mm"],
+            reach_limit=t["reach_limit"],
+            fingers=t["fingers"],
+            video=False,
+        )
+        row["techniques"] = techniques(hits)
+        row["proof"] = True
+    page = browser.new_page(viewport=dict(width=370, height=820))
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.set_content('<main class="bench"></main>')
+        page.add_style_tag(path=str(ROOT / "scripts/web/benchmark.css"))
+        for script in ("contacts", "benchmark"):
+            page.add_script_tag(path=str(ROOT / f"scripts/web/{script}.js"))
+        page.evaluate('data=>renderBenchmark(document.querySelector("main"),data,"","")', data)
+        order = page.get_by_label("Sort results", exact=True)
+        order.select_option("id")
+        toggle = page.locator(".technique-panel summary")
+        toggle.click()
+        buttons = page.locator(".technique-grid button")
+        assert buttons.count() == 6
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        for i, key in enumerate(["rolls", "chords", "anchors", "sweeps", "slides", "reaches"]):
+            buttons.nth(i).click()
+            expected = sorted(
+                (r for r in data["charts"] if r.get("techniques", {}).get(key, 0) > 0),
+                key=lambda r: (-r["techniques"][key], r["id"]),
+            )
+            assert order.input_value() == "examples"
+            table = page.locator(".logbook tbody tr")
+            assert table.count() == len(expected)
+            assert page.locator(".bar-field .muted-bar").count() == len(data["charts"]) - len(expected)
+            assert table.first.locator("button").inner_text() == expected[0]["name"]
+            table.first.locator("button").click()
+            assert page.get_by_role("button", name="Touch replay").get_attribute("aria-pressed") == "true"
+            select = page.get_by_label("Step through technique")
+            assert select.input_value() == str(i + 1)
+            n = expected[0]["techniques"][key]
+            assert select.locator("option:checked").inner_text().endswith(f"({n})")
+            page.get_by_label("Close details").click()
+        toggle.click()
+        pw.expect(page.locator(".logbook tbody tr")).to_have_count(len(data["charts"]))
+        assert order.input_value() == "id"
+        assert errors == []
+    finally:
+        page.close()

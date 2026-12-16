@@ -199,6 +199,22 @@ def write_csv(sink, rows):
         writer.writerow({k: round(v, 3) if isinstance(v, float) else v for k, v in asdict(row).items()})
 
 
+def techniques(hits):
+    """Count matching presses, including both members of a close chord.
+
+    These are the six packet-based filters in the interactive player. A
+    press can match more than one. Neither the audio nor note labels enter.
+    """
+    return {
+        "rolls": sum(bool(h.roll_from) for h in hits),
+        "chords": sum(h.chord for h in hits),
+        "anchors": sum(bool(h.anchored_by) for h in hits),
+        "sweeps": sum(h.kind == "hold+flick" for h in hits),
+        "slides": sum(h.kind == "drag" and h.slide_mm >= 24 for h in hits),
+        "reaches": sum(h.reach_mm is not None and h.reach_mm >= 50 for h in hits),
+    }
+
+
 def physical_metrics(report):
     """Visual drag decisions can occur without a new packet, so omit those counters."""
     metrics = dict(report)
@@ -260,7 +276,9 @@ def inspect(directory, csv_path=None, approaches=None):
             forecasts = air.read_bytes()
             attach_approaches(hits, forecasts, width)
             posture = poses.measure(poses.from_archive(packets(blob, stamps), forecasts), width)
-            per_chart.append(dict(id=key, poses=posture, **approach_metrics(hits)))
+            per_chart.append(
+                dict(id=key, poses=posture, techniques=techniques(hits), **approach_metrics(hits))
+            )
             rows.extend(hits)
     result = combined.result()
     if physical_metrics(result) != physical_metrics(hands["summary"]):
@@ -274,6 +292,7 @@ def inspect(directory, csv_path=None, approaches=None):
                 speed_limit_mm_s=MAX_SPEED,
                 index_sha256=digest(archive / "index.json"),
                 summary=approach_metrics(rows),
+                techniques=techniques(rows),
                 poses=poses.combine(per_chart),
                 charts=per_chart,
             ),

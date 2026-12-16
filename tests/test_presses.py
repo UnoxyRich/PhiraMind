@@ -91,3 +91,43 @@ def test_approach_matches_only_the_prior_frame_and_uses_video_time():
     for invalid in [hints[:-1], hints + AIR.pack(1, CLEAR), AIR.pack(1, 12 << 28), AIR.pack(1, 0) * 2]:
         with pytest.raises(ValueError):
             attach_approaches(hits, invalid, 210)
+
+
+def test_technique_counts_overlap_and_are_bound_to_the_packet_index(tmp_path):
+    import json
+
+    from scripts.presses import techniques
+    from scripts.report import technique_index
+    from scripts.results import digest
+
+    rows = session()
+    hits = presses(1, encode(rows, 100), encode_sent(rows), 210, 3.8)
+    keys = techniques(hits)
+    assert keys == {"rolls": 1, "chords": 2, "anchors": 1, "sweeps": 1, "slides": 0, "reaches": 1}
+    keys2 = techniques(hits[:2])
+    index = tmp_path / "index.json"
+    index.write_text("{}")
+    path = tmp_path / "approaches.json"
+    table = dict(
+        index_sha256=digest(index),
+        techniques={k: v + keys2[k] for k, v in keys.items()},
+        charts=[
+            dict(id=1, presses=len(hits), techniques=keys),
+            dict(id=2, presses=2, techniques=keys2),
+        ],
+    )
+    path.write_text(json.dumps(table))
+    assert technique_index(path, index, {1, 2})[1]["techniques"] == keys
+    with pytest.raises(ValueError, match="cover"):
+        technique_index(path, index, {2})
+    table["techniques"]["anchors"] += 1
+    path.write_text(json.dumps(table))
+    with pytest.raises(ValueError, match="differ"):
+        technique_index(path, index, {1, 2})
+    table["charts"][1]["techniques"]["slides"] = 9
+    path.write_text(json.dumps(table))
+    with pytest.raises(ValueError, match="Invalid"):
+        technique_index(path, index, {1, 2})
+    index.write_text("changed")
+    with pytest.raises(ValueError, match="packet archive"):
+        technique_index(path, index, {1, 2})
