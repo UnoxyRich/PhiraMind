@@ -61,6 +61,14 @@ def encode(labels):
     cy, cx = y[b, n] + 1, x[b, n] + 1
     for dy, dx in ((1, 1), (-1, 1), (-1, -1), (1, -1), (0, 1), (0, -1), (-1, 0), (1, 0), (0, 0)):
         neg[b, cy + dy, cx + dx] = 0 if dx == dy == 0 else (110 if dx * dy else 35)
+    # Label -2 marks a real screenshot where an early accepted hit can
+    # remove the sprite. Ignore local negatives without suppressing positives.
+    b, n = (kind == -2).nonzero()
+    if len(b):
+        cy, cx = y[b, n] + 1, x[b, n] + 1
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                neg[b, cy + dy, cx + dx] = 0
     hold = (kind == HOLD) | (kind == SUSTAIN)
     eta = np.where(kind == SUSTAIN, 0, eta)
     near = np.abs(eta - 0.035) < 0.17

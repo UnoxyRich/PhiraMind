@@ -174,3 +174,18 @@ def test_trained_chord_net_matches_dynamic_onnx_batches(tmp_path):
         for path in [MODEL, output]:
             pred = Chords(path).net.run(["overlap"], {"patch": x.numpy()})[0]
             np.testing.assert_allclose(pred, expected, atol=2e-5, rtol=2e-5)
+
+
+def test_uncertain_regions_are_neither_positive_nor_background():
+    from phiramind.network import encode
+    from phiramind.spec import GRID_W
+    from phiramind.windows import TARGET_SHAPE
+
+    labels = np.zeros((1, *TARGET_SHAPE), dtype="f")
+    labels[:, :, 2] = -1
+    labels[0, 0, :3] = (0.5, 0.5, -2)
+    targets, negatives = encode(labels)
+    center = 18 * GRID_W + 32
+    assert targets[0, :, 1].sum() == 0
+    assert (negatives[0] == 0).sum() == 9 and negatives[0, center] == 0
+    assert negatives[0, center - 2] == 255

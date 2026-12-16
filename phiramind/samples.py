@@ -20,14 +20,14 @@ import numpy as np
 from . import motion as m
 from .augment import contrast, decorate, optics
 from .spec import HEIGHT, HOLD, SUSTAIN, WIDTH
+from .windows import IMAGE_SHAPE as IMAGE_SHAPE
+from .windows import LABELS as LABELS
+from .windows import MAX_NOTES, TARGET_SHAPE, writable
+from .windows import allocate as allocate
+from .windows import arrays as arrays
 
 SS = 2
 W, H = WIDTH * SS, HEIGHT * SS
-MAX_NOTES = 24
-# x, y, class, seconds until arrival, remaining time, touchdown x/y, angle, id
-LABELS = 9
-IMAGE_SHAPE = (HEIGHT, WIDTH, 9)
-TARGET_SHAPE = (MAX_NOTES, LABELS)
 NOTE_WIDTH = 0.13175016
 
 
@@ -414,9 +414,7 @@ def _worker(task):
     ) = task
     cv2.setNumThreads(1)
     pack = load_pack(atlas)
-    images = np.memmap(dest / "frames.u8", dtype="uint8", mode="r+", shape=(total, *IMAGE_SHAPE))
-    targets = np.memmap(dest / "labels.f32", dtype="float32", mode="r+", shape=(total, *TARGET_SHAPE))
-    ids = np.memmap(dest / "sources.i32", dtype="int32", mode="r+", shape=(total, 2))
+    images, targets, ids = writable(dest, total)
     a = np.load(root / "motion" / f"{chart}.npy", mmap_mode="r")
     frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
     rng = np.random.default_rng(seed + chart * 1009)
@@ -439,18 +437,6 @@ def _worker(task):
         )
         ids[i] = [chart, tick]
     return chart
-
-
-def allocate(dest, total):
-    dest.mkdir(exist_ok=True, parents=True)
-    (dest / "complete").unlink(missing_ok=True)
-    for name, dtype, shape in (
-        ("frames.u8", "uint8", IMAGE_SHAPE),
-        ("labels.f32", "float32", TARGET_SHAPE),
-        ("sources.i32", "int32", (2,)),
-    ):
-        with (dest / name).open("wb") as f:
-            f.truncate(total * int(np.prod(shape)) * np.dtype(dtype).itemsize)
 
 
 def make_data(
@@ -510,15 +496,6 @@ def make_data(
                     flush=True,
                 )
     (dest / "complete").write_text(f"{total}\n")
-
-
-def arrays(dest):
-    total = int((dest / "complete").read_text())
-    return (
-        np.memmap(dest / "frames.u8", dtype="uint8", mode="r", shape=(total, *IMAGE_SHAPE)),
-        np.memmap(dest / "labels.f32", dtype="float32", mode="r", shape=(total, *TARGET_SHAPE)),
-        np.memmap(dest / "sources.i32", dtype="int32", mode="r", shape=(total, 2)),
-    )
 
 
 if __name__ == "__main__":

@@ -25,3 +25,80 @@ def test_stratified_capture_cannot_mix_song_groups_or_access_validation(monkeypa
     plan["ids"][0] = manifest(capture.LOCK, "test")[0]["id"]
     with pytest.raises(ValueError, match="IDs"):
         capture.capture(plan, "anything", 1, tmp_path, tmp_path, model, timing)
+
+
+def test_recover_a_hidden_intro_and_reject_incoherent_alignment(monkeypatch):
+    from phiramind import experience as ex
+
+    monkeypatch.setattr(ex.audit, "read_trace", lambda path: (None, "observations", None))
+    monkeypatch.setattr(ex.audit, "align", lambda a, obs, span=4: (0.4, 0.06) if span == 4 else (7.3, 0.85))
+    monkeypatch.setattr(ex, "refine", lambda a, obs, offset: (offset - 0.001, 240, 0.002))
+    result = ex.alignment(None, None)
+    assert result["usable"] and result["shift_s"] == 7.299
+    monkeypatch.setattr(ex, "refine", lambda a, obs, offset: (offset, 240, 0.014))
+    assert not ex.alignment(None, None)["usable"]
+
+
+def test_recorded_windows_do_not_jump_gaps_or_observe_future_frames():
+    import numpy as np
+
+    from phiramind import experience as ex
+    from phiramind import motion as m
+
+    a = np.zeros((5, 20), dtype="f")
+    a[:, m.FRAME] = [10, 20, 30, 40, 50]
+    times = np.r_[np.arange(18) / 60, 0.61 + np.arange(19) / 60]
+    ends = ex.sample_ends(a, times, np.random.default_rng(42), 24)
+    seq = ex.history_indices(times, ends)
+    np.testing.assert_array_equal(seq[:, 2], ends)
+    assert np.all(seq[:, 0] < seq[:, 1]) and np.all(seq[:, 1] < ends)
+    assert np.max(times[ends] - times[seq[:, 0]]) < 0.12
+
+
+def test_subframe_teacher_interpolates_and_shields_vanishing_taps():
+    import numpy as np
+
+    from phiramind import experience as ex
+    from phiramind import motion as m
+    from phiramind.spec import HOLD, SUSTAIN, TAP
+
+    data = np.zeros((8, 20), dtype="f")
+    data[:, m.FRAME] = [2] * 4 + [3] * 4
+    data[:, m.UID] = [1, 2, 3, 4] * 2
+    data[:, m.KIND] = [TAP, TAP, HOLD, TAP] * 2
+    data[:, m.X] = 0.4
+    data[:, m.Y] = [0.6] * 4 + [0.7] * 4
+    data[:, m.ALPHA] = data[:, m.SCALE] = 1
+    data[:, m.FAKE] = [0, 0, 0, 1] * 2
+    data[:, m.ETA] = [0.02, 0.18, -0.10, 0.2] * 2
+    data[:, m.END] = 0.35
+    t = 2.25 / 60
+    targets = ex.targets_at(data, data[:, 0], t)
+    acted = targets[targets[:, 2] != -1]
+    assert sorted(acted[:, 2]) == [-2, TAP, SUSTAIN]
+    np.testing.assert_allclose(acted[:, 1], 0.625, rtol=1e-6)
+    assert acted[acted[:, 2] == TAP, 3].item() == pytest.approx(0.18 - 0.25 / 60)
+
+
+def test_real_frame_preparation_cannot_read_held_out_data():
+    from scripts.prepare_experience import inputs
+
+    with pytest.raises(ValueError, match="Only training"):
+        inputs([], "test")
+
+
+def test_blend_reads_only_requested_frames_and_rejects_a_foreign_chart():
+    import numpy as np
+
+    from phiramind.windows import IMAGE_SHAPE, TARGET_SHAPE, blend
+
+    def data(values, ids):
+        images = np.empty((len(ids), *IMAGE_SHAPE), dtype=np.uint8)
+        images[:] = np.asarray(values)[:, None, None, None]
+        return images, np.zeros((len(ids), *TARGET_SHAPE), dtype="f"), np.array([[key, 1] for key in ids])
+
+    a, b = data([17, 19], [3, 4]), data([71, 78], [4, 4])
+    x, _, _ = blend(a, b)
+    assert x[[1, 3, 0, 2, 3]][:, 0, 0, 0].tolist() == [19, 78, 17, 71, 78]
+    with pytest.raises(ValueError, match="outside"):
+        blend(a, data([3], [5]))

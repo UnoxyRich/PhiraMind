@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from .network import PulseNet, encode, export, objective
-from .samples import arrays
+from .windows import arrays, blend
 
 
 def minibatch(data, encoded, indices, device):
@@ -52,6 +52,11 @@ def train(a):
     a.out.mkdir(exist_ok=True, parents=True)
     tr = arrays(a.data / "train")
     va = arrays(a.data / ("train" if a.smoke else "val"))
+    if getattr(a, "experience", None):
+        if a.smoke or set(np.unique(tr[2][:, 0])) & set(np.unique(va[2][:, 0])):
+            raise ValueError("Transfer needs disjoint training and validation windows")
+        tr = blend(tr, arrays(a.experience / "train"))
+        va = blend(va, arrays(a.experience / "val"))
     print("inputs", len(tr[0]), "validation", len(va[0]), "device", a.device, flush=True)
     tr_enc = encode(tr[1])
     va_enc = encode(va[1])
@@ -139,6 +144,7 @@ if __name__ == "__main__":
     p.add_argument("data", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--init", type=Path)
+    p.add_argument("--experience", type=Path, help="Mix in aligned training and validation recordings")
     p.add_argument("--device", default=get_device())
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--steps", type=int)

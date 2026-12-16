@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .samples import arrays
 from .spec import ASPECT, NAMES, SUSTAIN
 from .vision import Perception
+from .windows import arrays
 
 
 def match(predicted, labels, radius=0.03):
@@ -49,7 +49,12 @@ def gather(model, source, threshold=0.2, limit=0):
             reference[int(row[2])] += 1
             if -0.04 <= row[3] <= 0.15 and row[2] != SUSTAIN:
                 due[int(row[2])] += 1
+        uncertain = labels[i][labels[i, :, 2] == -2].tolist()
         for pred, j, _ in match(vision.predict(samples[i]), targets):
+            if j is None and any(
+                np.hypot(x - pred.x, (y - pred.y) / ASPECT) <= 0.03 for x, y, *_ in uncertain
+            ):
+                continue
             good = j is not None
             eta_err = landing_err = None
             if good and -0.04 <= targets[j][3] <= 0.15 and pred.kind != SUSTAIN:
