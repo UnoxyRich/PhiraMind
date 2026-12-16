@@ -120,3 +120,51 @@ def test_recovery_never_replaces_a_finished_training_game_or_a_validation_trial(
     (raw / "trial.json").write_text(json.dumps(dict(id=8, split="train", status="failed_started")))
     assert recording_path(tmp_path, 8, "train") == recovery
     assert recording_path(tmp_path, 8, "val") == raw
+
+
+def test_cached_android_inputs_must_match_the_capture_and_selected_labels(monkeypatch, tmp_path):
+    import json
+
+    from phiramind.windows import allocate, writable
+    from scripts import check_transfer as transfer
+
+    root = tmp_path / "experience" / "train"
+    play = tmp_path / "sample/play"
+    play.mkdir(parents=True)
+    raw = play / "screen.h264"
+    raw.write_bytes(b"video")
+    trace = play / "trace.jsonl"
+    trace.write_bytes(b"trace")
+    allocate(root, 1)
+    frames, labels, ids = writable(root, 1)
+    ids[:] = [7, 4]
+    labels[:, :, 2] = -1
+    labels[0, 0, 2] = 1
+    del frames, labels, ids
+    (root / "complete").write_text("1")
+    metadata = dict(
+        split="train",
+        manifest_sha256=transfer.digest(transfer.LOCK),
+        checks=[
+            dict(id=7, usable=True, trace_sha256=transfer.digest(trace), video_sha256=transfer.digest(raw))
+        ],
+        samples=[dict(id=7)],
+        charts=1,
+        examples=1,
+        count_per_chart=1,
+        visible_labels=1,
+        ambiguous=0,
+        labels_sha256=transfer.digest(root / "labels.f32"),
+        images_sha256=transfer.digest(root / "frames.u8"),
+        sources_sha256=transfer.digest(root / "sources.i32"),
+    )
+    (root / "summary.json").write_text(json.dumps(metadata))
+    monkeypatch.setattr(transfer, "inputs", lambda dirs, split: {7: (play.parent, {})})
+    assert transfer.check(tmp_path, "train", []) == metadata
+    raw.write_bytes(b"newer video")
+    with pytest.raises(ValueError, match="capture changed"):
+        transfer.check(tmp_path, "train", [])
+    raw.write_bytes(b"video")
+    (root / "frames.u8").write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="cache file"):
+        transfer.check(tmp_path, "train", [])
