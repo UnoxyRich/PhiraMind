@@ -16,7 +16,8 @@ from .android import Bridge, Phase, Touch, in_game_app
 from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
 from .controller import Controller, Tuning, distance
-from .screen import Viewport, paused_visible, results_visible, song_visible, start_point
+from .screen import Viewport, departing_hud, paused_visible, results_visible, song_visible, start_point
+from .spec import HOLD, SUSTAIN
 from .timing import Timing
 from .vision import Perception
 
@@ -125,6 +126,22 @@ class MotionEvidence:
         return found
 
 
+def tracking_body(intents, active):
+    """Continue a previously acquired hold if its body is visible without a HUD."""
+    return any(
+        o.kind == SUSTAIN
+        and o.score >= 0.6
+        and o.certainty >= 0.78
+        and any(c.kind == HOLD and distance(o.x, o.y, c.x, c.y) < 0.085 for c in active.values())
+        for o in intents
+    )
+
+
+def quiet_exit(field, elapsed, since_hud, motion, active):
+    """A chart can move the same HUD elements in the middle of a song."""
+    return elapsed > 1.5 and since_hud < 0.60 and not motion and not active and departing_hud(field)
+
+
 def preview_start(link, which):
     """A single requested tap in an already open local song or results view."""
     check = {"play": song_visible, "retry": results_visible}[which]
@@ -168,6 +185,7 @@ def run(a):
     recording = a.out / "screen.h264" if a.record else None
     start = time.monotonic()
     interruptions = 0
+    first_hud = None
     last_hud = None
     last_play = None
     evidence = MotionEvidence()
@@ -222,6 +240,8 @@ def run(a):
             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
             paused = paused_visible(field)
             if valid and not paused:
+                if first_hud is None:
+                    first_hud = f.pts
                 last_hud = last_play = f.pts
                 blocked = False
             if last_hud is None:
@@ -230,7 +250,14 @@ def run(a):
                         "No gameplay HUD detected. Open a local song and check the aspect ratio."
                     )
                 continue
-            if paused or (not valid and (results_visible(f.bgr) or song_visible(f.bgr))):
+            exiting = (
+                not valid
+                and not blocked
+                and quiet_exit(
+                    field, f.pts - first_hud, f.pts - last_hud, evidence.supported(f.pts), controller.active
+                )
+            )
+            if paused or exiting or (not valid and (results_visible(f.bgr) or song_visible(f.bgr))):
                 if not blocked:
                     vision.reset()
                     evidence.clear()
@@ -239,7 +266,9 @@ def run(a):
             intents = []
             if not blocked and f.pts - last_play <= 20:
                 intents = vision.observe(field, f.pts)
-                if evidence.update(f.pts, intents):
+                if evidence.update(f.pts, intents) or (
+                    not valid and tracking_body(intents, controller.active)
+                ):
                     last_play = f.pts
             if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
                 if active:

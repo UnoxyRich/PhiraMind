@@ -81,3 +81,23 @@ def test_pause_overlay_matches_only_the_button_arrangement():
     image[262:278, 466:493] = 235
     assert not paused_visible(image)
     assert not paused_visible(image[:100])
+
+
+def test_departing_hud_requires_quiet_gameplay_and_both_moving_ui_elements():
+    from phiramind.play import quiet_exit
+    from phiramind.screen import departing_hud
+
+    frame = np.full((540, 960, 3), 15, dtype=np.uint8)
+    frame[:19, 18:25] = 199
+    frame[:19, 33:40] = 199
+    assert not departing_hud(frame)
+    frame[3:20, 802:940:3] = 203
+    assert departing_hud(frame)
+    assert quiet_exit(frame, 90, 0.1, False, {})
+    assert not quiet_exit(frame, 90, 0.1, True, {})
+    assert not quiet_exit(frame, 90, 0.1, False, {1: object()})
+    assert not quiet_exit(frame, 0.4, 0.1, False, {})
+    assert not quiet_exit(frame, 90, 1.1, False, {})
+    assert not departing_hud(np.roll(frame, 18, axis=0))
+    frame[:19, 25:33] = 199
+    assert not departing_hud(frame)

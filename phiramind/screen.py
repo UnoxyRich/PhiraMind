@@ -98,3 +98,28 @@ def paused_visible(bgr):
         and bright((545, 248, 580, 292)) > 0.28
         and bright((430, 245, 448, 295)) < 0.12
     )
+
+
+def departing_hud(bgr):
+    """Recognize the pause bars and score moving off the top edge together.
+
+    The results illustration can sweep in before its buttons are visible.
+    In that interval, a moving pattern alone must never reactivate play.
+    """
+    h, w = bgr.shape[:2]
+    if w < 320 or h < 180:
+        return False
+
+    def mean(x0, x1):
+        return normalized_patch(bgr, x0, 6, x1, 15).mean((0, 1))
+
+    left, right = mean(19, 24), mean(33, 38)
+    gap = np.maximum(np.maximum(mean(26, 31), mean(11, 16)), mean(42, 47))
+    below = normalized_patch(bgr, 18, 32, 40, 40).mean((0, 1))
+    bars = np.minimum(left, right)
+    valid = (bars > 94) & (bars - gap > 54) & (bars - below > 30) & (np.abs(left - right) < 32)
+    for channel in np.flatnonzero(valid):
+        digits = normalized_patch(bgr, 796, 3, 949, 21)[:, :, channel]
+        if digits.std() >= 28 and 0.032 <= (digits > 151).mean() <= 0.68:
+            return True
+    return False

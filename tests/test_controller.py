@@ -346,3 +346,17 @@ def test_nearby_detections_alone_do_not_imply_a_combination():
         assert not c.update(k / 60, [obs(0.51, FLICK, eta=eta), obs(0.49, HOLD, eta=eta)])
     (down,) = c.update(0.15, [obs(0.50, HOLD, eta=0.025)])
     assert c.active[down.finger].sweep is None
+
+
+def test_hidden_hud_tracking_requires_an_acquired_contact_and_a_matching_body():
+    from dataclasses import replace
+
+    from phiramind.play import tracking_body
+
+    body = obs(0.31, SUSTAIN, eta=-0.01)
+    c = Controller()
+    assert not tracking_body([body], c.active)
+    c.update(0, [obs(0.3, HOLD), obs(0.8, TAP)])
+    assert tracking_body([body], c.active)
+    for change in [dict(x=0.8), dict(score=0.4), dict(certainty=0.4), dict(kind=DRAG)]:
+        assert not tracking_body([replace(body, **change)], c.active)
