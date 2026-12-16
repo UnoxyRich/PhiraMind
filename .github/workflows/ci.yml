@@ -28,6 +28,12 @@ jobs:
       - run: ruff check . && ruff format --check .
       - name: Check the local player and report scripts
         run: for file in scripts/web/*.js; do node --check "$file" || exit 1; done
+      - name: Bake two animated hands and validate both glTF files
+        if: matrix.python-version == '3.11'
+        run: |
+          npm ci --prefix tools/hands --ignore-scripts --no-audit --no-fund
+          python -m scripts.hand_export "$RUNNER_TEMP/animated.glb" --session six
+          node tools/hands/validate.mjs scripts/assets/hand.glb "$RUNNER_TEMP/animated.glb"
       - name: Compile and verify the test-only Android receiver
         if: matrix.python-version == '3.11'
         run: bash scripts/android/receiver/build.sh "$RUNNER_TEMP/receiver.apk"
