@@ -18,7 +18,7 @@ from phiramind.kinematics import measure
 from phiramind.motion import manifest
 
 from .benchmark import save_json, verify_player
-from .scores import FIELDS, read, values
+from .scores import FIELDS, read, transcribed
 
 
 def digest(path):
@@ -64,6 +64,11 @@ def tally(rows):
     if not completed:
         return result
     totals = {k: sum(r["game"][k] for r in completed) for k in (*FIELDS[1:], "notes")}
+    discrepancies = [
+        r["id"] for r in completed if sum(r["game"][k] for k in FIELDS[1:]) != r["game"]["notes"]
+    ]
+    if discrepancies:
+        result["judgment_count_discrepancies"] = discrepancies
     acc = [100 * (r["game"]["perfect"] + 0.65 * r["game"]["good"]) / r["game"]["notes"] for r in completed]
     score = [r["game"]["score"] for r in completed]
     # Bootstrap whole song groups so related arrangements stay together.
@@ -123,6 +128,13 @@ def verify_readings(report, readings):
         for field in (*FIELDS, "max_combo"):
             if transcription[field] != row["game"][field]:
                 raise ValueError(f"Transcribed {field} differs for {key}")
+        if sum(transcription[k] for k in FIELDS[1:]) != row["game"]["notes"]:
+            if (
+                row.get("source") != "manual"
+                or not row.get("reason")
+                or transcribed(transcription, row["expected"]) != row["game"]
+            ):
+                raise ValueError(f"Unexplained judgment discrepancy for {key}")
         ms = transcription["error_ms"]
         if type(ms) is not int or ms < 0:
             raise ValueError(f"Invalid timing readout for {key}")
@@ -166,8 +178,10 @@ def record(directory, cfg, chart, weights, reviewed, audit=False):
         correction = reviewed[key]
         if correction["screenshot_sha256"] != sha:
             raise ValueError("Manual reading was for a different result")
-        result = values(*(correction[k] for k in FIELDS))
-        if result["notes"] != chart["notes"] and not correction.get("reason"):
+        result = transcribed(correction, chart["notes"])
+        if (result["notes"] != chart["notes"] or "displayed_notes" in correction) and not correction.get(
+            "reason"
+        ):
             raise ValueError("Explain the note count difference")
         row["source"] = "manual"
         if correction.get("reason"):

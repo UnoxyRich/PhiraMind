@@ -35,6 +35,40 @@ def values(score, perfect, good, bad, miss, expected=None):
         raise ValueError("Invalid totals")
     if expected is not None and notes != expected:
         raise ValueError(f"Read {notes} judgments but expected {expected}")
+    return _game(score, perfect, good, bad, miss, notes)
+
+
+def transcribed(row, expected=None):
+    """Preserve all four counters even if the game's displayed total differs.
+
+    This exceptional path is manual only. The printed denominator must agree
+    with the manifest, combo, accuracy and score on the same screen.
+    """
+    raw = [row[k] for k in FIELDS]
+    if "displayed_notes" not in row:
+        return values(*raw)
+    notes = row["displayed_notes"]
+    if (
+        type(notes) is not int
+        or notes != expected
+        or notes <= 0
+        or sum(raw[1:]) == notes
+        or min(raw) < 0
+        or raw[1] + raw[2] > notes
+        or raw[0] > 1_000_000
+    ):
+        raise ValueError("Invalid displayed note total")
+    game = _game(*raw, notes)
+    if (
+        game["max_combo"] != row["max_combo"]
+        or type(row["accuracy_bp"]) is not int
+        or abs(game["accuracy_pct"] * 100 - row["accuracy_bp"]) > 0.501
+    ):
+        raise ValueError("Displayed accuracy or combo disagrees with the chart total")
+    return game
+
+
+def _game(score, perfect, good, bad, miss, notes):
     acc = (perfect + 0.65 * good) / notes
     combo = round((score - 900_000 * acc) * notes / 100_000)
     check = math.floor(0.5 + 1_000_000 * (0.9 * acc + 0.1 * combo / notes))

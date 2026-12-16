@@ -125,3 +125,26 @@ def test_player_binds_overlap_predictions_to_locked_weights():
     for extra in (dict(chords_sha256=None), dict(chords_sha256="other"), dict(merge_flicks=False)):
         with pytest.raises(ValueError):
             verify_player(cfg, play | extra)
+
+
+def test_counter_discrepancy_requires_the_displayed_combo_accuracy_and_manifest():
+    from scripts.scores import transcribed
+    from scripts.transcribe import add
+
+    report = dict(charts=[dict(id=5, expected=2592, screenshot_sha256="locked")])
+    row = add(report, [], ["5 852103 2424 10 6 153 212 67 2592 9377"])[0]
+    with pytest.raises(ValueError):
+        values(852103, 2424, 10, 6, 153, expected=2592)
+    game = transcribed(row, 2592)
+    assert game["miss"] == 153 and game["notes"] == 2592 and game["max_combo"] == 212
+    assert game["accuracy_pct"] == 93.76929
+    info = tally([dict(outcome("A", game), id=5)])
+    assert info["judgment_count_discrepancies"] == [5] and info["mean_accuracy_pct"] == game["accuracy_pct"]
+    for mismatch in [
+        dict(accuracy_bp=9378),
+        dict(max_combo=213),
+        dict(displayed_notes=2593),
+        dict(score=852110),
+    ]:
+        with pytest.raises(ValueError):
+            transcribed(dict(row, **mismatch), 2592)
