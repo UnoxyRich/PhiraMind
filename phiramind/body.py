@@ -21,6 +21,23 @@ REST, AIM, PLANT, SLIDE, RELEASE, INTENT = range(6)
 RADII = (5.55, 5.8, 5.35, 4.86)
 # Per-digit minimum inter-onset intervals for the modeled skilled player.
 CYCLE = (0.130, 0.134, 0.152, 0.160)
+# Millimetres/s for palms, wrist pivots and airborne fingertips. Angles
+# are in radians/s in the order splay, MCP, PIP and DIP.
+PALM_SPEED, WRIST_SPEED, AIR_SPEED, YAW_SPEED = 550, 625, 1075, 3.1
+JOINT_SPEED = np.array([11, 15, 18, 13])
+
+
+def travel_time(previous, current):
+    """Minimum time between two physical poses, including the non-playing fingers."""
+    a, b, c, d = previous
+    palm, wrist, tips, angles = current
+    return max(
+        float(np.linalg.norm(palm[:, :3] - a[:, :3], axis=1).max()) / PALM_SPEED,
+        float(np.abs(palm[:, 3] - a[:, 3]).max()) / YAW_SPEED,
+        float(np.linalg.norm(wrist - b, axis=1).max()) / WRIST_SPEED,
+        float(np.linalg.norm(tips - c, axis=1).max()) / AIR_SPEED,
+        float((np.abs(angles - d) / JOINT_SPEED).max()),
+    )
 
 
 @functools.lru_cache(maxsize=1)
@@ -92,5 +109,8 @@ class Body:
         return float(self.metrics[1])
 
     def snapshot(self):
-        # Binary32 retains better than 0.00005 mm accuracy on these playfields.
-        return self.pose.astype("<f4").tolist()
+        # Avoid rounding a maximally bent finger across an active constraint.
+        return self.pose.tolist()
+
+    def motion_state(self):
+        return self.palms.copy(), self.bones[:, 0, :3].copy(), self.pads.copy(), self.angles.copy()

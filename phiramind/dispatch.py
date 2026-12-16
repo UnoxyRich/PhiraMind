@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import time
 
-from .android import Phase
+from .android import Phase, Touch
 from .hands import WRIST_SPEED, flight_time, separation, switch_excess
 
 
@@ -31,6 +31,8 @@ class Dispatch:
         self.reach = tuning.reach_limit * self.width
         self.anatomical = tuning.anatomical
         self.onsets = {}
+        self.motion = None
+        self.motion_at = 0
         self.start = microseconds()
         self.active = {}
         self.lifts = {}
@@ -62,17 +64,38 @@ class Dispatch:
             earliest = max(earliest, time_us + math.ceil(seconds * 1e6))
         return earliest
 
-    def send(self, link, events, *, cleanup=False):
+    def send(self, link, events, *, cleanup=False, body=None):
         """Record host send times relative to stream startup, independent of frame PTS.
 
         Releases on shutdown or loss of gameplay bypass all waits. The observation
         timestamp remains unchanged and continues to drive the visual controller.
         """
         stamps = []
+        pose = None
+        ready = 0
+        if self.anatomical and events and not cleanup:
+            if body is None:
+                raise ValueError("Physical dispatch requires a solved hand pose")
+            from .body import RADII, travel_time
+
+            body.check()
+            pose = body.motion_state()
+            if self.motion is not None:
+                ready = self.motion_at + math.ceil(1e6 * travel_time(self.motion, pose))
+            # Validate the complete frame before any write. A command must be
+            # exactly the pixel that the reached pad would produce.
+            for event in events:
+                x, y = body.tip(event.finger)
+                tip = self.viewport.contact(Touch(event.phase, event.finger, x, y))
+                z = body.pads[event.finger, 2]
+                if abs(z - RADII[event.finger // 2]) > 0.0001 or field_position(
+                    event, self.viewport
+                ) != field_position(tip, self.viewport):
+                    raise ValueError("Touch does not match the solved pad")
         for event in events:
             phase, f = event.phase, event.finger
             x, y = field_position(event, self.viewport)
-            earliest = 0 if cleanup else self.earliest(phase, f, x, y)
+            earliest = 0 if cleanup else max(ready, self.earliest(phase, f, x, y))
             now = microseconds()
             if earliest > now:
                 before = now
@@ -87,6 +110,9 @@ class Dispatch:
             # Anchor the next constraint *after* the socket write. This also
             # covers a scheduler interruption while the packet was being sent.
             after = microseconds()
+            if pose is not None and len(stamps) == 1:
+                self.motion = pose
+                self.motion_at = after
             if phase == Phase.UP:
                 self.lifts[f] = after, x, y
                 del self.active[f]

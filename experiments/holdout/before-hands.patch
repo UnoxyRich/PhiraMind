@@ -107,19 +107,30 @@ index a8752c2..b88bd45 100644
              self.hands.settle(ts, self.active)
          return events
 diff --git b/phiramind/dispatch.py a/phiramind/dispatch.py
-index be6c2ab..8f2e442 100644
+index bdb5cc7..8f2e442 100644
 --- b/phiramind/dispatch.py
 +++ a/phiramind/dispatch.py
-@@ -29,8 +29,6 @@ class Dispatch:
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ import math
+ import time
+ 
+-from .android import Phase, Touch
++from .android import Phase
+ from .hands import WRIST_SPEED, flight_time, separation, switch_excess
+ 
+ 
+@@ -29,10 +29,6 @@ class Dispatch:
          self.width = tuning.width_mm
          self.speed = min(850, 3.6 * self.width)
          self.reach = tuning.reach_limit * self.width
 -        self.anatomical = tuning.anatomical
 -        self.onsets = {}
+-        self.motion = None
+-        self.motion_at = 0
          self.start = microseconds()
          self.active = {}
          self.lifts = {}
-@@ -45,10 +43,6 @@ class Dispatch:
+@@ -47,10 +43,6 @@ class Dispatch:
              _, time_us, u, v = self.active[f]
              return time_us + math.ceil(1e6 * separation(x, y, u, v, self.width) / self.speed)
          earliest = 0
@@ -130,7 +141,55 @@ index be6c2ab..8f2e442 100644
          for g, (time_us, u, v) in self.lifts.items():
              if g in self.active:
                  continue
-@@ -91,8 +85,6 @@ class Dispatch:
+@@ -64,38 +56,17 @@ class Dispatch:
+             earliest = max(earliest, time_us + math.ceil(seconds * 1e6))
+         return earliest
+ 
+-    def send(self, link, events, *, cleanup=False, body=None):
++    def send(self, link, events, *, cleanup=False):
+         """Record host send times relative to stream startup, independent of frame PTS.
+ 
+         Releases on shutdown or loss of gameplay bypass all waits. The observation
+         timestamp remains unchanged and continues to drive the visual controller.
+         """
+         stamps = []
+-        pose = None
+-        ready = 0
+-        if self.anatomical and events and not cleanup:
+-            if body is None:
+-                raise ValueError("Physical dispatch requires a solved hand pose")
+-            from .body import RADII, travel_time
+-
+-            body.check()
+-            pose = body.motion_state()
+-            if self.motion is not None:
+-                ready = self.motion_at + math.ceil(1e6 * travel_time(self.motion, pose))
+-            # Validate the complete frame before any write. A command must be
+-            # exactly the pixel that the reached pad would produce.
+-            for event in events:
+-                x, y = body.tip(event.finger)
+-                tip = self.viewport.contact(Touch(event.phase, event.finger, x, y))
+-                z = body.pads[event.finger, 2]
+-                if abs(z - RADII[event.finger // 2]) > 0.0001 or field_position(
+-                    event, self.viewport
+-                ) != field_position(tip, self.viewport):
+-                    raise ValueError("Touch does not match the solved pad")
+         for event in events:
+             phase, f = event.phase, event.finger
+             x, y = field_position(event, self.viewport)
+-            earliest = 0 if cleanup else max(ready, self.earliest(phase, f, x, y))
++            earliest = 0 if cleanup else self.earliest(phase, f, x, y)
+             now = microseconds()
+             if earliest > now:
+                 before = now
+@@ -110,15 +81,10 @@ class Dispatch:
+             # Anchor the next constraint *after* the socket write. This also
+             # covers a scheduler interruption while the packet was being sent.
+             after = microseconds()
+-            if pose is not None and len(stamps) == 1:
+-                self.motion = pose
+-                self.motion_at = after
+             if phase == Phase.UP:
                  self.lifts[f] = after, x, y
                  del self.active[f]
              else:
@@ -140,7 +199,7 @@ index be6c2ab..8f2e442 100644
                  self.active[f] = down, after, x, y
          return stamps
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 3a0c598..47b6da8 100644
+index 3ddae78..47b6da8 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
 @@ -41,7 +41,6 @@ DEFAULT_TIMING = None
@@ -179,7 +238,17 @@ index 3a0c598..47b6da8 100644
              # Resetting even an empty hand clears visual tracks and changes
              # the next movement step. Keep the boundary for exact playback.
              if events or a.details:
-@@ -432,8 +424,6 @@ def run(a):
+@@ -412,8 +404,7 @@ def run(a):
+             events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
+             sent = {}
+             if dispatch and events:
+-                body = controller.hands.body if controller.cfg.anatomical else None
+-                sent["sent_us"] = dispatch.send(link, events, body=body)
++                sent["sent_us"] = dispatch.send(link, events)
+             elif a.touch:
+                 for e in events:
+                     link.send(e)
+@@ -433,8 +424,6 @@ def run(a):
              }
              if a.details:
                  row["intents"] = [astuple(o) for o in intents]
@@ -188,7 +257,7 @@ index 3a0c598..47b6da8 100644
                  if controller.hands:
                      hovering = controller.hands.hovering(f.pts, controller.active)
                      if hovering:
-@@ -472,8 +462,6 @@ def run(a):
+@@ -473,8 +462,6 @@ def run(a):
              summary["content_inset_px"] = meter_motion.inset
          if dispatch:
              summary["dispatch"] = dispatch.stats()
@@ -197,7 +266,7 @@ index 3a0c598..47b6da8 100644
          print(json.dumps(summary), flush=True)
          (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
          if a.record:
-@@ -537,12 +525,6 @@ def add_policy_options(p):
+@@ -538,12 +525,6 @@ def add_policy_options(p):
          default=DEFAULTS.linked_fingers,
          help="Keep airborne fingers on the same hand within reach of one another",
      )
@@ -210,7 +279,7 @@ index 3a0c598..47b6da8 100644
      p.add_argument(
          "--hands",
          action=argparse.BooleanOptionalAction,
-@@ -585,9 +567,6 @@ def add_policy_options(p):
+@@ -586,9 +567,6 @@ def add_policy_options(p):
  
  def policy_args(parser, argv=None):
      args = parser.parse_args(argv)

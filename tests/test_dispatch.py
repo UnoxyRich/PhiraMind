@@ -87,7 +87,32 @@ def test_host_audit_reads_real_timestamps_and_packet_coordinates():
 
 
 def test_physical_clock_retains_a_full_index_cycle_even_in_a_frame_burst(clock):
+    from phiramind.body import AIM, Body
+
     pc = dispatch.Dispatch(Viewport(960, 540), Tuning(hands=True, anatomical=True))
-    phases = (Phase.DOWN, Phase.UP, Phase.DOWN, Phase.UP)
-    first, _, again, _ = pc.send(clock, [Touch(p, 0, 0.5, 0.7) for p in phases])
+    body = Body(210)
+    body.target(0, AIM, 0.39, 0.7)
+    for _ in range(20):
+        body.step(0.016)
+    assert body.press(0, commit=True)
+    phases = (Phase.DOWN, Phase.UP)
+    pair = [Touch(p, 0, *body.tip(0)) for p in phases]
+    first, _ = pc.send(clock, pair, body=body)
+    again, _ = pc.send(clock, pair, body=body)
     assert again - first >= 130000
+
+
+def test_unreached_target_aborts_entire_frame_before_first_packet(clock):
+    from phiramind.body import AIM, Body
+
+    pc = dispatch.Dispatch(Viewport(1200, 540), Tuning(hands=True, anatomical=True))
+    body = Body(210)
+    body.target(0, AIM, 0.4, 0.7)
+    for _ in range(20):
+        body.step(0.016)
+    assert body.press(0, commit=True)
+    down = pc.viewport.contact(Touch(Phase.DOWN, 0, *body.tip(0)))
+    for frame in ([down, Touch(Phase.DOWN, 1, *body.tip(1))], [Touch(Phase.DOWN, 0, 0.1, 0.1)]):
+        with pytest.raises(ValueError, match="solved pad"):
+            pc.send(clock, frame, body=body)
+    assert not clock.sent

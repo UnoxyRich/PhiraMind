@@ -412,7 +412,8 @@ def run(a):
             events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
             sent = {}
             if dispatch and events:
-                sent["sent_us"] = dispatch.send(link, events)
+                body = controller.hands.body if controller.cfg.anatomical else None
+                sent["sent_us"] = dispatch.send(link, events, body=body)
             elif a.touch:
                 for e in events:
                     link.send(e)

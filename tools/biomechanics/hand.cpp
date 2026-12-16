@@ -105,7 +105,7 @@ struct Control {
 static_assert(sizeof(Node) == 12 * 8 && sizeof(Pose) == 32 * 8 && sizeof(Goal) == 5 * 8);
 Control io;
 Pose velocity, prior;
-double width = 210, last_dt = 1.0 / 60, since[8];
+double width = 210, last_dt = 1.0 / 60, since[8], lifted[8];
 int blocked, frames;
 int flip(int h) {
     return h ? 1 : -1;
@@ -336,6 +336,7 @@ void reset(double w) {
         for (int f = h; f < 8; f += 2) {
             io.pose.pad[f] = neutral(p, f, digit[f / 2].r + lift[f / 2]);
             since[f] = 1;
+            lifted[f] = lift[f / 2];
         }
     }
     prior = io.pose;
@@ -613,6 +614,12 @@ int allowed(const Pose &p, Rig &r, double dt) {
         if (m.norm2() > sq(hSpeed * dt) + 1e-8 || wrist.norm2() > sq(625 * dt) + 1e-8)
             mask |= h ? 170 : 85;
     }
+    // A shaft can approach its neighbour in the middle of a motion even
+    // when both end poses clear it. Check again at 240 Hz or faster.
+    if (!mask) {
+        Rig mid;
+        mask = valid(mix(io.pose, p, .5), mid);
+    }
     return mask;
 }
 void tick(const Pose &target, const double *mass, double dt) {
@@ -708,12 +715,16 @@ API(step) int step(double elapsed) {
     int sub = (int)ceil(dt * 120);
     for (int i = 0; i < sub; i++)
         tick(target, mobility, dt / sub);
+    for (int f = 0; f < 8; f++) {
+        double gap = io.pose.pad[f].z - digit[f / 2].r;
+        lifted[f] = on_screen(f) ? 0 : hi(lifted[f], gap);
+    }
     return 0;
 }
 // Touchdown is the last part of descent. The game only receives the X/Y
 // coordinates already reached by this digit. It cannot teleport to the note.
 API(press) int press(int f, int commit) {
-    if (f < 0 || f >= 8 || since[f] < .039)
+    if (f < 0 || f >= 8 || since[f] < .039 || lifted[f] < 2.35)
         return 0;
     double r = digit[f / 2].r;
     const auto &v = velocity.pad[f];
@@ -724,15 +735,16 @@ API(press) int press(int f, int commit) {
     down.pad[f].z = r;
     if ((down.pad[f] - prior.pad[f]).length() > last_dt * airSpeed + .00001)
         return 0;
-    Rig test, start;
+    Rig test, start, mid;
     forward(prior, start);
-    if (valid(down, test) || rates(start, test, last_dt))
+    if (valid(down, test) || rates(start, test, last_dt) || valid(mix(prior, down, .5), mid))
         return 0;
     if (commit) {
         io.pose = down;
         io.rig = test;
         velocity.pad[f] = {};
         since[f] = 0;
+        lifted[f] = 0;
     }
     return 1;
 }
