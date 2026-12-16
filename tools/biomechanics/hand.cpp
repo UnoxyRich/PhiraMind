@@ -408,7 +408,7 @@ double weight(int f) {
         return 1.25;
     if (g.mode == INTENT)
         return 1.2;
-    return bound(g.confidence, .08, 1) * (.041 + .959 * smooth((.253 - g.eta) / .174));
+    return bound(g.confidence, .08, 1) * (.041 + .959 * smooth((0.28 - g.eta) / 0.201));
 }
 void part_palms(Pose &pose, double left, double right) {
     double correction = hi(0, palmGap(pose) + 1.8 - pose.palm[1].p.x + pose.palm[0].p.x);
@@ -528,6 +528,13 @@ void want(Pose &out, double *m) {
             turn =
                 bound(atan2(cross + 4600 * sin(neutralYaw), dot + 4600 * cos(neutralYaw)), -.18, .48);
         }
+
+        // Ease off after contact instead of repeatedly chasing the centre
+        // of the tablet between neighboring notes.
+        const Palm &prev = io.pose.palm[h];
+        double off = 0.965 * (1 - smooth(activity / .62));
+        center = center + (prev.p - center) * off;
+        turn += (prev.yaw - turn) * off;
         center.z = 39.7 - 1.85 * activity;
         yielding[h] = 1 - .84 * activity;
         out.palm[h] = {center, turn};
@@ -644,10 +651,10 @@ void tick(const Pose &target, const double *mass, double dt) {
         if (held(f))
             continue;
         int mode = (int)io.target[f].mode;
-        double gain = mode == SLIDE ? 1 / dt : mode == REST ? 30 : mode == INTENT ? 97 : 67;
+        double gain = mode == SLIDE ? 1 / dt : mode == REST ? 25 : mode == INTENT ? 97 : 67;
         double speed = mode == SLIDE ? lo(padSpeed, 3.6 * width) : airSpeed;
         V q = advance(p.pad[f], target.pad[f], velocity.pad[f], dt, speed * .98,
-                      mode == SLIDE ? 16900 : 19000, gain);
+                      mode == SLIDE ? 15600 : 18100, gain);
         double floor = digit[f / 2].r;
         q.z = mode == SLIDE ? floor : bound(q.z, floor + .07, floor + 14.5);
         proposal.pad[f] = q;
