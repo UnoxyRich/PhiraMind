@@ -142,3 +142,38 @@ def optics(sequence, rng):
             image += rng.standard_normal((h, w, 1), dtype="f") * noise
         output.append(np.clip(image, 0, 255).astype(np.uint8))
     return output
+
+
+def contrast(sequence, rng):
+    """Apply one coherent stage fade, color filter or bright halo across a window.
+
+    Chart postprocessing can remove nearly all color cues from a note. Change
+    contrast after the foreground and background have already been composited.
+    """
+    if rng.random() >= 0.36:
+        return sequence
+    h, w = sequence[0].shape[:2]
+    saturation = rng.choice([0.0, 0.0, 0.12, 0.40, 0.88, 1.0])
+    exposure = rng.uniform(0.48, 1.14)
+    gamma = rng.uniform(0.83, 1.28)
+    fade = rng.uniform(-0.08, 0.08)
+    glow = rng.uniform(0.05, 0.36) if rng.random() < 0.35 else 0
+    tint = rng.uniform(0.58, 1.12, size=3).astype("f") if rng.random() < 0.37 else np.ones(3, "f")
+    shade = 1.0
+    if rng.random() < 0.55:
+        u = np.linspace(-1, 1, w, dtype="f")
+        v = np.linspace(-1, 1, h, dtype="f")[:, None]
+        shade = np.clip(1.2 - (u**2 + v**2) * rng.uniform(0.33, 0.69), 0.25, 1)[:, :, None]
+    curve = (np.arange(256, dtype="f") / 255) ** gamma * 255
+    result = []
+    for i, image in enumerate(sequence):
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        filtered = cv2.addWeighted(
+            cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), 1 - saturation, image, saturation, 0
+        )
+        out = cv2.LUT(filtered, curve)
+        if glow:
+            out += cv2.GaussianBlur(out, (9, 9), 1.9) * glow
+        out *= tint * (exposure + fade * (i - 1)) * shade
+        result.append(np.clip(out, 0, 255).astype("uint8"))
+    return result

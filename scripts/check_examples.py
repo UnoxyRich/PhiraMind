@@ -14,7 +14,18 @@ from phiramind import samples as s
 
 
 def check(
-    root, atlas, manifest, cache, split, seed, count, effects, decorations, limit=None, shaders=False
+    root,
+    atlas,
+    manifest,
+    cache,
+    split,
+    seed,
+    count,
+    effects,
+    decorations,
+    limit=None,
+    shaders=False,
+    fades=False,
 ):
     if split not in {"train", "val"}:
         raise ValueError("Only training and validation samples belong in this check")
@@ -40,7 +51,7 @@ def check(
         frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
         flashes = s.flash_schedule(a) if effects else None
         for k, tick in enumerate(times[:3]):
-            image, y = s.example(a, frames, tick, rng, pack, flashes, fx, decorations, shaders)
+            image, y = s.example(a, frames, tick, rng, pack, flashes, fx, decorations, shaders, fades)
             n = i * count + k
             if not np.array_equal(images[n], image) or not np.array_equal(labels[n], y):
                 raise ValueError(f"Could not reproduce {chart} frame {tick}")
@@ -61,6 +72,7 @@ def check(
         effects=effects,
         decorations=decorations,
         shaders=shaders,
+        fades=fades,
     )
 
 
@@ -77,6 +89,7 @@ def main():
     p.add_argument("--effects", action="store_true")
     p.add_argument("--decorations", action="store_true")
     p.add_argument("--shaders", action="store_true")
+    p.add_argument("--fades", action="store_true")
     a = p.parse_args()
     report = [
         check(
@@ -91,6 +104,7 @@ def main():
             a.decorations,
             a.limit,
             a.shaders,
+            a.fades,
         )
         for split, count in (("train", 96), ("val", a.val_count))
     ]
