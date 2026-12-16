@@ -229,13 +229,19 @@ globalThis.HandStage = (() => {
         shade: { value: new T.Vector3(...(c ? [0.31, 1, 0.8] : [0.74, 0.63, 1])) },
         life: { value: 0 },
         fade: { value: 0 },
+        limited: { value: false },
       },
       vertexShader:
         "varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec2 p;uniform vec3 shade;uniform float life;uniform float fade;
+      fragmentShader: `varying vec2 p;uniform vec3 shade;uniform float life;uniform float fade;uniform bool limited;
       void main(){
         float r=length(p);
         float ring=1.-smoothstep(.016,.046,abs(r-.464));
+        if (limited) {
+          float dash=smoothstep(-.44,-.1,sin(10.*atan(p.y,p.x)));
+          gl_FragColor=vec4(1.,.76,.34,ring*dash);
+          return;
+        }
         float wave=abs(r-(.39+life*.54));
         float strength=.9*ring+(.45*(1.-smoothstep(.009,.022,wave)))*(1.-life);
         float core=exp(-6.*r*r);
@@ -546,6 +552,7 @@ globalThis.HandStage = (() => {
             ring.position.set(a.goal.x * s.sign, a.goal.y, 0.27);
             ring.material.uniforms.life.value = clamp(time, 0, 1);
             ring.material.uniforms.fade.value = 1;
+            ring.material.uniforms.limited.value = a.limited;
           }
         }
       }

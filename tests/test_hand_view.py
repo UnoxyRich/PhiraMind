@@ -62,10 +62,13 @@ def test_bimanual_replay_preserves_contact_pixels_and_bone_lengths(tmp_path):
     )
     summary = json.loads(data.stdout)
     assert summary["sessions"] == 7
-    assert summary["max_error_mm"] < 0.001
+    assert summary["max_target_error_mm"] < 0.001
+    assert all(r["min_capsule_gap_mm"] >= 0.08999 for r in summary["runs"])
     assert summary["max_bone_error_mm"] < 0.000001
     runs = {r["key"]: r for r in summary["runs"]}
     assert runs["six"]["presses"] == 736
+    assert runs["six"]["limited_targets"] > 0
+    assert not runs["six"]["recorded"]
     assert runs["44539"]["peak"] == 8
     assert runs["two"]["peak"] == 2
     assert runs["phone"]["presses"] == 222

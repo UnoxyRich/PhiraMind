@@ -29,6 +29,12 @@
         <canvas id="field" width="960" height="540" hidden></canvas>
       </div>
       <canvas id="stage" tabindex="0" aria-label="Drag to orbit, scroll to zoom, or use the camera presets"></canvas>
+      <div id="sourceMode"></div>
+      <div id="mechanics" hidden>
+        <span><b id="digit">Finger</b><span id="bend"></span></span>
+        <span>Lift <b id="lift"></b></span>
+        <span>Closest gap <b id="gap"></b></span>
+      </div>
       <div id="panels">
         <nav id="cameras" aria-label="Camera presets" class="group">
           <button data-angle="player" title="Player view (1)" aria-pressed="true">Player</button>
@@ -111,8 +117,9 @@
     <dialog id="guide">
       <form method="dialog"><button title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
       <h2>How the hands move</h2>
-      <p>The player chose each touch from the game screen. The colored rings mark recorded presses. Use X-ray to see which joints lead to each fingertip.</p>
-      <p>The replay follows each packet’s pixel on the video clock. The model estimates wrist positions, bends and lifts between contacts. Close passes can overlap. These are simulated hands.</p>
+      <p>In a recorded performance, the player reads the screen and moves both simulated hands before sending each touch. The replay uses those wrist and fingertip positions. Solid rings mark the pixels sent to Android.</p>
+      <p>Older sessions only saved touch targets. Their hands are reconstructed with the same joint limits. A dashed amber ring marks a target the simulated pad hasn’t reached. The original game score is unchanged.</p>
+      <p>Choose X-ray to inspect the middle joint angle and pad lift of the selected finger. Closest gap measures the space between the two nearest finger collision shapes, including the resting thumbs.</p>
       <p id="archiveNote"></p>
       <dl>
         <dt>Space</dt><dd>Play or pause</dd>

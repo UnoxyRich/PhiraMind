@@ -297,6 +297,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+            "script-src 'self' 'wasm-unsafe-eval'; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         )
         super().end_headers()

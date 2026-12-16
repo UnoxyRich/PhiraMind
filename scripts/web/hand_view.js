@@ -86,7 +86,7 @@
   const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const opt = (text, key) => new Option(text, key);
-  const groups = ["Featured", "Benchmark"];
+  const groups = ["Recorded motion", "Reconstructed studies", "Reconstructed benchmark"];
   const buckets = groups.map((name) => {
     const group = document.createElement("optgroup");
     group.label = name;
@@ -96,13 +96,17 @@
   for (const s of records) {
     const f = s.replay.fingers;
     const title = s.title + " · " + f + " fingers · " + s.replay.width_mm + " mm";
-    buckets[s.start == null && s.key !== "current" ? 1 : 0].append(opt(title, s.key));
+    buckets[s.replay.pose ? 0 : s.start == null && s.key !== "current" ? 2 : 1].append(opt(title, s.key));
   }
   for (const g of buckets) if (!g.children.length) g.remove();
 
   function menuForSession() {
     menu.value = session.key;
     el("songName").textContent = session.title;
+    const badge = el("sourceMode");
+    badge.classList.toggle("live", motion.live);
+    badge.textContent = motion.live ? "Recorded motion" : "Reconstructed";
+    badge.title = motion.live ? "Joint poses from the Android run" : "Modeled from archived touches";
     document.title = session.title + " · PhiraMind in 3D";
     el("facts").textContent =
       motion.gestures.length.toLocaleString("en-US") +
@@ -294,10 +298,20 @@
     } else el("gesture").textContent = "Waiting for the first press";
     lastMark = hit;
     for (let f = 0; f < ids.length; f++) {
-      const down = states[f % 2].pads[f >> 1].down;
+      const pad = states[f % 2].pads[f >> 1];
+      const down = pad.down;
       ids[f].row.classList.toggle("down", !!down);
-      const name = down ? action(down) : "";
+      ids[f].row.classList.toggle("limited", pad.limited);
+      const name = pad.limited ? pad.error.toFixed(1) + " mm off" : down ? action(down) : "";
       if (ids[f].note.textContent !== name) ids[f].note.textContent = name;
+    }
+    if (pressed(el("bones"))) {
+      const finger = g?.finger || 0;
+      const pad = states[finger % 2].pads[finger >> 1];
+      el("digit").textContent = g ? pressName(g) : "Left index";
+      el("bend").textContent = "  " + Math.round(pad.bend) + "°";
+      el("lift").textContent = Math.max(0, pad.point.z - pad.r).toFixed(1) + " mm";
+      el("gap").textContent = motion.clearance.toFixed(2) + " mm";
     }
     el("clock").textContent = asClock(t, true);
     seek.value = t;
@@ -439,12 +453,15 @@
     setPressed(el("bones"), x);
     setPressed(el("hideHands"), false);
     stage.mode(x ? "xray" : "solid");
+    el("mechanics").hidden = !x;
+    frame(t, selected < 0 ? null : selected);
   };
   el("hideHands").onclick = () => {
     const hidden = !pressed(el("hideHands"));
     setPressed(el("hideHands"), hidden);
     setPressed(el("bones"), false);
     stage.mode(hidden ? "off" : "solid");
+    el("mechanics").hidden = true;
   };
   el("touches").onclick = () => {
     stage.show = !stage.show;

@@ -10,10 +10,16 @@ export function audit(record) {
     [width, height] = info.stream_size || [960, 540];
   let anchors = 0,
     maxError = 0,
+    targetError = 0,
+    limited = 0,
+    minimumGap = Infinity,
     maxLengthError = 0,
     nearest = Infinity,
     peak = 0;
   const validate = (states, t) => {
+    assert.ok(motion.clearance >= 0.08999, `Overlapping digits at ${record.key} ${t}s`);
+    assert.ok(motion.residual < 1e-5, `Invalid IK at ${record.key} ${t}s`);
+    minimumGap = Math.min(minimumGap, motion.clearance);
     const down = [];
     for (const s of states) {
       assert.equal(s.pos.length, 22);
@@ -58,9 +64,23 @@ export function audit(record) {
       const state = states[g.finger % 2],
         pad = state.pads[g.finger >> 1];
       assert.equal(pad.down, g);
-      const dx = state.sign * pad.point.x - (x / (width - 1) - 0.5) * motion.display;
-      const dy = pad.point.y - (0.5 - y / (height - 1)) * motion.height;
-      maxError = Math.max(maxError, Math.hypot(dx, dy, pad.point.z - pad.r));
+      const px = (x / (width - 1) - 0.5) * motion.display;
+      const py = (0.5 - y / (height - 1)) * motion.height;
+      targetError = Math.max(targetError, Math.hypot(state.sign * pad.goal.x - px, pad.goal.y - py));
+      assert.ok(targetError < 1e-5, "The displayed target differs from the packet");
+      maxError = Math.max(
+        maxError,
+        Math.hypot(state.sign * pad.point.x - px, pad.point.y - py, pad.point.z - pad.r),
+      );
+      if (pad.limited) limited++;
+      if (motion.live) {
+        const { point } = pad;
+        assert.equal(Math.round(((state.sign * point.x) / motion.display + 0.5) * (width - 1)), x);
+        assert.equal(Math.round((0.5 - point.y / motion.height) * (height - 1)), y);
+        assert.ok(Math.abs(point.z - pad.r) < 1e-5, "Contact above glass");
+        const halfPixel = Math.hypot(motion.display / (width - 1), motion.height / (height - 1)) / 2;
+        assert.ok(maxError <= halfPixel + 1e-5, "Contact error larger than pixel quantisation");
+      }
       anchors++;
     }
   }
@@ -72,6 +92,10 @@ export function audit(record) {
   assert.equal(snap(t), a);
   return {
     key: record.key,
+    recorded: motion.live,
+    limited_targets: limited,
+    min_capsule_gap_mm: +minimumGap.toFixed(6),
+    max_target_error_mm: +targetError.toFixed(6),
     presses: motion.gestures.length,
     anchors,
     poses_at_contacts: times.size,
@@ -89,7 +113,8 @@ const summary = {
   presses: runs.reduce((n, x) => n + x.presses, 0),
   down_and_move_packets: runs.reduce((n, x) => n + x.anchors, 0),
   poses_at_contacts: runs.reduce((n, x) => n + x.poses_at_contacts, 0),
-  max_error_mm: Math.max(...runs.map((x) => x.max_error_mm)),
+  max_recorded_error_mm: Math.max(0, ...runs.filter((x) => x.recorded).map((x) => x.max_error_mm)),
+  max_target_error_mm: Math.max(...runs.map((x) => x.max_target_error_mm)),
   max_bone_error_mm: Math.max(...runs.map((x) => x.bone_error_mm)),
   runs,
 };

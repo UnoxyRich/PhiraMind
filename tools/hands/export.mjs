@@ -64,6 +64,8 @@ doc.asset.generator = "PhiraMind · " + doc.asset.generator;
 const meta = {
   title: record.title,
   session: record.key || "current",
+  motion_source: motion.live ? "recorded" : "reconstructed",
+  solver_sha256: record.replay.hand_sha256 ?? null,
   fps,
   start: begin,
   seconds: stop - begin,
@@ -214,6 +216,7 @@ function stamp(t) {
 }
 for (let k = 0; k <= (stop - begin) * fps; k++) stamp(begin + k / fps);
 stamp(stop);
+if (motion.live) for (const t of motion.times) stamp(t);
 for (const g of motion.gestures) for (const [t] of g.points) stamp(t);
 const timeline = [...stamps].sort((a, b) => a[0] - b[0]);
 const times = Float32Array.from(timeline, ([t]) => t);
@@ -250,7 +253,9 @@ for (const [t, absolute] of timeline) {
     if (contacts)
       for (const [k, pad] of s.pads.entries()) {
         const entry = touches[i + 2 * k];
-        const visible = !!pad.down;
+        // An old controller could demand an unreachable contact. Never
+        // light the glass under a digit that could not reach its target.
+        const visible = !!pad.down && !pad.limited;
         const a = visible ? 1 : 0;
         if (visible !== entry.visible) {
           entry.when.push(t);

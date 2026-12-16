@@ -7,6 +7,7 @@ import { runInThisContext } from "node:vm";
 const src = new URL("../../scripts/", import.meta.url);
 const read = (filename) => readFileSync(new URL(filename, src));
 globalThis.window = globalThis;
+globalThis.HandKernel = read("../phiramind/models/hand.wasm").toString("base64");
 runInThisContext(gunzipSync(read("assets/three.js.gz")).toString(), { filename: "three.js" });
 for (const name of ["contacts", "hand_model", "hand_motion"]) {
   runInThisContext(read("web/" + name + ".js").toString(), { filename: name + ".js" });

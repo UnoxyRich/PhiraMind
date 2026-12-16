@@ -9,6 +9,8 @@ import gzip
 import re
 from pathlib import Path
 
+from phiramind.body import MODEL as KERNEL
+
 from .catalog import ROOT
 from .contact_log import ACTION
 from .pixel_check import read_bundle
@@ -86,7 +88,9 @@ def sessions(output=None, *, featured=False, verify=False):
 
 @functools.lru_cache(maxsize=1)
 def runtime():
-    return gzip.decompress((ASSETS / "three.js.gz").read_bytes())
+    three = gzip.decompress((ASSETS / "three.js.gz").read_bytes())
+    module = base64.b64encode(KERNEL.read_bytes())
+    return three + b'\n;globalThis.HandKernel="' + module + b'";\n'
 
 
 def page(records=None):
@@ -106,7 +110,7 @@ def page(records=None):
         css = "<style>" + (WEB / "hand_view.css").read_text() + "</style>"
         csp = (
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-            "media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+            "media-src 'self' file:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
             "base-uri 'none'; form-action 'none'\">"
         )
     return template.replace("__CSP__", csp).replace("__CSS__", css).replace("__SCRIPTS__", body)

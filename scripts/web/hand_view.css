@@ -875,3 +875,112 @@ dt {
     min-height: 25px;
   }
 }
+
+.fingers .limited {
+  --side: #ffcb78;
+}
+.fingers .limited i {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+#sourceMode,
+#mechanics {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #dde0eb;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  background: #101320db;
+  border: 1px solid #ffffff1c;
+  border-radius: 10px;
+}
+#sourceMode {
+  top: 28px;
+  padding: 7px 12px;
+  letter-spacing: 0.12px;
+}
+#sourceMode::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px dashed #ffcb78;
+  border-radius: 50%;
+}
+#sourceMode.live::before {
+  background: var(--right);
+  border: 0;
+  box-shadow: 0 0 8px #6cf7c760;
+}
+#mechanics {
+  bottom: 22px;
+  padding: 9px 14px;
+  gap: 14px;
+  color: #c3c8da;
+}
+#mechanics[hidden] {
+  display: none;
+}
+#mechanics b {
+  color: #f8f9ff;
+  font-weight: 620;
+}
+#mechanics > span + span {
+  padding-left: 14px;
+  border-left: 1px solid #ffffff2a;
+}
+@media (max-width: 940px), (max-height: 560px) {
+  #sourceMode {
+    top: auto;
+    bottom: 17px;
+    left: var(--pad);
+    transform: none;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  #hint {
+    display: none;
+  }
+  #mechanics {
+    bottom: 60px;
+  }
+}
+@media (max-width: 600px), (max-height: 555px) {
+  #sourceMode {
+    bottom: 12px;
+  }
+  #mechanics {
+    font-size: 10px;
+    gap: 7px;
+    padding: 7px;
+    bottom: 56px;
+  }
+  #mechanics > span + span {
+    padding-left: 7px;
+  }
+}
+
+@media (max-width: 510px) {
+  #sourceMode {
+    inset: 57px auto auto 50%;
+    transform: translateX(-50%);
+  }
+  #mechanics {
+    top: 92px;
+    bottom: auto;
+    background: #101320ef;
+  }
+  .handStatus { padding-inline: 8px; }
+  .fingers { min-width: auto; }
+}
+@media (max-width: 352px) {
+  .fingers { gap: 8px; }
+  .handStatus.right { left: 92px; }
+}
