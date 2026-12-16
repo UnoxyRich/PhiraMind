@@ -42,13 +42,16 @@ def test_bellman_bootstraps_wait_and_counts_first_commit_once():
 
 
 def test_trained_weights_agree_with_shipped_onnx():
+    import json
     from pathlib import Path
 
     from phiramind.network import load_model
     from phiramind.play import DEFAULT_MODEL
     from phiramind.vision import Perception
 
-    source = Path(__file__).resolve().parents[1] / "experiments/visual/texture.pt"
+    exp = Path(__file__).resolve().parents[1] / "experiments"
+    stage = json.loads((exp / "training.json").read_text())["vision"][-1]["stage"]
+    source = exp / "visual" / f"{stage}.pt"
     model = load_model(source)
     x = torch.rand((1, 9, 144, 256), generator=torch.Generator().manual_seed(781)) * 255
     with torch.no_grad():

@@ -70,6 +70,19 @@
       "best_validation_loss": 0.40383875370025635,
       "pt_sha256": "edcf846165d31faf56bb609c950e137b7dd21d2ba4cd8eb2e4f65699f27b8caf",
       "onnx_sha256": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca"
+    },
+    {
+      "stage": "optics",
+      "init_stage": "texture",
+      "device": "mps",
+      "epochs": 8,
+      "batch": 96,
+      "lr": 0.0006,
+      "seed": 272,
+      "best_epoch": 7,
+      "best_validation_loss": 0.4397141635417938,
+      "pt_sha256": "3fb82416cde0349062a074a49f51c1f102655c52373cfed5f944f6dedeb7d61d",
+      "onnx_sha256": "6fa7206fe5975456cc5e87cf4891786c38269deeadfc34f5b00a4da4b1bba6f4"
     }
   ],
   "timing": {
@@ -77,7 +90,7 @@
     "seed_episodes": 371,
     "frames": 300,
     "seed_fit": 128,
-    "selected_epoch": 27,
-    "npz_sha256": "aafaa2815651a8c49c6603f1eb2d266a3c3cfb422ed07a4c843cc8f9bf38eb6e"
+    "selected_epoch": 28,
+    "npz_sha256": "c3eb84d13684c14f05635473b7abcf0f9e3c18e0ecea0d47c7993754ba472959"
   }
 }

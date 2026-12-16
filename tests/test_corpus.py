@@ -75,7 +75,9 @@ def test_each_stage_contains_all_training_and_validation_charts():
     import json
 
     directory = Path(__file__).resolve().parents[1] / "experiments/visual"
-    for name in ("base", "feedback", "texture"):
+    for name in (
+        stage["stage"] for stage in json.loads((directory.parent / "training.json").read_text())["vision"]
+    ):
         reports = json.loads((directory / (name + "-examples.json")).read_text())
         assert [row["split"] for row in reports] == ["train", "val"]
         assert [row["charts"] for row in reports] == [1087, 116]

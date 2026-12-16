@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run all three stages. A single temporary frame cache is reused between stages.
+# Run the visual curriculum. A single temporary frame cache is reused between stages.
 set -euo pipefail
 root=${1:-data}
 out=${2:-runs/visual}
@@ -38,6 +38,7 @@ stage() {
 stage base 905 56 12 .003 27 ''
 stage feedback 1194 48 8 .0012 91 base --effects
 stage texture 3364 48 6 .0008 143 feedback --effects --decorations
+stage optics 5093 48 8 .0006 272 texture --effects --decorations --shaders
 # Delete only this invocation's scratch data after all stages completed.
 rm -rf -- "$cache"
-echo "Checkpoint saved to $out/texture/best.pt"
+echo "Checkpoint saved to $out/optics/best.pt"

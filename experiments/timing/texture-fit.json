@@ -1,0 +1,28 @@
+{
+  "vision": "6269beb57074067bcde2b1f125e1fb9718ff9337dff060d43777882843df56ca",
+  "train_charts": 1087,
+  "validation_charts": 116,
+  "train_states": 631465,
+  "val_states": 70166,
+  "batch": 2048,
+  "epochs": 28,
+  "seed": 128,
+  "baseline_threshold": 0.48,
+  "baseline_lead_ms": 45,
+  "train_tracks": 56091,
+  "baseline": {
+    "tracks": 6421,
+    "positive": 4340,
+    "nonpositive": 283,
+    "mean_return": 0.400343
+  },
+  "best": {
+    "epoch": 27,
+    "validation_mse": 0.058111,
+    "tracks": 6421,
+    "positive": 4454,
+    "nonpositive": 221,
+    "mean_return": 0.421705
+  },
+  "elapsed_s": 6.79
+}
