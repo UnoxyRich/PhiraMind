@@ -58,10 +58,23 @@ def video_server(work):
     return dst
 
 
+def offline_shelf(device):
+    """Recover a cold-start menu transition once, before any song is selected."""
+    try:
+        return device.library(check_offline=True)
+    except RuntimeError as exc:
+        # A new guest sometimes stalls on the way back from Settings. Device
+        # and offline checks must still succeed, including on the second pass.
+        if str(exc) != "Expected ('home',), found unknown":
+            raise
+        device.restart_app()
+        return device.library(check_offline=True)
+
+
 def open_song(device, chart, cache):
     state = cache / "selection.json"
     key = sha256(chart)
-    shelf = device.library(check_offline=True)
+    shelf = offline_shelf(device)
 
     def fingerprint(image):
         return np.asarray(Image.fromarray(image[94:195, 360:531]).resize((10, 6)), dtype=float)
@@ -80,9 +93,11 @@ def open_song(device, chart, cache):
     header = song[18:63, 57:641]
     device.tap(34, 37, 1.2)
     shelf = device.wait("library")
-    state.write_text(
+    pending = state.with_suffix(".tmp")
+    pending.write_text(
         json.dumps(dict(sha256=key, shelf=fingerprint(shelf).tolist(), header=header.tolist()))
     )
+    pending.replace(state)
     device.tap(432, 137, 1.22)
     device.wait("song")
 

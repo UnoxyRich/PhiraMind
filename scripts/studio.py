@@ -37,6 +37,32 @@ FILES = {
 IDLE = {"ready", "done", "failed", "stopped"}
 
 
+def failure_reason(log, code):
+    """Translate known launcher errors without displaying paths or child arguments."""
+    with log.open("rb") as stream:
+        stream.seek(max(0, log.stat().st_size - 8192))
+        tail = stream.read().decode("utf-8", errors="replace")
+    for signature, message in (
+        (
+            "TimeoutError: No gameplay HUD detected",
+            "The player could not confirm gameplay. Try a song with a visible pause icon and score",
+        ),
+        (
+            "Expected ('results',)",
+            "Playback ended before Phira showed a result. The recording is incomplete",
+        ),
+        ("Phira lost foreground", "Playback stopped because Phira left the foreground"),
+        ("emulator-5584 already exists", "The demo emulator is already in use. Close that session first"),
+        (
+            "Could not confirm offline mode",
+            "The launcher could not verify offline mode, so it stopped before playing",
+        ),
+    ):
+        if signature in tail:
+            return message
+    return f"Demo exited with code {code}"
+
+
 def launch_command(catalog, chart_id, out, work, width=210, fingers=8):
     cmd = [
         sys.executable,
@@ -180,7 +206,7 @@ class Studio:
             if self.cancel.is_set():
                 return
             if proc.returncode:
-                raise RuntimeError(f"Demo exited with code {proc.returncode}")
+                raise RuntimeError(failure_reason(log, proc.returncode))
             report = json.loads((dest / "report.json").read_text())
             self._set(
                 phase="done",

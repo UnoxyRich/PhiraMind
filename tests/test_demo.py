@@ -73,3 +73,27 @@ def test_library_selection_rejects_unknown_or_changed_charts(tmp_path):
     file.write_bytes(b"altered")
     with pytest.raises(ValueError, match="checksum"):
         demo.library_song(12, tmp_path, lock)
+
+
+def test_offline_shelf_only_recovers_one_known_menu_stall():
+    from unittest.mock import Mock, call
+
+    guest = Mock()
+    stall = RuntimeError("Expected ('home',), found unknown")
+    guest.library.side_effect = [stall, "shelf"]
+    assert demo.offline_shelf(guest) == "shelf"
+    assert guest.mock_calls == [
+        call.library(check_offline=True),
+        call.restart_app(),
+        call.library(check_offline=True),
+    ]
+    guest.reset_mock()
+    guest.library.side_effect = [stall, stall]
+    with pytest.raises(RuntimeError, match="home"):
+        demo.offline_shelf(guest)
+    guest.restart_app.assert_called_once()
+    guest.reset_mock()
+    guest.library.side_effect = RuntimeError("Could not confirm offline mode")
+    with pytest.raises(RuntimeError, match="offline"):
+        demo.offline_shelf(guest)
+    guest.restart_app.assert_not_called()

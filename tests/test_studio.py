@@ -174,3 +174,26 @@ def test_chart_angle_and_rate_boundaries_use_the_original_training_strata():
     assert category(dict(notes=541, duration=100, flat=0.75)) == 1
     assert category(dict(notes=540, duration=100, flat=0.7499)) == 2
     assert category(dict(notes=541, duration=100, flat=0.7499)) == 3
+
+
+@pytest.mark.parametrize(
+    ("reason", "expected"),
+    [
+        ("TimeoutError: No gameplay HUD detected.", "confirm gameplay"),
+        ("RuntimeError: Expected ('results',), found unknown", "incomplete"),
+        ("RuntimeError: Could not confirm offline mode", "verify offline"),
+        ("RuntimeError: Phira lost foreground", "foreground"),
+        ("emulator-5584 already exists", "already in use"),
+        ("unknown problem", "exited with code 42"),
+    ],
+)
+def test_demo_error_summaries_use_recent_known_messages_only(tmp_path, reason, expected):
+    from scripts.studio import failure_reason
+
+    log = tmp_path / "run.log"
+    log.write_bytes(
+        b"TimeoutError: No gameplay HUD detected" + b"." * 9000 + b"\xff/private/path " + reason.encode()
+    )
+    message = failure_reason(log, 42)
+    assert expected in message
+    assert "/private" not in message
