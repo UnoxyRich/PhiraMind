@@ -31,6 +31,21 @@ In **Start here.html**, open **Tap under a hold**. At press 112 in Lay Down, the
 
 Use **Download presses (CSV)** in a study for a row per contact, ordered by press time. Each row identifies the finger and its gesture, landing pixel, millimeters from the playfield corner, prior lift, minimum travel time, duration and on-glass distance. The chart ID stays blank in standalone studies. Timing of contact and release uses the host send clock. The final forecast uses the video clock. A roll, chord, or anchored hold describes the relationship to other contacts. A single press can participate in more than one technique. The CSV is generated locally and requires no network connection.
 
+### Check the four Studio presets
+
+These are single runs for checking the controls. Slipstream and Relay are original calibration exercises. BenzenE (10875) belongs to the training split. The songs differ, so their scores cannot establish a ranking of finger counts. The local **Start here.html** page links to the four interactive studies.
+
+| Fingers available | Active field | Chart | Presses | Perfect judgments | In-game accuracy |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| [2](../experiments/calibration/two/session.json) | 148 mm | Slipstream | 137 | 168 / 168 | 100% |
+| [4](../experiments/calibration/phone/session.json) | 148 mm | Relay | 222 | 270 / 270 | 100% |
+| [6](../experiments/calibration/six/session.json) | 180 mm | BenzenE | 736 | 774 / 819 | 94.58% |
+| [8](../experiments/calibration/relay/session.json) | 210 mm | Relay | 222 | 270 / 270 | 100% |
+
+On Slipstream, the left index played 68 times and the right index 69. On BenzenE the index, middle and ring fingers on both hands participated, with at most three fingers down simultaneously. The two Relay runs used up to four contacts at once. For a true eight-contact chord, select **Play with eight fingers** in the guide.
+
+The two- and six-finger runs used the updated player through Studio. To repeat the custom-size example, select **Measure a screen…**, enter 180 mm as the active field width, leave the optional height empty, select **6 fingers** and search for **10875**. Recompute the saved decisions from the prepared video with `python -m scripts.pixel_check experiments/calibration/six --clip ../Evidence/Six-finger-study.mp4`.
+
 ### Find a technique across songs
 
 Open **Benchmark → Find finger techniques**. Choose a movement to rank songs by the number of matching presses. Open a song to jump to the first example, then step between examples with ‹ and ›. The angle and density filter, text search and grade filter still apply. Click the selected movement again or close its panel to return to the full list. **Result screen** switches back to the game's judgments when a screenshot is installed.

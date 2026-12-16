@@ -1,0 +1,71 @@
+{
+  "settings": {
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "timing": null,
+    "adapt_light": true
+  },
+  "tuning": {
+    "lead": 0.045,
+    "threshold": 0.48,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "readiness": 0.42,
+    "refractory": 0.079,
+    "tap_duration": 0.043,
+    "hold_grace": 0.134,
+    "merge_flicks": true,
+    "drag_confidence": 0.77,
+    "drag_gap": 0.156,
+    "drag_range": 0.195,
+    "flick_duration": 0.071,
+    "flick_distance": 0.113,
+    "fingers": 2,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "linked_fingers": true,
+    "timing_history": true,
+    "width_mm": 148.0
+  },
+  "threads": 1,
+  "item": {
+    "stream_size": [
+      960,
+      540
+    ],
+    "playfield_left_px": 0,
+    "movie_sha256": "846267c39928e3e97bec765d665fe4f0d288e2df8a2482d1594c637af586b289",
+    "steps_sha256": "e31481ddfaf7ac29e4bebffe46491bfb6b0928d3b65b55d44f1fab466de51cf6",
+    "first_frame_us": 26443598,
+    "frames": 3947,
+    "controller_frames": 3339,
+    "sha256": "c07963f0af885e758b5acb701e097bbb9c05bb9c6bb3a4dc37c195c267a4b90f",
+    "hover_sha256": "0a281a5a944f9a1e0cee62a427e917d69a592ea6af2d6e52edce168462e0fd81",
+    "send_sha256": "ec826e1ccb5e4453c2d5c81ea5d42c39fb6831812f1cd3411768d7326034be30"
+  },
+  "game": {
+    "score": 1000000,
+    "accuracy_pct": 100.0,
+    "perfect": 168,
+    "good": 0,
+    "bad": 0,
+    "miss": 0,
+    "notes": 168,
+    "max_combo": 168
+  },
+  "screenshot_sha256": "f2e66e0617e50edcaa99b4e44c6eed2da3d5847837bef1deb96874030793ed81",
+  "trace_sha256": "7c1601cf5ab4de37f7781e61a765c71d4832c87bf09b8f7eb64508de9197bffd",
+  "verification": {
+    "frames": 3947,
+    "controller_frames": 3339,
+    "events": 634,
+    "presses": 137,
+    "actions_sha256": "c07963f0af885e758b5acb701e097bbb9c05bb9c6bb3a4dc37c195c267a4b90f",
+    "hover_sha256": "0a281a5a944f9a1e0cee62a427e917d69a592ea6af2d6e52edce168462e0fd81",
+    "movie_sha256": "846267c39928e3e97bec765d665fe4f0d288e2df8a2482d1594c637af586b289",
+    "steps_sha256": "e31481ddfaf7ac29e4bebffe46491bfb6b0928d3b65b55d44f1fab466de51cf6",
+    "packet_pixels_match": true
+  }
+}

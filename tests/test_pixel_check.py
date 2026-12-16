@@ -118,6 +118,45 @@ def test_movie_schedule_and_packet_reproduction(tmp_path, height, left):
         reproduce(movie, sched, item, cfg, (vision, None, None))
 
 
+@pytest.mark.parametrize(
+    ("session", "limit", "width", "presses", "perfect"),
+    [
+        ("two", 2, 148, 137, 168),
+        ("phone", 4, 148, 222, 270),
+        ("six", 6, 180, 736, 774),
+        ("relay", 8, 210, 222, 270),
+    ],
+)
+def test_studio_profiles_and_physical_checks(session, limit, width, presses, perfect):
+    from pathlib import Path
+
+    from phiramind.hands import label
+    from phiramind.screen import Viewport
+    from scripts.hand_audit import Audit
+    from scripts.pixel_check import read_bundle
+    from scripts.presses import as_trace, physical_metrics
+    from scripts.results import load
+
+    folder = Path(__file__).resolve().parents[1] / "experiments/calibration" / session
+    record = read_bundle(folder)
+    assert record["tuning"]["width_mm"] == width and record["tuning"]["fingers"] == limit
+    assert record["verification"]["presses"] == presses and record["game"]["perfect"] == perfect
+    assert record["settings"].get("adapt_light", False) == (session in ("two", "six"))
+    audit = Audit()
+    audit.add(
+        as_trace((folder / "touch.bin").read_bytes(), (folder / "touch.sent").read_bytes()),
+        width,
+        dispatch=Viewport(960, 540),
+    )
+    results = audit.result()
+    assert not any(results["checks"].values())
+    measured = load(folder / "hands.json")
+    assert measured["sha256"] == record["trace_sha256"]
+    assert physical_metrics(results) == physical_metrics(measured["summary"])
+    assert set(results["fingers"]) <= {label(i) for i in range(limit)}
+    assert len(results["fingers"]) == min(limit, 6)
+
+
 def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
     from pathlib import Path
     from shutil import copytree
