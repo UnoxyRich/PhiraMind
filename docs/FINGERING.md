@@ -84,6 +84,8 @@ The controller shortens tap dwell during rolls and allows a longer touch after a
 
 ## How to read the evidence
 
+The live log records host packets. The separate [Android delivery test](ANDROID.md) checks which coordinates, movement samples and press durations reached a native activity when those packets were replayed on a test guest.
+
 The trace contains two clocks. The video presentation timestamp identifies which screen led to each choice. The [dispatcher](../phiramind/dispatch.py) separately paces packets on a monotonic clock to handle frames arriving in bursts. Its microsecond timestamps are taken just before the host sends the event. Android delivery and display latency are unmeasured. Simultaneous touches are independent pointers in the same stream.
 
 - **Reach** measures the straight line from this finger's last lift to its next press. A first contact has no prior lift.

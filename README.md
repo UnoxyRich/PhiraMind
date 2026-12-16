@@ -66,6 +66,8 @@ Set `--width-mm` to the physical width of the active playfield in landscape. The
 3. A [second network](phiramind/chords.py) checks for superimposed holds and flicks. The [hand planner](phiramind/hands.py) assigns reachable fingers, tracks moving holds, joins drag chains and curves flicks. [The Android bridge](phiramind/android.py) sends independent DOWN, MOVE and UP events through the scrcpy control channel.
 4. The launcher reads the result screen after play. Game judgments and visual detection metrics are reported separately.
 
+The [Android input check](docs/ANDROID.md) replays tablet and phone contacts to a separate test activity. It compares actual Android finger events to the host's packet sequence. The check measures coordinates, pointer continuity, overlapping contacts and press duration.
+
 The local collection contains 1,300 distinct downloads. The [locked manifest](experiments/manifest.jsonl) covers 1,087 training, 116 validation and 93 test charts. Chart packages, music, screenshots and upstream assets remain outside Git. The [reproduction guide](docs/TRAINING.md) covers data preparation, training, controller selection and evaluation. Full settings and weight hashes are in [training.json](experiments/training.json).
 
 ## Development

@@ -27,6 +27,9 @@ jobs:
         run: python -m pip install 'playwright>=1.49,<2'
       - run: ruff check . && ruff format --check .
       - run: node --check scripts/web/studio.js && node --check scripts/web/benchmark.js && node --check scripts/web/contacts.js && node --check scripts/web/study.js
+      - name: Compile and verify the test-only Android receiver
+        if: matrix.python-version == '3.11'
+        run: bash scripts/android/receiver/build.sh "$RUNNER_TEMP/receiver.apk"
       - run: python -m pytest -q
         env:
           STUDIO_BROWSER_TESTS: '1'
