@@ -265,3 +265,31 @@ def test_motion_grace_expires_and_does_not_survive_pause():
     assert not gate.supported(0.01)
     gate.clear()
     assert not gate.supported(0.32) and not gate.recent
+
+
+def test_low_contrast_drag_needs_approach_or_an_established_chain():
+    from dataclasses import replace
+
+    import pytest
+
+    from phiramind.controller import Tuning
+
+    def faint(x, eta=0.03):
+        return replace(obs(x, DRAG, eta=eta), score=0.53)
+
+    with pytest.raises(ValueError, match="Drag confidence"):
+        Controller(Tuning(drag_confidence=-0.1))
+    c = Controller(Tuning(drag_confidence=0.77))
+    for step in range(15):
+        assert not c.update(step / 60, [faint(0.4)])
+    assert not c.active
+    c.reset()
+    for step in range(3):
+        events = c.update(step / 60, [faint(0.4 + 0.009 * step, 0.068 - step / 60)])
+    assert len(events) == 1 and events[0].phase == Phase.DOWN
+    finger = events[0].finger
+    c.update(0.060, [faint(0.525)])
+    c.update(0.080, [faint(0.525)])
+    assert list(c.active) == [finger] and c.active[finger].tx == 0.525
+    c.reset()
+    assert c.update(0, [obs(0.83, DRAG)])[0].phase == Phase.DOWN

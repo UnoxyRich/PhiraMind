@@ -139,6 +139,7 @@ def demo(args):
             confirm_holds=args.confirm_holds,
             fingers=args.fingers,
             reach_limit=args.reach_limit,
+            drag_confidence=args.drag_confidence,
         )
         cmd.extend(["--server", str(server)])
         subprocess.run(cmd, check=True)

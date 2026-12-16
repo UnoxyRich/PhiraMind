@@ -63,6 +63,7 @@ def verify_player(cfg, play):
     for key, default in (
         ("confirm_holds", False),
         ("reach_limit", 0),
+        ("drag_confidence", 0),
         ("fingers", 6),
         ("threshold", 0.48),
         ("lead_ms", 45),

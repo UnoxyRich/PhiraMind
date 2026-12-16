@@ -70,6 +70,7 @@ def play_command(
     confirm_holds=DEFAULTS.confirm_holds,
     fingers=DEFAULTS.fingers,
     reach_limit=DEFAULTS.reach_limit,
+    drag_confidence=DEFAULTS.drag_confidence,
 ):
     cmd = [
         sys.executable,
@@ -98,6 +99,8 @@ def play_command(
         str(fingers),
         "--reach-limit",
         str(reach_limit),
+        "--drag-confidence",
+        str(drag_confidence),
     ]
     if timing:
         cmd += ["--timing", str(timing), "--q-margin", str(margin)]
@@ -139,6 +142,7 @@ def trial(device, row, args, first):
             confirm_holds=args.confirm_holds,
             fingers=args.fingers,
             reach_limit=args.reach_limit,
+            drag_confidence=args.drag_confidence,
         )
         verify_device(args.serial)
         with (dest / "play.log").open("w") as log:
@@ -182,6 +186,7 @@ def benchmark(args):
         confirm_holds=args.confirm_holds,
         fingers=args.fingers,
         reach_limit=args.reach_limit,
+        drag_confidence=args.drag_confidence,
     )
     lock = args.out / f"shard-{args.shard}.json"
     if lock.exists() and json.loads(lock.read_text()) != config:

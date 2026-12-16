@@ -94,6 +94,8 @@ def test_player_and_demo_share_motion_controls_and_learned_threshold():
         ["--repeat-ms", "nan"],
         ["--reach-limit", "-1"],
         ["--threshold", "0"],
+        ["--drag-confidence", "nan"],
+        ["--drag-confidence", "1.3"],
     ]:
         with pytest.raises(SystemExit):
             policy_args(parser, invalid)

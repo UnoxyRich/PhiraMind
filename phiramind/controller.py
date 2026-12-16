@@ -20,6 +20,7 @@ class Tuning:
     refractory: float = 0.079
     tap_duration: float = 0.043
     hold_grace: float = 0.134
+    drag_confidence: float = 0.0
     drag_gap: float = 0.156
     drag_range: float = 0.195
     flick_duration: float = 0.071
@@ -129,6 +130,8 @@ class Controller:
             raise ValueError("Expected 0 < threshold < 1 and a lead between 0 and 150 ms")
         if not math.isfinite(tuning.reach_limit) or tuning.reach_limit < 0:
             raise ValueError("Use a nonnegative reach speed")
+        if not 0 <= tuning.drag_confidence <= 1:
+            raise ValueError("Drag confidence must be in [0, 1]")
         self.cfg = tuning
         self.timing = timing
         self.tracks = []
@@ -279,10 +282,25 @@ class Controller:
                 effort += 0.8 * max(0, c.x - x if side else x - c.x)
         return effort
 
+    def _valid_drag(self, tr, x, y):
+        """Demand evidence of approach before starting a faint isolated drag.
+
+        Glowing particle trails can look like ready drag notes. A descending ETA
+        and consistent motion support a real target even as its contrast fades.
+        An established chain is also evidence for its next point.
+        """
+        if tr.peak >= self.cfg.drag_confidence:
+            return True
+        if tr.same_kind >= 3 and -2.1 < tr.eta_rate < -0.38 and math.hypot(tr.vx, tr.vy / ASPECT) >= 0.12:
+            return True
+        return any(c.kind == DRAG and distance(x, y, c.x, c.y) < 0.152 for c in self.active.values())
+
     def _begin(self, tr, x, y, now, events):
         o = tr.last
         kind = HOLD if o.kind == SUSTAIN else o.kind
         if kind == DRAG:
+            if not self._valid_drag(tr, x, y):
+                return
             near = [
                 c
                 for c in self.active.values()

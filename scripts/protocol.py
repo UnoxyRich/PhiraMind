@@ -44,6 +44,7 @@ def design(shards=2, learned=False, threshold=None):
         confirm_holds=tuning.confirm_holds,
         fingers=tuning.fingers,
         reach_limit=tuning.reach_limit,
+        drag_confidence=tuning.drag_confidence,
     )
     schedule = [
         dict(shard=i, ids=[r["id"] for r in tasks(rows, None, i, shards)]) for i in range(1, shards + 1)

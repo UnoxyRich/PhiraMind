@@ -52,6 +52,7 @@ def test_controller_switches_propagate_to_the_player():
         threshold=0.22,
         margin=-0.035,
         repeat=56,
+        drag_confidence=0.77,
         details=True,
         confirm_holds=True,
     )
@@ -59,6 +60,7 @@ def test_controller_switches_propagate_to_the_player():
     assert cmd[cmd.index("--threshold") + 1] == "0.22"
     assert cmd[cmd.index("--q-margin") + 1] == "-0.035"
     assert cmd[cmd.index("--repeat-ms") + 1] == "56"
+    assert cmd[cmd.index("--drag-confidence") + 1] == "0.77"
     assert "--details" in cmd and "--confirm-holds" in cmd
 
 

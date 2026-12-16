@@ -144,6 +144,7 @@ def run(a):
             q_margin=a.q_margin,
             fingers=a.fingers,
             reach_limit=a.reach_limit,
+            drag_confidence=a.drag_confidence,
             confirm_holds=a.confirm_holds,
         ),
         timing=Timing(a.timing) if a.timing else None,
@@ -327,6 +328,12 @@ def add_policy_options(p):
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
     )
     p.add_argument(
+        "--drag-confidence",
+        type=float,
+        default=Tuning().drag_confidence,
+        help="Require motion evidence or a nearby drag below this peak confidence",
+    )
+    p.add_argument(
         "--repeat-ms",
         type=float,
         default=1000 * Tuning().refractory,
@@ -349,6 +356,8 @@ def policy_args(parser, argv=None):
         args.threshold = 0.22 if args.timing else Tuning().threshold
     if not 0 < args.threshold < 1 or not 0 <= args.lead_ms <= 150:
         parser.error("Use a confidence between zero and one, and a lead from 0 to 150 ms")
+    if not 0 <= args.drag_confidence <= 1:
+        parser.error("Use a drag confidence between zero and one")
     if not 0 <= args.repeat_ms <= 250:
         parser.error("Use a repeat interval from 0 to 250 ms")
     if not np.isfinite(args.q_margin) or not np.isfinite(args.reach_limit) or args.reach_limit < 0:
