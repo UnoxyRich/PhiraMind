@@ -1,0 +1,9 @@
+{
+  "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+  "wait_s": 45.0,
+  "duration_us": 45010435,
+  "frames": 2689,
+  "error": "TimeoutError: No gameplay HUD detected. Open a local song and check the aspect ratio.",
+  "movie_sha256": "fae442addde49cce16b230288c2aca410ee6ec043edbde0b7b8d1218ced267fa",
+  "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
