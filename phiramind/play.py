@@ -19,6 +19,7 @@ from .chords import Chords
 from .controller import Controller, Tuning, distance
 from .dispatch import Dispatch
 from .screen import (
+    ExitProgress,
     MotionGate,
     ProgressGate,
     Viewport,
@@ -148,13 +149,13 @@ def tracking_body(intents, active):
     )
 
 
-def quiet_exit(field, elapsed, since_hud, motion, active):
+def quiet_exit(field, elapsed, since_hud, motion, active, *, unfinished=False):
     """A chart can move the same HUD elements in the middle of a song."""
     return (
         elapsed > 1.5
         and not motion
         and not active
-        and departing_hud(field, require_progress=since_hud >= 0.60)
+        and departing_hud(field, require_progress=unfinished or since_hud >= 0.60)
     )
 
 
@@ -208,6 +209,7 @@ def run(a):
     last_hud = None
     last_play = None
     evidence = MotionEvidence()
+    exit_progress = ExitProgress()
     progress = ProgressGate()
     meter_motion = MotionGate()
     meter_frames = 0
@@ -306,6 +308,7 @@ def run(a):
                     valid = True
                     meter_frames += 1
             if valid and not paused:
+                exit_progress.update(field, f.pts)
                 if first_hud is None:
                     first_hud = f.pts
                 last_hud = last_play = f.pts
@@ -320,7 +323,12 @@ def run(a):
                 not valid
                 and not blocked
                 and quiet_exit(
-                    field, f.pts - first_hud, f.pts - last_hud, evidence.supported(f.pts), controller.active
+                    field,
+                    f.pts - first_hud,
+                    f.pts - last_hud,
+                    evidence.supported(f.pts),
+                    controller.active,
+                    unfinished=exit_progress.unfinished(f.pts),
                 )
             )
             if paused or exiting or (not valid and (results_visible(f.bgr) or song_visible(f.bgr))):

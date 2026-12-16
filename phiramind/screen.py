@@ -212,6 +212,29 @@ class ProgressGate:
         return confirmed
 
 
+class ExitProgress:
+    """Remember a growing, unfinished meter when the whole HUD slides away.
+
+    Can veto one ambiguous end animation. Never starts or resumes play, and
+    does not override pause, song picker or result screen recognition.
+    """
+
+    def __init__(self):
+        self.meter = ProgressGate()
+        self.checked = -float("inf")
+        self.partial = -float("inf")
+
+    def update(self, bgr, now):
+        if now - self.checked < 0.08:
+            return
+        self.checked = now
+        if self.meter.update(bgr, now):
+            self.partial = now if self.meter.samples[-1][1] < 0.90 else -float("inf")
+
+    def unfinished(self, now):
+        return 0 <= now - self.partial < 0.95
+
+
 def bright_playhead(bgr):
     """A growing bar can begin inside a narrower, centered playfield."""
     h, w = bgr.shape[:2]

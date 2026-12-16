@@ -117,6 +117,35 @@ def test_departing_bars_with_hidden_score_require_progress_to_reach_the_right_ed
     assert not quiet_exit(frame, 104, 7, False, {})
 
 
+def test_hud_sliding_away_halfway_through_chart_does_not_signal_song_end():
+    from phiramind.play import quiet_exit
+    from phiramind.screen import ExitProgress
+
+    def track(x):
+        meter = ExitProgress()
+        for i in range(100):
+            tip = x + i // 12
+            image = np.full((540, 960, 3), 12, dtype=np.uint8)
+            image[18:42, 18:25] = image[18:42, 32:40] = 189
+            image[:4, :tip] = 155
+            image[:4, tip - 3 : tip] = 253
+            meter.update(image, i / 60)
+        return meter
+
+    frame = np.full((540, 960, 3), 15, dtype=np.uint8)
+    frame[6:28, 18:25] = frame[6:28, 33:40] = 199
+    frame[3:20, 802:940:3] = 203
+    halfway = track(465)
+    ending = track(932)
+    assert halfway.unfinished(1.9)
+    assert not halfway.unfinished(3.0)
+    assert not ending.unfinished(1.9)
+    assert not quiet_exit(frame, 111, 0.21, False, {}, unfinished=halfway.unfinished(1.9))
+    assert quiet_exit(frame, 224, 0.21, False, {}, unfinished=ending.unfinished(1.9))
+    frame[:4] = 195
+    assert quiet_exit(frame, 224, 0.21, False, {}, unfinished=True)
+
+
 def test_scoreless_start_requires_a_growing_playhead_and_isolated_pause_icon():
     from phiramind.screen import ProgressGate, meter_position
 
