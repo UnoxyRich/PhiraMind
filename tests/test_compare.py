@@ -30,3 +30,19 @@ def test_paired_comparison_uses_chart_weights_and_keeps_songs_together():
     reference[2]["game"]["notes"] += 1
     with pytest.raises(ValueError, match="note counts"):
         paired(rows, reference)
+
+
+def test_failed_trials_stay_visible_and_out_of_paired_differences():
+    from scripts.compare import matched_results
+
+    done = dict(status="recorded", group=10, game=dict(notes=100, perfect=98, good=1))
+    missing = dict(status="failed_started", group=10)
+    case = {7: done, 8: missing}
+    reference = {7: done, 8: done}
+    result = matched_results(case, reference)
+    assert result["pairs"] == 1 and result["unavailable_ids"] == [8]
+    assert result["tied"] == 1
+    with pytest.raises(ValueError, match="Schedules"):
+        matched_results({7: done}, reference)
+    with pytest.raises(ValueError, match="No common"):
+        matched_results({7: missing}, {7: done})

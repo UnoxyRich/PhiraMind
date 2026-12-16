@@ -39,8 +39,8 @@ def combine(files):
         sources[path.name] = digest(path)
         for row in report["charts"]:
             i = row["id"]
-            if row["status"] != "recorded" or i in merged:
-                raise ValueError("Expected one completed trial per validation chart")
+            if row["status"] not in ("recorded", "failed_started", "failed_opening") or i in merged:
+                raise ValueError("Expected one completed or explicitly failed trial per validation chart")
             merged[i] = row
     if not merged:
         raise ValueError("No validation charts")
@@ -73,6 +73,17 @@ def paired(rows, reference):
     )
 
 
+def matched_results(data, reference):
+    """Retain all scheduled songs and name every unavailable pair."""
+    if set(data) != set(reference) or any(data[i]["group"] != reference[i]["group"] for i in data):
+        raise ValueError("Schedules must contain the same validation charts")
+    keep = sorted(i for i in data if data[i]["status"] == reference[i]["status"] == "recorded")
+    if not keep:
+        raise ValueError("No common completed trials")
+    result = paired({i: data[i] for i in keep}, {i: reference[i] for i in keep})
+    return dict(pairs=len(keep), unavailable_ids=sorted(set(data) - set(keep)), **result)
+
+
 def compare(design, directory=VAL):
     if len(design) < 2:
         raise ValueError("At least two candidates are required")
@@ -83,15 +94,17 @@ def compare(design, directory=VAL):
         if base is None:
             base = data
         info = tally(list(data.values()))
+        matched = matched_results(data, base)
+        completed = [r for r in data.values() if r["status"] == "recorded"]
         reports[name] = dict(
             settings=settings,
             sources=sources,
             summary=info,
             gestures_per_100_notes=round(
-                100 * sum(r["performance"]["decisions"] for r in data.values()) / info["notes"], 3
+                100 * sum(r["performance"]["decisions"] for r in completed) / info["notes"], 3
             ),
-            versus_first=paired(data, base),
-            accuracy_by_chart={str(i): data[i]["game"]["accuracy_pct"] for i in sorted(data)},
+            versus_first=matched,
+            accuracy_by_chart={str(i): data[i].get("game", {}).get("accuracy_pct") for i in sorted(data)},
         )
     return dict(schema=1, reference=next(iter(design)), candidates=reports)
 
