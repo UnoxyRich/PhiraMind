@@ -115,6 +115,9 @@ def test_service_limits_playback_to_the_local_app(tmp_path):
                 assert res.status_code == 409
             for bad in (
                 dict(width=3),
+                dict(width=109),
+                dict(width=361),
+                dict(width=150.5),
                 dict(width="210"),
                 dict(width=True),
                 dict(fingers=10),

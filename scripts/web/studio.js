@@ -43,6 +43,72 @@
     });
   }
   $("digits").onchange=()=>updateKeys(null);
+  // Width refers to the central playfield, not the device's entire glass.
+  const widthPicker = $("width"), measure = $("measureDialog");
+  let fieldWidth = Number(widthPicker.value), measured = null, lastMeasurement = null;
+  function selectWidth(mm) {
+    const value = String(mm);
+    if (!Array.from(widthPicker.options).some(o=>o.value===value)) {
+      measured?.remove();
+      measured = new Option("Custom · "+value+" mm",value);
+      widthPicker.add(measured,widthPicker.options.length-1);
+    }
+    fieldWidth = mm;
+    widthPicker.value = value;
+  }
+  function previewWidth() {
+    const width = $("panelWidth").valueAsNumber;
+    const input = $("panelHeight");
+    const height = input.value ? input.valueAsNumber : width*9/16;
+    const ratio = width/height;
+    const active = Math.min(width,height*16/9);
+    const mm = Math.round(active);
+    let problem = "";
+    if (!$("panelWidth").validity.valid)
+      problem = "Enter the display width in millimeters.";
+    else if (!input.validity.valid || !Number.isFinite(ratio))
+      problem = "Enter the display height in millimeters or leave it blank.";
+    else if (ratio < 16/9-.03 || ratio > 2.42)
+      problem = "Use a landscape display from 16∶9 to 2.42∶1, or enter only the active field width.";
+    else if (mm<110 || mm>360)
+      problem = "The playfield must be between 110 and 360 mm wide.";
+    $("measureApply").disabled = !!problem;
+    $("panelSummary").classList.toggle("issue",!!problem);
+    $("panelPreview").classList.toggle("issue",!!problem);
+    if (problem) {
+      text("panelSummary",problem);
+      return null;
+    }
+    const field = $("panelField");
+    field.style.width = (100*active/width)+"%";
+    field.style.setProperty("--gap", (5000/active)+"%");
+    field.style.setProperty("--grid", (1000/active)+"%");
+    $("panelPreview").style.aspectRatio = String(ratio);
+    const margin = (width-active)/2;
+    text("panelSummary",mm+" mm playfield" + (margin>=.05 ?
+      " · "+Number(margin.toFixed(1))+" mm on each side" : " · Full width"));
+    return mm;
+  }
+  widthPicker.onchange=()=>{
+    if (widthPicker.value !== "measure") return selectWidth(Number(widthPicker.value));
+    widthPicker.value = String(fieldWidth);
+    const saved = fieldWidth === lastMeasurement?.mm ? lastMeasurement : null;
+    $("panelWidth").value = saved?.width ?? String(fieldWidth);
+    $("panelHeight").value = saved?.height ?? "";
+    previewWidth();
+    measure.showModal();
+    $("panelWidth").select();
+  };
+  $("measureForm").oninput = previewWidth;
+  $("measureCancel").onclick = ()=>measure.close();
+  $("measureForm").onsubmit=e=>{
+    e.preventDefault();
+    const mm = previewWidth();
+    if (mm===null || widthPicker.disabled) return;
+    selectWidth(mm);
+    lastMeasurement = {mm,width:$("panelWidth").value,height:$("panelHeight").value};
+    measure.close();
+  };
   const glyphs = [
     '<circle cx="11" cy="11" r="6" fill="none" stroke-width="3"/>',
     '<rect x="7.5" y="2" width="7" height="18" rx="3.5" transform="rotate(27 11 11)"/>',
@@ -303,7 +369,10 @@
   function sync(s) {
     if (s.run !== run) {
       run = s.run; last = -1;
-      if (s.width) $("width").value=String(s.width);
+      if (s.width) {
+        if (measure.open) measure.close();
+        selectWidth(s.width);
+      }
       if (s.fingers) $("digits").value=String(s.fingers);
       choose(songs.find(x=>x.id===s.id) || songs[0]);
     } else if (!busy && idle(s.phase) && phase === "ready" && !pending) {
@@ -376,7 +445,7 @@
     if(listed<visible.length && scroller.scrollTop+scroller.clientHeight>scroller.scrollHeight-100) addRows();
   });
   window.addEventListener("keydown", e=>{
-    if ($("studyDialog").open) return;
+    if ($("studyDialog").open || measure.open) return;
     if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !$("playPage").hidden &&
        !e.target.matches("input, textarea, select")) { e.preventDefault();$("find").focus(); }
   });

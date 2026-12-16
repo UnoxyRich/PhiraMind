@@ -8,6 +8,10 @@ In **PhiraMind Studio**, choose **Relay**, **Tablet · 210 mm** and **8 fingers*
 
 For a smaller field, select **Phone · 148 mm** and **4 fingers**. This still assumes two hands over a tabletop phone. The two-finger preset uses the index fingers. The presets do not model holding the phone with two thumbs. The available finger count is a ceiling. A simple passage may use fewer.
 
+Choose **Measure a screen…** in the width menu to use measurements from a specific display. Enter the width and height of the illuminated rectangle in landscape orientation, excluding the bezel. Phira centers a 16∶9 field. The active width is the smaller of the full width and 16/9 times the height. On a 150 × 67.5 mm display, each side margin is 15 mm and the field measures 120 × 67.5 mm. If you measured the field directly, enter its width alone. Studio rounds to the nearest whole millimeter and accepts widths of 110–360 mm.
+
+The preview shows a reference reach of 50 mm. This covers about 42% of a 120 mm field and 24% of a 210 mm field. The setting changes the simulated travel budget, spacing and finger choice. It keeps the guest's resolution and the network inputs the same. A real Android device needs its own latency checks.
+
 Open **Explore landing positions** in a touch replay. The map plots every selected press on a 20 mm grid in the active playfield. Purple marks the left hand and green marks the right. The white ring selects one landing. A dashed segment measures straight-line distance from that finger's previous lift, while the solid gold trace follows its contact stroke. The segment cannot tell us the true path above the screen.
 
 Click a dot to seek to that moment. Click it again to cycle through presses at the same location. The left and right arrows on the focused map inspect individual fingers, including chord members sharing a video frame. Home and End select the first and last matching presses. Filtering by digit or technique updates the map, counts and playback together.

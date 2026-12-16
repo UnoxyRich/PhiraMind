@@ -179,6 +179,43 @@
 .presets { gap: 18px }
 .presets select { font-size: 14px; padding: 6px 2px }
 .presets select:disabled { cursor: default; opacity: .8 }
+#measureDialog {
+  width: min(444px,94vw); border: none; border-radius: 19px; background: white;
+  color: var(--ink); padding: clamp(18px,4vw,28px); box-shadow: 0 16px 64px #0a143a26;
+}
+#measureDialog::backdrop { background: #101b37a1 }
+#measureForm { display: grid; gap: 15px; font-size: 14px }
+#measureForm p { color: var(--muted) }
+.measure-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; font-weight: 550 }
+.measure-fields input {
+  display: block; width: 100%; margin-top: 6px; border: 1px solid #c6cfdf; border-radius: 9px;
+  padding: 10px 12px; font-size: 16px; font-weight: 450;
+}
+#panelPreview {
+  justify-self: center; display: grid; justify-items: center; width: calc(100% - 10px); max-width: 316px;
+  border-radius: 8px; margin: 5px; overflow: hidden; box-shadow: 0 0 0 5px #22304b; background: #344360;
+}
+#panelPreview.issue { opacity: .35 }
+#panelPreview.issue span { visibility: hidden }
+#panelField {
+  color: #fff; background: #1a2744; height: 100%; position: relative; display: grid; place-items: center;
+  background-image: linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);
+  background-size: 100% calc(var(--grid)*16/9), var(--grid) 100%; background-position: center;
+}
+#panelField span {
+  position: relative; width: var(--gap); border-bottom: 1px solid #d8e1ff;
+  font-size: 12px; padding-bottom: 8px; white-space: nowrap; text-align: center;
+}
+#panelField span::before, #panelField span::after {
+  content: ""; position: absolute; bottom: 0; width: 19%; border-radius: 50%; aspect-ratio: 1;
+  min-width: 8px; background: #a59aff; transform: translate(-50%,50%); left: 0;
+}
+#panelField span::after { background: #55e8bf; left: 100% }
+#panelSummary { color: var(--sea); font-weight: 600; text-align: center }
+#panelSummary.issue { color: var(--coral) }
+.measure-actions { display: flex; gap: 16px; justify-content: flex-end; align-items: center }
+#measureCancel { color: var(--muted); padding: 10px 5px }
+#measureApply { padding: 12px 18px; min-width: 0 }
 .overlay-tools { gap: 6px }
 .overlay-toggle[aria-pressed=true] { box-shadow: inset 0 0 0 1px #ffffff55 }
 @media (max-width: 640px) {

@@ -91,8 +91,8 @@ class Studio:
             return state
 
     def start(self, key, width=210, fingers=8):
-        if type(width) is not int or width not in (148, 210, 252):
-            raise ValueError("Choose the phone, tablet or wide tablet preset.")
+        if type(width) is not int or not 110 <= width <= 360:
+            raise ValueError("Use a playfield width of 110 to 360 mm in whole millimeters.")
         if type(fingers) is not int or fingers not in (2, 4, 6, 8):
             raise ValueError("Choose one to four fingers on each hand.")
         if type(key) is not int or key not in self.catalog.rows:

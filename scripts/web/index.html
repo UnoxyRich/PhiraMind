@@ -75,6 +75,7 @@
             <option value="148">Phone · 148 mm</option>
             <option value="210" selected>Tablet · 210 mm</option>
             <option value="252">Wide · 252 mm</option>
+            <option value="measure">Measure a screen…</option>
           </select>
           <select id="digits" aria-label="Available fingers" title="Available fingers across both hands">
             <option value="2">2 fingers</option>
@@ -123,6 +124,29 @@
       <div id="songs" role="list" aria-label="Available songs" tabindex="0"></div>
     </aside>
   </main>
+  <dialog id="measureDialog" aria-labelledby="measureTitle">
+    <form id="measureForm">
+      <h2 id="measureTitle">Match a screen</h2>
+      <p>Measure the lit display in landscape without the bezel. If you already know the playfield width, enter just that number.</p>
+      <div class="measure-fields">
+        <label>Width (mm)
+          <input type="number" inputmode="decimal" id="panelWidth" min="1" step="any" required>
+        </label>
+        <label>Height (mm)
+          <input type="number" inputmode="decimal" id="panelHeight" min="1" step="any" placeholder="Optional">
+        </label>
+      </div>
+      <div id="panelPreview" aria-hidden="true">
+        <div id="panelField"><span>50 mm</span></div>
+      </div>
+      <output id="panelSummary" for="panelWidth panelHeight"></output>
+      <p>The hand planner uses the central 16∶9 field for finger spacing, travel and lift time. The emulator keeps its original resolution.</p>
+      <div class="measure-actions">
+        <button type="button" id="measureCancel">Cancel</button>
+        <button type="submit" id="measureApply" class="action">Use this width</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="proof study-dialog" aria-label="Finger study" id="studyDialog">
     <form method="dialog"><button class="close-proof" aria-label="Close finger study">×</button></form>
     <div class="study-page" id="studyPage"></div>

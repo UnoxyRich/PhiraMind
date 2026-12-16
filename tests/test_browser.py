@@ -65,6 +65,61 @@ def test_browser_local_song_search_and_shutdown(browser, tmp_path):
             page.close()
 
 
+def test_real_dimensions_drive_simulated_finger_distance(browser, tmp_path, monkeypatch):
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    played = []
+    monkeypatch.setattr(studio, "_play", lambda key, dest, mm, fingers: played.append((key, mm, fingers)))
+    page = browser.new_page(viewport={"width": 360, "height": 760})
+    page.set_default_timeout(5000)
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page.goto(server.url)
+            width = page.get_by_label("Simulated playfield width")
+            width.select_option("measure")
+            assert page.locator("#panelWidth").input_value() == "210"
+            apply = page.locator("#measureApply")
+            for mm in ("", "109", "361"):
+                page.locator("#panelWidth").fill(mm)
+                assert apply.is_disabled()
+            for mm in ("110", "360"):
+                page.locator("#panelWidth").fill(mm)
+                assert apply.is_enabled()
+            page.locator("#panelWidth").fill("150")
+            for height in ("130", "55", "60"):
+                page.locator("#panelHeight").fill(height)
+                assert apply.is_disabled()
+            page.locator("#panelHeight").fill("67.5")
+            assert page.locator("#panelSummary").inner_text() == "120 mm playfield · 15 mm on each side"
+            screen, field = (page.locator(q).bounding_box() for q in ("#panelPreview", "#panelField"))
+            assert screen["x"] > 0 and screen["x"] + screen["width"] < 360
+            assert field["width"] / screen["width"] == pytest.approx(0.8, abs=0.002)
+            assert field["width"] / field["height"] == pytest.approx(16 / 9, abs=0.002)
+            apply.click()
+            assert width.input_value() == "120"
+            width.select_option("measure")
+            page.locator("#panelHeight").fill("75")
+            page.keyboard.press("Escape")
+            assert width.input_value() == "120"
+            width.select_option("measure")
+            assert page.locator("#panelHeight").input_value() == "67.5"
+            page.locator("#measureCancel").click()
+            page.get_by_label("Available fingers").select_option("4")
+            with page.expect_response(server.url + "play") as response:
+                page.locator("#action").click()
+            assert response.value.ok
+            studio.worker.join(timeout=2)
+            assert played == [(0, 120, 4)]
+            page.reload()
+            page.get_by_role("button", name="Stop", exact=True).wait_for()
+            assert width.input_value() == "120" and width.is_disabled()
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            page.close()
+
+
 def test_standalone_export_sort_filter_and_inspect(browser, tmp_path):
     build(ROOT / "experiments/validation/texture-learned.json", tmp_path)
     page = browser.new_page()
