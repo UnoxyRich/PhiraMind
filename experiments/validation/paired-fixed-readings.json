@@ -1,0 +1,90 @@
+[
+  {
+    "id": 3591,
+    "score": 968145,
+    "perfect": 527,
+    "good": 1,
+    "bad": 2,
+    "miss": 1,
+    "max_combo": 392,
+    "error_ms": 19,
+    "screenshot_sha256": "af3c159eeb4c200467eed2a6e194bb046f1a9798a6913b916941fcfaa9a6b51c"
+  },
+  {
+    "id": 11286,
+    "score": 999395,
+    "perfect": 520,
+    "good": 1,
+    "bad": 0,
+    "miss": 0,
+    "max_combo": 521,
+    "error_ms": 12,
+    "screenshot_sha256": "113d01f726ec7bf780aa74b135b3ab8d2c024c1815858810533fa951abbe79a8"
+  },
+  {
+    "id": 15545,
+    "score": 938614,
+    "perfect": 454,
+    "good": 1,
+    "bad": 1,
+    "miss": 2,
+    "max_combo": 207,
+    "error_ms": 23,
+    "screenshot_sha256": "6739ffee1032fb615dc5a43d6fc95105d01d1822fa681ea0c2d711038ef06635"
+  },
+  {
+    "id": 30647,
+    "score": 920402,
+    "perfect": 1070,
+    "good": 12,
+    "bad": 0,
+    "miss": 12,
+    "max_combo": 369,
+    "error_ms": 31,
+    "screenshot_sha256": "2f764a1e047e4978f2f63cea79a377cdb059fd1a4e63b0a766f4dac775159a34"
+  },
+  {
+    "id": 37436,
+    "score": 898135,
+    "perfect": 2516,
+    "good": 9,
+    "bad": 2,
+    "miss": 65,
+    "max_combo": 583,
+    "error_ms": 42,
+    "screenshot_sha256": "bbae0b4ab7f1e75530be18372feec597fe96c02c74ea739ed84030f69da1108d"
+  },
+  {
+    "id": 40410,
+    "score": 893969,
+    "perfect": 1424,
+    "good": 4,
+    "bad": 9,
+    "miss": 32,
+    "max_combo": 293,
+    "error_ms": 42,
+    "screenshot_sha256": "a68866504bc7c127390256caca9940534ca84d9373d67617b817c27705592758"
+  },
+  {
+    "id": 42539,
+    "score": 928118,
+    "perfect": 815,
+    "good": 1,
+    "bad": 0,
+    "miss": 5,
+    "max_combo": 279,
+    "error_ms": 24,
+    "screenshot_sha256": "aef8a2df0f90c01411957b506bb1ec2134887daab18c3268429f1850e985e77c"
+  },
+  {
+    "id": 49311,
+    "score": 914618,
+    "perfect": 293,
+    "good": 0,
+    "bad": 1,
+    "miss": 7,
+    "max_combo": 116,
+    "error_ms": 41,
+    "screenshot_sha256": "2cf7844d4de142b3b640ae035335ef906494affc058dd8403641006a5590b6e7"
+  }
+]
