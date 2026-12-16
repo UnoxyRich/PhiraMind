@@ -79,3 +79,66 @@ def decorate(background, rng):
             shape(canvas, rng, x, y, radius * rng.uniform(0.65, 1.4), color, form, thickness)
         base = cv2.addWeighted(canvas, opacity, base, 1 - opacity, 0)
     return base
+
+
+def zoom(image, factor):
+    """Resample about the playfield center, reflecting pixels beyond the image."""
+    h, w = image.shape[:2]
+    mat = np.array(
+        [[factor, 0, (1 - factor) * (w - 1) / 2], [0, factor, (1 - factor) * (h - 1) / 2]], np.float32
+    )
+    return cv2.warpAffine(image, mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
+
+
+def optics(sequence, rng):
+    """Apply related postprocessing to the three observations in a window.
+
+    The central image stays in place. Displaced copies simulate light streaks
+    while leaving the landing targets in the game's logical coordinate frame.
+    """
+    if rng.random() >= 0.52:
+        return sequence
+    h, w = sequence[0].shape[:2]
+    drift = rng.uniform(-0.26, 0.26)
+    blur = rng.uniform(0.012, 0.085) if rng.random() < 0.59 else 0.0
+    split = rng.uniform(0.004, 0.029) if rng.random() < 0.42 else 0.0
+    desaturation = rng.uniform(0.28, 0.93) if rng.random() < 0.24 else 0.0
+    tint = None
+    if rng.random() < 0.48:
+        u = np.linspace(-1, 1, w, dtype="f")
+        v = np.linspace(-1, 1, h, dtype="f")[:, None]
+        weight = np.clip((u**2 + v**2) * rng.uniform(0.21, 0.55), 0, 0.82)[:, :, None]
+        color = rng.choice([[2, 3, 6], [34, 15, 163], [12, 64, 214], [112, 50, 15], [0, 0, 18]]).astype("f")
+        tint = weight, color
+    exposure = rng.uniform(0.77, 1.06)
+    noise = rng.uniform(1, 8) if rng.random() < 0.25 else 0.0
+    output = []
+    for idx, original in enumerate(sequence):
+        gain = 1 + drift * (idx - 1)
+        image = original
+        if blur:
+            # A sharply focused center plus a symmetric point spread.
+            streak = (
+                zoom(image, 1 - blur * gain).astype("f")
+                + zoom(image, 1 + blur * gain)
+                + zoom(image, 1 - 0.45 * blur * gain)
+                + zoom(image, 1 + 0.45 * blur * gain)
+            ) * 0.25
+            image = cv2.addWeighted(image, 0.48, streak.astype("uint8"), 0.52, 0)
+        if split:
+            left = zoom(image, 1 - split * gain)
+            right = zoom(image, 1 + split * gain)
+            image = cv2.merge((left[:, :, 0], image[:, :, 1], right[:, :, 2]))
+        if desaturation:
+            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+            image = cv2.addWeighted(
+                image, 1 - desaturation, cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), desaturation, 0
+            )
+        image = image.astype("f") * exposure
+        if tint is not None:
+            weight, color = tint
+            image = image * (1 - weight) + color * weight
+        if noise:
+            image += rng.standard_normal((h, w, 1), dtype="f") * noise
+        output.append(np.clip(image, 0, 255).astype(np.uint8))
+    return output

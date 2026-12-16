@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 
 from . import motion as m
-from .augment import decorate
+from .augment import decorate, optics
 from .spec import HEIGHT, HOLD, SUSTAIN, WIDTH
 
 SS = 2
@@ -285,7 +285,7 @@ def window(rows, frames, tick):
     return rows[frames.searchsorted(tick) : frames.searchsorted(tick + 1)]
 
 
-def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None, decorations=False):
+def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None, decorations=False, shaders=False):
     bg = backdrop(rng)
     style = (
         rng.choice(
@@ -331,6 +331,8 @@ def example(a, frames, tick, rng, pack, schedule=None, fx_pack=None, decorations
         # Model video chroma subsampling and display filtering.
         sigma = rng.uniform(0.15, 0.6)
         sequence = [cv2.GaussianBlur(im, (3, 3), sigma) for im in sequence]
+    if shaders:
+        sequence = optics(sequence, rng)
     return np.concatenate(sequence, axis=-1), labels
 
 
@@ -352,7 +354,7 @@ def sample_ticks(a, count, rng):
 
 
 def _worker(task):
-    chart, root, atlas, dest, start, count, total, seed, effects, decorations = task
+    chart, root, atlas, dest, start, count, total, seed, effects, decorations, shaders = task
     cv2.setNumThreads(1)
     pack = load_pack(atlas)
     images = np.memmap(dest / "frames.u8", dtype="uint8", mode="r+", shape=(total, *IMAGE_SHAPE))
@@ -365,7 +367,7 @@ def _worker(task):
     schedule = flash_schedule(a) if effects else None
     fx_pack = load_flashes(atlas) if effects else None
     for i, tick in enumerate(ticks, start=start):
-        images[i], targets[i] = example(a, frames, tick, rng, pack, schedule, fx_pack, decorations)
+        images[i], targets[i] = example(a, frames, tick, rng, pack, schedule, fx_pack, decorations, shaders)
         ids[i] = [chart, tick]
     return chart
 
@@ -383,7 +385,18 @@ def allocate(dest, total):
 
 
 def make_data(
-    root, atlas, path, dest, split, count, seed, workers, limit=None, effects=False, decorations=False
+    root,
+    atlas,
+    path,
+    dest,
+    split,
+    count,
+    seed,
+    workers,
+    limit=None,
+    effects=False,
+    decorations=False,
+    shaders=False,
 ):
     records = m.manifest(path, split)
     if limit:
@@ -394,7 +407,7 @@ def make_data(
     dest = dest / split
     allocate(dest, total)
     tasks = [
-        (r["id"], root, atlas, dest, i * count, count, total, seed, effects, decorations)
+        (r["id"], root, atlas, dest, i * count, count, total, seed, effects, decorations, shaders)
         for i, r in enumerate(records)
     ]
     begin = time.monotonic()
@@ -439,6 +452,9 @@ if __name__ == "__main__":
     p.add_argument(
         "--decorations", action="store_true", help="Overlay procedural stage art and color shifts"
     )
+    p.add_argument(
+        "--shaders", action="store_true", help="Vary radial blur, color separation, lighting and saturation"
+    )
     args = p.parse_args()
     make_data(
         args.root,
@@ -452,4 +468,5 @@ if __name__ == "__main__":
         args.limit,
         args.effects,
         args.decorations,
+        args.shaders,
     )

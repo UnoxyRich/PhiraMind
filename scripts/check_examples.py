@@ -13,7 +13,9 @@ from phiramind import motion as m
 from phiramind import samples as s
 
 
-def check(root, atlas, manifest, cache, split, seed, count, effects, decorations, limit=None):
+def check(
+    root, atlas, manifest, cache, split, seed, count, effects, decorations, limit=None, shaders=False
+):
     if split not in {"train", "val"}:
         raise ValueError("Only training and validation samples belong in this check")
     images, labels, sources = s.arrays(cache / split)
@@ -38,7 +40,7 @@ def check(root, atlas, manifest, cache, split, seed, count, effects, decorations
         frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
         flashes = s.flash_schedule(a) if effects else None
         for k, tick in enumerate(times[:3]):
-            image, y = s.example(a, frames, tick, rng, pack, flashes, fx, decorations)
+            image, y = s.example(a, frames, tick, rng, pack, flashes, fx, decorations, shaders)
             n = i * count + k
             if not np.array_equal(images[n], image) or not np.array_equal(labels[n], y):
                 raise ValueError(f"Could not reproduce {chart} frame {tick}")
@@ -58,6 +60,7 @@ def check(root, atlas, manifest, cache, split, seed, count, effects, decorations
         reproduced_windows=verified,
         effects=effects,
         decorations=decorations,
+        shaders=shaders,
     )
 
 
@@ -73,9 +76,22 @@ def main():
     p.add_argument("--limit", type=int)
     p.add_argument("--effects", action="store_true")
     p.add_argument("--decorations", action="store_true")
+    p.add_argument("--shaders", action="store_true")
     a = p.parse_args()
     report = [
-        check(a.root, a.atlas, a.manifest, a.cache, split, a.seed, count, a.effects, a.decorations, a.limit)
+        check(
+            a.root,
+            a.atlas,
+            a.manifest,
+            a.cache,
+            split,
+            a.seed,
+            count,
+            a.effects,
+            a.decorations,
+            a.limit,
+            a.shaders,
+        )
         for split, count in (("train", 96), ("val", a.val_count))
     ]
     a.output.parent.mkdir(exist_ok=True, parents=True)
