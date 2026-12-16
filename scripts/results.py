@@ -66,6 +66,7 @@ def verify_player(cfg, play):
         ("fingers", 6),
         ("threshold", 0.48),
         ("lead_ms", 45),
+        ("repeat_ms", 79),
         ("q_margin", 0),
     ):
         if cfg.get(key, default) != play.get(key, default):

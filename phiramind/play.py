@@ -137,6 +137,7 @@ def run(a):
     controller = Controller(
         Tuning(
             lead=a.lead_ms / 1000.0,
+            refractory=a.repeat_ms / 1000.0,
             threshold=a.threshold,
             q_margin=a.q_margin,
             fingers=a.fingers,
@@ -323,6 +324,12 @@ def add_policy_options(p):
         default=Tuning().reach_limit,
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
     )
+    p.add_argument(
+        "--repeat-ms",
+        type=float,
+        default=1000 * Tuning().refractory,
+        help="Minimum gap between gestures at the same location in milliseconds",
+    )
     p.add_argument("--fingers", type=int, choices=range(1, 11), default=Tuning().fingers)
     p.add_argument(
         "--lead-ms", type=float, default=1000 * Tuning().lead, help="Lead for fixed timing, in ms"
@@ -340,6 +347,8 @@ def policy_args(parser, argv=None):
         args.threshold = 0.22 if args.timing else Tuning().threshold
     if not 0 < args.threshold < 1 or not 0 <= args.lead_ms <= 150:
         parser.error("Use a confidence between zero and one, and a lead from 0 to 150 ms")
+    if not 0 <= args.repeat_ms <= 250:
+        parser.error("Use a repeat interval from 0 to 250 ms")
     if not np.isfinite(args.q_margin) or not np.isfinite(args.reach_limit) or args.reach_limit < 0:
         parser.error("Use a finite margin and nonnegative reach limit")
     return args

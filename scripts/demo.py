@@ -133,6 +133,7 @@ def demo(args):
             timing=args.timing,
             threshold=args.threshold,
             lead=args.lead_ms,
+            repeat=args.repeat_ms,
             margin=args.q_margin,
             details=True,
             confirm_holds=args.confirm_holds,

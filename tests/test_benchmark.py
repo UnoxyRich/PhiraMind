@@ -49,12 +49,14 @@ def test_controller_switches_propagate_to_the_player():
         timing=Path("q.npz"),
         threshold=0.22,
         margin=-0.035,
+        repeat=56,
         details=True,
         confirm_holds=True,
     )
     assert cmd[cmd.index("--timing") + 1] == "q.npz"
     assert cmd[cmd.index("--threshold") + 1] == "0.22"
     assert cmd[cmd.index("--q-margin") + 1] == "-0.035"
+    assert cmd[cmd.index("--repeat-ms") + 1] == "56"
     assert "--details" in cmd and "--confirm-holds" in cmd
 
 

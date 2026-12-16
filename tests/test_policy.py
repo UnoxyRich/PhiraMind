@@ -90,6 +90,8 @@ def test_player_and_demo_share_motion_controls_and_learned_threshold():
     for invalid in [
         ["--q-margin", "nan"],
         ["--lead-ms", "199"],
+        ["--repeat-ms", "-1"],
+        ["--repeat-ms", "nan"],
         ["--reach-limit", "-1"],
         ["--threshold", "0"],
     ]:

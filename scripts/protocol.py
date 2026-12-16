@@ -39,6 +39,7 @@ def design(shards=2, learned=False, threshold=None):
         timing=digest(q) if learned else None,
         threshold=confidence,
         lead_ms=round(1000 * tuning.lead, 6),
+        repeat_ms=round(1000 * tuning.refractory, 6),
         q_margin=tuning.q_margin,
         confirm_holds=tuning.confirm_holds,
         fingers=tuning.fingers,
