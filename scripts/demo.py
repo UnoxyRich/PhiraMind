@@ -141,7 +141,7 @@ def demo(args):
         )
         cmd.extend(["--server", str(server)])
         subprocess.run(cmd, check=True)
-        image = device.wait("results", timeout=10)
+        image = device.settled_result()
         path = out / "result.png"
         Image.fromarray(image[:, :, ::-1]).save(path)
         print("Result screenshot", path, flush=True)

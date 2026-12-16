@@ -95,6 +95,22 @@ class Menus:
                 raise RuntimeError(f"Expected {states}, found {state}")
             time.sleep(0.22)
 
+    def settled_result(self, timeout=12):
+        """Wait for the score reels after the buttons have become visible."""
+        self.wait("results", timeout=timeout)
+        time.sleep(2.6)
+        previous = None
+        for _ in range(7):
+            image = self.snapshot()
+            if menu(image) != "results":
+                raise RuntimeError("Phira left the result screen")
+            digits = image[100:152, 395:690].astype(np.int16)
+            if previous is not None and np.abs(previous - digits).mean() < 0.5:
+                return image
+            previous = digits
+            time.sleep(0.24)
+        raise RuntimeError("The result score did not settle")
+
     def library(self, check_offline=False):
         verify_device(self.serial)
         current = menu(self.wait("results", "song", "library", "home", "settings"))

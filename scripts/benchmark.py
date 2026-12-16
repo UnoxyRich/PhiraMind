@@ -13,7 +13,6 @@ import hashlib
 import json
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 from PIL import Image
@@ -24,7 +23,7 @@ from phiramind.kinematics import measure
 from phiramind.motion import manifest
 from phiramind.play import add_policy_options, policy_args
 
-from .menus import Menus, menu, verify_device
+from .menus import Menus, verify_device
 
 DEFAULTS = Tuning()
 
@@ -142,11 +141,7 @@ def trial(device, row, args, first):
             subprocess.run(cmd, check=True, timeout=630, stdout=log, stderr=subprocess.STDOUT)
         result["performance"] = json.loads((dest / "play/summary.json").read_text())
         result["movement"] = measure(dest / "play/trace.jsonl")
-        image = device.wait("results", timeout=7)
-        time.sleep(0.45)
-        image = device.snapshot()
-        if menu(image) != "results":
-            raise RuntimeError("No stable Phira result screen")
+        image = device.settled_result()
         Image.fromarray(image[:, :, ::-1]).save(dest / "result.png")
         result["screenshot_sha256"] = hashlib.sha256((dest / "result.png").read_bytes()).hexdigest()
         result["status"] = "recorded"

@@ -56,3 +56,26 @@ def test_controller_switches_propagate_to_the_player():
     assert cmd[cmd.index("--threshold") + 1] == "0.22"
     assert cmd[cmd.index("--q-margin") + 1] == "-0.035"
     assert "--details" in cmd and "--confirm-holds" in cmd
+
+
+def test_wait_for_animated_digits_to_settle(monkeypatch):
+    import numpy as np
+
+    from scripts import menus
+
+    class Guest:
+        def __init__(self):
+            self.vals = iter([10, 40, 42, 42])
+
+        def wait(self, wanted, timeout):
+            assert wanted == "results"
+
+        def snapshot(self):
+            return np.full((540, 960, 3), next(self.vals), np.uint8)
+
+    monkeypatch.setattr(menus.time, "sleep", lambda dt: None)
+    monkeypatch.setattr(menus, "menu", lambda image: "results")
+    assert (menus.Menus.settled_result(Guest()) == 42).all()
+    monkeypatch.setattr(menus, "menu", lambda image: "song")
+    with pytest.raises(RuntimeError, match="left"):
+        menus.Menus.settled_result(Guest())
