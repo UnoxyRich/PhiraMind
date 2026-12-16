@@ -61,6 +61,7 @@ def design(shards=2, learned=False, threshold=None):
         reach_limit=tuning.reach_limit,
         hands=tuning.hands,
         anticipate=tuning.anticipate,
+        smooth_landings=tuning.smooth_landings,
         width_mm=tuning.width_mm,
         drag_confidence=tuning.drag_confidence,
         merge_flicks=tuning.merge_flicks,

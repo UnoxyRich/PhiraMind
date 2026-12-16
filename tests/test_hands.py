@@ -86,6 +86,54 @@ def test_one_digit_cannot_teleport_across_the_display_even_on_its_first_cue():
     assert not c.lifted and not c.hands.hits
 
 
+def test_a_late_target_change_must_fit_the_final_approach_and_pad():
+    from phiramind.controller import constrain
+    from phiramind.hands import MAX_ACCEL, MAX_SPEED, PIXEL_MARGIN, Hands
+
+    hand = Hands(1, 210, True, True)
+    now = 3.0
+    tip = hand.tips[0]
+    for dt in (0.0001, 0.007, 0.016, 0.022, 0.031):
+        tip.pin(0.5, 0.52)
+        tip.vx = 620
+        hand.prepare(now, dt, [], {}, {})
+        for x, y in ((0.25, 0.43), (0.8, 0.52), (0.71, 0.89), (0.49, 0.7)):
+            proposed = hand.landing(0, x, y, constrain)
+            if dt < 0.0005:
+                assert proposed is None
+                continue
+            assert proposed is not None
+            u, v = proposed
+            assert separation(0.5, 0.52, u, v) <= MAX_SPEED * dt - PIXEL_MARGIN + 1e-6
+            assert separation(0.5 + 620 * dt / 210, 0.52, u, v) <= MAX_ACCEL * dt**2 + PAD / 2 + 1e-6
+
+
+def test_burst_with_irregular_frames_limits_the_last_step_and_releases_every_finger():
+    from scripts.rehearse import approaches
+
+    c = Controller(Tuning(hands=True, anticipate=True, smooth_landings=True))
+    rows = []
+    t = 0.0
+    while t < 4.2:
+        signals = []
+        for j in range(32):
+            eta = 0.34 + j * 0.105 - t
+            if -0.05 < eta < 0.26:
+                target = (0.24, 0.75, 0.30, 0.49, 0.82, 0.39, 0.52, 0.28)[j % 8]
+                if eta < 0.065:
+                    target += 0.067 * (-1) ** j
+                signals.append(obs(target, eta=eta))
+        events = c.update(t, signals)
+        rows.append(dict(pts=t, events=[astuple(e) for e in events], hover=c.hands.hovering(t, c.active)))
+        t += (0.017, 0.011, 0.019, 0.007, 0.027)[len(rows) % 5]
+    check = approaches(rows, 210)
+    assert check["with_prior_plan"] >= 24
+    assert check["above_speed_limit"] == 0
+    assert not c.active
+    c.reset()
+    assert c.hands.smooth_landings
+
+
 def test_rapid_repeats_roll_between_two_fingers_and_sparse_accents_rest_longer():
     notes = [(0.5 + 0.125 * i, 0.48, TAP, 0) for i in range(16)]
     rows = list(trace(notes))

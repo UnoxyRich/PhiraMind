@@ -13,7 +13,9 @@ from dataclasses import astuple
 from pathlib import Path
 from time import perf_counter
 
+from phiramind.android import Phase
 from phiramind.controller import Controller, Tuning
+from phiramind.hands import MAX_SPEED, separation
 from phiramind.timing import Timing
 from phiramind.vision import Intent
 
@@ -42,6 +44,7 @@ def simulate(controller, rows, *, exact=False):
             pts=t,
             ms=elapsed,
             events=next_events,
+            hover=controller.hands.hovering(t, controller.active) if controller.hands else [],
             gestures=list(controller.debug),
             hold_flicks=[f for f, c in controller.active.items() if c.start == t and c.sweep],
         )
@@ -63,6 +66,33 @@ def simulate(controller, rows, *, exact=False):
         )
 
 
+def approaches(rows, width):
+    """Count transitions on the video clock using the proposed DOWN pixel."""
+    previous = {}
+    speeds, steps = [], []
+    total = 0
+    for row in rows:
+        t = row["pts"]
+        for phase, f, x, y in row["events"]:
+            if phase != Phase.DOWN:
+                continue
+            total += 1
+            if f not in previous:
+                continue
+            u, v, before = previous[f]
+            step = separation(u, v, round(x * 959) / 959, round(y * 539) / 539, width)
+            steps.append(step)
+            speeds.append(step / (t - before))
+        previous = {f: (x, y, t) for f, x, y in row.get("hover", ())}
+    return dict(
+        with_prior_plan=len(steps),
+        without_prior_plan=total - len(steps),
+        above_speed_limit=sum(s > MAX_SPEED for s in speeds),
+        step_mm=stats(steps),
+        step_mm_s=stats(speeds),
+    )
+
+
 def play_one(job):
     src, opt = job
     key = src.parent.name
@@ -80,6 +110,8 @@ def play_one(job):
         tuning["hands"] = True
         if opt.anticipate is not None:
             tuning["anticipate"] = opt.anticipate
+        if opt.smooth_landings is not None:
+            tuning["smooth_landings"] = opt.smooth_landings
         if opt.fingers is not None:
             tuning["fingers"] = opt.fingers
         if opt.width_mm:
@@ -107,6 +139,8 @@ def play_one(job):
         fingers_available=tuning["fingers"],
         playfield_mm=tuning.get("width_mm", 210.0),
         anticipate=tuning.get("anticipate", False),
+        smooth_landings=tuning.get("smooth_landings", False),
+        approach=approaches(rows, controller.cfg.width_mm),
         original=before,
         decisions=count,
         controller_ms=stats([r["ms"] for r in rows]),
@@ -115,7 +149,9 @@ def play_one(job):
 
 
 def run(opt):
-    if opt.exact and any(v is not None for v in (opt.anticipate, opt.fingers, opt.width_mm)):
+    if opt.exact and any(
+        v is not None for v in (opt.anticipate, opt.smooth_landings, opt.fingers, opt.width_mm)
+    ):
         raise ValueError("Exact replay must use the original controller settings")
     trials = [
         src
@@ -164,6 +200,7 @@ if __name__ == "__main__":
     p.add_argument("--width-mm", type=float)
     p.add_argument("--fingers", type=int, choices=range(1, 11))
     p.add_argument("--anticipate", action=argparse.BooleanOptionalAction)
+    p.add_argument("--smooth-landings", action=argparse.BooleanOptionalAction)
     p.add_argument("--ids", nargs="+", type=int)
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--traces", type=Path)

@@ -165,9 +165,12 @@ class Tip:
 class Hands:
     """Reserve approaching cues, then choose a feasible landing for each press."""
 
-    def __init__(self, count, width, anticipate=False):
+    def __init__(self, count, width, anticipate=False, smooth_landings=False):
         self.width = width
         self.anticipate = anticipate
+        self.smooth_landings = smooth_landings
+        self.approach = []
+        self.step = 0.0
         self.cues = ()
         self.free = ()
         self.now = 0.0
@@ -253,6 +256,11 @@ class Hands:
 
     def prepare(self, now, dt, targets, active, lifts):
         """Advance free tips using only cues already visible on screen."""
+        if self.smooth_landings:
+            # Preserve the previous frame *before* advancing any predictions.
+            # Do not grant another full time step after moving to a forecast.
+            self.approach = [(t.x, t.y, t.vx, t.vy) for t in self.tips]
+            self.step = min(0.032, dt)
         self.hits = [a for a in self.hits if now - a[0] < 0.18]
         w = self.width
         reserved = {}
@@ -323,6 +331,36 @@ class Hands:
                 horizon = 0.077
             tip.move(tip.tx, tip.ty, min(0.032, max(0.0001, dt)), horizon, w)
 
+    def landing(self, f, u, v, constrain):
+        """Project a press into the last free frame's reachable area.
+
+        Continue the estimated velocity, allow the same acceleration as Tip.move,
+        and let the point of contact differ from the fingertip axis by one pad
+        radius. The speed budget includes that offset and reserves pixel rounding.
+        """
+        x, y, vx, vy = self.approach[f]
+        w, dt = self.width, self.step
+        travel = MAX_SPEED * dt - PIXEL_MARGIN
+        if travel <= 0:
+            return None
+        dx, dy = (u - x) * w, (v - y) * w / ASPECT
+        ex, ey = vx * dt, vy * dt
+        ax, ay = dx - ex, dy - ey
+        radius = MAX_ACCEL * dt**2 + PAD / 2
+        correction = math.hypot(ax, ay)
+        if correction > radius:
+            dx, dy = ex + ax * radius / correction, ey + ay * radius / correction
+        elif math.hypot(dx, dy) <= travel:
+            return u, v
+        scale = min(1, travel / max(1e-8, math.hypot(dx, dy)))
+        u, v = constrain(x + dx * scale / w, y + dy * scale * ASPECT / w)
+        # Clipping against the pause area or display edge can force a contact
+        # back outside the reach envelope. Try another location or digit.
+        dx, dy = (u - x) * w, (v - y) * w / ASPECT
+        if math.hypot(dx, dy) > travel + 1e-6 or math.hypot(dx - ex, dy - ey) > radius + 1e-6:
+            return None
+        return u, v
+
     def choose(self, now, x, y, angle, kind, available, active, lifts, limit, constrain):
         """Search along the note normal to fit close pads without changing the lane."""
         w = self.width
@@ -343,19 +381,31 @@ class Hands:
                 penalty = 1.15 * abs(offset) + 2.2 * abs(shift)
                 if best and penalty >= best[0]:
                     break
-                u, v = constrain(
+                target = constrain(
                     x + (shift * cs - offset * sn) / w, y + (offset * cs + shift * sn) * ASPECT / w, angle
                 )
                 for f in available:
                     tip = self.tips[f]
+                    u, v = target
                     if separation(u, v, tip.x, tip.y, w) > 17.5:
                         continue
+                    cost = penalty
+                    if self.smooth_landings:
+                        pos = self.landing(f, u, v, constrain)
+                        if pos is None:
+                            continue
+                        u, v = pos
+                        dx, dy = (u - x) * w, (v - y) * w / ASPECT
+                        lane, normal = abs(dx * cs + dy * sn), abs(dy * cs - dx * sn)
+                        if lane > 9.0001 or normal > 24.0001:
+                            continue
+                        cost = max(cost, 2.2 * lane + 1.15 * normal)
                     if f in lifts:
                         t, a, b = lifts[f]
                         travel = separation(u, v, a, b, w)
                         if now - t < flight_time(travel) or (limit and travel > (now - t) * w * limit):
                             continue
-                    effort = self.cost(f, u, v, now, lifts, kind) + penalty
+                    effort = self.cost(f, u, v, now, lifts, kind) + cost
                     if best and effort >= best[0]:
                         continue
                     for g, c in active.items():

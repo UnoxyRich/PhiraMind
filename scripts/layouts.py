@@ -21,11 +21,14 @@ def compare(reports):
         if not traces or len(rows) != len(traces) or (sources is not None and traces != sources):
             raise ValueError("Compare each source recording exactly once in every layout")
         sources = traces
-        profiles = {(r["playfield_mm"], r["fingers_available"], r["anticipate"]) for r in rows}
+        profiles = {
+            (r["playfield_mm"], r["fingers_available"], r["anticipate"], r.get("smooth_landings", False))
+            for r in rows
+        }
         if len(profiles) != 1 or profiles & seen:
             raise ValueError("Each file must represent one distinct hand layout")
         seen.update(profiles)
-        width, fingers, anticipate = profiles.pop()
+        width, fingers, anticipate, smooth = profiles.pop()
         counts, labels, problems = Counter(), Counter(), Counter()
         distances = []
         for r in rows:
@@ -34,11 +37,22 @@ def compare(reports):
             labels.update(r["fingers"])
             if r["flight_distance_mm"]:
                 distances.append(r["flight_distance_mm"]["median"])
+        summary = {}
+        if all("approach" in r for r in rows):
+            forecasts = [r["approach"] for r in rows]
+            summary["approach"] = {
+                key: sum(x[key] for x in forecasts)
+                for key in ("with_prior_plan", "without_prior_plan", "above_speed_limit")
+            }
+            dist = [x["step_mm"]["p95"] for x in forecasts if x["step_mm"]]
+            summary["approach"]["mean_chart_p95_mm"] = round(statistics.mean(dist), 3) if dist else None
         cases.append(
             dict(
                 width_mm=width,
                 fingers=fingers,
                 anticipate=anticipate,
+                smooth_landings=smooth,
+                **summary,
                 counts=dict(sorted(counts.items())),
                 presses_by_finger=dict(sorted(labels.items())),
                 checks=dict(sorted(problems.items())),
@@ -63,7 +77,9 @@ def compare(reports):
         clock="frame-pts",
         scope="Simulated decisions on identical validation detections. No new game judgments.",
         trace_sha256=dict(sorted(sources.items(), key=lambda item: int(item[0]))),
-        profiles=sorted(cases, key=lambda r: (r["width_mm"], r["fingers"], r["anticipate"])),
+        profiles=sorted(
+            cases, key=lambda r: (r["width_mm"], r["fingers"], r["anticipate"], r["smooth_landings"])
+        ),
     )
 
 

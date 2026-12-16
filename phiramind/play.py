@@ -183,6 +183,7 @@ def run(a):
             reach_limit=a.reach_limit,
             hands=a.hands,
             anticipate=a.anticipate,
+            smooth_landings=a.smooth_landings,
             width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
             merge_flicks=a.merge_flicks,
@@ -469,6 +470,12 @@ def add_policy_options(p):
         action=argparse.BooleanOptionalAction,
         default=Tuning().anticipate,
         help="Keep a finger available for the next visible notes when planning two hands",
+    )
+    p.add_argument(
+        "--smooth-landings",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().smooth_landings,
+        help="Limit the last approach step using fingertip speed, heading and pad radius",
     )
     p.add_argument(
         "--hands",

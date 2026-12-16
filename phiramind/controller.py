@@ -31,6 +31,7 @@ class Tuning:
     reach_limit: float = 3.8
     hands: bool = False
     anticipate: bool = False
+    smooth_landings: bool = False
     width_mm: float = TABLET_MM
 
 
@@ -145,7 +146,7 @@ class Controller:
             raise ValueError("Playfield width must be between 110 and 360 mm")
         self.cfg = tuning
         self.timing = timing
-        self.hands = Hands(tuning.fingers, tuning.width_mm, tuning.anticipate) if tuning.hands else None
+        self.hands = self._hands() if tuning.hands else None
         self.tracks = []
         self.active = {}
         self.lifted = {}
@@ -154,12 +155,15 @@ class Controller:
         self.last_time = None
         self.debug = []
 
+    def _hands(self):
+        return Hands(self.cfg.fingers, self.cfg.width_mm, self.cfg.anticipate, self.cfg.smooth_landings)
+
     def reset(self, released_at=None):
         """End every contact. Within a session keep the last lift for each finger."""
         events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
         if self.hands:
             if released_at is None:
-                self.hands = Hands(self.cfg.fingers, self.cfg.width_mm, self.cfg.anticipate)
+                self.hands = self._hands()
             else:
                 for c in self.active.values():
                     self.hands.tips[c.finger].pin(c.x, c.y)

@@ -52,3 +52,20 @@ def test_published_sweep_matches_the_validation_ids_and_obeys_finger_limits():
             == sum(row["presses_by_finger"].values())
         )
         assert max(int(k[1:]) for k in row["presses_by_finger"]) * 2 <= row["fingers"]
+
+
+def test_paired_landings_use_same_recordings_without_double_counting_last_step():
+    from pathlib import Path
+
+    val = Path(__file__).resolve().parents[1] / "experiments/validation"
+    both = json.loads((val / "landings.json").read_text())
+    assert both["trace_sha256"] == json.loads((val / "layouts.json").read_text())["trace_sha256"]
+    profiles = {(r["width_mm"], r["fingers"], r["smooth_landings"]): r for r in both["profiles"]}
+    for width, count in ((210, 8), (148, 4)):
+        original = profiles[width, count, False]["approach"]
+        row = profiles[width, count, True]
+        changed = row["approach"]
+        assert changed["with_prior_plan"] + changed["without_prior_plan"] == row["counts"]["presses"]
+        assert changed["above_speed_limit"] == 0 < original["above_speed_limit"]
+        assert changed["mean_chart_p95_mm"] < original["mean_chart_p95_mm"]
+        assert not any(row["checks"].values())

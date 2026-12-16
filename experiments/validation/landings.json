@@ -1,0 +1,766 @@
+{
+  "clock": "frame-pts",
+  "scope": "Simulated decisions on identical validation detections. No new game judgments.",
+  "trace_sha256": {
+    "26": "0da5a8f3c5f3ff15508e2c1da59fe235298780711df5ec21243a912fee8b73a0",
+    "2613": "dc9c611e5f7c8526a9f307d107fb126f7c34ef9161f0a4881e2a3076528ad48f",
+    "3591": "acecd007b45990c701242b877da5c9d31790a1115b90573c824a2ea324e9d3f3",
+    "7543": "43c06a7c08037bcabcac9d736f31f26411b6fcb13c7b4eac70a136b0722e56f3",
+    "10991": "4287026fc2c46d1bdae4d273137cc75e0ac43d35b57da5ee7d751c117487d7d7",
+    "11286": "bfb9b9a9b55834e6c9b162a21138638a89fc9ca992d4e40ae472081f59f659ca",
+    "13235": "ad8894f1676aa6426cf9508420535f02abc1e394f4df3ec3d8c30aeeed01a660",
+    "13526": "d61ace63b72a88de4342846964281dbc5bfeed72c7a7aabfa325c7cf5b9ae84a",
+    "14143": "0044d0626a9124cfb3cfe2ed52abaa6fd0dd8593b4337ecd22679eff6d4c7f1f",
+    "15089": "74a78ddb48ad5691f8ea140d137175b8913173df4eae58eefed63c7a6b0b880e",
+    "15545": "d426a7dd0e96bbfe7ff5a228847e468fe70ef94cd6ac0640fa142651895a7655",
+    "21700": "d16de01cc29a5bd0cda235dbd90b71bc82f38a0c1c554ee4403150d6c71e2ba0",
+    "30647": "178d3a87e0fa2e06120fa70e0cc20413d9959fee70cec1079042f30b448bde1b",
+    "37436": "3306e6cf975c9592d8052367efd725b9df0755b94bed26ef4e05c4ea74ac3e9a",
+    "40410": "95ebfe52224652d2d1c0ed757e82da6619835e2773ed62ba9748fec9480ab442",
+    "41195": "ae3603691313beebe6fa751f8987222b29e18e1765f3de68fd1bf610e2fec163",
+    "42539": "f492cde2ce2f3dae0ffc370512d1449826b5366394851725bc775d1c32902251",
+    "47280": "2f13e96056970e74b7ca08fed910c8086ce5b0524ce9bceadbe34e6a4a86654e",
+    "49311": "813a175b46a270c68f0008c9e379d9efb14131f9d211198e226db10a3588be30",
+    "51450": "44c9a167f8b7259361a92eb443fa3c8008cbfc8da285083228c7e99706c3c4ae",
+    "67571": "bd0c06dda1c52c2d9a10d3ccd1cc5d5ebe5609410f3c4c0304183c0b7c0eb10a",
+    "69226": "7bc2da76ecd08de4513e462dcd8ab749a8a4299f4389f0a55e32691d826cc8e3"
+  },
+  "profiles": [
+    {
+      "width_mm": 148.0,
+      "fingers": 4,
+      "anticipate": true,
+      "smooth_landings": false,
+      "approach": {
+        "with_prior_plan": 19522,
+        "without_prior_plan": 412,
+        "above_speed_limit": 407,
+        "mean_chart_p95_mm": 11.583
+      },
+      "counts": {
+        "alternated_repeats": 913,
+        "combined_flick_holds": 145,
+        "contact_pairs": 11567,
+        "continued_drag_targets": 2920,
+        "drag_targets": 5995,
+        "drags_under_holds": 723,
+        "flicks_during_hold": 440,
+        "index_middle": 19934,
+        "left": 9910,
+        "lift_under_38ms": 0,
+        "opposite_half": 763,
+        "opposite_hand_repeats": 264,
+        "other_presses_during_hold": 4688,
+        "presses": 19934,
+        "quick_repeats": 1003,
+        "short_flights": 0,
+        "songs": 22,
+        "unreachable_hand_switches": 0
+      },
+      "presses_by_finger": {
+        "L1": 5449,
+        "L2": 4461,
+        "R1": 5470,
+        "R2": 4554
+      },
+      "checks": {
+        "crossed_pairs": 0,
+        "crowded_pairs": 0,
+        "inverted_pairs": 0,
+        "overspan_pairs": 0,
+        "short_flights": 0,
+        "unreachable_hand_switches": 0
+      },
+      "mean_chart_median_travel_mm": 14.033,
+      "alternation_pct": 91.027,
+      "by_chart": [
+        {
+          "id": 26,
+          "presses": 1304,
+          "decisions": 1698,
+          "issues": 0
+        },
+        {
+          "id": 2613,
+          "presses": 1279,
+          "decisions": 1309,
+          "issues": 0
+        },
+        {
+          "id": 3591,
+          "presses": 519,
+          "decisions": 548,
+          "issues": 0
+        },
+        {
+          "id": 7543,
+          "presses": 567,
+          "decisions": 579,
+          "issues": 0
+        },
+        {
+          "id": 10991,
+          "presses": 488,
+          "decisions": 502,
+          "issues": 0
+        },
+        {
+          "id": 11286,
+          "presses": 474,
+          "decisions": 513,
+          "issues": 0
+        },
+        {
+          "id": 13235,
+          "presses": 746,
+          "decisions": 807,
+          "issues": 0
+        },
+        {
+          "id": 13526,
+          "presses": 337,
+          "decisions": 454,
+          "issues": 0
+        },
+        {
+          "id": 14143,
+          "presses": 935,
+          "decisions": 978,
+          "issues": 0
+        },
+        {
+          "id": 15089,
+          "presses": 380,
+          "decisions": 395,
+          "issues": 0
+        },
+        {
+          "id": 15545,
+          "presses": 445,
+          "decisions": 453,
+          "issues": 0
+        },
+        {
+          "id": 21700,
+          "presses": 1574,
+          "decisions": 1789,
+          "issues": 0
+        },
+        {
+          "id": 30647,
+          "presses": 787,
+          "decisions": 980,
+          "issues": 0
+        },
+        {
+          "id": 37436,
+          "presses": 2101,
+          "decisions": 2198,
+          "issues": 0
+        },
+        {
+          "id": 40410,
+          "presses": 1001,
+          "decisions": 1237,
+          "issues": 0
+        },
+        {
+          "id": 41195,
+          "presses": 1025,
+          "decisions": 1447,
+          "issues": 0
+        },
+        {
+          "id": 42539,
+          "presses": 686,
+          "decisions": 799,
+          "issues": 0
+        },
+        {
+          "id": 47280,
+          "presses": 1327,
+          "decisions": 1617,
+          "issues": 0
+        },
+        {
+          "id": 49311,
+          "presses": 283,
+          "decisions": 300,
+          "issues": 0
+        },
+        {
+          "id": 51450,
+          "presses": 735,
+          "decisions": 1220,
+          "issues": 0
+        },
+        {
+          "id": 67571,
+          "presses": 881,
+          "decisions": 1294,
+          "issues": 0
+        },
+        {
+          "id": 69226,
+          "presses": 2060,
+          "decisions": 2460,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "width_mm": 148.0,
+      "fingers": 4,
+      "anticipate": true,
+      "smooth_landings": true,
+      "approach": {
+        "with_prior_plan": 19458,
+        "without_prior_plan": 284,
+        "above_speed_limit": 0,
+        "mean_chart_p95_mm": 8.722
+      },
+      "counts": {
+        "alternated_repeats": 906,
+        "combined_flick_holds": 144,
+        "contact_pairs": 11154,
+        "continued_drag_targets": 2907,
+        "drag_targets": 5896,
+        "drags_under_holds": 709,
+        "flicks_during_hold": 419,
+        "index_middle": 19742,
+        "left": 9802,
+        "lift_under_38ms": 0,
+        "opposite_half": 765,
+        "opposite_hand_repeats": 274,
+        "other_presses_during_hold": 4572,
+        "presses": 19742,
+        "quick_repeats": 1037,
+        "short_flights": 0,
+        "songs": 22,
+        "unreachable_hand_switches": 0
+      },
+      "presses_by_finger": {
+        "L1": 5367,
+        "L2": 4435,
+        "R1": 5407,
+        "R2": 4533
+      },
+      "checks": {
+        "crossed_pairs": 0,
+        "crowded_pairs": 0,
+        "inverted_pairs": 0,
+        "overspan_pairs": 0,
+        "short_flights": 0,
+        "unreachable_hand_switches": 0
+      },
+      "mean_chart_median_travel_mm": 14.012,
+      "alternation_pct": 87.367,
+      "by_chart": [
+        {
+          "id": 26,
+          "presses": 1303,
+          "decisions": 1678,
+          "issues": 0
+        },
+        {
+          "id": 2613,
+          "presses": 1264,
+          "decisions": 1289,
+          "issues": 0
+        },
+        {
+          "id": 3591,
+          "presses": 515,
+          "decisions": 547,
+          "issues": 0
+        },
+        {
+          "id": 7543,
+          "presses": 566,
+          "decisions": 578,
+          "issues": 0
+        },
+        {
+          "id": 10991,
+          "presses": 482,
+          "decisions": 496,
+          "issues": 0
+        },
+        {
+          "id": 11286,
+          "presses": 474,
+          "decisions": 513,
+          "issues": 0
+        },
+        {
+          "id": 13235,
+          "presses": 745,
+          "decisions": 807,
+          "issues": 0
+        },
+        {
+          "id": 13526,
+          "presses": 332,
+          "decisions": 450,
+          "issues": 0
+        },
+        {
+          "id": 14143,
+          "presses": 923,
+          "decisions": 969,
+          "issues": 0
+        },
+        {
+          "id": 15089,
+          "presses": 376,
+          "decisions": 393,
+          "issues": 0
+        },
+        {
+          "id": 15545,
+          "presses": 445,
+          "decisions": 453,
+          "issues": 0
+        },
+        {
+          "id": 21700,
+          "presses": 1544,
+          "decisions": 1751,
+          "issues": 0
+        },
+        {
+          "id": 30647,
+          "presses": 781,
+          "decisions": 973,
+          "issues": 0
+        },
+        {
+          "id": 37436,
+          "presses": 2050,
+          "decisions": 2142,
+          "issues": 0
+        },
+        {
+          "id": 40410,
+          "presses": 1002,
+          "decisions": 1235,
+          "issues": 0
+        },
+        {
+          "id": 41195,
+          "presses": 1018,
+          "decisions": 1444,
+          "issues": 0
+        },
+        {
+          "id": 42539,
+          "presses": 680,
+          "decisions": 793,
+          "issues": 0
+        },
+        {
+          "id": 47280,
+          "presses": 1307,
+          "decisions": 1601,
+          "issues": 0
+        },
+        {
+          "id": 49311,
+          "presses": 281,
+          "decisions": 298,
+          "issues": 0
+        },
+        {
+          "id": 51450,
+          "presses": 731,
+          "decisions": 1214,
+          "issues": 0
+        },
+        {
+          "id": 67571,
+          "presses": 875,
+          "decisions": 1287,
+          "issues": 0
+        },
+        {
+          "id": 69226,
+          "presses": 2048,
+          "decisions": 2448,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "width_mm": 210.0,
+      "fingers": 8,
+      "anticipate": true,
+      "smooth_landings": false,
+      "approach": {
+        "with_prior_plan": 19635,
+        "without_prior_plan": 816,
+        "above_speed_limit": 277,
+        "mean_chart_p95_mm": 10.516
+      },
+      "counts": {
+        "alternated_repeats": 965,
+        "combined_flick_holds": 148,
+        "contact_pairs": 13502,
+        "continued_drag_targets": 2976,
+        "drag_targets": 6158,
+        "drags_under_holds": 740,
+        "flicks_during_hold": 498,
+        "index_middle": 16696,
+        "left": 10167,
+        "lift_under_38ms": 0,
+        "opposite_half": 311,
+        "opposite_hand_repeats": 157,
+        "other_presses_during_hold": 5120,
+        "presses": 20451,
+        "quick_repeats": 992,
+        "short_flights": 0,
+        "songs": 22,
+        "unreachable_hand_switches": 0
+      },
+      "presses_by_finger": {
+        "L1": 4606,
+        "L2": 3759,
+        "L3": 1528,
+        "L4": 274,
+        "R1": 4535,
+        "R2": 3796,
+        "R3": 1649,
+        "R4": 304
+      },
+      "checks": {
+        "crossed_pairs": 0,
+        "crowded_pairs": 0,
+        "inverted_pairs": 0,
+        "overspan_pairs": 0,
+        "short_flights": 0,
+        "unreachable_hand_switches": 0
+      },
+      "mean_chart_median_travel_mm": 14.798,
+      "alternation_pct": 97.278,
+      "by_chart": [
+        {
+          "id": 26,
+          "presses": 1323,
+          "decisions": 1759,
+          "issues": 0
+        },
+        {
+          "id": 2613,
+          "presses": 1308,
+          "decisions": 1334,
+          "issues": 0
+        },
+        {
+          "id": 3591,
+          "presses": 522,
+          "decisions": 554,
+          "issues": 0
+        },
+        {
+          "id": 7543,
+          "presses": 569,
+          "decisions": 579,
+          "issues": 0
+        },
+        {
+          "id": 10991,
+          "presses": 494,
+          "decisions": 508,
+          "issues": 0
+        },
+        {
+          "id": 11286,
+          "presses": 474,
+          "decisions": 515,
+          "issues": 0
+        },
+        {
+          "id": 13235,
+          "presses": 751,
+          "decisions": 810,
+          "issues": 0
+        },
+        {
+          "id": 13526,
+          "presses": 339,
+          "decisions": 454,
+          "issues": 0
+        },
+        {
+          "id": 14143,
+          "presses": 951,
+          "decisions": 990,
+          "issues": 0
+        },
+        {
+          "id": 15089,
+          "presses": 382,
+          "decisions": 396,
+          "issues": 0
+        },
+        {
+          "id": 15545,
+          "presses": 447,
+          "decisions": 455,
+          "issues": 0
+        },
+        {
+          "id": 21700,
+          "presses": 1682,
+          "decisions": 1899,
+          "issues": 0
+        },
+        {
+          "id": 30647,
+          "presses": 819,
+          "decisions": 1008,
+          "issues": 0
+        },
+        {
+          "id": 37436,
+          "presses": 2262,
+          "decisions": 2379,
+          "issues": 0
+        },
+        {
+          "id": 40410,
+          "presses": 1055,
+          "decisions": 1290,
+          "issues": 0
+        },
+        {
+          "id": 41195,
+          "presses": 1028,
+          "decisions": 1458,
+          "issues": 0
+        },
+        {
+          "id": 42539,
+          "presses": 684,
+          "decisions": 808,
+          "issues": 0
+        },
+        {
+          "id": 47280,
+          "presses": 1362,
+          "decisions": 1656,
+          "issues": 0
+        },
+        {
+          "id": 49311,
+          "presses": 281,
+          "decisions": 298,
+          "issues": 0
+        },
+        {
+          "id": 51450,
+          "presses": 755,
+          "decisions": 1231,
+          "issues": 0
+        },
+        {
+          "id": 67571,
+          "presses": 885,
+          "decisions": 1297,
+          "issues": 0
+        },
+        {
+          "id": 69226,
+          "presses": 2078,
+          "decisions": 2489,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "width_mm": 210.0,
+      "fingers": 8,
+      "anticipate": true,
+      "smooth_landings": true,
+      "approach": {
+        "with_prior_plan": 19704,
+        "without_prior_plan": 607,
+        "above_speed_limit": 0,
+        "mean_chart_p95_mm": 7.85
+      },
+      "counts": {
+        "alternated_repeats": 985,
+        "combined_flick_holds": 145,
+        "contact_pairs": 13135,
+        "continued_drag_targets": 3008,
+        "drag_targets": 6117,
+        "drags_under_holds": 721,
+        "flicks_during_hold": 491,
+        "index_middle": 16476,
+        "left": 10082,
+        "lift_under_38ms": 0,
+        "opposite_half": 327,
+        "opposite_hand_repeats": 154,
+        "other_presses_during_hold": 5026,
+        "presses": 20311,
+        "quick_repeats": 1020,
+        "short_flights": 0,
+        "songs": 22,
+        "unreachable_hand_switches": 0
+      },
+      "presses_by_finger": {
+        "L1": 4506,
+        "L2": 3713,
+        "L3": 1555,
+        "L4": 308,
+        "R1": 4471,
+        "R2": 3786,
+        "R3": 1649,
+        "R4": 323
+      },
+      "checks": {
+        "crossed_pairs": 0,
+        "crowded_pairs": 0,
+        "inverted_pairs": 0,
+        "overspan_pairs": 0,
+        "short_flights": 0,
+        "unreachable_hand_switches": 0
+      },
+      "mean_chart_median_travel_mm": 14.954,
+      "alternation_pct": 96.569,
+      "by_chart": [
+        {
+          "id": 26,
+          "presses": 1324,
+          "decisions": 1761,
+          "issues": 0
+        },
+        {
+          "id": 2613,
+          "presses": 1296,
+          "decisions": 1319,
+          "issues": 0
+        },
+        {
+          "id": 3591,
+          "presses": 520,
+          "decisions": 552,
+          "issues": 0
+        },
+        {
+          "id": 7543,
+          "presses": 569,
+          "decisions": 579,
+          "issues": 0
+        },
+        {
+          "id": 10991,
+          "presses": 492,
+          "decisions": 506,
+          "issues": 0
+        },
+        {
+          "id": 11286,
+          "presses": 474,
+          "decisions": 515,
+          "issues": 0
+        },
+        {
+          "id": 13235,
+          "presses": 744,
+          "decisions": 804,
+          "issues": 0
+        },
+        {
+          "id": 13526,
+          "presses": 336,
+          "decisions": 453,
+          "issues": 0
+        },
+        {
+          "id": 14143,
+          "presses": 936,
+          "decisions": 978,
+          "issues": 0
+        },
+        {
+          "id": 15089,
+          "presses": 380,
+          "decisions": 395,
+          "issues": 0
+        },
+        {
+          "id": 15545,
+          "presses": 446,
+          "decisions": 454,
+          "issues": 0
+        },
+        {
+          "id": 21700,
+          "presses": 1640,
+          "decisions": 1862,
+          "issues": 0
+        },
+        {
+          "id": 30647,
+          "presses": 813,
+          "decisions": 1007,
+          "issues": 0
+        },
+        {
+          "id": 37436,
+          "presses": 2242,
+          "decisions": 2361,
+          "issues": 0
+        },
+        {
+          "id": 40410,
+          "presses": 1056,
+          "decisions": 1287,
+          "issues": 0
+        },
+        {
+          "id": 41195,
+          "presses": 1028,
+          "decisions": 1458,
+          "issues": 0
+        },
+        {
+          "id": 42539,
+          "presses": 683,
+          "decisions": 807,
+          "issues": 0
+        },
+        {
+          "id": 47280,
+          "presses": 1348,
+          "decisions": 1641,
+          "issues": 0
+        },
+        {
+          "id": 49311,
+          "presses": 280,
+          "decisions": 297,
+          "issues": 0
+        },
+        {
+          "id": 51450,
+          "presses": 749,
+          "decisions": 1229,
+          "issues": 0
+        },
+        {
+          "id": 67571,
+          "presses": 884,
+          "decisions": 1296,
+          "issues": 0
+        },
+        {
+          "id": 69226,
+          "presses": 2071,
+          "decisions": 2480,
+          "issues": 0
+        }
+      ]
+    }
+  ]
+}

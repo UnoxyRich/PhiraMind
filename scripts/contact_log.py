@@ -231,7 +231,8 @@ def export(captures, report, folder, movies=None):
             log = (play / "screen.steps").read_bytes()
             frame_log.check(log, len(ticks), row["performance"]["frames"])
             cfg = load(play / "config.json")
-            parameters = {"tuning": cfg["tuning"], "threads": cfg["threads"]}
+            tuning = {"smooth_landings": False, **cfg["tuning"]}
+            parameters = {"tuning": tuning, "threads": cfg["threads"]}
             if runtime and runtime != parameters:
                 raise ValueError("Trial controllers differ")
             runtime = parameters

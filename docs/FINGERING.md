@@ -105,3 +105,22 @@ python -m scripts.layouts runs/layouts/*.json --out runs/comparison.json
 ```
 
 The comparison rejects mixed source hashes. Each simulated hand receives exactly the detections the original agent saw. Only another live game can reveal how the screen would change in response to the new actions.
+
+## The last frame before contact
+
+A finger moving toward a cue could previously spend a full video frame approaching the prediction and then take another small step toward the final touch in that same frame. This could make a dashed marker appear to jump even though travel between real contacts was feasible.
+
+With `--smooth-landings` the planner remembers the position and velocity at the **start** of the frame. It extrapolates the velocity for at most 32 ms and limits any correction to the acceleration allowance for that step plus a 4.75 mm pad radius. It also limits total travel from the saved position, including the pad offset, to 1,150 mm/s with room for pixel rounding. If that position falls too far from the lane or conflicts with another pad, the controller considers a different offset, another digit or waiting for a later frame.
+
+The [paired rehearsal](../experiments/validation/landings.json) uses the same 22 sets of visual detections as the layout comparison. It compares each forecast with the next DOWN, rounded to a 960 × 540 pixel. The final column averages the 95th percentile of that last step across charts.
+
+| Posture | Final step limited | Approaches with a prior forecast | Over speed limit | Mean chart p95 |
+| --- | :---: | ---: | ---: | ---: |
+| 148 mm, 4 fingers | Off | 19,522 | 407 | 11.58 mm |
+| 148 mm, 4 fingers | On | 19,458 | 0 | 8.72 mm |
+| 210 mm, 8 fingers | Off | 19,635 | 277 | 10.52 mm |
+| 210 mm, 8 fingers | On | 19,704 | 0 | 7.85 mm |
+
+The limited settings left 284 phone and 607 tablet presses without a preceding visible forecast. These are counted separately. Quick-repeat alternation fell from 91.0% to 87.4% on the phone and from 97.3% to 96.6% on the tablet. The tighter landing area can leave fewer fingers able to take a nearby strike. No human recordings were used to choose these limits.
+
+To compare two settings, supply the same validation folders and choose `--smooth-landings` for one rehearsal and `--no-smooth-landings` for the other. Keep the same width, finger count and `--anticipate` setting.

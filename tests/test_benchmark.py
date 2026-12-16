@@ -54,6 +54,7 @@ def test_controller_switches_propagate_to_the_player():
         repeat=56,
         hands=True,
         anticipate=True,
+        smooth_landings=True,
         width_mm=173,
         drag_confidence=0.77,
         details=True,
@@ -65,6 +66,7 @@ def test_controller_switches_propagate_to_the_player():
     assert cmd[cmd.index("--repeat-ms") + 1] == "56"
     assert "--hands" in cmd and cmd[cmd.index("--width-mm") + 1] == "173"
     assert "--anticipate" in cmd
+    assert "--smooth-landings" in cmd
     assert cmd[cmd.index("--drag-confidence") + 1] == "0.77"
     assert "--details" in cmd and "--confirm-holds" in cmd
 
