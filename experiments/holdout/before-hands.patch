@@ -208,10 +208,21 @@ index bdb5cc7..8f2e442 100644
                  self.active[f] = down, after, x, y
          return stamps
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 3ddae78..47b6da8 100644
+index 93e125c..47b6da8 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
-@@ -41,7 +41,6 @@ DEFAULT_TIMING = None
+@@ -16,9 +16,8 @@ from . import frame_log
+ from .android import Bridge, Phase, Touch, in_game_app
+ from .chords import MODEL as CHORD_MODEL
+ from .chords import Chords
+-from .controller import Tuning, distance
++from .controller import Controller, Tuning, distance
+ from .dispatch import Dispatch
+-from .expert import controller_for
+ from .screen import (
+     ExitProgress,
+     MotionGate,
+@@ -42,7 +41,6 @@ DEFAULT_TIMING = None
  # All user-facing launchers use this pair of validated two-hand configurations.
  FIXED = Tuning(
      hands=True,
@@ -219,7 +230,17 @@ index 3ddae78..47b6da8 100644
      anticipate=True,
      smooth_landings=True,
      linked_fingers=True,
-@@ -219,7 +218,6 @@ def run(a):
+@@ -208,8 +206,7 @@ def run(a):
+         a.model, threads=a.threads, threshold=min(0.22, a.threshold), adapt_light=a.adapt_light
+     )
+     chords = Chords() if a.merge_flicks else None
+-    controller = controller_for(
+-        vision,
++    controller = Controller(
+         Tuning(
+             lead=a.lead_ms / 1000.0,
+             refractory=a.repeat_ms / 1000.0,
+@@ -221,7 +218,6 @@ def run(a):
              anticipate=a.anticipate,
              smooth_landings=a.smooth_landings,
              linked_fingers=a.linked_fingers,
@@ -227,7 +248,7 @@ index 3ddae78..47b6da8 100644
              timing_history=a.timing_history,
              width_mm=a.width_mm,
              drag_confidence=a.drag_confidence,
-@@ -239,10 +237,6 @@ def run(a):
+@@ -241,10 +237,6 @@ def run(a):
      if chords:
          meta["chords_sha256"] = hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest()
      meta["tuning"] = asdict(controller.cfg)
@@ -238,7 +259,21 @@ index 3ddae78..47b6da8 100644
      (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
      recording = a.out / "screen.h264" if a.record else None
      start = time.monotonic()
-@@ -277,8 +271,6 @@ def run(a):
+@@ -255,12 +247,7 @@ def run(a):
+     evidence = MotionEvidence()
+     exit_progress = ExitProgress()
+     progress = ProgressGate()
+-    if getattr(a, "lower_meter", False):
+-        from .lower_meter import LowerMotionGate
+-
+-        meter_motion = LowerMotionGate()
+-    else:
+-        meter_motion = MotionGate()
++    meter_motion = MotionGate()
+     meter_frames = 0
+     blocked = False
+     motion_only_frames = 0
+@@ -284,8 +271,6 @@ def run(a):
                  sent["sent_us"] = dispatch.send(link, events, cleanup=True)
              elif a.touch:
                  link.release_all()
@@ -247,7 +282,7 @@ index 3ddae78..47b6da8 100644
              # Resetting even an empty hand clears visual tracks and changes
              # the next movement step. Keep the boundary for exact playback.
              if events or a.details:
-@@ -412,8 +404,7 @@ def run(a):
+@@ -419,8 +404,7 @@ def run(a):
              events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
              sent = {}
              if dispatch and events:
@@ -257,7 +292,7 @@ index 3ddae78..47b6da8 100644
              elif a.touch:
                  for e in events:
                      link.send(e)
-@@ -433,8 +424,6 @@ def run(a):
+@@ -440,8 +424,6 @@ def run(a):
              }
              if a.details:
                  row["intents"] = [astuple(o) for o in intents]
@@ -266,7 +301,7 @@ index 3ddae78..47b6da8 100644
                  if controller.hands:
                      hovering = controller.hands.hovering(f.pts, controller.active)
                      if hovering:
-@@ -473,8 +462,6 @@ def run(a):
+@@ -480,8 +462,6 @@ def run(a):
              summary["content_inset_px"] = meter_motion.inset
          if dispatch:
              summary["dispatch"] = dispatch.stats()
@@ -275,7 +310,7 @@ index 3ddae78..47b6da8 100644
          print(json.dumps(summary), flush=True)
          (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
          if a.record:
-@@ -538,12 +525,6 @@ def add_policy_options(p):
+@@ -545,12 +525,6 @@ def add_policy_options(p):
          default=DEFAULTS.linked_fingers,
          help="Keep airborne fingers on the same hand within reach of one another",
      )
@@ -288,7 +323,7 @@ index 3ddae78..47b6da8 100644
      p.add_argument(
          "--hands",
          action=argparse.BooleanOptionalAction,
-@@ -586,9 +567,6 @@ def add_policy_options(p):
+@@ -593,9 +567,6 @@ def add_policy_options(p):
 
  def policy_args(parser, argv=None):
      args = parser.parse_args(argv)
@@ -298,6 +333,18 @@ index 3ddae78..47b6da8 100644
      profile = LEARNED if args.timing else FIXED
      if args.threshold is None:
          args.threshold = profile.threshold
+@@ -639,11 +610,6 @@ def main():
+         default=True,
+         help="Normalize bright, low-contrast fields before estimating contacts",
+     )
+-    p.add_argument(
+-        "--lower-meter",
+-        action="store_true",
+-        help="Look for a bottom playhead with score digits when the pause icon is hidden",
+-    )
+     p.add_argument("--wait", type=float, default=45.0)
+     p.add_argument("--size", type=int, default=960)
+     p.add_argument("--threads", type=int, default=1)
 diff --git b/scripts/benchmark.py a/scripts/benchmark.py
 index d556fb2..c7d1852 100644
 --- b/scripts/benchmark.py
@@ -368,10 +415,10 @@ index d556fb2..c7d1852 100644
          width_mm=args.width_mm,
          drag_confidence=args.drag_confidence,
 diff --git b/scripts/demo.py a/scripts/demo.py
-index d0bce3a..27d4ece 100644
+index 80cd726..27d4ece 100644
 --- b/scripts/demo.py
 +++ a/scripts/demo.py
-@@ -161,7 +161,6 @@ def demo(args):
+@@ -161,15 +161,12 @@ def demo(args):
              anticipate=args.anticipate,
              smooth_landings=args.smooth_landings,
              linked_fingers=args.linked_fingers,
@@ -379,6 +426,24 @@ index d0bce3a..27d4ece 100644
              timing_history=args.timing_history,
              width_mm=args.width_mm,
              drag_confidence=args.drag_confidence,
+             merge_flicks=args.merge_flicks,
+         )
+         cmd.extend(["--server", str(server)])
+-        if getattr(args, "lower_meter", False):
+-            cmd.append("--lower-meter")
+         subprocess.run(cmd, check=True)
+         image = device.settled_result()
+         path = out / "result.png"
+@@ -222,9 +219,6 @@ if __name__ == "__main__":
+     p.add_argument("--apk", type=Path)
+     p.add_argument("--port", type=int, default=5584)
+     p.add_argument("--headless", action="store_true")
+-    p.add_argument(
+-        "--lower-meter", action="store_true", help="Acquire a moving bottom progress line and score digits"
+-    )
+     songs = p.add_mutually_exclusive_group()
+     songs.add_argument("--chart", type=Path)
+     songs.add_argument("--relay", action="store_true", help="Play the original finger technique chart")
 diff --git b/scripts/extra_validation.py a/scripts/extra_validation.py
 index b3560bf..8390cd3 100644
 --- b/scripts/extra_validation.py

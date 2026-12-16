@@ -168,6 +168,8 @@ def demo(args):
             merge_flicks=args.merge_flicks,
         )
         cmd.extend(["--server", str(server)])
+        if getattr(args, "lower_meter", False):
+            cmd.append("--lower-meter")
         subprocess.run(cmd, check=True)
         image = device.settled_result()
         path = out / "result.png"
@@ -220,6 +222,9 @@ if __name__ == "__main__":
     p.add_argument("--apk", type=Path)
     p.add_argument("--port", type=int, default=5584)
     p.add_argument("--headless", action="store_true")
+    p.add_argument(
+        "--lower-meter", action="store_true", help="Acquire a moving bottom progress line and score digits"
+    )
     songs = p.add_mutually_exclusive_group()
     songs.add_argument("--chart", type=Path)
     songs.add_argument("--relay", action="store_true", help="Play the original finger technique chart")

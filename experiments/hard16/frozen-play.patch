@@ -1,0 +1,30 @@
+diff --git b/phiramind/play.py a/phiramind/play.py
+index 93e125c..1a40c81 100644
+--- b/phiramind/play.py
++++ a/phiramind/play.py
+@@ -255,12 +255,7 @@ def run(a):
+     evidence = MotionEvidence()
+     exit_progress = ExitProgress()
+     progress = ProgressGate()
+-    if getattr(a, "lower_meter", False):
+-        from .lower_meter import LowerMotionGate
+-
+-        meter_motion = LowerMotionGate()
+-    else:
+-        meter_motion = MotionGate()
++    meter_motion = MotionGate()
+     meter_frames = 0
+     blocked = False
+     motion_only_frames = 0
+@@ -639,11 +634,6 @@ def main():
+         default=True,
+         help="Normalize bright, low-contrast fields before estimating contacts",
+     )
+-    p.add_argument(
+-        "--lower-meter",
+-        action="store_true",
+-        help="Look for a bottom playhead with score digits when the pause icon is hidden",
+-    )
+     p.add_argument("--wait", type=float, default=45.0)
+     p.add_argument("--size", type=int, default=960)
+     p.add_argument("--threads", type=int, default=1)

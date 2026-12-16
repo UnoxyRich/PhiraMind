@@ -255,7 +255,12 @@ def run(a):
     evidence = MotionEvidence()
     exit_progress = ExitProgress()
     progress = ProgressGate()
-    meter_motion = MotionGate()
+    if getattr(a, "lower_meter", False):
+        from .lower_meter import LowerMotionGate
+
+        meter_motion = LowerMotionGate()
+    else:
+        meter_motion = MotionGate()
     meter_frames = 0
     blocked = False
     motion_only_frames = 0
@@ -633,6 +638,11 @@ def main():
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Normalize bright, low-contrast fields before estimating contacts",
+    )
+    p.add_argument(
+        "--lower-meter",
+        action="store_true",
+        help="Look for a bottom playhead with score digits when the pause icon is hidden",
     )
     p.add_argument("--wait", type=float, default=45.0)
     p.add_argument("--size", type=int, default=960)
