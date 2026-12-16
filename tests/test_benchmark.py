@@ -16,7 +16,9 @@ def test_designated_emulator_only():
 def test_live_process_receives_no_ground_truth_or_song_duration():
     cmd = play_command("emulator-5582", Path("run"), Path("policy.onnx"))
     assert "--touch" in cmd and "--record" in cmd
-    assert cmd[cmd.index("--duration") + 1] == "600"
+    limit = int(cmd[cmd.index("--duration") + 1])
+    assert limit == 900
+    assert limit > max(r["duration"] for r in manifest("experiments/manifest.jsonl")) + 60
     assert not any(a.endswith((".npy", ".jsonl", ".pez", ".mp3", ".wav")) for a in cmd)
 
 

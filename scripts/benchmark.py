@@ -21,7 +21,7 @@ from phiramind.collect import verify_package
 from phiramind.controller import Tuning
 from phiramind.kinematics import measure
 from phiramind.motion import manifest
-from phiramind.play import add_policy_options, policy_args
+from phiramind.play import DEFAULT_DURATION, add_policy_options, policy_args
 
 from .menus import Menus, verify_device
 
@@ -87,7 +87,7 @@ def play_command(
         "--record",
         "--touch",
         "--duration",
-        "600",
+        str(DEFAULT_DURATION),
         "--threshold",
         str(threshold),
         "--lead-ms",
@@ -142,7 +142,9 @@ def trial(device, row, args, first):
         )
         verify_device(args.serial)
         with (dest / "play.log").open("w") as log:
-            subprocess.run(cmd, check=True, timeout=630, stdout=log, stderr=subprocess.STDOUT)
+            subprocess.run(
+                cmd, check=True, timeout=DEFAULT_DURATION + 30, stdout=log, stderr=subprocess.STDOUT
+            )
         result["performance"] = json.loads((dest / "play/summary.json").read_text())
         result["movement"] = measure(dest / "play/trace.jsonl")
         image = device.settled_result()

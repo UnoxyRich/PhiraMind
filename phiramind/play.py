@@ -21,6 +21,8 @@ from .vision import Perception
 DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "policy.onnx"
 FITTED_TIMING = DEFAULT_MODEL.with_name("timing.npz")
 DEFAULT_TIMING = None
+# One wall-clock limit for every chart, including extended arrangements.
+DEFAULT_DURATION = 900
 
 
 def hud_visible(bgr, continuity=False):
@@ -365,7 +367,12 @@ def main():
     )
     p.add_argument("--record", action="store_true", help="Store screen stream locally in this run")
     p.add_argument("--details", action="store_true", help="Include model outputs for offline diagnostics")
-    p.add_argument("--duration", type=float, default=360.0)
+    p.add_argument(
+        "--duration",
+        type=float,
+        default=DEFAULT_DURATION,
+        help="Session limit in seconds, including loading",
+    )
     p.add_argument("--wait", type=float, default=45.0)
     p.add_argument("--size", type=int, default=960)
     p.add_argument("--threads", type=int, default=1)
