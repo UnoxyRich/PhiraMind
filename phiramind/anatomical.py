@@ -27,6 +27,22 @@ class PhysicalHands(Hands):
         self.reservations = {}
         self.stats = Counter()
         self.started = [-math.inf] * count
+        self.forecasts = []
+
+    def anticipated(self, tr, now):
+        # A head can change detector cell, split, or momentarily pass behind
+        # a sustain. Preserve its preparation time only if the previous
+        # forecast independently agreed on both lane and beat.
+        if tr.age >= 0.083:
+            return True
+        o = tr.last
+        return any(
+            now - t >= 0.083
+            and kind == o.kind
+            and abs(due - now - o.eta) <= 0.065
+            and separation(o.landing_x, o.landing_y, x, y, self.width) < 9.5
+            for t, due, x, y, kind in self.forecasts
+        )
 
     def _pair(self, f, x, y, g, u, v):
         w = self.width
@@ -91,6 +107,8 @@ class PhysicalHands(Hands):
     def prepare(self, now, dt, targets, active, lifts):
         self.hits = [a for a in self.hits if now - a[0] < 0.22]
         self.now = now
+        self.forecasts = [r for r in self.forecasts if now - r[0] < 0.31]
+        self.forecasts.extend((now, now + e, x, y, k) for e, x, y, k in targets if e > 0.085)
         b = self.body
         booked = self._reserve(now, targets, active, lifts)
         b.goals[:] = 0
@@ -104,7 +122,12 @@ class PhysicalHands(Hands):
             elif f in booked:
                 eta, x, y, _ = booked[f]
                 tip.tx, tip.ty, tip.seen = x, y, now
-                b.target(f, AIM, x, y, eta)
+                # Leave room to finish braking inside the permitted glass.
+                # Clipping a final packet would detach it from the pad.
+                mx, my = 2.35 / self.width, 3.0 * ASPECT / self.width
+                u = max(0.065 + mx, min(0.935 - mx, x))
+                v = max((0.16 if u < 0.093 + mx else 0.12) + my, min(0.88 - my, y))
+                b.target(f, AIM, u, v, eta)
             elif 0 <= now - tip.seen < 0.056:
                 b.target(f, AIM, tip.tx, tip.ty, 0.07, 0.46)
         self.reservations = booked

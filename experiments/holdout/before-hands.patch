@@ -1,5 +1,5 @@
 diff --git b/phiramind/controller.py a/phiramind/controller.py
-index a8752c2..b88bd45 100644
+index bf23398..b88bd45 100644
 --- b/phiramind/controller.py
 +++ a/phiramind/controller.py
 @@ -35,7 +35,6 @@ class Tuning:
@@ -40,7 +40,16 @@ index a8752c2..b88bd45 100644
          return Hands(
              self.cfg.fingers,
              self.cfg.width_mm,
-@@ -344,19 +334,10 @@ class Controller:
+@@ -195,8 +185,6 @@ class Controller:
+             if released_at is None:
+                 self.hands = self._hands()
+             else:
+-                if self.cfg.anatomical:
+-                    self.hands.forecasts.clear()
+                 for c in self.active.values():
+                     self.hands.tips[c.finger].pin(c.x, c.y)
+         if released_at is None:
+@@ -346,19 +334,10 @@ class Controller:
          partners = []
          for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
              o = tr.last
@@ -55,20 +64,20 @@ index a8752c2..b88bd45 100644
                  continue
              if not -0.115 <= o.eta <= 0.18:
                  continue
--            if self.hands and self.cfg.anatomical and tr.age < 0.083:
+-            if self.hands and self.cfg.anatomical and not self.hands.anticipated(tr, now):
 -                continue
              if self.hands and self.cfg.anticipate and o.kind in (FLICK, DRAG):
                  # Some lateral jumps momentarily collapse the predicted ETA.
                  # Wait while the head is still far from the predicted line.
-@@ -452,7 +433,6 @@ class Controller:
+@@ -454,7 +433,6 @@ class Controller:
              if (
                  tr.t != now
                  or tr.fired
--                or (self.cfg.anatomical and (tr.age < 0.083 or tr.landing is not None))
+-                or (self.cfg.anatomical and (not self.hands.anticipated(tr, now) or tr.landing is not None))
                  or not 0.049 < o.eta < horizon
                  or tr.same_kind < 5
                  or o.score < max(self.cfg.threshold, 0.67)
-@@ -577,11 +557,6 @@ class Controller:
+@@ -579,11 +557,6 @@ class Controller:
          candidates = []
          for track in self.tracks:
              o = track.last
@@ -80,7 +89,7 @@ index a8752c2..b88bd45 100644
              if (
                  track.fired
                  or track.t != now
-@@ -676,8 +651,6 @@ class Controller:
+@@ -678,8 +651,6 @@ class Controller:
              if not strike:
                  if pass_from:
                      self._extend_drag(pass_from, tr, now, x, y)
@@ -89,7 +98,7 @@ index a8752c2..b88bd45 100644
                  return
              if pass_from:
                  pass_from.handed_off = True
-@@ -801,15 +774,8 @@ class Controller:
+@@ -803,15 +774,8 @@ class Controller:
          self._advance(ts, dt, events)
          if self.hands:
              self.hands.prepare(ts, dt, self._preview(ts), self.active, self.lifted)

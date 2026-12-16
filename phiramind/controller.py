@@ -195,6 +195,8 @@ class Controller:
             if released_at is None:
                 self.hands = self._hands()
             else:
+                if self.cfg.anatomical:
+                    self.hands.forecasts.clear()
                 for c in self.active.values():
                     self.hands.tips[c.finger].pin(c.x, c.y)
         if released_at is None:
@@ -355,7 +357,7 @@ class Controller:
                 continue
             if not -0.115 <= o.eta <= 0.18:
                 continue
-            if self.hands and self.cfg.anatomical and tr.age < 0.083:
+            if self.hands and self.cfg.anatomical and not self.hands.anticipated(tr, now):
                 continue
             if self.hands and self.cfg.anticipate and o.kind in (FLICK, DRAG):
                 # Some lateral jumps momentarily collapse the predicted ETA.
@@ -452,7 +454,7 @@ class Controller:
             if (
                 tr.t != now
                 or tr.fired
-                or (self.cfg.anatomical and (tr.age < 0.083 or tr.landing is not None))
+                or (self.cfg.anatomical and (not self.hands.anticipated(tr, now) or tr.landing is not None))
                 or not 0.049 < o.eta < horizon
                 or tr.same_kind < 5
                 or o.score < max(self.cfg.threshold, 0.67)

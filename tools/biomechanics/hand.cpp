@@ -71,7 +71,7 @@ constexpr V thumb[4] = {{-18, -54, -4}, {-37.5, -32, -10}, {-43, -8, -13}, {-43,
 constexpr V rest[4] = {{-31, 50, 0}, {-9, 57, 0}, {12, 50, 0}, {32, 34, 0}};
 constexpr double coupling[4] = {.61, .63, .62, .58};
 constexpr double lift[4] = {8.6, 9.4, 10.2, 11.2};
-constexpr double minPalmGap = 91.5;
+constexpr double minPalmGap = 93.5;
 constexpr double hSpeed = 550, zSpeed = 140, yawSpeed = 3.1, airSpeed = 1075, padSpeed = 755;
 constexpr double minPip = 6 * rad, maxPip = 96 * rad;
 constexpr double maxSpreadRate = 11, maxMcpRate = 15, maxPipRate = 18, maxDipRate = 13;
@@ -166,10 +166,12 @@ int forward(const Pose &pose, Rig &rig) {
         // Thumbs rest below the first web, slightly flexed towards the index.
         // They never issue a touchscreen command in this tabletop profile.
         V q = base + b.apply(thumb[0]);
-        double tuck = smooth((57 - base.x) / 24);
+        double span = pose.palm[1].p.x - pose.palm[0].p.x;
+        double tuck = smooth((135 + 12 * p.yaw - span) / 45);
         for (int k = 0; k < 3; k++) {
-            constexpr double ab[3] = {-.03, -.225, -.31}, fl[3] = {-.045, -.15, -.05};
-            Basis ax = b * zxy(ab[k] - tuck * (k ? .12 : .09), fl[k] - .044 * tuck, -.14 - .11 * k);
+            constexpr double ab[3] = {.088, .166, -.038}, fl[3] = {-.061, -.088, -.043};
+            constexpr double adduction[3] = {.185, .262, .29};
+            Basis ax = b * zxy(ab[k] - tuck * adduction[k], fl[k] - .042 * tuck, -.14 - .11 * k);
             hand[18 + k] = {q, ax};
             q = q + ax.apply(thumb[k + 1] - thumb[k]);
         }
@@ -289,7 +291,8 @@ int clearance(const Rig &rig, Margin *report = nullptr) {
 // When both hands rotate outward their thenar pads approach one another
 // even with wide knuckle separation. Reserve space at the thumb bases too.
 double palmGap(const Pose &pose) {
-    return hi(minPalmGap, 100.0 - 32 * (pose.palm[0].yaw + pose.palm[1].yaw));
+    double twist = fabs(pose.palm[0].yaw - pose.palm[1].yaw);
+    return hi(minPalmGap, 100.0 - 32 * (pose.palm[0].yaw + pose.palm[1].yaw)) + 8 * twist;
 }
 int valid(const Pose &pose, Rig &r) {
     int failed = forward(pose, r);
@@ -591,6 +594,10 @@ V advance(V x, V goal, V v, double dt, double speed, double accel, double gain) 
 }
 int rates(const Rig &start, const Rig &r, double dt) {
     int mask = 0;
+    for (int h = 0; h < 2; h++) {
+        if ((r.hand[h][21].p - start.hand[h][21].p).norm2() > sq(airSpeed * dt) + 1e-8)
+            mask |= h ? 170 : 85;
+    }
     for (int f = 0; f < 8; f++) {
         auto &a = start.angles[f], &b = r.angles[f];
         if (fabs(a.side - b.side) > dt * maxSpreadRate ||
