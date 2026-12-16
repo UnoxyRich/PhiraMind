@@ -13,6 +13,7 @@ from .contact_log import (
     check_sent,
     encode,
     encode_air,
+    encode_poses,
     encode_sent,
     event_counts,
     recorded_viewport,
@@ -31,7 +32,7 @@ def compact(trace):
             row = json.loads(line)
             yield {
                 k: row[k]
-                for k in ("pts", "events", "gestures", "hold_flicks", "sent_us", "hover")
+                for k in ("pts", "events", "gestures", "hold_flicks", "sent_us", "hover", "pose")
                 if k in row
             }
 
@@ -78,6 +79,9 @@ def prepare(run, title, movie):
         sent=base64.b64encode(sent).decode("ascii"),
         air=base64.b64encode(air).decode("ascii"),
     )
+    if tuning.get("anatomical"):
+        info["pose"] = base64.b64encode(encode_poses(rows, origin)).decode("ascii")
+        info["hand_sha256"] = config["hand_sha256"]
     movie.parent.mkdir(exist_ok=True, parents=True)
     remux(run / "screen.h264", ticks, movie)
     return dict(

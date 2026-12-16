@@ -18,6 +18,7 @@ import av
 
 from phiramind import frame_log
 from phiramind.android import Phase, Touch
+from phiramind.body import MODEL as HAND_MODEL
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.chords import Chords
 from phiramind.controller import Controller, Tuning
@@ -32,6 +33,7 @@ from .contact_log import (
     check_sent,
     encode,
     encode_air,
+    encode_poses,
     encode_sent,
     event_counts,
     recorded_viewport,
@@ -83,6 +85,8 @@ def infer(movie, steps, origin_us, vision, chords, controller, display=REFERENCE
                         hold_flicks=[f for f, c in controller.active.items() if c.sweep and c.start == ts],
                     )
                 )
+                if controller.cfg.anatomical:
+                    rows[-1]["pose"] = controller.hands.body.snapshot()
             if step & frame_log.RELEASE:
                 rows.append(
                     dict(
@@ -90,6 +94,8 @@ def infer(movie, steps, origin_us, vision, chords, controller, display=REFERENCE
                         events=[dataclasses.astuple(display.contact(e)) for e in controller.reset(ts)],
                     )
                 )
+                if controller.cfg.anatomical:
+                    rows[-1]["pose"] = controller.hands.body.snapshot()
     if controller.active or n < len(steps):
         raise ValueError("Video ended before the final release")
     return n, rows
@@ -125,6 +131,8 @@ def reproduce(movie, log, item, runtime, agent):
         raise ValueError("Frame count differs")
     raw = encode(rows, first / 1e6)
     air = encode_air(rows, first / 1e6)
+    if "pose_sha256" in item and hash_bytes(encode_poses(rows, first / 1e6)) != item["pose_sha256"]:
+        raise ValueError("Recomputed articulated poses differ")
     xy = [
         (round(x * (display.width - 1)), round(y * (display.height - 1)))
         for row in rows
@@ -158,6 +166,8 @@ def verify(raw, air, xy, item, sent):
 
 
 def create(runtime, settings, model, timing):
+    if runtime["tuning"].get("anatomical") and digest(HAND_MODEL) != settings.get("hand"):
+        raise ValueError("Use the recorded hand solver")
     if digest(model) != settings["model"]:
         raise ValueError("Use the original vision weights")
     if settings["chords"] and digest(CHORD_MODEL) != settings["chords"]:
@@ -202,10 +212,16 @@ def single(run, model, timing, bundle=None):
     )
     if cfg.get("adapt_light"):
         settings["adapt_light"] = True
-    agent = create(cfg, settings, model, timing)
-    raw, air, xy = reproduce(movie, log, item, cfg, agent)
     with (run / "trace.jsonl").open() as source:
         reference = list(map(json.loads, source))
+    pose = None
+    if cfg["tuning"].get("anatomical"):
+        settings["hand"] = cfg["hand_sha256"]
+        pose = encode_poses(reference, first)
+        item["pose_sha256"] = hash_bytes(pose)
+        item["duration_us"] = int(ticks[-1])
+    agent = create(cfg, settings, model, timing)
+    raw, air, xy = reproduce(movie, log, item, cfg, agent)
     sent = encode_sent(reference, display)
     item.update(
         sha256=hash_bytes(encode(reference, first)),
@@ -223,6 +239,8 @@ def single(run, model, timing, bundle=None):
         (bundle / "touch.bin").write_bytes(raw)
         (bundle / "touch.sent").write_bytes(sent)
         (bundle / "touch.air").write_bytes(air)
+        if pose is not None:
+            (bundle / "hands.pose").write_bytes(pose)
         save_json(
             bundle / "session.json",
             dict(
@@ -249,6 +267,11 @@ def read_bundle(folder):
     raw = (folder / "touch.bin").read_bytes()
     sent = (folder / "touch.sent").read_bytes()
     air = (folder / "touch.air").read_bytes()
+    if doc["tuning"].get("anatomical"):
+        if digest(folder / "hands.pose") != item.get("pose_sha256"):
+            raise ValueError("Recorded hand poses changed")
+        if digest(HAND_MODEL) != doc["settings"].get("hand"):
+            raise ValueError("Hand solver differs from the recording")
     check_sent(raw, sent, viewport(item))
     if verify(raw, air, positions(sent), item, sent) != doc["verification"]:
         raise ValueError("Inconsistent session evidence")

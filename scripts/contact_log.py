@@ -30,8 +30,31 @@ SEND = struct.Struct("<IHH")
 # Frame time and a four-bit ID with two 14-bit positions. ID 15 clears
 # previous estimates. Air samples are separate from real touchscreen events.
 AIR = struct.Struct("<II")
+# One complete actuator state per decision, including frames with no
+# touches. Keep double precision so a pose at a joint limit stays there.
+POSE = struct.Struct("<I32d")
 CLEAR = 15 << 28
 TIME_BASE = Fraction(1, 1_000_000)
+
+
+def encode_poses(rows, origin):
+    result = bytearray()
+    previous = -1
+    for row in rows:
+        at = round((row["pts"] - origin) * 1_000_000)
+        pose = row.get("pose", ())
+        if len(pose) != 32 or not np.isfinite(pose).all():
+            raise ValueError("Missing or invalid articulated hand pose")
+        if at < previous or not 0 <= at < 2**32:
+            raise ValueError("Pose time outside video clock")
+        packet = POSE.pack(at, *pose)
+        if previous == at:
+            if packet != result[-POSE.size :]:
+                raise ValueError("Two different hand poses at one time")
+            continue
+        previous = at
+        result.extend(packet)
+    return bytes(result)
 
 
 def encode(rows, origin):
@@ -78,6 +101,12 @@ def encode_air(rows, origin):
             raise ValueError("Invalid hover clock")
         previous = at
         hover = row.get("hover", [])
+        if "pose" in row:
+            # A physical hand can lift beyond the bezel. Preserve it in
+            # the 3D trace and omit it from the screen-only 2D overlay.
+            hover = [
+                (f, x, y) for f, x, y in hover if not (x < 0 or x > 1 or y < 0 or y > 1)
+            ]
         used = set()
         for f, x, y in hover:
             if f in used or not isinstance(f, int) or not 0 <= f < 10 or not (0 <= x <= 1 and 0 <= y <= 1):
