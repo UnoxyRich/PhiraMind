@@ -112,6 +112,8 @@ A finger moving toward a cue could previously spend a full video frame approachi
 
 With `--smooth-landings` the planner remembers the position and velocity at the **start** of the frame. It extrapolates the velocity for at most 32 ms and limits any correction to the acceleration allowance for that step plus a 4.75 mm pad radius. It also limits total travel from the saved position, including the pad offset, to 1,150 mm/s with room for pixel rounding. If that position falls too far from the lane or conflicts with another pad, the controller considers a different offset, another digit or waiting for a later frame.
 
+Combining this setting with `--anticipate` also lets two opposing flicks use the clearer timing estimate of the pair, as long as earlier observations independently support that beat. Both gestures must have the same type, be approaching the same line at comparable speeds and be reachable by separate fingertips. Each sweep retains its own direction. If the predicted time changes sharply as a paired note crosses the line, the controller can still recognize the same moving head and avoid a second press.
+
 The [paired rehearsal](../experiments/validation/landings.json) uses the same 22 sets of visual detections as the layout comparison. It compares each forecast with the next DOWN, rounded to a 960 × 540 pixel. The final column averages the 95th percentile of that last step across charts.
 
 | Posture | Final step limited | Approaches with a prior forecast | Over speed limit | Mean chart p95 |

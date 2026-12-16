@@ -295,3 +295,39 @@ def test_opposite_approaches_share_timing_only_with_independent_agreement():
     assert played() == [0, 1]
     assert played(staggered=True) == [0]
     assert played(same_direction=True) == [0]
+
+
+def test_opposed_flicks_need_independent_motion_and_temporal_evidence():
+    def chord(*, staggered=False, other_kind=FLICK, enabled=True):
+        c = Controller(Tuning(hands=True, anticipate=True, smooth_landings=enabled))
+        events = []
+        for frame in range(10):
+            remaining = 0.065 + (9 - frame) / 60
+            height = 0.6 * (16 / 9) * remaining
+            a = replace(obs(0.38, FLICK, y=0.49 - height, eta=remaining), landing_y=0.49, ready=0.10)
+            extra = 0.057 if staggered or frame == 9 else 0.015
+            b = replace(
+                obs(0.62, other_kind, y=0.49 + height, eta=remaining + extra),
+                landing_y=0.49,
+                ready=0.1,
+                angle=math.pi,
+            )
+            events.extend(c.update(frame / 60, [a, b]))
+        return [e for e in events if e.phase == Phase.DOWN]
+
+    assert len(chord()) == 2
+    assert len(chord(staggered=True)) == 1
+    assert len(chord(other_kind=TAP)) == 1
+    assert len(chord(enabled=False)) == 1
+
+
+def test_corrected_partner_eta_does_not_start_a_second_flick():
+    from phiramind.controller import Track
+
+    observation = obs(0.34, FLICK, y=0.6, eta=0.224)
+    original = Track(observation, 1.0, vy=-1.2, fired=True, paired=True)
+    close = replace(observation, y=0.58, eta=0.042)
+    assert original.cost(close, 1.016) < 0.01
+    assert original.cost(replace(close, x=0.48), 1.016) >= 1
+    assert original.cost(replace(close, angle=math.pi), 1.016) >= 1
+    assert replace(original, paired=False).cost(close, 1.016) >= 1

@@ -77,6 +77,7 @@ class Track:
     age: float = 0.0
     same_kind: int = 1
     head_at: float = -math.inf
+    paired: bool = False
     beats: tuple[tuple[float, float], ...] = ()
 
     def __post_init__(self):
@@ -91,6 +92,17 @@ class Track:
             return 1.0
         old = self.last
         position = distance(old.x + self.vx * dt, old.y + self.vy * dt, obs.x, obs.y)
+        # A paired stroke can be followed by an abrupt ETA correction as
+        # its head crosses the line. Keep that moving head on the fired track.
+        if (
+            self.paired
+            and self.fired
+            and dt <= 0.036
+            and old.kind == obs.kind
+            and math.cos(obs.angle - old.angle) > 0.947
+            and position < 0.022
+        ):
+            return position
         when = abs(old.eta - dt - obs.eta)
         related = old.kind == obs.kind or {old.kind, obs.kind} == {HOLD, SUSTAIN}
         if when > 0.15 and not (old.kind == SUSTAIN or obs.kind == SUSTAIN):
@@ -215,7 +227,7 @@ class Controller:
                 if (
                     tr.t == now
                     and not tr.fired
-                    and o.kind == TAP
+                    and (o.kind == TAP or (self.cfg.smooth_landings and o.kind == FLICK))
                     and o.score >= 0.56
                     and 0.05 < o.eta < 0.28
                 ):
@@ -313,33 +325,35 @@ class Controller:
                 self.hands
                 and self.cfg.anticipate
                 and tr.fired
-                and o.kind == TAP
+                and (o.kind == TAP or (self.cfg.smooth_landings and o.kind == FLICK))
                 and 0 < o.eta < 0.075
                 and tr.score_mean > 0.64
                 and tr.hits >= 4
             ):
                 partners.append((tr, x, y))
         if partners:
-            yield from self._opposed_taps(now, partners)
+            yield from self._opposed_pairs(now, partners)
 
-    @staticmethod
-    def _converging(anchor, other):
+    def _converging(self, anchor, other):
         """A pair moving toward a common line can share its clearer timing estimate.
 
         Project both velocities onto the normal of the better timed target.
         Require opposite approaches, compatible speed, and a closing time
-        consistent with the selected tap. Parallel streams can be staggered.
+        consistent with the selected gesture. Parallel streams can be staggered.
         """
         a, b = anchor.last, other.last
         angle = a.angle - b.angle
-        if math.cos(angle) > 0 or abs(math.sin(angle)) > 0.21:
+        if a.kind != b.kind or math.cos(angle) > 0 or abs(math.sin(angle)) > 0.21:
             return False
         sn, cs = math.sin(a.angle), math.cos(a.angle)
 
         def normal(dx, dy):
             return dy * cs / ASPECT - dx * sn
 
-        if abs(normal(b.landing_x - a.landing_x, b.landing_y - a.landing_y)) > 0.041:
+        # A wider search is safe only if both final pad placements must
+        # pass the one-frame travel check. Neither hand can jump to its cue.
+        gap = 0.057 if self.cfg.smooth_landings else 0.041
+        if abs(normal(b.landing_x - a.landing_x, b.landing_y - a.landing_y)) > gap:
             return False
         va, vb = normal(anchor.vx, anchor.vy), normal(other.vx, other.vy)
         if min(va, -vb) < 0.13 or abs(va + vb) > max(0.22, va * 0.52):
@@ -349,22 +363,27 @@ class Controller:
             return False
         # A staggered pair can also approach from opposite sides. Require
         # independent earlier frames to have predicted this very beat.
+        minimum_age = 0.010 if a.kind == FLICK else 0.04
         return (
             sum(
-                0.04 <= anchor.t - seen <= 0.20 and abs(due - anchor.t - a.eta) < 0.046
+                minimum_age <= anchor.t - seen <= 0.20 and abs(due - anchor.t - a.eta) < 0.046
                 for seen, due in other.beats
             )
             >= 2
         )
 
-    def _opposed_taps(self, now, partners):
+    def _opposed_pairs(self, now, partners):
         for tr in self.tracks:
             o = tr.last
+            horizon, slack = (0.211, 0.158) if self.cfg.smooth_landings else (0.166, 0.119)
+            if self.cfg.smooth_landings and o.kind == FLICK:
+                horizon, slack = 0.155, 0.078
+            elif o.kind != TAP:
+                continue
             if (
                 tr.t != now
                 or tr.fired
-                or o.kind != TAP
-                or not 0.049 < o.eta < 0.166
+                or not 0.049 < o.eta < horizon
                 or tr.same_kind < 5
                 or o.score < max(self.cfg.threshold, 0.67)
                 or tr.score_mean < 0.68
@@ -374,9 +393,10 @@ class Controller:
             if any(distance(x, y, u, v) < 0.065 for _, u, v in self.recent):
                 continue
             for anchor, u, v in partners:
-                if distance(x, y, u, v) < 0.10 or o.eta > anchor.last.eta + 0.119:
+                if distance(x, y, u, v) < 0.10 or o.eta > anchor.last.eta + slack:
                     continue
                 if self._converging(anchor, tr):
+                    tr.paired = self.cfg.smooth_landings
                     yield tr, x, y
                     break
 
