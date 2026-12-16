@@ -59,3 +59,42 @@ def test_nearest_samples_do_not_imply_the_correct_path_order():
     assert not in_order(path, [(1, 4), (8, 4), (2, 4)], 0)
     assert not in_order(path, [(2, 4), (8, 4)], 0)
     assert in_order(path, [(1, 4), (3, 4), (5, 4), (8, 4)], 1)
+
+
+def test_dense_android_delivery_with_timestamp_annotations():
+    directory = ROOT / "experiments/calibration/native/dense"
+    profile = "chart-44539"
+    item = validate(directory, profile)
+    assert item == load(directory / "summary.json")[profile]
+    assert item["peak_contacts"] == 8
+    assert item["presses"] == item["releases"] == 1802
+    assert item["landing_error_px"]["max"] == 0
+    assert item["observed_moving_strokes"] == item["moving_strokes"] == 872
+    assert item["distinct_move_steps"] == 4541
+    assert item["within_one_px"] == 4535
+    assert item["repeated_move_timestamp_regressions_ms"] == [1, 6, 1, 4, 8, 2]
+
+
+def test_native_timestamp_regressions_must_be_repeated_move_samples_only():
+    schedule = [
+        (0, Touch(Phase.DOWN, 2, 0, 0)),
+        (5000, Touch(Phase.MOVE, 2, 1, 0)),
+        (8000, Touch(Phase.UP, 2, 1, 0)),
+    ]
+    times = [t for t, _ in schedule]
+    repeated = [7, 959, 0, 1, 1]
+    samples = [
+        [0, 0, 0, False, 4098, [7, 0, 0, 1, 1]],
+        [5, 2, 0, False, 4098, repeated],
+        [3, 2, 0, True, 4098, repeated],
+        [4, 2, 0, False, 4098, repeated],
+        [8, 1, 0, False, 4098, [7, 959, 0, 0, 1]],
+    ]
+    assert measure(schedule, times, samples)["repeated_move_timestamp_regressions_ms"] == [2]
+    samples[-1][0] = 4
+    with pytest.raises(ValueError, match="changed sample"):
+        measure(schedule, times, samples)
+    samples[-1][0] = 8
+    samples[2][-1] = [7, 957, 0, 1, 1]
+    with pytest.raises(ValueError, match="changed sample"):
+        measure(schedule, times, samples)

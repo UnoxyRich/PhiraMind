@@ -14,7 +14,7 @@ from .benchmark import save_json
 from .catalog import ROOT
 from .demo import SERVER_SHA
 from .hand_audit import stats
-from .receiver import PROFILES, SOURCE, inputs
+from .receiver import SOURCE, inputs, profiles
 from .results import digest, load
 
 # android.view.MotionEvent, android.view.InputDevice
@@ -64,11 +64,23 @@ def measure(schedule, times, samples):
     expected = strokes(schedule, times)
     active, completed, counts = {}, [], Counter()
     i = peak = 0
-    last = -1
+    last = high = -1
+    previous_move = None
+    duplicate_rewinds = []
     for t, action, index, historical, source, *pointers in samples:
-        if type(t) is not int or t < last or (last == -1 and t != 0):
+        if type(t) is not int or t < 0 or (last == -1 and t != 0):
             raise ValueError("Invalid Android time")
-        last = t
+        # A batch can repeat the preceding MOVE with an earlier timestamp.
+        # Require identical pointer order, values and index. Keep the raw
+        # callback order and report every regression. Never change edge times.
+        move = (index, pointers) if action == MOVE else None
+        if t < high:
+            if move is None or move != previous_move:
+                raise ValueError("Invalid Android time on a changed sample")
+            if t < last:
+                duplicate_rewinds.append(last - t)
+        previous_move = move
+        last, high = t, max(high, t)
         if source != TOUCHSCREEN or any(p[4] != FINGER for p in pointers):
             raise ValueError("Expected touchscreen finger events")
         if not 0 <= index < len(pointers) or (historical and action != MOVE):
@@ -123,7 +135,7 @@ def measure(schedule, times, samples):
         within += in_order(stroke["moves"], actual, 1)
         for point in stroke["moves"]:
             deviations.append(min(math.dist(point, q) for q in actual))
-    return dict(
+    result = dict(
         packets=len(schedule),
         schedule_lateness_us=stats(
             [t - (s[0] - schedule[0][0]) for t, s in zip(times, schedule, strict=True)]
@@ -146,6 +158,9 @@ def measure(schedule, times, samples):
         absolute_dwell_error_ms=stats(host),
         absolute_dwell_change_from_original_ms=stats(original),
     )
+    if duplicate_rewinds:
+        result["repeated_move_timestamp_regressions_ms"] = duplicate_rewinds
+    return result
 
 
 def validate(directory, profile):
@@ -176,8 +191,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path, nargs="?", default=ROOT / "experiments/calibration/native")
     p.add_argument("--out", type=Path)
+    p.add_argument("--chart", type=int, help="Verify the native delivery log of a complete test chart")
     args = p.parse_args()
-    report = {profile: validate(args.folder, profile) for profile in PROFILES}
+    report = {profile: validate(args.folder, profile) for profile in profiles(args.chart)}
     if args.out:
         save_json(args.out, report)
     print(json.dumps(report, indent=2))

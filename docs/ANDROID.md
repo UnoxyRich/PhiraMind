@@ -20,6 +20,16 @@ In the [paced replay](../experiments/calibration/native/summary.json), all 444 p
 
 The [first timer trial](../experiments/calibration/native/initial/summary.json) used one sleep per deadline. It also preserved all landings and the ordered moves. Its largest lift deviation was 1.5 px. Median changes in duration from the original logs were 2.353 ms and 2.653 ms. We then changed the replay script to check the remaining interval after shorter waits. This reduced median packet lateness on the host from 3.32 and 4.17 ms to about 0.17 ms for both profiles. The actual game controller was unchanged. These are two measurements on one Mac, with no physical phone involved.
 
+## Eight simultaneous contacts
+
+The [dense delivery measurement](../experiments/calibration/native/dense/summary.json) used the complete 8,145-packet schedule from chart 44539 against the isolated test window. Six other guests and a frame verification job were active. All 1,802 presses landed at the requested pixels. All 1,802 lifts matched the correct pointer, including the sections with eight fingers down. All 872 moving contacts showed movement.
+
+Some motion and timing fidelity was lost under load. Of 4,541 distinct movement steps, 4,535 appeared within one pixel. For 866 of 872 moving strokes the receiver showed the full path in order at exact coordinates. The greatest distance to a received sample was 29.16 px. The median absolute difference in press duration between the transmitting host and the test window was 2.22 ms, rising to 145.93 ms at the 95th percentile. This is a duration comparison. Absolute input latency would require a shared time reference.
+
+Six consecutive pairs of identical MOVE samples had a backward timestamp step of 1 to 8 ms. The raw log preserves callback order. The verifier reports the six steps and rejects a clock regression if the pointer list, motion, or edge changes. The time of a press or lift is never adjusted.
+
+To check the saved measurements without Android, run `python -m scripts.receipt experiments/calibration/native/dense --chart 44539`. To collect a new sample, pass `--chart 44539` to the receiver and verifier commands below using a fresh directory.
+
 ## How to read the records
 
 An Android pointer ID is valid from press to lift. Its array index can change, and a later press can reuse its ID. The [verifier](../scripts/receipt.py) associates the incoming ID at each new press with the next logical finger in the host stream. It checks the active set at every event, the identity of the lifted finger, event source, tool type and pressure. See [Android's multi-touch guide](https://developer.android.com/develop/ui/views/touch-and-input/gestures/multi) and [MotionEvent reference](https://developer.android.com/reference/android/view/MotionEvent).

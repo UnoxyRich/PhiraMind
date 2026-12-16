@@ -1,0 +1,70 @@
+{
+  "chart-44539": {
+    "scheduler": "paced",
+    "native_sha256": "88fca6538e620eead14ee535f8219df2848363bef7753f6200434ddd0f2377ca",
+    "replay_sha256": "ec29190606d665f44efbb081b31affb43db71974adbc8a03e729b2009371d783",
+    "packets": 8145,
+    "schedule_lateness_us": {
+      "min": 3.0,
+      "p05": 15.0,
+      "median": 252.0,
+      "p95": 1914.8,
+      "max": 5971.0
+    },
+    "callbacks": 5499,
+    "history_samples": 3206,
+    "presses": 1802,
+    "releases": 1802,
+    "secondary_presses": 1301,
+    "peak_contacts": 8,
+    "moving_strokes": 872,
+    "observed_moving_strokes": 872,
+    "all_moves_in_order_exact": 866,
+    "all_moves_in_order_within_one_px": 866,
+    "landing_error_px": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "lift_error_px": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 10.92
+    },
+    "distinct_move_steps": 4541,
+    "nearest_sample_error_px": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 29.155
+    },
+    "within_one_px": 4535,
+    "absolute_dwell_error_ms": {
+      "min": 0.003,
+      "p05": 0.131,
+      "median": 2.217,
+      "p95": 145.926,
+      "max": 626.93
+    },
+    "absolute_dwell_change_from_original_ms": {
+      "min": 0.005,
+      "p05": 0.172,
+      "median": 2.337,
+      "p95": 145.482,
+      "max": 626.846
+    },
+    "repeated_move_timestamp_regressions_ms": [
+      1,
+      6,
+      1,
+      4,
+      8,
+      2
+    ]
+  }
+}

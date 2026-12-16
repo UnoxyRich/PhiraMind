@@ -20,32 +20,53 @@ from phiramind.android import Phase, Touch, adb
 
 from .benchmark import save_json
 from .catalog import ROOT
+from .contact_log import check_sent
 from .demo import video_server
 from .offline_device import launch
 from .pixel_check import read_bundle, viewport
 from .presses import packets
-from .results import digest
+from .results import digest, load
 
 PACKAGE = "org.phiramind.touchcheck"
 SOURCE = ROOT / "scripts/android/receiver"
 PROFILES = ("relay", "phone")
 
 
+def profiles(chart=None):
+    if chart is None:
+        return PROFILES
+    if not isinstance(chart, int) or not 0 < chart < 1_000_000_000:
+        raise ValueError("Expected a positive chart ID")
+    return (f"chart-{chart}",)
+
+
 def inputs(profile):
-    if profile not in PROFILES:
-        raise ValueError("Expected the phone or tablet Relay calibration")
-    folder = ROOT / "experiments/calibration" / profile
-    doc = read_bundle(folder)
-    display = viewport(doc["item"])
-    if (display.width, display.height) != (960, 540):
-        raise ValueError("Unexpected calibration display")
-    raw = (folder / "touch.bin").read_bytes()
-    sent = (folder / "touch.sent").read_bytes()
+    if profile in PROFILES:
+        folder = ROOT / "experiments/calibration" / profile
+        item = read_bundle(folder)["item"]
+        display = viewport(item)
+        if (display.width, display.height) != (960, 540):
+            raise ValueError("Unexpected calibration display")
+        path = folder / "touch"
+    elif profile.startswith("chart-") and profile[6:].isdigit():
+        key = int(profile[6:])
+        folder = ROOT / "experiments/holdout/contacts"
+        matches = [r for r in load(folder / "index.json")["charts"] if r["id"] == key]
+        if len(matches) != 1:
+            raise ValueError("Expected a single completed test chart")
+        item, path = matches[0], folder / str(key)
+    else:
+        raise ValueError("Unknown touch profile")
+    trace, host = path.with_suffix(".bin"), path.with_suffix(".sent")
+    if digest(trace) != item["sha256"] or digest(host) != item["send_sha256"]:
+        raise ValueError("Unexpected touch schedule")
+    raw, sent = trace.read_bytes(), host.read_bytes()
+    check_sent(raw, sent)
     schedule = []
     for _, us, f, _, action, x, y in packets(raw, sent):
         phase = Phase.DOWN if action == 3 else Phase(action)
         schedule.append((us, Touch(phase, f, x / 959, y / 539)))
-    return schedule, doc["item"]
+    return schedule, item
 
 
 def monitor(serial, stop, failed):
@@ -99,9 +120,10 @@ def deliver(serial, server, schedule, simple):
     return offsets
 
 
-def run(dest, work, port, apk, simple=False):
+def run(dest, work, port, apk, simple=False, chart=None):
     if dest.exists():
         raise FileExistsError("Use a fresh destination for Android evidence")
+    fixtures = {name: inputs(name) for name in profiles(chart)}
     work.mkdir(parents=True, exist_ok=True)
     server = video_server(work)
     with TemporaryDirectory(dir=work) as temp:
@@ -114,9 +136,8 @@ def run(dest, work, port, apk, simple=False):
             if "Success" not in adb(serial, "install", str(receiver), timeout=35):
                 raise RuntimeError("Could not install the test receiver")
             dest.mkdir(parents=True)
-            for profile in PROFILES:
+            for profile, (schedule, item) in fixtures.items():
                 print("Checking native delivery", profile, flush=True)
-                schedule, item = inputs(profile)
                 adb(serial, "shell", "am", "start", "-S", "-W", "-n", PACKAGE + "/.Receiver")
                 time.sleep(1)
                 stamps = deliver(serial, server, schedule, simple)
@@ -148,5 +169,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5588)
     parser.add_argument("--single-sleep", action="store_true", help="Repeat the initial timer comparison")
     parser.add_argument("--apk", type=Path, help="Optional cached official Phira APK for the managed guest")
+    parser.add_argument("--chart", type=int, help="Replay a complete test chart on the native receiver")
     args = parser.parse_args()
-    run(args.destination, args.work, args.port, args.apk, args.single_sleep)
+    run(args.destination, args.work, args.port, args.apk, args.single_sleep, args.chart)
