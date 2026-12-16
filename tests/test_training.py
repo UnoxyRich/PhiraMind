@@ -50,7 +50,7 @@ def test_trained_weights_agree_with_shipped_onnx():
     from phiramind.vision import Perception
 
     exp = Path(__file__).resolve().parents[1] / "experiments"
-    stage = json.loads((exp / "training.json").read_text())["vision"][-1]["stage"]
+    stage = json.loads((exp / "training.json").read_text())["deployed_stage"]
     source = exp / "visual" / f"{stage}.pt"
     model = load_model(source)
     x = torch.rand((1, 9, 144, 256), generator=torch.Generator().manual_seed(781)) * 255

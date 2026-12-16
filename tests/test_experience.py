@@ -17,6 +17,31 @@ def test_shipped_capture_weights_reproduce_the_schedule_and_are_isolated_from_re
     assert val_ids <= {r["id"] for r in manifest(capture.LOCK, "val")}
 
 
+def test_transfer_mix_bound_to_aligned_captures_and_original_rendered_windows():
+    folder = capture.PLAN.parent
+    plan = capture.load(capture.PLAN)
+    meta = capture.load(folder.parent / "training.json")
+    fit = next(r for r in meta["vision"] if r["stage"] == "transfer")
+    base = capture.load(folder.parent / "visual" / (fit["rendered_stage"] + "-examples.json"))
+    for row in base:
+        split = row["split"]
+        path = folder / (split + ".json")
+        assert capture.digest(path) == fit["android_" + split + "_sha256"]
+        video = capture.load(path)
+        assert video["manifest_sha256"] == plan["manifest_sha256"] and video["split"] == split
+        assert video["examples"] + row["examples"] == fit[split + "_examples"]
+        assert video["examples"] == video["charts"] * video["count_per_chart"]
+        usable = [r["id"] for r in video["checks"] if r["usable"]]
+        assert usable == [s["id"] for s in video["samples"]]
+        assert set(usable) <= {r["id"] for r in manifest(capture.LOCK, split)}
+        if split == "train":
+            assert [r["id"] for r in video["checks"]] == plan["ids"]
+            assert sorted(set(plan["ids"]) - set(usable)) == [56459]
+    report = capture.load(folder / "transfer-experience-val.json")
+    assert report["model_sha256"] == fit["onnx_sha256"]
+    assert report["examples"] == capture.load(folder / "val.json")["examples"]
+
+
 def test_stratified_capture_cannot_mix_song_groups_or_access_validation(monkeypatch, tmp_path):
     plan = capture.load(capture.PLAN)
     rows = capture.select(manifest(capture.LOCK, "train"))

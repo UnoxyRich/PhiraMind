@@ -109,6 +109,24 @@
       "best_validation_loss": 0.46445438265800476,
       "pt_sha256": "18696b341f2c3883d51fd9710d8af4017d9b1861965040f81b94bddb21313cec",
       "onnx_sha256": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2"
+    },
+    {
+      "stage": "transfer",
+      "init_stage": "playable",
+      "rendered_stage": "playable",
+      "device": "mps",
+      "epochs": 3,
+      "batch": 96,
+      "lr": 0.00016,
+      "seed": 317,
+      "best_epoch": 3,
+      "best_validation_loss": 0.5628969669342041,
+      "pt_sha256": "76fc6570bff6220528afc8909e1bb143ba08c825bc86c47dbc7d1915c4ae7e28",
+      "onnx_sha256": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+      "android_train_sha256": "9e212355ae6ca6e220863b9f6cd7bfc60bbe08feebb4dabeee1c2cb2e583cf70",
+      "android_val_sha256": "87a8d9b44dd3fc0f9207c75be441544c662d940b7368e3b7723dfccc90f80719",
+      "train_examples": 149792,
+      "val_examples": 14016
     }
   ],
   "timing": {
@@ -133,5 +151,6 @@
     "best_epoch": 8,
     "pt_sha256": "2e094fd0f45641eb36bac47617d0b7e0c25a562340ddc7e4bdc411ca0b17d0b5",
     "onnx_sha256": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43"
-  }
+  },
+  "deployed_stage": "playable"
 }

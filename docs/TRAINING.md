@@ -116,6 +116,19 @@ The original validation captures were split across three folders. The script acc
 
 Only failed training captures are eligible for a recovery run with the matching `--shard` and `--recover ID`. The original evidence remains in place. The script rejects recovery of a completed game or any validation or test chart. Missing media stays missing. No package is rewritten to improve coverage.
 
+The [capture plan](../experiments/experience/plan.json) selected 72 training charts. [71 aligned](../experiments/experience/train.json), including two recovered training captures. Chart 56459 was missing an intro video referenced by its metadata. Its rendered windows remain in the training corpus. The 45,440 Android training windows contained 196,561 supervised targets. Combined with the 104,352 rendered windows, this made 149,792 distinct training examples per epoch. The [third epoch](../experiments/visual/transfer-history.jsonl) had the lowest validation loss on the mixture of 5,568 rendered and 8,448 recorded examples.
+
+At a common confidence threshold of 0.48 the Android recordings show an improvement in detection and a small decrease in timing error. Rendered F1 decreased slightly. Each timing estimate uses only correctly matched detections near contact. The recordings come from the earlier Optics player, so each candidate sees the same screen pixels. These figures cannot predict a game score on their own.
+
+| Validation measure | Playable | Transfer |
+| --- | ---: | ---: |
+| [Android F1](../experiments/experience/transfer-experience-val.json) | 92.088% | 92.774% |
+| Mean absolute time error on Android | 9.93 ms | 9.84 ms |
+| Median landing error on Android, as a fraction of field width | 0.466% | 0.453% |
+| [Rendered Playable F1](../experiments/visual/transfer-playable-val.json) | 93.672% | 93.552% |
+
+The two validation baselines are [the same Android videos](../experiments/experience/playable-experience-val.json) and [the same rendered examples](../experiments/visual/playable-playable-val.json). The [Transfer checkpoint](../experiments/visual/transfer.pt) and its [ONNX export](../experiments/experience/transfer.onnx) can be used independently of the deployed defaults.
+
 ## Android validation
 
 Use the reference display, default appearance, normal speed and offline Guest mode. In a second terminal with the same Python environment active, start a dedicated Android 15 guest. Leave it running for the benchmark.
