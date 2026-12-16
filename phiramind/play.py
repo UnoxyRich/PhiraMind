@@ -169,6 +169,8 @@ def run(a):
             q_margin=a.q_margin,
             fingers=a.fingers,
             reach_limit=a.reach_limit,
+            hands=a.hands,
+            width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
             merge_flicks=a.merge_flicks,
             confirm_holds=a.confirm_holds,
@@ -308,6 +310,13 @@ def run(a):
             }
             if a.details:
                 row["intents"] = [astuple(o) for o in intents]
+                if controller.hands:
+                    hovering = controller.hands.hovering(f.pts, controller.active)
+                    if hovering:
+                        row["hover"] = [
+                            [i, round(viewport.contact(Touch(Phase.DOWN, i, x, y)).x, 6), round(y, 6)]
+                            for i, x, y in hovering
+                        ]
                 if marks:
                     row["overlaps"] = marks
                 sweeps = [key for key, c in controller.active.items() if c.sweep and c.start == f.pts]
@@ -374,6 +383,18 @@ def add_policy_options(p):
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
     )
     p.add_argument(
+        "--hands",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().hands,
+        help="Plan two hands with travel, lift, ordering and span constraints",
+    )
+    p.add_argument(
+        "--width-mm",
+        type=float,
+        default=Tuning().width_mm,
+        help="Physical width of the active landscape playfield in mm, for two-hand planning",
+    )
+    p.add_argument(
         "--merge-flicks",
         action=argparse.BooleanOptionalAction,
         default=Tuning().merge_flicks,
@@ -408,6 +429,8 @@ def policy_args(parser, argv=None):
         args.threshold = 0.22 if args.timing else Tuning().threshold
     if not 0 < args.threshold < 1 or not 0 <= args.lead_ms <= 150:
         parser.error("Use a confidence between zero and one, and a lead from 0 to 150 ms")
+    if not 110 <= args.width_mm <= 360:
+        parser.error("Playfield width must be between 110 and 360 mm")
     if not 0 <= args.drag_confidence <= 1:
         parser.error("Use a drag confidence between zero and one")
     if not 0 <= args.repeat_ms <= 250:

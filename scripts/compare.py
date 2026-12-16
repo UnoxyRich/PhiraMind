@@ -25,6 +25,8 @@ def combine(files):
             "repeat_ms": 79.0,
             "drag_confidence": 0.0,
             "merge_flicks": False,
+            "hands": False,
+            "width_mm": 210.0,
             "chords": None,
             **report["settings"],
         }

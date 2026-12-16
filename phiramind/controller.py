@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from .android import Phase, Touch
+from .hands import TABLET_MM, Hands, limit_move, posture, separation
 from .spec import ASPECT, DRAG, FLICK, HOLD, SUSTAIN, TAP
 from .vision import Intent
 
@@ -28,6 +29,8 @@ class Tuning:
     flick_distance: float = 0.113
     fingers: int = 8
     reach_limit: float = 3.8
+    hands: bool = False
+    width_mm: float = TABLET_MM
 
 
 def distance(x, y, u, v):
@@ -122,6 +125,8 @@ class Contact:
     oy: float
     moves: int = 0
     sweep: tuple[float, float] | None = None
+    combined_eta: float = -math.inf
+    handed_off: bool = False
 
 
 class Controller:
@@ -134,8 +139,11 @@ class Controller:
             raise ValueError("Use a nonnegative reach speed")
         if not 0 <= tuning.drag_confidence <= 1:
             raise ValueError("Drag confidence must be in [0, 1]")
+        if not 110 <= tuning.width_mm <= 360:
+            raise ValueError("Playfield width must be between 110 and 360 mm")
         self.cfg = tuning
         self.timing = timing
+        self.hands = Hands(tuning.fingers, tuning.width_mm) if tuning.hands else None
         self.tracks = []
         self.active = {}
         self.lifted = {}
@@ -147,6 +155,12 @@ class Controller:
     def reset(self, released_at=None):
         """End every contact. Within a session keep the last lift for each finger."""
         events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
+        if self.hands:
+            if released_at is None:
+                self.hands = Hands(self.cfg.fingers, self.cfg.width_mm)
+            else:
+                for c in self.active.values():
+                    self.hands.tips[c.finger].pin(c.x, c.y)
         if released_at is None:
             self.lifted.clear()
         else:
@@ -324,14 +338,82 @@ class Controller:
             dx, dy = -dx, -dy
         return constrain(x + dx, y + dy)
 
+    def _handoff(self, c, x, y, now):
+        # A first pass across the middle is fine. Pass the chain to the
+        # other hand when the next approaching cue needs this hand back.
+        if not self.hands or self.cfg.fingers < 2:
+            return False
+        f = c.finger
+        if any(
+            not math.isfinite(posture(f, x, y, g, a.x, a.y, self.cfg.width_mm))
+            for g, a in self.active.items()
+            if f != g and a.until > now + 0.05
+        ):
+            return True
+        direction = 1 if f % 2 else -1
+        if (x - 0.5) * direction > -0.018:
+            return False
+        return any(
+            r.t == now
+            and not r.fired
+            and r.last.kind not in (DRAG, SUSTAIN)
+            and r.last.score > 0.36
+            and -0.06 < r.last.eta < 0.29
+            and (r.last.landing_x - x) * direction > 0.11
+            for r in self.tracks
+        )
+
+    def _preview(self, now):
+        candidates = []
+        for track in self.tracks:
+            o = track.last
+            if (
+                track.fired
+                or track.t != now
+                or o.kind == SUSTAIN
+                or not -0.11 <= o.eta <= 0.31
+                or o.score < 0.30
+                or (track.hits == 1 and o.score < 0.56)
+            ):
+                continue
+            x, y = self._land(o)
+            if o.kind == DRAG and any(
+                c.kind == DRAG
+                and not c.handed_off
+                and distance(x, y, c.x, c.y) < self.cfg.drag_range
+                and not self._handoff(c, x, y, now)
+                for c in self.active.values()
+            ):
+                continue
+            candidates.append((o.eta, x, y, o.kind))
+        return sorted(candidates)[: self.cfg.fingers]
+
+    def _extend_drag(self, c, tr, now, x, y):
+        c.tx, c.ty = x, y
+        c.until = now + self.cfg.drag_gap
+        tr.fired = True
+        tr.finger = c.finger
+        self.recent.append((now, x, y))
+        self.debug.append((DRAG, c.finger, x, y, tr.last.eta, tr.last.score))
+
     def _begin(self, tr, x, y, now, events):
         o = tr.last
         kind = HOLD if o.kind == SUSTAIN else o.kind
         sweep = None
         angle, tail = o.angle, o.tail
+        aim = x, y
+        pass_from = None
         if self.cfg.merge_flicks and o.kind != SUSTAIN and self._overlap(now, o, x, y):
             # A single fingertip presses the hold, strokes normal to the
             # line, then glides back to follow the moving sustain.
+            if self.hands and any(
+                now - c.start < 0.215
+                and abs(now + o.eta - c.combined_eta) < 0.075
+                and distance(x, y, c.ox, c.oy) < 0.068
+                for c in self.active.values()
+            ):
+                tr.fired = True
+                return
             kind = HOLD
             tail = max(0.16, tail)
             u, v = self._flick_endpoint(x, y, angle, 0.080)
@@ -339,29 +421,58 @@ class Controller:
         if kind == DRAG:
             if not self._valid_drag(tr, x, y):
                 return
+            if self.hands:
+                # A planted hold can collect a drag that passes under the pad.
+                for c in self.active.values():
+                    if (
+                        c.kind == HOLD
+                        and c.start < now
+                        and c.until > now + 0.035
+                        and separation(x, y, c.x, c.y, self.cfg.width_mm) < 12
+                    ):
+                        tr.fired = True
+                        tr.finger = c.finger
+                        self.recent.append((now, x, y))
+                        self.debug.append((kind, c.finger, x, y, o.eta, o.score))
+                        return
             near = [
                 c
                 for c in self.active.values()
                 if c.kind == DRAG
+                and not c.handed_off
                 and now > c.until - self.cfg.drag_gap + 0.012
                 and distance(x, y, c.x, c.y) < self.cfg.drag_range
             ]
             if near:
                 c = min(near, key=lambda c: distance(c.x, c.y, x, y))
-                c.tx, c.ty = x, y
-                c.until = now + self.cfg.drag_gap
-                tr.fired = True
-                tr.finger = c.finger
-                self.recent.append((now, x, y))
-                self.debug.append((kind, c.finger, x, y, o.eta, o.score))
-                return
-        free = [
-            k for k in range(self.cfg.fingers) if k not in self.active and self._reachable(k, x, y, now)
-        ]
-        if not free:
-            return
-        finger = min(free, key=lambda k: self._reach(k, x, y, now))
+                if self._handoff(c, x, y, now):
+                    pass_from = c
+                else:
+                    self._extend_drag(c, tr, now, x, y)
+                    return
+        free = [k for k in range(self.cfg.fingers) if k not in self.active]
         duration = self.cfg.tap_duration
+        if self.hands:
+            strike = self.hands.choose(
+                now, x, y, angle, kind, free, self.active, self.lifted, self.cfg.reach_limit, constrain
+            )
+            if not strike:
+                if pass_from:
+                    self._extend_drag(pass_from, tr, now, x, y)
+                return
+            if pass_from:
+                pass_from.handed_off = True
+                pass_from.until = min(pass_from.until, max(now + 0.023, pass_from.start + 0.053))
+            finger, x, y = strike
+            duration = self.hands.dwell(finger, x, duration)
+            if sweep:
+                u, v = self._flick_endpoint(x, y, angle, 0.080)
+                sweep = u - x, v - y
+        else:
+            free = [k for k in free if self._reachable(k, x, y, now)]
+            if not free:
+                return
+            finger = min(free, key=lambda k: self._reach(k, x, y, now))
         tx, ty = x, y
         if kind == FLICK:
             tx, ty = self._flick_endpoint(x, y, angle, self.cfg.flick_distance)
@@ -371,8 +482,10 @@ class Controller:
         elif kind == DRAG:
             duration = self.cfg.drag_gap
         c = Contact(finger, kind, x, y, now, now + duration, tx, ty, x, y, sweep=sweep)
+        if sweep:
+            c.combined_eta = now + o.eta
         self.active[finger] = c
-        self.recent.append((now, x, y))
+        self.recent.append((now, *aim))
         self.debug.append((kind, finger, x, y, o.eta, o.score))
         tr.fired = True
         tr.finger = finger
@@ -385,6 +498,8 @@ class Controller:
             if now >= c.until and (c.kind != FLICK or c.moves >= 2 or now - c.start > 0.2):
                 events.append(Touch(Phase.UP, f, c.x, c.y))
                 self.lifted[f] = now, c.x, c.y
+                if self.hands:
+                    self.hands.tips[f].pin(c.x, c.y)
                 del self.active[f]
                 continue
             if c.kind == TAP:
@@ -394,7 +509,12 @@ class Controller:
                 if c.moves == 0:
                     a = min(a, 0.43)
                 a = a * a * (3 - 2 * a)
-                nx, ny = c.ox + a * (c.tx - c.ox), c.oy + a * (c.ty - c.oy)
+                dx, dy = c.tx - c.ox, c.ty - c.oy
+                nx, ny = c.ox + a * dx, c.oy + a * dy
+                if self.hands:
+                    # A shallow arc from the metacarpal joint of either hand.
+                    bend = (1 if f % 2 else -1) * 0.35 * a * (1 - a)
+                    nx, ny = constrain(nx - bend * dy / ASPECT, ny + bend * dx * ASPECT)
             else:
                 tx, ty = c.tx, c.ty
                 if c.sweep:
@@ -406,9 +526,21 @@ class Controller:
                         c.sweep = None
                 d = distance(c.x, c.y, tx, ty)
                 rate = 3.6 if c.kind == DRAG else 2.7
-                a = min(1 - math.exp(-dt / 0.013), rate * dt / max(1e-5, d))
+                smooth = 0.030 if self.hands and c.kind == HOLD and not c.sweep else 0.013
+                a = min(1 - math.exp(-dt / smooth), rate * dt / max(1e-5, d))
                 nx, ny = c.x + (tx - c.x) * a, c.y + (ty - c.y) * a
-            if distance(c.x, c.y, nx, ny) > 0.0018:
+            if self.hands:
+                nx, ny = constrain(nx, ny)
+                # A late first flick frame must not dump the remaining stroke
+                # into a second frame just a millisecond later.
+                speed = min(3.6, 850 / self.cfg.width_mm)
+                step = min(1, speed * dt / max(1e-6, distance(c.x, c.y, nx, ny)))
+                nx, ny = c.x + (nx - c.x) * step, c.y + (ny - c.y) * step
+                nx, ny = limit_move(f, c.x, c.y, nx, ny, self.active, self.cfg.width_mm)
+                if nx < 0.093 and ny < 0.16:
+                    continue
+            deadband = 0.0032 if self.hands and c.kind == HOLD and not c.sweep else 0.0018
+            if distance(c.x, c.y, nx, ny) > deadband:
                 c.x, c.y = constrain(nx, ny)
                 c.moves += 1
                 events.append(Touch(Phase.MOVE, f, c.x, c.y))
@@ -428,6 +560,8 @@ class Controller:
             self._remember(ts, intents, overlaps)
         self._follow_holds(ts)
         self._advance(ts, dt, events)
+        if self.hands:
+            self.hands.prepare(ts, dt, self._preview(ts), self.active, self.lifted)
         for tr, x, y in self._select(ts):
             self._begin(tr, x, y, ts, events)
         return events

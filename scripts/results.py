@@ -67,6 +67,8 @@ def verify_player(cfg, play):
     for key, default in (
         ("confirm_holds", False),
         ("reach_limit", 0),
+        ("hands", False),
+        ("width_mm", 210.0),
         ("drag_confidence", 0),
         ("merge_flicks", False),
         ("fingers", 6),

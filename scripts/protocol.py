@@ -23,7 +23,18 @@ from .results import digest, load
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "experiments/manifest.jsonl"
 PROTOCOL = ROOT / "experiments/holdout/protocol.json"
-RUNTIME = ("__init__", "android", "chords", "controller", "play", "screen", "spec", "timing", "vision")
+RUNTIME = (
+    "__init__",
+    "android",
+    "chords",
+    "controller",
+    "hands",
+    "play",
+    "screen",
+    "spec",
+    "timing",
+    "vision",
+)
 
 
 def design(shards=2, learned=False, threshold=None):
@@ -46,6 +57,8 @@ def design(shards=2, learned=False, threshold=None):
         confirm_holds=tuning.confirm_holds,
         fingers=tuning.fingers,
         reach_limit=tuning.reach_limit,
+        hands=tuning.hands,
+        width_mm=tuning.width_mm,
         drag_confidence=tuning.drag_confidence,
         merge_flicks=tuning.merge_flicks,
     )

@@ -71,6 +71,8 @@ def play_command(
     confirm_holds=DEFAULTS.confirm_holds,
     fingers=DEFAULTS.fingers,
     reach_limit=DEFAULTS.reach_limit,
+    hands=DEFAULTS.hands,
+    width_mm=DEFAULTS.width_mm,
     drag_confidence=DEFAULTS.drag_confidence,
     merge_flicks=DEFAULTS.merge_flicks,
 ):
@@ -101,6 +103,9 @@ def play_command(
         str(fingers),
         "--reach-limit",
         str(reach_limit),
+        "--hands" if hands else "--no-hands",
+        "--width-mm",
+        str(width_mm),
         "--drag-confidence",
         str(drag_confidence),
         "--merge-flicks" if merge_flicks else "--no-merge-flicks",
@@ -145,6 +150,8 @@ def trial(device, row, args, first):
             confirm_holds=args.confirm_holds,
             fingers=args.fingers,
             reach_limit=args.reach_limit,
+            hands=args.hands,
+            width_mm=args.width_mm,
             drag_confidence=args.drag_confidence,
             merge_flicks=args.merge_flicks,
         )
@@ -191,6 +198,8 @@ def benchmark(args):
         confirm_holds=args.confirm_holds,
         fingers=args.fingers,
         reach_limit=args.reach_limit,
+        hands=args.hands,
+        width_mm=args.width_mm,
         drag_confidence=args.drag_confidence,
         merge_flicks=args.merge_flicks,
     )

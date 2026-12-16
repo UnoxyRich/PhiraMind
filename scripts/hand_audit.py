@@ -1,0 +1,209 @@
+"""Audit real DOWN/MOVE/UP sequences against the two-hand posture and timing model."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from phiramind.android import Phase
+from phiramind.hands import PAD, TABLET_MM, flight_time, inversion, label, separation, span, switch_excess
+from phiramind.spec import DRAG, FLICK, HOLD, TAP
+
+from .benchmark import save_json
+from .results import digest, load
+
+
+def stats(xs):
+    if not xs:
+        return None
+    return dict(
+        zip(
+            ("min", "p05", "median", "p95", "max"),
+            np.percentile(xs, [0, 5, 50, 95, 100]).round(3).tolist(),
+            strict=True,
+        )
+    )
+
+
+@dataclass
+class Audit:
+    counts: Counter = field(default_factory=Counter)
+    fingers: Counter = field(default_factory=Counter)
+    reaches: list = field(default_factory=list)
+    intervals: list = field(default_factory=list)
+    taps: list = field(default_factory=list)
+    peak_speed: list = field(default_factory=list)
+    simultaneous: list = field(default_factory=list)
+    cross: list = field(default_factory=list)
+    speed: list = field(default_factory=list)
+    spans: list = field(default_factory=list)
+
+    def add(self, rows, width=TABLET_MM):
+        active, lifts = {}, {}
+        first_bad = set()
+        recent = []
+        c = self.counts
+        c["songs"] += 1
+        last = -float("inf")
+        for row in rows:
+            t = row["pts"]
+            if t < last:
+                raise ValueError("Non-monotonic trace")
+            last = t
+            decisions = {finger: kind for kind, finger, *_ in row.get("gestures", [])}
+            for f, k in decisions.items():
+                if k == DRAG:
+                    c["drag_targets"] += 1
+                    c["continued_drag_targets"] += int(f in active and active[f][4] == DRAG)
+                    c["drags_under_holds"] += int(f in active and active[f][4] == HOLD)
+            c["combined_flick_holds"] += len(row.get("hold_flicks", []))
+            for phase, f, x, y in row["events"]:
+                if phase == Phase.DOWN:
+                    if f in active:
+                        raise ValueError("Press without lift")
+                    k = decisions.get(f, TAP)
+                    c["presses"] += 1
+                    c["index_middle"] += int(f < 4)
+                    self.fingers[label(f)] += 1
+                    c["left"] += int(f % 2 == 0)
+                    c["opposite_half"] += int((x - 0.5) * (-1 if f % 2 == 0 else 1) < -0.025)
+                    c["unreachable_hand_switches"] += int(
+                        any(
+                            switch_excess(f, x, y, g, u, v, t - at, width) > 1e-6
+                            for g, (at, u, v) in lifts.items()
+                            if g not in active
+                        )
+                    )
+                    if f in lifts:
+                        at, u, v = lifts[f]
+                        gap = t - at
+                        d = separation(x, y, u, v, width)
+                        self.reaches.append(d)
+                        self.intervals.append(1000 * gap)
+                        self.peak_speed.append(1.875 * d / max(gap, 0.000001))
+                        c["short_flights"] += int(gap + 0.000001 < flight_time(d))
+                        c["lift_under_38ms"] += int(gap < 0.037999)
+                    if k == TAP:
+                        recent = [a for a in recent if t - a[0] <= 0.157]
+                        for at, g, u, v in reversed(recent):
+                            if 0.05 <= t - at and separation(x, y, u, v, width) < 13:
+                                c["quick_repeats"] += 1
+                                c["alternated_repeats"] += int(g != f)
+                                c["opposite_hand_repeats"] += int(g % 2 != f % 2)
+                                break
+                        recent.append((t, f, x, y))
+                    if any(mark[4] == HOLD for mark in active.values()):
+                        c["other_presses_during_hold"] += 1
+                        c["flicks_during_hold"] += int(k == FLICK)
+                    active[f] = (t, t, x, y, k)
+                elif phase in (Phase.MOVE, Phase.UP) and f in active:
+                    down, at, u, v, k = active[f]
+                    if phase == Phase.UP:
+                        if k == TAP:
+                            self.taps.append(1000 * (t - down))
+                        lifts[f] = t, x, y
+                        del active[f]
+                        continue
+                    self.speed.append(separation(x, y, u, v, width) / max(0.000001, t - at))
+                    active[f] = (down, t, x, y, k)
+                else:
+                    raise ValueError("Unpaired motion")
+                for g, (started, _, u, v, _) in active.items():
+                    if g == f:
+                        continue
+                    pair = tuple(sorted([(f, active[f][0]), (g, started)]))
+                    d = separation(x, y, u, v, width)
+                    rev = inversion(f, x, g, u, width)
+                    same = f % 2 == g % 2
+                    if phase == Phase.DOWN:
+                        c["contact_pairs"] += 1
+                        self.simultaneous.append(d)
+                        if same:
+                            self.spans.append(d)
+                        else:
+                            self.cross.append(max(rev, 0))
+                    for key, issue in (
+                        ("crowded_pairs", d < PAD - 1e-6),
+                        ("overspan_pairs", same and d > span(f, g) + 1e-6),
+                        ("inverted_pairs", same and rev > 10),
+                        ("crossed_pairs", not same and rev > 14),
+                    ):
+                        if issue and (key, pair) not in first_bad:
+                            first_bad.add((key, pair))
+                            c[key] += 1
+        if active:
+            raise ValueError("Missing lifts")
+
+    def result(self):
+        c = self.counts
+        issues = (
+            "short_flights",
+            "unreachable_hand_switches",
+            "crowded_pairs",
+            "overspan_pairs",
+            "inverted_pairs",
+            "crossed_pairs",
+        )
+        return dict(
+            checks={name: c[name] for name in issues},
+            counts=dict(sorted(c.items())),
+            fingers=dict(sorted(self.fingers.items())),
+            index_middle_pct=round(100 * c["index_middle"] / max(1, c["presses"]), 3),
+            repeat_alternation_pct=round(100 * c["alternated_repeats"] / max(1, c["quick_repeats"]), 3),
+            tap_ms=stats(self.taps),
+            flight_ms=stats(self.intervals),
+            flight_distance_mm=stats(self.reaches),
+            estimated_peak_flight_mm_s=stats(self.peak_speed),
+            contact_speed_mm_s=stats(self.speed),
+            pair_distance_at_press_mm=stats(self.simultaneous),
+            same_hand_span_at_press_mm=stats(self.spans),
+            cross_at_press_mm=stats(self.cross),
+        )
+
+
+def audit(folders):
+    agg = Audit()
+    records = []
+    for root in folders:
+        for trial in sorted(root.glob("*/trial.json")):
+            row = load(trial)
+            if row["status"] != "recorded":
+                continue
+            ident = int(trial.parent.name)
+            play = trial.parent / "play"
+            trace = play / "trace.jsonl"
+            summary = load(play / "summary.json")
+            if summary["playfield_left_px"] != 0 or summary["stream_size"] != [960, 540]:
+                raise ValueError("Expected 960 by 540 viewport")
+            width = load(play / "config.json")["tuning"].get("width_mm", TABLET_MM)
+            one = Audit()
+            with trace.open() as source:
+                one.add(map(json.loads, source), width)
+            if one.counts["presses"] != row["performance"]["downs"]:
+                raise ValueError("Press count differs")
+            for key in vars(agg):
+                target = getattr(agg, key)
+                if isinstance(target, Counter):
+                    target.update(getattr(one, key))
+                else:
+                    target.extend(getattr(one, key))
+            records.append(dict(id=ident, width_mm=width, sha256=digest(trace), **one.result()))
+    if not records or len(set(r["id"] for r in records)) != len(records):
+        raise ValueError("No recorded trials or duplicate chart")
+    return dict(summary=agg.result(), charts=sorted(records, key=lambda r: r["id"]))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("sources", type=Path, nargs="+")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    result = audit(args.sources)
+    if args.out:
+        save_json(args.out, result)
+    print(json.dumps(result["summary"], indent=2))

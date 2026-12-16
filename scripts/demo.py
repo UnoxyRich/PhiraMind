@@ -139,6 +139,8 @@ def demo(args):
             confirm_holds=args.confirm_holds,
             fingers=args.fingers,
             reach_limit=args.reach_limit,
+            hands=args.hands,
+            width_mm=args.width_mm,
             drag_confidence=args.drag_confidence,
             merge_flicks=args.merge_flicks,
         )

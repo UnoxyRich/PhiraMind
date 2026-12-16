@@ -88,6 +88,8 @@ def capture(plan, serial, shard, data, destination, model, timing):
     check_device(serial)
     opts = argparse.Namespace(
         **plan["settings"],
+        hands=False,
+        width_mm=210.0,
         split="train",
         root=data,
         out=destination,
