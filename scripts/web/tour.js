@@ -1,5 +1,5 @@
 "use strict";
-function guide({songs, clips, summary, available}) {
+function guide({songs, clips, summary, validation, available}) {
   const el=id=>document.getElementById(id);
   const format=x=>x.toLocaleString("en-US");
   const pad=n=>String(n).padStart(2,"0");
@@ -36,6 +36,20 @@ function guide({songs, clips, summary, available}) {
     el("digit").textContent=c.finger+" · Press "+format(c.number);
     el("title").textContent=c.title;
     el("detail").textContent=c.detail;
+    const log=readPresses(song.replay,true), f=c.alternative;
+    const fit=fitAtLanding(log.gestures[c.number-1],f,log,song.replay.reach_limit);
+    el("alternate").open=false;
+    const side=f%2?"right":"left", finger=["index","middle","ring","little"][Math.floor(f/2)];
+    el("which").textContent="Could the "+side+" "+finger+" play it?";
+    el("constraint").textContent=fit.detail;
+    const r=c.received;
+    el("native").hidden=!r;
+    if (r) {
+      el("received").textContent="In a separate Android test window, "+r.finger+" landed at pixel ("+
+        r.android_x+", "+r.android_y+") with "+r.contacts_at_press+" fingers on the glass. Android received all "+
+        r.planned_moves+" moves in order and measured "+r.android_dwell_ms+" ms from press to lift. The host recorded "+
+        r.host_dwell_ms.toFixed(1)+" ms.";
+    }
     el("name").textContent=song.name;
     el("artist").textContent=song.composer+" · Chart "+c.id;
     const link=song.proof ? "Evidence/test/"+c.id+".png" :
@@ -44,7 +58,9 @@ function guide({songs, clips, summary, available}) {
     else el("score").removeAttribute("href");
     el("score").textContent=(song.game.perfect===song.game.notes ? "All Perfect" : song.game.accuracy_pct.toFixed(2)+"%")+" · "+format(song.game.score)+(link?" ↗":"");
     const src=song.replay.video?"Evidence/test/"+c.id+".mp4":null;
-    dispose=window.renderContacts(el("view"),song.replay,src,{index:c.number-1,preview:el("preview")});
+    dispose=window.renderContacts(el("view"),song.replay,src,{
+      index:c.number-1,preview:el("preview"),inspect:el("inspect"),alternative:f
+    });
   }
   el("choose").onchange=()=>select(Number(el("choose").value));
   const request=/^#move-([1-6])$/.exec(location.hash);
@@ -65,4 +81,6 @@ function guide({songs, clips, summary, available}) {
     el("facts").append(fact);
   }
   el("note").textContent="Accuracy averages completed songs equally. Two songs never triggered play and one stopped early. The recordings come from an Android emulator. Finger positions above the glass are estimates from the planner.";
+  el("otherPanel").textContent="On a separate validation set, the updated player finished "+validation.completed+
+    " of "+validation.scheduled+" songs at "+validation.mean_accuracy_pct.toFixed(2)+"% mean accuracy. Heavy load delayed some taps.";
 }

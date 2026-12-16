@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from .presses import presses
+from .receipt import validate
 from .report import RESULTS, WEB, json_for_html, with_contacts
 from .results import digest, load
 
@@ -122,9 +123,29 @@ def tour(folder):
     ):
         raise ValueError("Expected double alternation")
     clips = [
-        dict(id=key, number=index, title=title, detail=detail, second=hit.video_us / 1e6, finger=hit.finger)
-        for (key, index, title, detail), hit in zip(MOMENTS, hits, strict=True)
+        dict(
+            id=key,
+            number=index,
+            title=title,
+            detail=detail,
+            second=hit.video_us / 1e6,
+            finger=hit.finger,
+            alternative=alternative,
+        )
+        for (key, index, title, detail), hit, alternative in zip(
+            MOMENTS, hits, (1, 3, 3, 0, 4, 7), strict=True
+        )
     ]
+    native = RESULTS.parents[1] / "calibration/native/quiet"
+    records = []
+    if validate(native, "chart-44539", records=records) != load(native / "summary.json")["chart-44539"]:
+        raise ValueError("The native delivery log changed")
+    for clip in clips:
+        if clip["id"] == 44539:
+            row = records[clip["number"] - 1]
+            if row["finger"] != clip["finger"] or row["landing_error_px"] or not row["exact_in_order"]:
+                raise ValueError("Unexpected Android landing or stroke")
+            clip["received"] = row
     companions = (
         "Results.html",
         "Compare-songs.html",
@@ -132,11 +153,15 @@ def tour(folder):
         "Finger-study.html",
         "Lay-Down.mp4",
         "Relay-demo.mp4",
+        "Evidence/Additional/Results.html",
+        "Evidence/Android-quiet.csv",
     )
+    extra = load(RESULTS.parents[1] / "validation/extended/results.json")["summary"]
     return dict(
         songs=songs,
         clips=clips,
         summary=data["summary"],
+        validation={k: extra[k] for k in ("completed", "scheduled", "mean_accuracy_pct")},
         available=[name for name in companions if (folder / name).is_file()],
     )
 

@@ -332,6 +332,19 @@ window.renderContacts = function(root, info, clip, start={}) {
   chooseCategory();
   const target=gestures[start.index];
   let excerptEnd=null;
+  if (start.inspect && target) {
+    start.inspect.onclick=()=>{
+      filter.value="0";
+      chooseCategory();
+      inspectFinger=start.alternative;
+      goTo(target);
+      budget.open=true;
+      compareTravel(target);
+      const check=table.querySelector('button[aria-pressed="true"]');
+      check.focus({preventScroll:true});
+      budget.scrollIntoView({block:"center"});
+    };
+  }
   if (start.preview && target) {
     rate.value=".5";
     start.preview.onclick=()=>{
@@ -530,6 +543,7 @@ window.renderContacts = function(root, info, clip, start={}) {
   return function dispose() {
     disposed=true;
     if (start.preview) start.preview.onclick=null;
+    if (start.inspect) start.inspect.onclick=null;
     pause();
     media.onended=media.onerror=media.onloadedmetadata=null;
     media.removeAttribute("src");

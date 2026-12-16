@@ -6,6 +6,8 @@ The [one-attempt evaluation](docs/EVALUATION.md#reserved-android-results) comple
 
 **Start with the hands.** Open **Start here.html** in the prepared folder. Choose one of six techniques and press **Replay the move**. Playback starts 750 ms before contact at half speed and returns to that finger's landing. Solid rings are dispatched contacts. Dashed rings show estimated positions before a press. To build a standalone tour from the committed touch logs, run `python -m scripts.tour "Start here.html"` after installing the package. It works without the local recordings or Android.
 
+Expand the question below a technique to try a different finger on the same note. **Compare all fingers** checks the time since each lift, occupied fingers, spacing and wrist travel. In the eight-finger example you can also check what a separate [native Android test window](docs/ANDROID.md#the-same-schedule-with-one-guest) received.
+
 The updated player also completed **93 of 94** separate [validation songs](docs/EVALUATION.md#additional-validation-with-the-updated-player), averaging **93.07%** across completed runs. One bright, narrow playfield remained a failure. Heavy host load can severely degrade timing. Open **Evidence/Additional/Results.html** for this second panel.
 
 ## Play on a Mac
