@@ -1,0 +1,57 @@
+[
+  {
+    "id": 26,
+    "score": 921469,
+    "perfect": 1788,
+    "good": 7,
+    "bad": 7,
+    "miss": 5,
+    "max_combo": 518,
+    "error_ms": 24,
+    "screenshot_sha256": "7482cfc68b8767418ef2f3be4687ab644b432e63c6c5abe2ce9e93882c8500f5"
+  },
+  {
+    "id": 7543,
+    "score": 944603,
+    "perfect": 602,
+    "good": 1,
+    "bad": 0,
+    "miss": 2,
+    "max_combo": 291,
+    "error_ms": 23,
+    "screenshot_sha256": "dadd55ea036ed2a79efe0c16196775a752fbbf59a0e85ad2aa8e572962bb2578"
+  },
+  {
+    "id": 10991,
+    "score": 954550,
+    "perfect": 350,
+    "good": 12,
+    "bad": 0,
+    "miss": 5,
+    "max_combo": 283,
+    "error_ms": 51,
+    "screenshot_sha256": "52cca8e4d94511163b821c6085d1e239423894b978aac3aba98a23fb5c55e87a"
+  },
+  {
+    "id": 13526,
+    "score": 889091,
+    "perfect": 204,
+    "good": 0,
+    "bad": 0,
+    "miss": 16,
+    "max_combo": 120,
+    "error_ms": 67,
+    "screenshot_sha256": "058c67e8a8ceb42f4ac9855dd714dc59d145f44160127ac7cac8ec8f61efeb06"
+  },
+  {
+    "id": 51450,
+    "score": 848069,
+    "perfect": 1736,
+    "good": 11,
+    "bad": 0,
+    "miss": 151,
+    "max_combo": 408,
+    "error_ms": 72,
+    "screenshot_sha256": "e64cc03156bd5c24ea9fc3df808b6b9004064c224693e92bb8002a819284e6a8"
+  }
+]
