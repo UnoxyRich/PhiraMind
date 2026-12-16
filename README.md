@@ -49,6 +49,7 @@ Replace `YOUR_SERIAL` with the chosen device. The command above observes only. S
 ```bash
 phiramind --serial YOUR_SERIAL --touch --start play --record --hands --fingers 4 --width-mm 148 --out runs/first
 python -m phiramind.kinematics runs/first/trace.jsonl
+python -m scripts.hand_audit --session runs/first --out runs/first/hands.json
 python -m phiramind.replay runs/first runs/first/replay.mp4 --title "Local session"
 ```
 

@@ -11,9 +11,10 @@ import numpy as np
 
 from .android import Phase
 from .controller import distance
+from .screen import Viewport
 
 
-def describe(rows):
+def describe(rows, viewport=None):
     active, lifts = {}, {}
     counts = Counter()
     taps = Counter()
@@ -28,6 +29,10 @@ def describe(rows):
         for phase, finger, x, y in row["events"]:
             if not (0 <= x <= 1 and 0 <= y <= 1 and 0 <= finger < 10):
                 raise ValueError("Invalid contact")
+            if viewport and viewport.left:
+                # Convert back to playfield widths. The live trace deliberately
+                # retains full-display coordinates for video replay.
+                x = (x * (viewport.width - 1) - viewport.left) / (viewport.width - 2 * viewport.left - 1)
             counts[Phase(phase).name] += 1
             if phase == Phase.DOWN:
                 if finger in active:
@@ -80,8 +85,15 @@ def describe(rows):
 
 
 def measure(trace):
-    with Path(trace).open() as source:
-        return describe(map(json.loads, source))
+    trace = Path(trace)
+    viewport = None
+    summary = trace.with_name("summary.json")
+    if summary.is_file() and trace.name == "trace.jsonl":
+        info = json.loads(summary.read_text())
+        if "stream_size" in info:
+            viewport = Viewport(*info["stream_size"])
+    with trace.open() as source:
+        return describe(map(json.loads, source), viewport)
 
 
 if __name__ == "__main__":

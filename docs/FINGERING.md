@@ -68,6 +68,8 @@ python -m scripts.hand_audit runs/val --dispatch --out runs/sent-hands.json
 
 The audit counts short flights, infeasible hand switches, crowded pads, excessive same-hand spans, reversed fingers and crossed hands. It checks every MOVE as well as each press. A separate gesture count describes the choices made by the policy. Only Phira's result screen measures the game outcome. A continued drag can collect multiple notes with one DOWN.
 
+For a standalone Android session, run `python -m scripts.hand_audit --session runs/first --out runs/first/hands.json` in the checkout. On displays wider than 16:9 the player crops the middle playfield, adds the side margins back for the touch packets, then subtracts them for the distance audit. For example, a 960×432 stream has a 768-pixel playfield. A phone 150 mm wide across the display has an active width of 120 mm in that layout. Use `--width-mm 120`. The scrcpy packets use ordinary full contact pressure while down and zero at lift. The model makes no predictions about pressure or the shape of the contact patch.
+
 ## Recheck a compact archive
 
 The archive preserves frame actions (`.bin`), host send times and integer coordinates (`.sent`), and optional hover estimates (`.air`). To reproduce the six contact checks, fingertip counts, travel, speed and timing distributions from the first two files, run the following command in a checkout that includes the test results.

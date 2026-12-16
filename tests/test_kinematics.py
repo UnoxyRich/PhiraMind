@@ -1,6 +1,9 @@
+import json
+
 import pytest
 
-from phiramind.kinematics import describe
+from phiramind.kinematics import describe, measure
+from scripts.hand_audit import session
 
 
 def test_short_trace_counts_required_air_travel():
@@ -17,3 +20,27 @@ def test_short_trace_counts_required_air_travel():
         describe(rows[:-1])
     with pytest.raises(ValueError, match="without"):
         describe(rows[1:])
+
+
+def test_wide_phone_uses_field_width_both_in_normalized_and_sent_pixel_audits(tmp_path):
+    trace = tmp_path / "trace.jsonl"
+    # A 20:9 stream with 96-pixel side bars around a 768-pixel field.
+    rows = [
+        dict(pts=t / 1e6, events=[[phase, 1, x / 959, 0.5]], sent_us=[t])
+        for t, phase, x in [(0, 0, 200), (50000, 1, 200), (260000, 0, 584), (310000, 1, 584)]
+    ]
+    trace.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    info = dict(stream_size=[960, 432], playfield_left_px=96, dispatch={}, downs=2)
+    (tmp_path / "summary.json").write_text(json.dumps(info))
+    cfg = dict(touch=True, tuning=dict(hands=True, width_mm=148, fingers=4))
+    (tmp_path / "config.json").write_text(json.dumps(cfg))
+    assert describe(rows)["between_contacts_widths"] == 0.4
+    assert measure(trace)["between_contacts_widths"] == round(384 / 767, 3)
+    data = session(tmp_path)
+    assert data["clock"] == "host-send" and data["playfield_left_px"] == 96
+    assert data["summary"]["flight_distance_mm"]["median"] == round(148 * 384 / 767, 3)
+    assert not any(data["summary"]["checks"].values())
+    info["playfield_left_px"] = 0
+    (tmp_path / "summary.json").write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="viewport"):
+        session(tmp_path)

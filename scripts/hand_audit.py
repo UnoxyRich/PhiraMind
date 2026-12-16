@@ -179,6 +179,33 @@ class Audit:
         )
 
 
+def session(directory):
+    """Audit one standalone phone capture using the actual streamed pixel grid."""
+    config = load(directory / "config.json")
+    stats = load(directory / "summary.json")
+    tuning = config["tuning"]
+    if not config["touch"] or not tuning["hands"] or "dispatch" not in stats:
+        raise ValueError("Use a completed session with --touch and --hands")
+    display = Viewport(*stats["stream_size"])
+    if stats["playfield_left_px"] != display.left:
+        raise ValueError("Recorded viewport differs from the screen size")
+    check = Audit()
+    trace = directory / "trace.jsonl"
+    with trace.open() as rows:
+        check.add(map(json.loads, rows), tuning["width_mm"], dispatch=display)
+    if check.counts["presses"] != stats["downs"]:
+        raise ValueError("Press count differs from recorded session")
+    return dict(
+        clock="host-send",
+        stream_size=stats["stream_size"],
+        playfield_left_px=display.left,
+        width_mm=tuning["width_mm"],
+        fingers=tuning["fingers"],
+        sha256=digest(trace),
+        summary=check.result(),
+    )
+
+
 def audit(folders, *, dispatch=False):
     agg = Audit()
     records = []
@@ -219,11 +246,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("sources", type=Path, nargs="+")
     p.add_argument("--out", type=Path)
+    p.add_argument("--session", action="store_true", help="Use host times from one standalone player run")
     p.add_argument(
         "--dispatch", action="store_true", help="Use rounded packet positions and host send times"
     )
     args = p.parse_args()
-    result = audit(args.sources, dispatch=args.dispatch)
+    if args.session and len(args.sources) != 1:
+        p.error("--session requires one player output folder")
+    result = session(args.sources[0]) if args.session else audit(args.sources, dispatch=args.dispatch)
     if args.out:
         save_json(args.out, result)
     print(json.dumps(result["summary"], indent=2))
