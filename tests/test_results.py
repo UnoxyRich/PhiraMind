@@ -88,6 +88,8 @@ def test_published_models_match_training_record():
         assert best["validation"][0] == stage["best_validation_loss"]
     assert docs["vision"][-1]["onnx_sha256"] == digest(root / "phiramind/models/policy.onnx")
     assert docs["timing"]["npz_sha256"] == digest(root / "phiramind/models/timing.npz")
+    assert docs["chords"]["onnx_sha256"] == digest(root / "phiramind/models/chords.onnx")
+    assert docs["chords"]["pt_sha256"] == digest(exp / "chords/best.pt")
 
 
 def test_observed_timing_requires_matching_score_counts_combo_and_pixels():

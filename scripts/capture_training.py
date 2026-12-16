@@ -7,7 +7,6 @@ import hashlib
 from pathlib import Path
 
 from phiramind.motion import manifest
-from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
 
 from .benchmark import benchmark, save_json, tasks, trial
 from .menus import Menus
@@ -15,6 +14,9 @@ from .protocol import LOCK, check_device
 from .results import digest, load
 
 PLAN = LOCK.parent / "experience" / "plan.json"
+# Capture weights are fixed independently of the version used for live play.
+CAPTURE_MODEL = PLAN.with_name("playable.onnx")
+CAPTURE_TIMING = PLAN.with_name("playable.npz")
 
 
 def select(rows, per_bin=18):
@@ -51,8 +53,8 @@ def design(shards=4):
     rows = select(manifest(LOCK, "train"))
     return dict(
         manifest_sha256=digest(LOCK),
-        vision=digest(DEFAULT_MODEL),
-        timing=digest(FITTED_TIMING),
+        vision=digest(CAPTURE_MODEL),
+        timing=digest(CAPTURE_TIMING),
         settings=dict(
             threshold=0.30,
             lead_ms=45.0,
@@ -139,8 +141,8 @@ if __name__ == "__main__":
     play.add_argument(
         "--recover", type=int, help="Re-record one failed training chart and preserve the first attempt"
     )
-    play.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    play.add_argument("--timing", type=Path, default=FITTED_TIMING)
+    play.add_argument("--model", type=Path, default=CAPTURE_MODEL)
+    play.add_argument("--timing", type=Path, default=CAPTURE_TIMING)
     args = p.parse_args()
     if args.command == "design":
         if args.plan.exists():

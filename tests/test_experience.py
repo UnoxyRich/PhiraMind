@@ -4,6 +4,19 @@ from phiramind.motion import manifest
 from scripts import capture_training as capture
 
 
+def test_shipped_capture_weights_reproduce_the_schedule_and_are_isolated_from_release():
+    plan = capture.load(capture.PLAN)
+    assert capture.design() == plan
+    assert plan["vision"] == capture.digest(capture.CAPTURE_MODEL)
+    assert plan["timing"] == capture.digest(capture.CAPTURE_TIMING)
+    validation = capture.load(capture.PLAN.parent.parent / "validation/optics-learned.json")
+    assert validation["settings"]["model"] == capture.digest(capture.PLAN.with_name("optics.onnx"))
+    assert validation["settings"]["timing"] == capture.digest(capture.PLAN.with_name("optics.npz"))
+    val_ids = {r["id"] for r in capture.load(capture.PLAN.with_name("val.json"))["checks"]}
+    assert len(val_ids) == 22 and not val_ids.intersection(plan["ids"])
+    assert val_ids <= {r["id"] for r in manifest(capture.LOCK, "val")}
+
+
 def test_stratified_capture_cannot_mix_song_groups_or_access_validation(monkeypatch, tmp_path):
     plan = capture.load(capture.PLAN)
     rows = capture.select(manifest(capture.LOCK, "train"))

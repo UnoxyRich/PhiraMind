@@ -65,6 +65,17 @@ Each stage starts with the prior stage's lowest validation loss. AdamW uses batc
 
 The convolutional policy takes BGR frames at approximately −100, −50 and 0 ms, with no future frames. It predicts a 15×36×64 spatial map. Targets include a center score, five classes, subcell offsets, time to contact, time to release, landing displacement, orientation and readiness. The detector uses focal, classification and regression losses. Detection F1 requires the correct class within 3% of the playfield width, matched one-to-one. Timing and position errors use matched near-contact detections. A chart's individual notes can occur in many frames.
 
+## Simultaneous gestures
+
+The spatial head has one class per grid cell. For a flick over a hold, use the additional classifier trained on positive and hard negative patches. It sees color pixels at 48 × 48, rotated according to the predicted lane. The [patch inventory](../experiments/chords/examples.json) covers 64,250 training examples from 1,086 charts. The [validation report](../experiments/chords/fit.json) includes 6,560 examples from 116 charts. At the operating threshold of 0.90 the classifier found 1,896 of 1,981 positives with 15 false positives. These are patch-level figures. The live controller requires five separate frames of support before it merges a gesture.
+
+```bash
+python -m phiramind.chord_samples data data/chords --workers 5
+python -m phiramind.train_chords data/chords runs/chords
+```
+
+The 45,697-parameter model trained for 16 epochs with seed 730 and batch size 192. Epoch eight supplied the checkpoint. Use the [hand guide](FINGERING.md) to inspect a merged contact in a replay.
+
 ## Fitted Q timing
 
 ```bash
@@ -75,7 +86,35 @@ Each training and validation chart supplies a short rendered trajectory of 300 t
 
 The [reward](../phiramind/rewards.py) compares a candidate to the offline demonstrations using type, time and distance. The timing targets lead the displayed contact by 42 ms for taps and holds, 69 ms for flicks and 63 ms for drags. The function ranges from −0.85 to 1. A [fitted Q iteration](../phiramind/train_timing.py) pass bootstraps the wait value from the previous iteration. The best of 28 epochs is chosen by discounted validation return. This is offline reinforcement learning on visual tracks. It does not optimize the game's score directly or train the whole controller end to end.
 
-The controller retains responsibility for assignment and movement. It considers up to eight fingertips, remembers lift positions, favors the nearer hand and gives a lifted finger time to reach its next contact. Adjacent drag points can share a press. Holds use repeated body detections. Flicks follow a smooth trajectory. These motion constraints are engineered. Human hand trajectories were unavailable for training.
+The controller retains responsibility for assignment and movement. It considers up to eight fingertips in Studio, remembers lift positions, favors the nearer hand and gives a lifted finger time to reach its next contact. Adjacent drag points can share a press. Holds use repeated body detections. Flicks follow a smooth trajectory. These motion constraints are engineered. Human hand trajectories were unavailable for training.
+
+## Learning from Android recordings
+
+The [capture plan](../experiments/experience/plan.json) fixes 72 training charts from 72 separate song groups. Four strata distinguish relatively level and mobile lanes and lower and higher note rates. Each contributes 18 charts. The [selection code](../scripts/capture_training.py) uses only training rows and requires a specified manifest and weights. The two pairs of weights under [experience](../experiments/experience) reproduce the capture policies independently of later changes to the deployed model.
+
+Start a reference guest as described below. Run the four training shards in order on that guest or concurrently on four dedicated guests with separate serials. Share a single destination. A previous successful recording is retained.
+
+```bash
+for shard in 1 2 3 4; do
+  python -m scripts.capture_training run data runs/train-screen --serial emulator-5580 --shard "$shard"
+done
+python -m scripts.benchmark data runs/val-screen --serial emulator-5580 --split val --details \
+  --model experiments/experience/optics.onnx --timing experiments/experience/optics.npz \
+  --threshold 0.22 --lead-ms 45 --repeat-ms 79 --q-margin -0.025 --confirm-holds \
+  --no-merge-flicks --no-hands --drag-confidence 0 --fingers 8 --reach-limit 3.8 \
+  --ids 3591 11286 15545 30647 37436 40410 42539 49311 26 7543 10991 13526 51450 \
+  2613 13235 14143 15089 21700 41195 47280 67571 69226
+WORKERS=6 bash scripts/train_transfer.sh data runs/transfer runs/train-screen runs/val-screen
+```
+
+The original validation captures were split across three folders. The script accepts any number of disjoint validation folders after the training folder. These 22 charts are for tuning. The capture measurements can differ with device timing, video codec and host load. The [source checks](../scripts/check_transfer.py) bind each cache to its source recordings, labels and chart IDs. Use a clean cache if the recordings change. For a nonstandard build path set `ATLAS` and `PHIRAMIND_TEACHER` to the local resource pack and Rust binary.
+
+1. Align each recording to the teacher with high-confidence approaching notes. Require at least 80 votes, agreement of 0.38 or better and at most 8 ms median absolute deviation. For a narrower chart, regenerate its geometry at the observed aspect ratio. The model still sees the full guest image.
+2. Draw 640 three-frame windows per accepted training song and 384 per validation song. Use real video timestamps for the history and mark ambiguous targets near contact so the loss ignores them. Training can use the chart for supervision. The runtime receives only the screen.
+3. Combine the cached Playable windows with the Android windows. Initialize from the Playable checkpoint and fine-tune the entire network for three epochs with seed 317, batches of 96 and a peak learning rate of 0.00016.
+4. Fit timing on rendered tracks, then fit a second policy on the union with trajectories from up to 48 seconds of contiguous video per accepted recording. Each track ends within its own source video. Use Android validation to decide between these approaches and fixed lead times.
+
+Only failed training captures are eligible for a recovery run with the matching `--shard` and `--recover ID`. The original evidence remains in place. The script rejects recovery of a completed game or any validation or test chart. Missing media stays missing. No package is rewritten to improve coverage.
 
 ## Android validation
 

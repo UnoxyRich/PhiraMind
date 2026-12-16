@@ -118,5 +118,20 @@
     "seed_fit": 128,
     "selected_epoch": 24,
     "npz_sha256": "8dac882cb86538f867d028ae467b1d5dcc697f118cdcf6b46362c1939d9e7437"
+  },
+  "chords": {
+    "seed_patches": 3171,
+    "threshold": 0.9,
+    "required_frames": 5,
+    "seed": 730,
+    "epochs": 16,
+    "batch": 192,
+    "device": "mps",
+    "parameters": 45697,
+    "train_charts": 1086,
+    "validation_charts": 116,
+    "best_epoch": 8,
+    "pt_sha256": "2e094fd0f45641eb36bac47617d0b7e0c25a562340ddc7e4bdc411ca0b17d0b5",
+    "onnx_sha256": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43"
   }
 }
