@@ -115,6 +115,25 @@ The stroke clearance check also considers the space between packets. For every M
 
 For a standalone Android session, run `python -m scripts.hand_audit --session runs/first --out runs/first/hands.json` in the checkout. On displays wider than 16:9 the player crops the middle playfield, adds the side margins back for the touch packets, then subtracts them for the distance audit. For example, a 960×432 stream has a 768-pixel playfield. A phone 150 mm wide across the display has an active width of 120 mm in that layout. Use `--width-mm 120`. The scrcpy packets use ordinary full contact pressure while down and zero at lift. The model makes no predictions about pressure or the shape of the contact patch.
 
+## Reserved song movement
+
+The [host dispatch audit](../experiments/holdout/hands.json) covers the 90 completed [reserved songs](EVALUATION.md#reserved-android-results). It uses actual packet positions and times at the host. The simulated field was 210 mm wide. Up to eight contacts were active together.
+
+| Host observation | Result |
+| --- | ---: |
+| Press / move / lift packets | 71,737 / 128,223 / 71,737 |
+| Left / right presses | 35,900 / 35,837 |
+| Index or middle finger | 60,785 presses |
+| Different finger on a rapid repeat | 2,718 of 2,828 |
+| Press while another finger held | 14,462 |
+| Combined hold and flick | 423 |
+| Travel from previous lift, median / 95th percentile | 14.1 / 55.4 mm |
+| Tap duration, median / 95th percentile | 65.2 / 83.2 ms |
+| Closest contact centers at a new press | 9.91 mm |
+| Closest projected centers during 96,973 moving-pair checks | 9.81 mm |
+
+No recorded press violated the modeled flight time, wrist transfer, spacing, span or ordering checks. The moving paths also passed the crossing check. This establishes consistency with the planner's limits. It does not establish biological realism or the comfort of playing an entire song by hand. The figures do not measure off-glass height, fatigue, contact force or physical digit motion.
+
 ## Recheck a compact archive
 
 The archive preserves frame actions (`.bin`), host send times and integer coordinates (`.sent`), and optional hover estimates (`.air`). To reproduce the six contact checks, fingertip counts, travel, speed and timing distributions from the first two files, run the following command in a checkout that includes the test results.

@@ -1,5 +1,42 @@
 # How to check a PhiraMind run
 
+## Reserved Android results
+
+The [protocol](../experiments/holdout/protocol.json) was committed at [752bfbd](https://github.com/UnoxyRich/PhiraMind/commit/752bfbd5ce5c9f4fc990be2b6f14d6910e3c062c) before the first trial. Each of the 93 reserved charts had one attempt. Three separate guests used the same player, fixed timing rule, 210 mm simulated field and eight available fingertips. Each guest ran Phira 0.8.3 offline at normal speed with 960 × 540 frames. The original 93 attempts remain in the [scorecard](../experiments/holdout/results.json).
+
+| Measure | Observed result |
+| --- | ---: |
+| Completed charts | 90 of 93 (96.77%) |
+| Mean accuracy, completed charts | 97.61% |
+| 95% interval for that mean, 84 completed song groups | 96.95% to 98.20% |
+| Median chart accuracy | 98.78% |
+| Pooled accuracy across 86,064 judged notes | 98.03% |
+| Perfect / Good / Bad / Miss | 84,125 / 372 / 97 / 1,470 |
+| Full combo / All Perfect | 5 / 4 |
+| Charts at or above 99% accuracy | 38 |
+| Median displayed error | ±29.5 ms |
+
+Counting every incomplete chart as zero gives **94.47%** across all 93 attempts. This sensitivity calculation assigns a penalty. Phira did not provide scores for those three attempts.
+
+Each completed result was also transcribed from [blind image crops](../experiments/holdout/readings.json) with the automated predictions hidden. The [two manual reviews](../experiments/holdout/reviewed.json) preserve the original screenshot hashes. The four million-point runs were **Lay Down** (24135, 745 notes), **熱帯夜の祭り (feat. Pica)** (40870, 779), **圣诞星** (50300, 777) and **I Can t Wait** (50338, 473). The lowest completed accuracy was 80.80% on **Pure Imagination** (44592, 125 notes).
+
+| [Chart grouping](../experiments/holdout/patterns.json) | Completed | Mean accuracy |
+| --- | ---: | ---: |
+| Mostly horizontal, up to 5.4 notes/s | 29 / 30 | 97.59% |
+| Mostly horizontal, above 5.4 notes/s | 24 / 25 | 98.14% |
+| More tilted, up to 5.4 notes/s | 18 / 18 | 96.34% |
+| More tilted, above 5.4 notes/s | 19 / 20 | 98.20% |
+
+The horizontal group uses a 75% threshold on the manifest's flat-note fraction. Groups differ in visual effects, timing and many other characteristics. The comparisons describe these charts and do not establish that extra density makes a chart easier.
+
+### Incomplete recordings
+
+- [35826](../experiments/holdout/interrupted/35826/status.json) lost gameplay recognition after 323 presses. An inset interface and a bright line resembled an ending screen. Playback stopped before the song finished.
+- [46535](../experiments/holdout/interrupted/46535/status.json) showed a pale scene with no recognized pause icon. The player waited 45 seconds and never pressed a note.
+- [52943](../experiments/holdout/interrupted/52943/status.json) used a custom bottom progress bar without a recognized pause icon. It also timed out with zero note presses.
+
+The prepared folder's **Results.html** includes the failed attempts and links to their recordings. Incomplete trials contribute to coverage. They do not contribute partial notes, motion or timing to the completed-run aggregates.
+
 ## Three questions
 
 1. **What did Phira award?** The reference is the result screen in an unmodified Phira 0.8.3 Android guest. The launcher stores the score, judgments, maximum combo and displayed timing error. The agent sees none of this while choosing touches.

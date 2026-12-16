@@ -2,6 +2,8 @@
 
 PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by watching an Android screen and sending multitouch events. It runs on the host computer. The player gets pixels and frame timestamps. The song file, audio, note schedule and game memory stay outside the live decision loop.
 
+The [one-attempt evaluation](docs/EVALUATION.md#reserved-android-results) completed **90 of 93 reserved charts** in offline Android 15 emulators. Mean in-game accuracy was **97.61%** on the 90 completed runs, including four All Perfect scores. Three attempts ended without a result. The [finger planner](docs/FINGERING.md#reserved-song-movement) alternated fingers on 96.1% of rapid repeats. Its movement constraints are engineered estimates. No physical phone or human motion capture was used for these measurements.
+
 ## Play on a Mac
 
 Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.

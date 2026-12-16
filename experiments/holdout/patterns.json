@@ -1,0 +1,311 @@
+{
+  "report_sha256": "67e64bf719d67e598945242dc0f230b1760d0bc0a777b1011b0a5be2dd899b73",
+  "flat_fraction": 0.75,
+  "higher_rate_above": 5.4,
+  "groups": [
+    {
+      "category": 0,
+      "angle": "mostly horizontal",
+      "density": "lower",
+      "ids": [
+        205,
+        213,
+        3119,
+        4273,
+        5135,
+        6910,
+        12300,
+        12934,
+        15315,
+        17357,
+        18324,
+        18600,
+        19024,
+        24135,
+        24681,
+        29684,
+        31078,
+        35826,
+        40194,
+        46231,
+        46699,
+        49556,
+        50300,
+        50338,
+        53559,
+        56611,
+        57709,
+        67570,
+        69963,
+        84894
+      ],
+      "summary": {
+        "scheduled": 30,
+        "completed": 29,
+        "status_counts": {
+          "failed_started": 1,
+          "recorded": 29
+        },
+        "perfect": 17093,
+        "good": 72,
+        "bad": 10,
+        "miss": 334,
+        "notes": 17509,
+        "groups": 28,
+        "mean_accuracy_pct": 97.5868,
+        "median_accuracy_pct": 98.52941,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.57788,
+          98.44405
+        ],
+        "pooled_accuracy_pct": 97.89137,
+        "perfect_pct": 97.62408,
+        "mean_score": 935174.66,
+        "min_score": 823633,
+        "max_score": 1000000,
+        "all_perfect": 3,
+        "full_combo": 3,
+        "accuracy_at_least_95": 27,
+        "accuracy_at_least_99": 9,
+        "frames": 268198,
+        "controller_seconds": 5027.203,
+        "median_chart_latency_ms": [
+          3.117,
+          3.97,
+          4.761
+        ],
+        "interruptions": 21,
+        "peak_contacts": 6,
+        "events": {
+          "DOWN": 15762,
+          "MOVE": 30110,
+          "UP": 15762
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 29,
+        "median_display_error_ms": 31.0
+      }
+    },
+    {
+      "category": 1,
+      "angle": "mostly horizontal",
+      "density": "higher",
+      "ids": [
+        993,
+        9385,
+        16540,
+        16605,
+        23879,
+        24472,
+        27997,
+        30601,
+        32931,
+        35582,
+        35700,
+        36090,
+        38939,
+        39007,
+        44539,
+        46535,
+        49358,
+        50347,
+        51396,
+        52450,
+        53092,
+        54420,
+        59292,
+        72828,
+        74362
+      ],
+      "summary": {
+        "scheduled": 25,
+        "completed": 24,
+        "status_counts": {
+          "failed_started": 1,
+          "recorded": 24
+        },
+        "perfect": 31308,
+        "good": 158,
+        "bad": 48,
+        "miss": 443,
+        "notes": 31957,
+        "groups": 23,
+        "mean_accuracy_pct": 98.14337,
+        "median_accuracy_pct": 99.20298,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.91138,
+          99.05128
+        ],
+        "pooled_accuracy_pct": 98.29052,
+        "perfect_pct": 97.96915,
+        "mean_score": 929871.96,
+        "min_score": 850292,
+        "max_score": 999476,
+        "all_perfect": 0,
+        "full_combo": 1,
+        "accuracy_at_least_95": 22,
+        "accuracy_at_least_99": 14,
+        "frames": 220335,
+        "controller_seconds": 4159.195,
+        "median_chart_latency_ms": [
+          3.27,
+          4.155,
+          5.064
+        ],
+        "interruptions": 40,
+        "peak_contacts": 8,
+        "events": {
+          "DOWN": 26484,
+          "MOVE": 38876,
+          "UP": 26484
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 24,
+        "median_display_error_ms": 24.0
+      }
+    },
+    {
+      "category": 2,
+      "angle": "more tilted",
+      "density": "lower",
+      "ids": [
+        10580,
+        10819,
+        11352,
+        11404,
+        11483,
+        23812,
+        25307,
+        28005,
+        32208,
+        34420,
+        37975,
+        40008,
+        40870,
+        44592,
+        46544,
+        46797,
+        46843,
+        54372
+      ],
+      "summary": {
+        "scheduled": 18,
+        "completed": 18,
+        "status_counts": {
+          "recorded": 18
+        },
+        "perfect": 10283,
+        "good": 45,
+        "bad": 8,
+        "miss": 256,
+        "notes": 10592,
+        "groups": 17,
+        "mean_accuracy_pct": 96.33691,
+        "median_accuracy_pct": 97.50967,
+        "mean_accuracy_bootstrap_95_pct": [
+          93.95342,
+          98.06783
+        ],
+        "pooled_accuracy_pct": 97.35886,
+        "perfect_pct": 97.0827,
+        "mean_score": 914535.72,
+        "min_score": 765600,
+        "max_score": 1000000,
+        "all_perfect": 1,
+        "full_combo": 1,
+        "accuracy_at_least_95": 15,
+        "accuracy_at_least_99": 5,
+        "frames": 159937,
+        "controller_seconds": 3003.635,
+        "median_chart_latency_ms": [
+          3.077,
+          3.796,
+          4.636
+        ],
+        "interruptions": 11,
+        "peak_contacts": 5,
+        "events": {
+          "DOWN": 9422,
+          "MOVE": 21184,
+          "UP": 9422
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 18,
+        "median_display_error_ms": 40.5
+      }
+    },
+    {
+      "category": 3,
+      "angle": "more tilted",
+      "density": "higher",
+      "ids": [
+        13796,
+        15728,
+        17068,
+        26551,
+        27557,
+        29068,
+        30432,
+        33702,
+        35366,
+        36495,
+        38076,
+        40025,
+        46799,
+        49814,
+        52211,
+        52484,
+        52943,
+        57343,
+        64323,
+        73910
+      ],
+      "summary": {
+        "scheduled": 20,
+        "completed": 19,
+        "status_counts": {
+          "failed_started": 1,
+          "recorded": 19
+        },
+        "perfect": 25441,
+        "good": 97,
+        "bad": 31,
+        "miss": 437,
+        "notes": 26006,
+        "groups": 18,
+        "mean_accuracy_pct": 98.19963,
+        "median_accuracy_pct": 99.00674,
+        "mean_accuracy_bootstrap_95_pct": [
+          97.31595,
+          98.91075
+        ],
+        "pooled_accuracy_pct": 98.06987,
+        "perfect_pct": 97.82742,
+        "mean_score": 929909.58,
+        "min_score": 874786,
+        "max_score": 996115,
+        "all_perfect": 0,
+        "full_combo": 0,
+        "accuracy_at_least_95": 17,
+        "accuracy_at_least_99": 10,
+        "frames": 196189,
+        "controller_seconds": 3633.713,
+        "median_chart_latency_ms": [
+          3.238,
+          4.265,
+          5.13
+        ],
+        "interruptions": 15,
+        "peak_contacts": 6,
+        "events": {
+          "DOWN": 20069,
+          "MOVE": 38053,
+          "UP": 20069
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 19,
+        "median_display_error_ms": 26.0
+      }
+    }
+  ]
+}
