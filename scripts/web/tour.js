@@ -34,6 +34,7 @@ function guide({songs, clips, summary, validation, available}) {
     buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
     el("position").textContent="Technique "+pad(i+1)+" / "+pad(clips.length);
     el("digit").textContent=c.finger+" · Press "+format(c.number);
+    if(el("orbit"))el("orbit").href="Hands in 3D.html#"+c.id+"/press/"+c.number;
     el("title").textContent=c.title;
     el("detail").textContent=c.detail;
     const log=readPresses(song.replay,true), f=c.alternative;

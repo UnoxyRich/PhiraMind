@@ -147,6 +147,7 @@ def tour(folder):
                 raise ValueError("Unexpected Android landing or stroke")
             clip["received"] = row
     companions = (
+        "Hands in 3D.html",
         "Results.html",
         "Compare-songs.html",
         "Compare-hands.html",

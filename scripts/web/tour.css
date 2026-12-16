@@ -1,4 +1,5 @@
 .head-inner,.bench { max-width:1470px }
+#orbit { display:inline-flex; margin-top:14px; font-size:15px; font-weight:650; color:var(--accent) }
 #launch { margin-left:auto; padding:11px 19px; border-radius:11px; background:var(--soft); color:#4137b5; font-weight:650; font-size:15px }
 #launch:hover { background:#dcd8ff }
 .title-line,.track,.summary-head,.counter { display:flex; align-items:center; justify-content:space-between; gap:16px }

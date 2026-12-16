@@ -33,6 +33,11 @@ FILES = {
     "study.js",
     "pairs.js",
     "benchmark.css",
+    "hand_view.css",
+    "hand_model.js",
+    "hand_motion.js",
+    "hand_scene.js",
+    "hand_view.js",
     "brand.svg",
 }
 IDLE = {"ready", "done", "failed", "stopped"}
@@ -373,6 +378,22 @@ class Handler(BaseHTTPRequestHandler):
             from .report import dataset
 
             return self.respond(dataset())
+        if key in {"hands", "hand.glb", "hand-3d.js", "hand-data"} or key.startswith("hand-clip/"):
+            from . import hand_view
+
+            if key == "hands":
+                return self.respond(hand_view.page().encode(), "text/html;charset=utf-8")
+            if key == "hand.glb":
+                return self.send_file(hand_view.ASSETS / "hand.glb")
+            if key == "hand-3d.js":
+                return self.respond(hand_view.runtime(), "text/javascript;charset=utf-8")
+            if key == "hand-data":
+                try:
+                    return self.respond(hand_view.sessions())
+                except (ValueError, OSError, KeyError):
+                    return self.send_error(500)
+            path = hand_view.source(key.removeprefix("hand-clip/"))
+            return self.send_file(path) if path else self.send_error(404)
         if key == "compare":
             from .pairs import page
 

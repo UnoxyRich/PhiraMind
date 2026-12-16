@@ -757,3 +757,70 @@ def test_studio_compare_page_loads_without_gameplay_or_local_videos(browser, tmp
             server.shutdown()
             worker.join(timeout=3)
             song_pairs.studio_data.cache_clear()
+
+
+def test_3d_offline_orbit_and_step_to_an_eight_note_chord(browser, tmp_path):
+    from scripts.hand_view import build as render
+
+    target = tmp_path / "Hands in 3D.html"
+    assert render(target, featured=True) == dict(sessions=7, recordings=0)
+    page = browser.new_page(viewport={"width": 1240, "height": 790}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(target.as_uri() + "#44539/press/47")
+        pw.expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+        pw.expect(page.locator("#gesture")).to_contain_text("#47")
+        pw.expect(page.locator(".fingers .down")).to_have_count(8)
+        pw.expect(page.locator("#field")).to_be_visible()
+        page.get_by_role("button", name="X-ray").click()
+        pw.expect(page.locator("#bones")).to_have_attribute("aria-pressed", "true")
+        glass = page.locator("#glass")
+        before = glass.get_attribute("style")
+        page.get_by_role("button", name="Side", exact=True).click()
+        assert glass.get_attribute("style") != before
+        page.get_by_role("button", name="Previous press").click()
+        pw.expect(page.locator("#gesture")).to_contain_text("#46")
+        page.get_by_role("button", name="Next press").click()
+        pw.expect(page.locator("#gesture")).to_contain_text("#47")
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.locator("#session").select_option("six")
+        pw.expect(page.locator("#facts")).to_contain_text("736 presses", timeout=12000)
+        page.locator("#moments").select_option(index=1)
+        pw.expect(page.locator(".fingers .down")).to_have_count(3)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_studio_3d_replay_uses_the_same_local_origin_and_reads_current_run(browser, tmp_path):
+    from scripts import hand_view
+
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    data = hand_view.calibration("two", tmp_path)
+    data["title"] = "Test capture"
+    studio.directory = tmp_path
+    studio.state.update(phase="done", run="new-session")
+    (tmp_path / "study.json").write_text(hand_view.json_for_html(data))
+    page = browser.new_page(viewport={"width": 1200, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page.goto(server.url + "hands?run=new-session#current")
+            pw.expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+            pw.expect(page.locator("#songName")).to_have_text("Test capture")
+            pw.expect(page.locator("#facts")).to_contain_text("137 presses")
+            # The simulated run has no movie. The same trace must still play.
+            pw.expect(page.locator("#field")).to_be_visible()
+            assert page.request.get(server.url + "hand-clip/secret").status == 404
+            page.locator("#session").select_option("24135")
+            pw.expect(page.locator("#facts")).to_contain_text("707 presses", timeout=12000)
+            assert not errors
+        finally:
+            page.close()
+            server.shutdown()
+            thread.join(5)

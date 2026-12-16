@@ -252,6 +252,8 @@
     selected = song;
     $("archivedRun").href = "#replay-" + song.id;
     $("compareHands").href = song.split==="val" ? "compare#song-"+song.id : "compare";
+    const recording = ({0:"two","-1":"phone",10875:"six"})[song.id] || (song.benchmark?song.id:null);
+    $("hands3d").href=recording?"hands#"+recording:"hands";
     const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");
     const next = new Image();
@@ -357,6 +359,8 @@
   function complete(s) {
     const outcome=s.report?.result;
     const base = "run/" + s.run + "/";
+    $("run3d").href="hands?run="+encodeURIComponent(s.run)+"#current";
+    show("run3d",s.study);
     $("sheet").href = base+"result.png"; $("watch").href=base+"replay.mp4";
     $("log").href=base+"trace.jsonl"; $("log").download=s.run+".jsonl";
     show("studyOpen",s.study); show("sheet",s.result); show("watch", s.replay); show("downloads",true);

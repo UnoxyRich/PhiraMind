@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  __CSP__
+  <title>PhiraMind · Hands in 3D</title>
+  __CSS__
+</head>
+<body>
+  <main id="player" aria-label="PhiraMind 3D replay">
+    <header>
+      <div class="brand">__MARK__<span>PhiraMind</span><span class="divider"></span><span class="product">Hands in 3D</span></div>
+      <label class="picker">
+        <svg viewBox="0 0 24 24"><path d="M4 10v4m4-9v14m4-16v18m4-15v12m4-9v6"/></svg>
+        <span id="songName">Loading performances</span>
+        <svg viewBox="0 0 24 24" class="caret"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="session" aria-label="Choose a performance"></select>
+      </label>
+      <div class="settings">
+        <button id="about" title="Controls and reconstruction" aria-label="About the hand model"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9c.1-3.6 6.2-3.3 5.5.45-.4 2.04-3.2 1.94-3.2 4.15M12 17h.01"/></svg></button>
+        <button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </header>
+    <section id="viewport" aria-label="3D tabletop">
+      <div id="glass">
+        <video id="film" muted playsinline preload="metadata" disablepictureinpicture></video>
+        <canvas id="field" width="960" height="540" hidden></canvas>
+      </div>
+      <canvas id="stage" tabindex="0" aria-label="Drag to orbit, scroll to zoom, or use the camera presets"></canvas>
+      <div id="panels">
+        <nav id="cameras" aria-label="Camera presets" class="group">
+          <button data-angle="player" title="Player view (1)" aria-pressed="true">Player</button>
+          <button data-angle="overhead" title="Overhead view (2)" aria-pressed="false">Overhead</button>
+          <button data-angle="profile" title="Side view (3)" aria-pressed="false">Side</button>
+          <button data-angle="front" title="View from across the tablet (4)" aria-pressed="false">Across</button>
+        </nav>
+        <div class="group toggles" aria-label="Display controls">
+          <button id="bones" aria-pressed="false" title="Reveal joint paths (X)">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="17" cy="6" r="3"/><path d="m8 15 7-7M4 10V4h6m4 16h6v-6"/></svg>X-ray
+          </button>
+          <button id="touches" aria-pressed="true" title="Show contacts (T)" aria-label="Touch markers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle class="solid" cx="12" cy="12" r="3"/></svg></button>
+          <button id="hideHands" aria-pressed="false" title="Hide hands (H)" aria-label="Hide hands"><svg viewBox="0 0 24 24"><path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m4 4 16 16"/></svg></button>
+        </div>
+      </div>
+      <aside class="handStatus left" aria-label="Left hand">
+        <h2>Left hand</h2><div class="fingers" id="left"></div>
+      </aside>
+      <aside class="handStatus right" aria-label="Right hand">
+        <h2>Right hand</h2><div class="fingers" id="right"></div>
+      </aside>
+      <div class="viewTools">
+        <span class="tip" id="hint">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-25 12 12)"/><path d="m4 9 1 4 4-1m11 3-1-4-4 1"/></svg>Drag to orbit
+        </span>
+        <div class="group zoom">
+          <button id="out" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button id="reset" aria-label="Reset camera" title="Reset camera (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.1 5.45M4 6v6h6"/></svg></button>
+          <button id="in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <div id="loading" role="status">Preparing the hands…</div>
+    </section>
+    <footer>
+      <div class="timeline">
+        <time id="clock">0:00.000</time>
+        <div id="track">
+          <canvas id="roll"></canvas>
+          <div id="needle"></div>
+          <input type="range" id="seek" value="0" min="0" step=".001" max="1" aria-label="Replay time">
+          <output id="previewTime" hidden></output>
+        </div>
+        <time id="duration">0:00</time>
+      </div>
+      <div class="controls">
+        <div class="context">
+          <p id="gesture">Waiting for the first press</p>
+          <p id="facts"></p>
+        </div>
+        <div class="transport">
+          <button id="begin" title="Return to the first notes" aria-label="Return to start"><svg viewBox="0 0 24 24"><path d="M3.5 10a9 9 0 1 1 1.2 7M3 4v6h6"/><path class="solid" d="m11 8 6 4-6 4Z"/></svg></button>
+          <button id="back" title="Previous press (←)" aria-label="Previous press"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path class="solid" d="M19 5 8 12l11 7Z"/></svg></button>
+          <button id="toggle" title="Play or pause (Space)" aria-label="Play">
+            <svg class="play" viewBox="0 0 24 24"><path class="solid" d="M6 4.9c0-1.48 1.43-2.25 2.58-1.53l11 7.12c1.27.84 1.27 2.18 0 3.02l-11 7.12C7.43 21.35 6 20.58 6 19.1Z"/></svg>
+            <svg class="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button id="next" title="Next press (→)" aria-label="Next press"><svg viewBox="0 0 24 24"><path d="M18 5v14"/><path class="solid" d="m5 5 11 7-11 7Z"/></svg></button>
+          <button id="loop" aria-pressed="false" title="Loop four seconds around this moment (L)" aria-label="Loop four seconds"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14m-3-3 3 3-3 3M21 13v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg></button>
+        </div>
+        <div class="extras">
+          <label class="picker" title="Jump to an example">
+            <svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4.5L5 20Z"/></svg>
+            <span>Moments</span>
+            <svg class="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            <select id="moments" aria-label="Jump to a technique"><option value="">Moments</option></select>
+          </label>
+          <label class="picker rate">
+            <span id="rateValue">0.5×</span>
+            <svg class="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            <select id="speed" aria-label="Playback speed">
+              <option value=".125">0.125×</option><option value=".25">0.25×</option>
+              <option value=".5" selected>0.5×</option><option value=".75">0.75×</option>
+              <option value="1">1×</option><option value="1.5">1.5×</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </footer>
+    <dialog id="guide">
+      <form method="dialog"><button title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+      <h2>How the hands move</h2>
+      <p>The player chose each touch from the game screen. The colored rings mark recorded presses. Use X-ray to see which joints lead to each fingertip.</p>
+      <p>The replay follows each packet’s pixel on the video clock. The model estimates wrist positions, bends and lifts between contacts. Close passes can overlap. These are simulated hands.</p>
+      <p id="archiveNote"></p>
+      <dl>
+        <dt>Space</dt><dd>Play or pause</dd>
+        <dt>← / →</dt><dd>Step by press</dd>
+        <dt>1 – 4</dt><dd>Change camera</dd>
+        <dt>Drag / scroll</dt><dd>Orbit / zoom</dd>
+        <dt>Shift + drag</dt><dd>Pan across the tablet</dd>
+        <dt>R / X</dt><dd>Reset view / X-ray</dd>
+        <dt>T / H</dt><dd>Toggle touches / hands</dd>
+        <dt>L / F</dt><dd>Loop / full screen</dd>
+      </dl>
+    </dialog>
+  </main>
+  __SCRIPTS__
+</body>
+</html>
