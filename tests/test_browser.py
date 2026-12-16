@@ -591,3 +591,35 @@ def test_density_map_filters_and_opens_nearest_member_of_a_chord(browser, tmp_pa
         assert errors == []
     finally:
         page.close()
+
+
+def test_side_by_side_pair_navigation_without_recordings(browser, tmp_path):
+    from scripts.pairs import build as comparison
+
+    output = tmp_path / "Compare.html"
+    comparison(output)
+    page = browser.new_page(viewport=dict(width=362, height=790))
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(output.as_uri())
+        assert page.locator(".digit b").all_inner_texts() == ["R2", "R1"]
+        assert page.locator(".readings dd").all_inner_texts()[::4] == ["1.1 mm", "37.4 mm"]
+        assert page.locator(".glass small:visible").count() == 2
+        assert page.locator("#current").inner_text().endswith("/ 38")
+        page.locator("#scope").select_option("every")
+        page.locator("#position").press("End")
+        assert page.locator("#next").is_disabled()
+        assert page.locator("#current").inner_text() == "214 / 214"
+        page.locator("#tech").select_option("4")
+        assert page.locator("#current").inner_text() == "1 / 4"
+        page.get_by_role("button", name="Next pair").click()
+        assert page.locator("#current").inner_text() == "2 / 4"
+        page.locator("#scope").select_option("changed")
+        assert page.locator("#tech").input_value() == "0"
+        page.locator("#big").click()
+        assert page.locator(".digit b").all_inner_texts() == ["R2", "R1"]
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors
+    finally:
+        page.close()

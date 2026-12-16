@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>PhiraMind · Hand comparison</title>
+  <style>__BASE__</style>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="app-head">
+    <div class="head-inner"><div class="brand">__MARK__ PhiraMind</div>
+      <span class="connection">Relay · Offline guest</span>
+    </div>
+  </header>
+  <main class="compare">
+    <section class="intro">
+      <div><h1>Finger choices on Relay</h1><p id="takeaway"></p></div>
+      <button id="big">Largest change in reach</button>
+    </section>
+    <section class="selector" aria-label="Browse matching presses">
+      <div class="options">
+        <select id="scope" aria-label="Compare assignments">
+          <option value="changed">Different fingers</option>
+          <option value="every">All pairs</option>
+          <option value="same">Same finger</option>
+        </select>
+        <select id="tech" aria-label="Gesture or technique"></select>
+      </div>
+      <div class="rail">
+        <button id="prev" aria-label="Previous pair">‹</button>
+        <input type="range" id="position" aria-label="Matched press" min="1" step="1">
+        <output id="current" for="position"></output>
+        <button id="next" aria-label="Next pair">›</button>
+      </div>
+    </section>
+    <div id="context" aria-live="polite"></div>
+    <div class="examples"></div>
+    <div class="key">
+      <span><i></i>Selected press</span><span><i></i>From previous lift</span>
+      <span><i></i>Stroke on glass</span><span><i></i>Other contacts already down</span>
+    </div>
+    <details>
+      <summary>How these moments were paired</summary>
+      <p>Both games used the same model and original Relay exercise. Each ran at 960 × 540 on Android 15. The tablet setting allowed up to eight fingers over 210 mm. The phone setting allowed four fingers over 148 mm. These are simulated widths. The screenshots are shown at equal scale for comparison.</p>
+      <p>Each game produced 222 presses. The comparison excludes eight drag presses per run because a handoff can split a single drag chain at different positions. A combined hold and flick counts as one press. A finger can cover more than one note.</p>
+      <p>After aligning the first presses, we required a unique partner of the same gesture type within 50 ms on the video clock and 38.4 pixels of the landing. The game provides aggregate judgments. Pairing is an estimate from touch logs. Both field width and finger count changed, so a change in finger choice cannot be attributed to either setting alone.</p>
+      <p>The ring marks the actual landing pixel. Its diameter represents a 9.5 mm pad. The dashed line connects the same digit’s previous lift to this press. The full stroke on the glass appears in gold. Other contacts show their positions just before the press, including earlier members of a chord.</p>
+      <p>Time available runs from the finger’s previous lift to the next press on the host clock. Minimum time comes from the planner’s lift, speed and acceleration limits. A first press has no earlier lift to compare. Open a full study to play a moment in context.</p>
+    </details>
+  </main>
+  <template id="card">
+    <article>
+      <div class="label"><h2></h2><span></span></div>
+      <div class="glass">
+        <video muted playsinline preload="metadata"></video>
+        <canvas width="960" height="540"></canvas>
+        <small hidden>Touch log only</small>
+      </div>
+      <div class="readings">
+        <div class="digit"><b></b><strong></strong><a target="_blank" rel="noreferrer" hidden>Full study ↗</a></div>
+        <dl></dl>
+      </div>
+    </article>
+  </template>
+  <script>__SCRIPT__</script>
+  <script>showPairs(__DATA__);</script>
+</body>
+</html>

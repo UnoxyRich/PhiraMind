@@ -34,6 +34,12 @@ sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;arm
 
 Each run gets a fresh folder under `runs/`. Allow space for the screen recording, touch log and video. The calibration replay uses a synthesized soundtrack. Community chart replays are silent. PhiraMind uses no account or online score submission.
 
+## Compare the hands without starting Android
+
+Open **Compare-hands.html** in the prepared folder. The two Relay runs scored 270 Perfect judgments apiece. The controller used a different finger on 38 of 214 paired presses. In the opening example the right middle finger reached 1.1 mm on the tablet, while the phone's right index finger reached 37.4 mm. Step between pairs or follow **Full study** to replay one finger in context.
+
+A fresh checkout can generate the same tool from the committed contact logs with `python -m scripts.pairs Compare-hands.html`. Without the local videos, the positions appear over a 20 mm grid. See the [pairing method](docs/FINGERING.md#compare-the-same-passage-on-two-sizes).
+
 ## Connect a dedicated Android device
 
 Physical phone timing has **not been validated**. The measured setup uses Android 15 on an ARM64 emulator, landscape 960×540, the default resource pack and normal speed. For an authorized Android device install [ADB](https://developer.android.com/tools/adb) and [scrcpy 4.1](https://github.com/Genymobile/scrcpy/releases/tag/v4.1) on the host. Open Phira, use Guest mode, enable **Settings → General → Offline Mode**, and open the details of an imported local song.

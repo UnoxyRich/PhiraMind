@@ -20,7 +20,8 @@
   <script>__STUDY__</script>
   <script>
     const {session,clip}=__INFO__;
-    window.showStudy(document.querySelector("main"),session,clip);
+    const press=location.hash.match(/^#press=(\d+)$/);
+    window.showStudy(document.querySelector("main"),session,clip,{index:press?Number(press[1])-1:0});
   </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 "use strict";
 
-window.showStudy=function(root,session,clip) {
+window.showStudy=function(root,session,clip,start={}) {
   const {audit,game,replay}=session;
   const counts=audit.counts, fmt=n=>Number(n||0).toLocaleString("en-US");
   const make=(tag, text, name)=>{
@@ -15,7 +15,7 @@ window.showStudy=function(root,session,clip) {
   heading.append(make("h1",session.title+" · Finger study"),make("p",sub));
   root.replaceChildren(heading,body);
   body.append(field,side);
-  const dispose=window.renderContacts(field,replay,clip);
+  const dispose=window.renderContacts(field,replay,clip,start);
   const selector=field.querySelector(".technique select");
   function section(name) {
     const s=make("section");

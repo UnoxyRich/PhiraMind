@@ -50,6 +50,14 @@ Select **Wide reaches** under **Find finger techniques** and choose a hand or fi
 
 Use **Replay nearest press** to inspect the white dot in the original song. Two fingers can land in the same frame. Replay uses the individual packet order to select the right one. Arrow keys move the area by 5 mm. Enter opens the replay and Escape clears the selection when focused on the map.
 
+### Compare the same passage on two sizes
+
+Run `python -m scripts.pairs ../Compare-hands.html` to compare the two perfect Relay calibrations. The [matcher](../scripts/pairs.py) aligns both traces at the first press. It pairs the same gesture class within 50 ms of elapsed video time and 38.4 pixels of landing distance. It requires a unique match in both directions. The eight drag starts in each run are excluded because handoffs can split one slide at different locations.
+
+The assigned hand agreed on all 214 matches. The digit changed on 28 taps, seven flicks and three hold starts. The largest reach change among those switches with a known previous lift on each side occurred on press 81. A middle finger on the tablet moved 1.1 mm from its previous release. An index finger on the phone moved 37.4 mm and had 601 ms to do it. Both choices met the travel budget. Field size and available digits changed together and the plays ran separately, so the comparison cannot isolate a single cause.
+
+The optional clips are `Evidence/Finger-study.mp4` and `Evidence/Phone-study.mp4` next to the generated page. The builder checks their hashes. It links each landing to the corresponding press inside the full HTML study when present.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.
