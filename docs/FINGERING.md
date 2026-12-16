@@ -8,6 +8,10 @@ In **PhiraMind Studio**, choose **Relay**, **Tablet · 210 mm** and **8 fingers*
 
 For a smaller field, select **Phone · 148 mm** and **4 fingers**. This still assumes two hands over a tabletop phone. The two-finger preset uses the index fingers. The presets do not model holding the phone with two thumbs. The available finger count is a ceiling. A simple passage may use fewer.
 
+Open **Explore landing positions** in a touch replay. The map plots every selected press on a 20 mm grid in the active playfield. Purple marks the left hand and green marks the right. The white ring selects one landing. A dashed segment measures straight-line distance from that finger's previous lift, while the solid gold trace follows its contact stroke. The segment cannot tell us the true path above the screen.
+
+Click a dot to seek to that moment. Click it again to cycle through presses at the same location. The left and right arrows on the focused map inspect individual fingers, including chord members sharing a video frame. Home and End select the first and last matching presses. Filtering by digit or technique updates the map, counts and playback together.
+
 Open **Compare finger travel** and step through **Anchored holds**. For each press the table shows the finger that played, fingers already on the glass, and the time available to travel from each free finger's last lift to that same point. **Too soon** means the travel budget exceeds the elapsed time. **In time** checks travel alone. It leaves wrist position, spacing, anticipated beats and the cost of a repeated press to the planner. **No lift yet** means there is no previous contact from which to measure travel. Two events with the same timestamp are processed in the order they were sent.
 
 | Label | Left / right pointer IDs | Typical role |

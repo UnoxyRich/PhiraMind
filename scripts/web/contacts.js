@@ -46,7 +46,7 @@ window.renderContacts = function(root, info, clip) {
     return trail;
   }
   const gestures=[], current=new Map(), prior=new Map();
-  let starts=[], selected=[], lastGesture;
+  let selected=[], lastGesture, pinned=null;
   for (let b=0;b<data.byteLength;b+=9) {
     const time = data.getUint32(b,true)/1e6, bits=data.getUint8(b+4);
     const packet=(b/9)*8, us=sent.byteLength ? sent.getUint32(packet,true) : Math.round(1e6*time);
@@ -64,6 +64,7 @@ window.renderContacts = function(root, info, clip) {
       const old=prior.get(finger);
       if (old) {
         gesture.gap=(us-old.lift)/1000;
+        gesture.origin=old.points.at(-1);
         gesture.reach=length(xy,old.points.at(-1));
       }
       for (let i=gestures.length-1; i>=0; i--) {
@@ -110,6 +111,11 @@ window.renderContacts = function(root, info, clip) {
     '<div class="touch-dwell"><small>Contact</small><strong></strong></div>' +
     '<div class="touch-slide"><small>On glass</small><strong></strong></div></div>' +
     '<div class="trace-placement" hidden><span></span><span></span></div>' +
+    '<details class="trace-map" hidden><summary>Explore landing positions</summary>'+
+    '<div class="map-body"><canvas width="1008" height="588" tabindex="0" role="group" aria-label="Landing map. Use the left and right arrow keys to step through presses."></canvas>'+
+    '<div class="map-legend"><strong></strong><div class="map-hands"><span></span><span></span></div>'+
+    '<p class="map-selected"></p><p class="map-scale"></p>'+
+    '<p>Choose a dot to jump to a press. The dashed line measures reach from the last lift. The solid line follows the stroke on glass.</p></div></div></details>'+
     '<details class="trace-budget" hidden><summary>Compare finger travel</summary>'+
     '<table><thead><tr><th>Finger</th><th>Reach</th><th>Time off</th><th>Needed</th><th>At press</th></tr></thead>'+
     '<tbody></tbody></table><p>From each previous lift to this spot, using host send times. A free finger can still be out of position or reserved for another note. The timing check alone cannot determine the assignment.</p></details>' +
@@ -132,6 +138,7 @@ window.renderContacts = function(root, info, clip) {
   const panel=find(".technique"), filter=panel.querySelector("select");
   const placement=find(".trace-placement"), [landing,step]=placement.children;
   const budget=find(".trace-budget"), table=budget.querySelector("tbody");
+  const map=landingMap(find(".trace-map"),{width,left,spanX,spanY,hand,goTo,previous,next});
   function compareTravel(g) {
     budget.hidden=!g?.before;
     if (budget.hidden || !budget.open) return;
@@ -188,11 +195,10 @@ window.renderContacts = function(root, info, clip) {
   function chooseCategory() {
     const keep=categories[Number(filter.value)][1];
     selected=gestures.filter(keep);
-    starts=[];
+    map.set(panel.hidden ? [] : selected);
     bands.clearRect(0,0,920,26);
     for (const g of gestures) {
       const include=keep(g);
-      if (include && (!starts.length || g.time-starts.at(-1)>.035)) starts.push(g.time);
       bands.fillStyle=palette[g.kind];
       bands.globalAlpha=include?1:.14;
       bands.fillRect(920*g.time/duration,g.finger*26/lanes,Math.max(1.6,920*(g.end-g.time)/duration),Math.max(1,26/lanes-.6));
@@ -204,6 +210,7 @@ window.renderContacts = function(root, info, clip) {
     if (panel.hidden || lastGesture===g) return;
     lastGesture=g;
     compareTravel(g);
+    map.focus(g);
     const values=["—","—","—","—","—"];
     placement.hidden=!g;
     trail=[];
@@ -229,7 +236,8 @@ window.renderContacts = function(root, info, clip) {
     panel.querySelector(".stroke strong").style.color=g?palette[g.kind]:"white";
   }
   chooseCategory();
-  position=Math.min(duration,starts.length ? starts[0]+.006 : 0);
+  pinned=selected[0]||null;
+  position=Math.min(duration,pinned ? pinned.time+.006 : 0);
   filter.onchange=()=>{
     pause();
     chooseCategory();
@@ -237,7 +245,7 @@ window.renderContacts = function(root, info, clip) {
       if (!showing) toggle.click();
       if (!showPlans) plans.click();
     }
-    jump((starts[0]||0)+.006);
+    goTo(selected[0]);
   };
   const labels=find(".trace-key").children;
   palette.forEach((c,k)=>labels[k].style.setProperty("--pen",c));
@@ -253,7 +261,7 @@ window.renderContacts = function(root, info, clip) {
       for(let y=60;y<rows;y+=60) {ctx.moveTo(0,y);ctx.lineTo(columns,y);}
       ctx.stroke();
     }
-    const focused=selected.findLast(g=>g.time<=t);
+    const focused=pinned || selected.findLast(g=>g.time<=t);
     detail(focused || null);
     step.hidden=!(showing && showPlans);
     if (showing && showPlans) {
@@ -332,24 +340,31 @@ window.renderContacts = function(root, info, clip) {
     button.textContent="Play";
     cancelAnimationFrame(frame);
   }
-  function jump(t) {
+  function jump(t,chosen=null) {
+    pinned=chosen;
     position=Math.max(0,Math.min(duration,t));
     if (video) media.currentTime=position;
     last=performance.now();
     draw(position);
   }
-  function previous() {
+  // Chord members can share a video timestamp. Stepping preserves the
+  // individual packet the viewer chose, even after the video metadata loads.
+  function goTo(g) {
     pause();
-    const t=starts.findLast(a=>a<position-.025);
-    jump(t===undefined ? 0 : t+.006);
+    jump(g ? g.time+.006 : 0,g||null);
+  }
+  function previous() {
+    const g=pinned ? selected[selected.indexOf(pinned)-1] : selected.findLast(a=>a.time<position-.025);
+    goTo(g);
   }
   function next() {
-    pause();
-    const t=starts.find(a=>a>position+.001);
-    jump(t===undefined ? duration : t+.006);
+    const g=pinned ? selected[selected.indexOf(pinned)+1] : selected.find(a=>a.time>position+.001);
+    if (g) goTo(g);
+    else {pause();jump(duration);}
   }
   function play() {
     if (disposed) return;
+    pinned=null;
     if (position>=duration-.003) jump(0);
     last=performance.now();
     playing=true;
@@ -394,7 +409,7 @@ window.renderContacts = function(root, info, clip) {
       media.hidden=false;
       status.textContent="Recorded · Silent";
       media.playbackRate=Number(rate.value);
-      jump(position);
+      jump(position,pinned);
       if (playing) play();
     };
     media.onended=()=>{pause();jump(duration);};
@@ -432,3 +447,89 @@ window.drawHover = function(ctx, points) {
   }
   ctx.restore();
 };
+
+// All dots are recorded DOWN pixels in the active field. Draw the selected
+// finger's path on top of a cached map to avoid rescanning the whole song.
+function landingMap(root,{width,left,spanX,spanY,hand,goTo,previous,next}) {
+  const screen=root.querySelector("canvas"), ctx=screen.getContext("2d");
+  const base=document.createElement("canvas");
+  base.width=screen.width; base.height=screen.height;
+  const bg=base.getContext("2d");
+  const color=g=>g.finger%2?"#6bf5cd":"#afa5ff";
+  const location=p=>[24+960*(p[1]-left)/spanX,24+540*p[2]/spanY];
+  const dot=(c,point,r,fill)=>{
+    c.beginPath();c.arc(...location(point),r,0,Math.PI*2);
+    c.fillStyle=fill;c.fill();
+  };
+  const [leftLabel,rightLabel]=root.querySelectorAll(".map-hands span");
+  const readout=root.querySelector(".map-selected");
+  const fmt=n=>n.toLocaleString("en-US");
+  root.querySelector(".map-scale").textContent=width+" × "+Number((width*9/16).toFixed(1))+" mm · 20 mm grid";
+  let hits=[], current=null, dirty=true;
+  function background() {
+    dirty=false;
+    bg.fillStyle="#091220";
+    bg.fillRect(0,0,base.width,base.height);
+    const unit=960/width;
+    bg.beginPath();
+    for (let x=24+20*unit;x<984;x+=20*unit) {bg.moveTo(x,24);bg.lineTo(x,564);}
+    for (let y=24+20*unit;y<564;y+=20*unit) {bg.moveTo(24,y);bg.lineTo(984,y);}
+    bg.strokeStyle="#1d3049";bg.lineWidth=1.5;bg.stroke();
+    bg.strokeStyle="#405675";bg.strokeRect(24,24,960,540);
+    bg.globalAlpha=hits.length>500 ? .46 : .72;
+    for (const g of hits) dot(bg,g.points[0],hits.length>750?5:8,color(g));
+    bg.globalAlpha=1;
+    const right=hits.filter(g=>g.finger%2).length;
+    root.querySelector("strong").textContent=fmt(hits.length)+(hits.length===1?" landing":" landings");
+    leftLabel.textContent="Left "+fmt(hits.length-right);
+    rightLabel.textContent="Right "+fmt(right);
+  }
+  function paint() {
+    if (!root.open || root.hidden) return;
+    if (dirty) background();
+    ctx.drawImage(base,0,0);
+    const g=current;
+    if (!g) {readout.textContent="Before the first press";return;}
+    const p=g.points[0];
+    readout.textContent=hand(g.finger)+" · "+fmt(hits.indexOf(g)+1)+" of "+fmt(hits.length)+" · "+
+      (g.origin?g.reach.toFixed(1)+" mm reach":"First press");
+    ctx.save();
+    ctx.lineCap=ctx.lineJoin="round";
+    if (g.origin) {
+      ctx.setLineDash([9,10]);
+      ctx.beginPath();ctx.moveTo(...location(g.origin));ctx.lineTo(...location(p));
+      ctx.lineWidth=4;ctx.strokeStyle="#f2f6ff";ctx.stroke();ctx.setLineDash([]);
+      dot(ctx,g.origin,9,"#091220");ctx.lineWidth=3;ctx.stroke();
+    }
+    ctx.beginPath();
+    for (const point of g.points) ctx.lineTo(...location(point));
+    ctx.strokeStyle="#ffc968";ctx.lineWidth=9;ctx.stroke();
+    dot(ctx,p,15,color(g));ctx.lineWidth=6;ctx.strokeStyle="#091220";ctx.stroke();
+    dot(ctx,p,12,color(g));ctx.lineWidth=4;ctx.strokeStyle="white";ctx.stroke();
+    ctx.restore();
+  }
+  screen.onclick=e=>{
+    const box=screen.getBoundingClientRect();
+    const x=(e.clientX-box.left)*screen.width/box.width;
+    const y=(e.clientY-box.top)*screen.height/box.height;
+    // When two presses coincide, another click cycles through them in order.
+    const start=hits.indexOf(current)+1;
+    let best=16*screen.width/box.width, pick;
+    for (let i=0;i<hits.length;i++) {
+      const g=hits[(i+start)%hits.length], [u,v]=location(g.points[0]);
+      const distance=Math.hypot(x-u,y-v);
+      if (distance<best) {best=distance;pick=g;}
+    }
+    if (pick) goTo(pick);
+  };
+  screen.onkeydown=e=>{
+    const actions=new Map([["ArrowLeft",previous],["ArrowRight",next],
+      ["Home",()=>goTo(hits[0])],["End",()=>goTo(hits.at(-1))]]);
+    if (actions.has(e.key)) {e.preventDefault();e.stopPropagation();actions.get(e.key)();}
+  };
+  root.ontoggle=paint;
+  return {
+    set(rows) {hits=rows;current=null;dirty=true;root.hidden=!hits.length;},
+    focus(g) {current=g;paint();},
+  };
+}

@@ -395,3 +395,69 @@ def test_technique_search_jumps_into_matching_contacts_and_restores_order(browse
         assert errors == []
     finally:
         page.close()
+
+
+def test_landing_map_steps_between_chord_members_and_cycles_repeated_locations(browser):
+    import base64
+    import math
+
+    from scripts.contact_log import encode, encode_sent
+
+    rows = [
+        dict(pts=0.5, events=[[0, 0, 0.25, 0.75], [0, 1, 0.75, 0.75]], sent_us=[500000, 500080]),
+        dict(pts=0.56, events=[[1, 0, 0.25, 0.75], [1, 1, 0.75, 0.75]], sent_us=[560000, 560100]),
+        dict(pts=1.5, events=[[0, 2, 0.25, 0.75]], sent_us=[1500000]),
+        dict(pts=1.56, events=[[1, 2, 0.25, 0.75]], sent_us=[1560000]),
+        dict(pts=2.5, events=[[0, 0, 0.60, 0.55]], sent_us=[2500000]),
+        dict(pts=2.55, events=[[1, 0, 0.60, 0.55]], sent_us=[2550000]),
+    ]
+    p = browser.new_page(viewport=dict(width=390, height=830))
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        p.set_content("<main></main>")
+        p.add_style_tag(path=str(ROOT / "scripts/web/benchmark.css"))
+        p.add_script_tag(path=str(ROOT / "scripts/web/contacts.js"))
+        p.evaluate(
+            'info=>renderContacts(document.querySelector("main"),info,null)',
+            dict(
+                events=base64.b64encode(encode(rows, 0)).decode(),
+                sent=base64.b64encode(encode_sent(rows)).decode(),
+                width_mm=210,
+                fingers=4,
+                duration=4,
+                reach_limit=3.8,
+            ),
+        )
+        p.get_by_text("Explore landing positions").click()
+        canvas = p.locator(".trace-map canvas")
+        counts = p.locator(".map-hands span")
+        pw.expect(counts).to_have_text(["Left 3", "Right 1"])
+        selected = p.locator(".map-selected")
+        assert selected.inner_text().startswith("L1 · 1 of 4")
+        stamp = p.locator(".trace-clock").inner_text()
+        p.get_by_role("button", name="Next press").click()
+        assert selected.inner_text().startswith("R1 · 2 of 4")
+        assert p.locator(".trace-clock").inner_text() == stamp
+        canvas.press("ArrowLeft")
+        assert selected.inner_text().startswith("L1 · 1 of 4")
+        box = canvas.bounding_box()
+        location = dict(
+            x=box["width"] * (24 + 960 * 240 / 959) / 1008, y=box["height"] * (24 + 540 * 404 / 539) / 588
+        )
+        canvas.click(position=location)
+        assert selected.inner_text().startswith("L2 · 3 of 4")
+        canvas.click(position=location)
+        assert selected.inner_text().startswith("L1 · 1 of 4")
+        canvas.press("End")
+        reach = 210 * math.hypot((575 - 240) / 959, (404 - 296) * 9 / (16 * 539))
+        assert selected.inner_text() == f"L1 · 4 of 4 · {reach:.1f} mm reach"
+        p.get_by_label("Step through technique").select_option(label="Chords (2)")
+        assert selected.inner_text().startswith("L1 · 1 of 2")
+        assert counts.all_inner_texts() == ["Left 1", "Right 1"]
+        canvas.press("ArrowRight")
+        assert selected.inner_text().startswith("R1 · 2 of 2")
+        assert p.evaluate("document.body.scrollWidth<=innerWidth")
+        assert errors == []
+    finally:
+        p.close()
