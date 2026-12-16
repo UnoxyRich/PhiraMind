@@ -1,0 +1,366 @@
+"""A local, single-user chart browser and live monitor for the managed offline demo."""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import datetime as dt
+import json
+import mimetypes
+import os
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .catalog import ROOT, Catalog
+from .monitor import Observer
+
+WEB = ROOT / "scripts/web"
+FILES = {"", "studio.css", "studio.js", "benchmark.js", "benchmark.css", "brand.svg"}
+IDLE = {"ready", "done", "failed", "stopped"}
+
+
+def launch_command(catalog, chart_id, out, work):
+    cmd = [
+        sys.executable,
+        "-u",
+        "-m",
+        "scripts.demo",
+        "--headless",
+        "--work",
+        str(work),
+        "--out",
+        str(out),
+    ]
+    if chart_id:
+        cmd += ["--chart-id", str(chart_id), "--library", str(catalog.paths[chart_id].parent.parent)]
+    return cmd
+
+
+def interrupt(proc):
+    if proc and proc.poll() is None:
+        with contextlib.suppress(ProcessLookupError):
+            # The isolated child session contains only this demo and its own emulator.
+            if os.name == "posix":
+                os.killpg(proc.pid, signal.SIGINT)
+            else:
+                proc.terminate()
+
+
+class Studio:
+    def __init__(self, catalog, out, work):
+        self.catalog = catalog
+        self.out = out
+        self.work = work
+        self.state = dict(phase="ready", id=0, run=None)
+        self.lock = threading.RLock()
+        self.worker = self.proc = self.directory = None
+        self.frame = None
+        self.cancel = threading.Event()
+        self.closed = False
+
+    def snapshot(self, after=0):
+        with self.lock:
+            state = self.state.copy()
+            if self.frame and self.frame["seq"] > after:
+                state["frame"] = self.frame
+            return state
+
+    def start(self, key):
+        if type(key) is not int or key not in self.catalog.rows:
+            raise ValueError("Choose a chart installed in this library.")
+        with self.lock:
+            if self.closed or (self.worker and self.worker.is_alive()):
+                raise RuntimeError("A session is already running.")
+            self.out.mkdir(parents=True, exist_ok=True)
+            run = dt.datetime.now().strftime("play-%Y%m%d-%H%M%S-") + secrets.token_hex(3)
+            self.directory = self.out / run
+            self.cancel.clear()
+            self.state = dict(phase="boot", id=key, run=run)
+            self.frame = None
+            self.worker = threading.Thread(target=self._play, args=(key, self.directory), daemon=False)
+            self.worker.start()
+
+    def stop(self):
+        with self.lock:
+            if self.state["phase"] in IDLE:
+                return
+            self.state["phase"] = "stopping"
+            self.cancel.set()
+            interrupt(self.proc)
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+            self.stop()
+        if self.worker:
+            self.worker.join(timeout=25)
+
+    def _set(self, **fields):
+        with self.lock:
+            if not self.cancel.is_set():
+                self.state.update(fields)
+
+    def _play(self, chart_id, dest):
+        observer = Observer(dest)
+        log = dest.with_suffix(".log")
+        preview = True
+        proc = None
+        try:
+            cmd = launch_command(self.catalog, chart_id, dest, self.work)
+            with log.open("xb") as output:
+                with self.lock:
+                    if self.cancel.is_set():
+                        return
+                    self.proc = proc = subprocess.Popen(
+                        cmd, cwd=ROOT, start_new_session=True, stdout=output, stderr=subprocess.STDOUT
+                    )
+                while proc.poll() is None:
+                    if self.cancel.is_set():
+                        try:
+                            proc.wait(timeout=16)
+                        except subprocess.TimeoutExpired:
+                            proc.terminate()
+                            proc.wait(timeout=5)
+                        return
+                    if not dest.exists():
+                        if b"Offline emulator ready" in log.read_bytes():
+                            self._set(phase="load")
+                    elif (dest / "summary.json").exists():
+                        self._set(phase="save")
+                    elif preview:
+                        try:
+                            frame = observer.take()
+                        except Exception as exc:
+                            # A broken preview must never interrupt the actual song.
+                            preview = False
+                            self._set(
+                                phase="playing", warning=f"Live preview paused ({type(exc).__name__})."
+                            )
+                        else:
+                            if frame:
+                                with self.lock:
+                                    self.frame = frame
+                                    self._set(phase="playing")
+                            elif not self.frame:
+                                self._set(phase="start")
+                    self.cancel.wait(0.033 if dest.exists() else 0.3)
+            if self.cancel.is_set():
+                return
+            if proc.returncode:
+                raise RuntimeError(f"Demo exited with code {proc.returncode}")
+            report = json.loads((dest / "report.json").read_text())
+            self._set(
+                phase="done",
+                report=report,
+                result=(dest / "result.png").is_file(),
+                replay=(dest / "replay.mp4").is_file(),
+            )
+        except Exception as exc:
+            self._set(phase="failed", error=f"{exc}. See {log.name} in the runs folder.")
+        finally:
+            observer.close()
+            if proc and proc.poll() is None:
+                interrupt(proc)
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    proc.wait(timeout=5)
+            with self.lock:
+                self.proc = None
+                if self.cancel.is_set():
+                    self.state.update(phase="stopped")
+
+    def artifact(self, run, name):
+        if name not in ("result.png", "report.json", "replay.mp4", "trace.jsonl"):
+            return None
+        with self.lock:
+            if self.directory is None or self.state["phase"] != "done" or run != self.state["run"]:
+                return None
+            path = self.directory / name
+            if path.is_file() and not path.is_symlink():
+                return path
+        return None
+
+
+def byte_range(header, size):
+    if not header:
+        return 0, size
+    match = re.fullmatch(r"bytes=(\d*)-(\d*)", header)
+    if not match or not any(match.groups()):
+        raise ValueError("Invalid range")
+    a, b = match.groups()
+    lo = int(a) if a else max(0, size - int(b))
+    hi = min(size, int(b) + 1) if a and b else size
+    if not 0 <= lo < hi <= size:
+        raise ValueError("Outside file")
+    return lo, hi
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 32
+    daemon_threads = True
+
+    def __init__(self, app, port=0):
+        super().__init__(("127.0.0.1", port), Handler)
+        self.app = app
+        self.host = f"127.0.0.1:{self.server_port}"
+        self.prefix = "/" + secrets.token_urlsafe(24) + "/"
+        self.origin = f"http://{self.host}"
+        self.url = self.origin + self.prefix
+        self.last = time.monotonic()
+
+    def service_actions(self):
+        if time.monotonic() - self.last > 300 and self.app.state["phase"] in IDLE:
+            threading.Thread(target=self.shutdown, daemon=True).start()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+            "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        )
+        super().end_headers()
+
+    def target(self):
+        path = urlsplit(self.path).path
+        if self.headers.get("Host") == self.server.host and path.startswith(self.server.prefix):
+            self.server.last = time.monotonic()
+            return path[len(self.server.prefix) :]
+        return None
+
+    def respond(self, data, mime=None, status=200):
+        if mime is None:
+            mime = "application/json"
+            data = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            self.wfile.write(data)
+
+    def send_file(self, path):
+        size = path.stat().st_size
+        header = self.headers.get("Range")
+        try:
+            lo, hi = byte_range(header, size)
+        except ValueError:
+            self.send_error(416)
+            return
+        self.send_response(206 if header else 200)
+        if header:
+            self.send_header("Content-Range", f"bytes {lo}-{hi - 1}/{size}")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(hi - lo))
+        self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        self.end_headers()
+        with path.open("rb") as source, contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            source.seek(lo)
+            remaining = hi - lo
+            while remaining:
+                chunk = source.read(min(remaining, 1 << 18))
+                if not chunk:
+                    return
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
+    def do_GET(self):
+        key = self.target()
+        app = self.server.app
+        if key is None:
+            return self.send_error(404)
+        if key in FILES:
+            path = WEB / (key or "index.html")
+            if path.is_file():
+                return self.send_file(path)
+        if key == "library":
+            return self.respond(list(app.catalog.rows.values()))
+        if key == "state":
+            query = urlsplit(self.path).query
+            after = int(query) if re.fullmatch(r"[0-9]{1,10}", query) else 0
+            return self.respond(app.snapshot(after))
+        if match := re.fullmatch(r"(art|thumb)/([0-9]{1,9})", key):
+            chart_id = int(match[2])
+            if chart_id in app.catalog.rows:
+                return self.respond(app.catalog.art(chart_id, match[1] == "thumb"), "image/jpeg")
+        if match := re.fullmatch(r"run/([a-z0-9-]+)/([a-z0-9.]+)", key):
+            path = app.artifact(*match.groups())
+            if path:
+                return self.send_file(path)
+        if key == "benchmark":
+            from .report import dataset
+
+            return self.respond(dataset())
+        if match := re.fullmatch(r"proof/([0-9]{1,9})", key):
+            from .report import screen
+
+            path = screen(int(match[1]))
+            if path:
+                return self.send_file(path)
+        self.send_error(404)
+
+    def do_POST(self):
+        key = self.target()
+        if key not in ("play", "stop", "quit") or self.headers.get("Origin") != self.server.origin:
+            return self.send_error(403)
+        raw = self.headers.get("Content-Length", "")
+        if self.headers.get("Content-Type") != "application/json" or not re.fullmatch(r"[0-9]{1,3}", raw):
+            return self.send_error(400)
+        try:
+            data = json.loads(self.rfile.read(int(raw)))
+            if not isinstance(data, dict):
+                raise ValueError("Expected a JSON object.")
+            if key == "play":
+                self.server.app.start(data.get("id"))
+            elif key == "stop":
+                self.server.app.stop()
+            elif self.server.app.state["phase"] not in IDLE:
+                raise RuntimeError("Stop the playback first.")
+        except (ValueError, RuntimeError) as exc:
+            return self.respond(dict(error=str(exc)), status=409)
+        self.respond(dict(ok=True))
+        if key == "quit":
+            self.server.shutdown()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--out", type=Path, default=ROOT / "runs")
+    parser.add_argument("--work", type=Path, default=ROOT / "build/demo")
+    parser.add_argument("--library", type=Path)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    studio = Studio(
+        Catalog(args.library.resolve() if args.library else None), args.out.resolve(), args.work.resolve()
+    )
+    with Server(studio, args.port) as server:
+        print("Open", server.url, flush=True)
+        print("Local to this Mac. Control+C stops the viewer and its demo.", flush=True)
+        if not args.no_browser:
+            webbrowser.open(server.url)
+        try:
+            with contextlib.suppress(KeyboardInterrupt):
+                server.serve_forever()
+        finally:
+            studio.close()
+
+
+if __name__ == "__main__":
+    main()

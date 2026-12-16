@@ -1,0 +1,241 @@
+:root {
+  --paper: #f3f5f8;
+  --ink: #19243a;
+  --muted: #586881;
+  --faint: #718096;
+  --accent: #514bd7;
+  --action: #514adf;
+  --soft: #eeedff;
+  --sea: #12765e;
+  --coral: #c43853;
+  --rule: #dfe4ec;
+  --display: "Avenir Next", "Helvetica Neue", "PingFang SC", system-ui, sans-serif;
+  font: 16px/1.45 "Helvetica Neue", "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, figure { margin: 0 }
+body { min-width: 300px }
+h1, h2, h3, .brand { font-family: var(--display); line-height: 1.19; letter-spacing: -.04em }
+h1 { font-size: clamp(24px, 2.1vw, 35px) }
+h2 { font-size: 21px }
+button, select, input { font: inherit; color: inherit }
+button, select { cursor: pointer }
+a { text-decoration: none; color: var(--accent) }
+button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+button:disabled { cursor: default; opacity: .54 }
+:focus-visible { outline: 3px solid #7773f8; outline-offset: 2px }
+a:hover { text-decoration: underline }
+.app-head { background: #fff; border-bottom: 1px solid var(--rule) }
+.head-inner, .studio, .bench {
+  max-width: 1600px;
+  padding-inline: clamp(22px, 4.3vw, 80px);
+  margin: 0 auto;
+}
+.head-inner { height: 76px; display: flex; align-items: center; gap: 30px }
+.brand { display: inline-flex; align-items: center; gap: 10px; letter-spacing: -.055em; font-size: 24px; font-weight: 750; color: var(--ink) }
+.brand :is(img,svg) { width: 37px; height: 37px }
+.brand:hover, .head-inner nav a:hover { text-decoration: none }
+.head-inner nav { display: flex; margin-left: 28px; gap: 33px; align-self: stretch }
+.head-inner nav a { position: relative; display: inline-flex; align-items: center; padding: 0 4px; color: var(--muted); font-weight: 550; font-size: 15px }
+.head-inner nav a[aria-current], .head-inner nav a:hover { color: var(--accent) }
+.head-inner nav a[aria-current]::after {
+  content: "";
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  position: absolute;
+  background: var(--action);
+  inset: auto 0 -1px;
+}
+.connection { display: inline-flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 500; color: var(--muted); margin-left: auto }
+.connection::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16af85; box-shadow: 0 0 0 4px #def8ef }
+.connection.lost::before { background: var(--coral); box-shadow: 0 0 0 4px #fedbe1 }
+.search {
+  display: flex;
+  align-items: center;
+  background: #f4f6fa;
+  border: 1px solid transparent;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  color: var(--muted);
+}
+.search:focus-within { background: white; border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft) }
+.search input { background: transparent; flex: 1; border: 0; min-width: 0; font-size: 15px; color: var(--ink); padding: 0; outline: none; width: 100% }
+.search input::placeholder { color: var(--muted) }
+.search svg, .icon-button svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+.search kbd { font: 13px/19px var(--display); width: 20px; text-align: center; border: 1px solid #d2d9e4; border-radius: 5px; background: #fff }
+.search:focus-within kbd { visibility: hidden }
+select { border-radius: 6px; border: 0; background-color: transparent; font-weight: 500; font-size: 14px; padding: 4px 0; color: var(--muted) }
+select:hover { color: var(--accent) }
+.icon-button { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; color: var(--muted) }
+.icon-button:hover { background: var(--paper); color: var(--ink) }
+@media (max-width: 740px) {
+  .head-inner, .studio, .bench { padding-inline: 16px }
+  .head-inner { height: 62px; gap: 14px }
+  .brand { gap: 6px; font-size: 21px }
+  .brand :is(img,svg) { width: 30px; height: 30px }
+  .head-inner nav { margin-left: auto; gap: 15px }
+  .head-inner nav a { font-size: 14px; padding: 0 }
+  .head-inner nav + .connection { display: none }
+}
+@media (max-width: 405px) {
+  .head-inner { padding-inline: 10px; gap: 7px }
+  .brand { font-size: 18px; gap: 3px }
+  .head-inner nav { gap: 10px }
+  .head-inner nav a { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+
+/* The exported report and Studio share the same interactive scorecard. */
+.bench { padding-top: clamp(22px,3vw,44px); padding-bottom: 70px }
+.report-title { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; margin-bottom: 24px }
+.report-title p { color: var(--muted); font-size: 15px }
+.report-overview {
+  padding: 30px 36px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28% minmax(0,1fr);
+  gap: 6%;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 20px 20px 0 0;
+}
+.primary { display: flex; flex-direction: column; justify-content: center; line-height: 1.4 }
+.bench h2 { font-size: 19px; letter-spacing: -.03em }
+.primary strong {
+  font: 700 clamp(46px,5.5vw,92px)/1.16 var(--display);
+  letter-spacing: -.076em;
+  margin: .13em 0 .12em -.035em;
+  color: var(--accent);
+}
+.primary p { font-size: 17px; font-weight: 550; margin: 0 0 5px }
+.primary small { font-size: 14px; color: var(--muted) }
+.plot-title { display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.plot-title h2 { flex: none }
+.plot-title span { color: var(--muted); font-size: 14px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.chart { display: flex; height: 126px; margin: 24px 0 18px; gap: 9px }
+.scale { display: flex; flex-direction: column; justify-content: space-between; align-items: end; font-size: 12px; color: var(--muted); margin-block: -.72em }
+.bar-field {
+  display: flex;
+  justify-content: space-between;
+  flex: 1;
+  background: linear-gradient(to bottom,var(--rule) 1px,transparent 1px) 0 0 / 100% 50%;
+  border-bottom: 1px solid #c5cedc;
+}
+.bar-field button { position: relative; height: 100%; flex: 1; min-width: 0 }
+.bar-field button i { display: block; width: min(78%,34px); bottom: 0; border-radius: 4px 4px 0 0; margin-inline: auto; background: currentColor; position: absolute; inset-inline: 0; transition: background .15s }
+.bar-field button:is(:hover,:focus) i { background: #15233e }
+.chart-key { display: flex; justify-content: end; gap: 18px; flex-wrap: wrap; row-gap: 6px }
+.bench .top { --tone: #168e79; color: var(--sea) }
+.bench .high { --tone: #7770e9; color: #4c49b3 }
+.bench .low { --tone: #df6277; color: #ad3042 }
+.bar-field button i, .chart-key span::before { background-color: var(--tone) }
+.chart-key span { display: flex; align-items: center; font-size: 13px; gap: 6px }
+.chart-key span::before { content: ""; width: 9px; height: 9px; border-radius: 3px }
+.result-stats, .proof-numbers { display: grid; grid-template-columns: repeat(6,1fr); gap: 16px 12px; margin: 0 }
+.result-stats { background: #fff; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 20px 20px; padding: 20px 36px }
+.bench dt { font-size: 14px; color: var(--muted) }
+.bench dd { font: 650 23px/1.22 var(--display); letter-spacing: -.035em; margin: 3px 0 0 }
+.logbook { margin-top: 30px; background: #fff; padding: 0 28px 12px; border-radius: 20px; border: 1px solid var(--rule) }
+.ledger-head { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 22px; padding: 22px 0 }
+.ledger-head h2 { font-size: 21px; margin-right: -10px }
+.found { color: var(--muted); font-size: 14px; margin-right: auto }
+.ledger-head .search { width: min(100%,280px); padding-block: 9px }
+.result-table { width: 100%; overflow-x: auto }
+.logbook table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px }
+.logbook :is(th,td) { text-align: right; border-top: 1px solid var(--rule); padding: 14px 6px }
+.logbook th { font-size: 14px; font-weight: 500; color: var(--muted); padding-block: 11px }
+.logbook :is(th,td):first-child { text-align: left; width: 38%; padding-left: 0 }
+.logbook :is(th,td):last-child { width: 28px }
+.logbook :is(th,td):nth-child(2) { width: 8% }
+.logbook :is(th,td):nth-child(5) { width: 7% }
+.logbook td:nth-last-child(2) { font-weight: 650 }
+.logbook td small { font-size: 12px; display: block; color: var(--sea) }
+.logbook tr:has(td) { cursor: pointer }
+.logbook tbody tr:hover { background: #f8f8ff }
+.logbook td button, .logbook td div {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block;
+}
+.logbook td button { text-align: left; font-weight: 550; font-size: 16px; letter-spacing: -.014em }
+.logbook td button:focus-visible { outline-offset: -2px }
+.logbook td div { color: var(--muted); font-size: 13px; margin-top: 4px }
+.chevron { font-size: 24px; color: var(--muted) }
+.no-matches { text-align: center; padding: 20px; color: var(--muted) }
+.method { margin: 32px 0; max-width: 79ch; color: var(--muted); font-size: 15px; line-height: 1.6 }
+.method h2 { color: var(--ink) }
+.method p { margin: 12px 0 }
+.bench summary { cursor: pointer; font-weight: 550; color: var(--accent); margin: 12px 0 }
+.bench code { word-break: break-all; font-size: .94em }
+.proof { padding: 0; border: 0; border-radius: 18px; max-width: min(94vw,910px); width: 100%; max-height: 93dvh; color: var(--ink); background: #fff }
+.proof::backdrop { background: #0b1426a8; backdrop-filter: blur(4px) }
+.proof-heading, .proof-numbers, .proof-note, .proof details { padding: 0 26px }
+.proof-heading { padding-block: 24px 15px; padding-right: 72px; overflow-wrap: anywhere }
+.proof-heading h2 { font-size: 23px }
+.proof-heading p { color: var(--muted); font-size: 14px; margin-top: 5px }
+.proof-numbers { grid-template-columns: 1.2fr 1.1fr 1.2fr 1fr .7fr .7fr .7fr; padding-bottom: 21px }
+.proof-numbers dd { font-size: 18px }
+.proof img { display: block; width: 100%; margin-bottom: 16px }
+.proof-note { margin-bottom: 5px; font-size: 14px; color: var(--muted) }
+.proof details { font-size: 14px; margin-bottom: 22px }
+.proof form { position: sticky; top: 0; height: 0; z-index: 1 }
+.close-proof { position: absolute; top: 14px; right: 14px; background: var(--paper); height: 36px; width: 36px; border-radius: 50%; font-size: 27px; line-height: 1 }
+.close-proof:hover { background: var(--soft) }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 1000px) {
+  .report-overview { gap: 4%; padding: 26px 24px; grid-template-columns: 31% minmax(0,1fr) }
+  .primary p { font-size: 15px }
+  .result-stats { padding: 19px 24px }
+  .bench dd { font-size: 19px }
+  .bench dt { font-size: 13px }
+  .logbook { padding-inline: 19px }
+  .logbook :is(th,td):first-child { width: 33% }
+  .ledger-head { gap: 12px 15px }
+  .ledger-head .search { max-width: 218px }
+}
+@media (max-width: 820px) {
+  .report-overview { display: block }
+  .primary { margin-bottom: 24px }
+  .primary strong { font-size: 53px }
+  .chart-key { gap: 13px }
+  .result-stats { grid-template-columns: repeat(3,1fr) }
+  .proof-numbers { grid-template-columns: repeat(4,1fr) }
+  .logbook :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5)) { display:none }
+  .logbook :is(th,td):first-child { width: 44% }
+  .ledger-head .search { max-width: none; width: 100% }
+  .ledger-head { justify-content: space-between }
+}
+@media (max-width: 570px) {
+  .report-overview, .result-stats { padding: 18px }
+  .chart { height: 116px }
+  .chart-key { gap: 9px; justify-content: start }
+  .chart-key span { font-size: 11px; gap: 4px }
+  .primary strong { font-size: 49px }
+  .plot-title { flex-direction: column; align-items: start; gap: 4px }
+  .plot-title span { width: 100%; font-size: 13px }
+  .bench dd { font-size: 17px }
+  .bench dt { font-size: 12px }
+  .logbook { margin-top: 18px; padding-inline: 13px }
+  .ledger-head { padding-block: 18px 12px }
+  .ledger-head select { max-width: 52%; font-size: 13px }
+  .logbook :is(th,td):is(:nth-child(3),:nth-child(6)) { display:none }
+  .logbook :is(th,td):first-child { width: 64% }
+  .logbook :is(th,td):last-child { width: 18px }
+  .logbook :is(th,td) { padding-inline: 3px }
+  .logbook td button { font-size: 15px }
+  .logbook td div { font-size: 12px }
+  .proof-heading, .proof-numbers, .proof-note, .proof details { padding-inline: 16px }
+  .proof-heading { padding-right: 54px }
+  .proof-numbers { grid-template-columns: repeat(3,1fr) }
+}

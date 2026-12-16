@@ -10,7 +10,6 @@ import wave
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-import cv2
 import numpy as np
 import yaml
 
@@ -167,6 +166,8 @@ def music(seq, duration):
 
 
 def cover(mixed):
+    from PIL import Image
+
     x, y = np.meshgrid(np.linspace(-1.6, 1.6, 960), np.linspace(-0.9, 0.9, 540))
     r = np.sqrt((x - 0.42) ** 2 + (y + 0.15) ** 2)
     col = np.array([161, 211, 118] if mixed else [224, 154, 65])
@@ -175,7 +176,9 @@ def cover(mixed):
         a = i * 0.085 + 0.19
         wavefront = np.abs(r - a - (0.035 * np.sin(4 * np.arctan2(y + 0.15, x - 0.42) + i * 0.45)))
         base += np.exp(-wavefront * 310)[..., None] * np.array([80, 80, 85])
-    return cv2.imencode(".png", np.clip(base, 0, 255).astype("uint8"))[1].tobytes()
+    buffer = io.BytesIO()
+    Image.fromarray(np.clip(base[:, :, ::-1], 0, 255).astype("uint8")).save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 def build(path: Path, variant="mixed"):

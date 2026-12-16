@@ -1,0 +1,125 @@
+import io
+import json
+import threading
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+import requests
+
+from scripts.catalog import Catalog, entries, image_bytes
+from scripts.monitor import History, complete_lines
+from scripts.report import csv_table, json_for_html, merge
+from scripts.results import digest, load, tally
+from scripts.studio import Server, Studio, byte_range, launch_command
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_live_touch_view_uses_only_finished_rows_and_drops_expired_trails():
+    history = History()
+    assert history.view(0) is None
+    history.add(dict(pts=2.0, ms=3, gestures=[[2, 5]], events=[[0, 5, 0.5, 0.6]]))
+    history.add(dict(pts=2.04, ms=4, gestures=[], events=[[2, 5, 0.5, 0.53]]))
+    active = history.view(2.04)
+    assert active["latency"] == 3.5
+    assert active["contacts"] == 1 and active["peak"] == 1
+    assert active["counts"] == [0, 0, 1, 0] and active["downs"] == 1
+    assert active["pointers"] == [[5, 2, 1.0, [[0.5, 0.6], [0.5, 0.53]]]]
+    history.add(dict(pts=2.1, cleanup=True, ms=0, gestures=[], events=[[1, 5, 0.5, 0.49]]))
+    assert history.view(2.18)["contacts"] == 0
+    assert history.view(2.18)["latency"] == 3.5
+    assert history.view(3)["pointers"] == []
+    assert history.view(3)["bars"] == [[5, 2, 1.0, 0.9]]
+    assert history.view(9)["bars"] == []
+    stream = io.BytesIO(b"one\ntwo\npar")
+    assert list(complete_lines(stream)) == [b"one\n", b"two\n"]
+    assert stream.read() == b"par"
+
+
+def test_catalog_exposes_only_installed_ids_and_checked_illustrations(tmp_path):
+    row = entries()[4]
+    folder = tmp_path / "packages"
+    folder.mkdir()
+    package = folder / "4.pez"
+    with ZipFile(package, "w") as z:
+        z.writestr("top.png", b"test" * 130)
+        z.writestr("effects/large.png", b"large" * 212)
+    row["package_sha256"] = digest(package)
+    lock = tmp_path / "manifest.jsonl"
+    lock.write_text(json.dumps(row))
+    cat = Catalog(tmp_path, lock)
+    assert set(cat.rows) == {0, 4}
+    assert cat.rows[0]["notes"] == sum(cat.rows[0]["counts"]) == 168
+    assert not {"sha256", "file", "audio", "events"}.intersection(cat.rows[4])
+    assert image_bytes(package, row["package_sha256"]) == b"test" * 130
+    package.write_bytes(b"changed")
+    with pytest.raises(ValueError):
+        image_bytes(package, row["package_sha256"])
+    cmd = launch_command(cat, 4, tmp_path / "out", tmp_path / "cache")
+    assert cmd[cmd.index("--chart-id") + 1] == "4"
+    assert "--headless" in cmd and "--serial" not in cmd
+    with pytest.raises(KeyError):
+        cat.art(11, True)
+
+
+def test_service_limits_playback_to_the_local_app(tmp_path):
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        client = requests.Session()
+        client.trust_env = False
+        try:
+            url = server.url
+            assert server.server_address[0] == "127.0.0.1"
+            assert client.get(server.origin + "/state").status_code == 404
+            assert client.get(url + "state", headers={"Host": "example.org"}).status_code == 404
+            assert client.get(url + "state").json()["phase"] == "ready"
+            assert client.get(url + "library").json()[0]["name"] == "Slipstream"
+            assert client.get(url + "play").status_code == 404
+            assert client.post(url + "play", json={"id": 0}).status_code == 403
+            for origin in ("null", "https://example.org"):
+                assert (
+                    client.post(url + "play", headers={"Origin": origin}, json={"id": 0}).status_code == 403
+                )
+            for key in ("4", False, 9999, None):
+                res = client.post(url + "play", headers={"Origin": server.origin}, json={"id": key})
+                assert res.status_code == 409
+            assert studio.worker is None and list(tmp_path.iterdir()) == []
+        finally:
+            client.close()
+            server.shutdown()
+            thread.join(timeout=2)
+
+
+def test_replay_byte_ranges_and_output_ownership(tmp_path):
+    assert byte_range("bytes=0-9", 20) == (0, 10)
+    assert byte_range("bytes=7-", 20) == (7, 20)
+    assert byte_range("bytes=-6", 20) == (14, 20)
+    for invalid in ("bytes=22-", "bytes=10-7", "bytes=-", "bytes=0-2,4-8"):
+        with pytest.raises(ValueError):
+            byte_range(invalid, 20)
+    studio = Studio(Catalog(tmp_path), tmp_path, tmp_path)
+    path = tmp_path / "result.png"
+    path.write_bytes(b"abc")
+    studio.directory = tmp_path
+    studio.state.update(phase="playing", run="a")
+    assert studio.artifact("a", "result.png") is None
+    studio.state["phase"] = "done"
+    assert studio.artifact("a", "result.png") == path
+    assert studio.artifact("b", "result.png") is None
+    assert studio.artifact("a", "../result.png") is None
+
+
+def test_report_verifies_numbers_and_treats_titles_as_data(tmp_path):
+    raw = load(ROOT / "experiments/validation/texture-learned.json")
+    assert raw["summary"] == tally(raw["charts"])
+    data = merge(raw, folder=tmp_path)
+    assert all(not r["proof"] for r in data["charts"])
+    data["charts"][0]["name"] = "=2+2</script><script>alert(1)</script>"
+    assert "</script>" not in json_for_html(data)
+    assert "'=2+2" in csv_table(data)
+    raw["summary"]["perfect"] += 1
+    with pytest.raises(ValueError, match="totals"):
+        merge(raw)

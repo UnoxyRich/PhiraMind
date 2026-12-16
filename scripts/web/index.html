@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhiraMind Studio</title>
+  <link rel="icon" href="brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="benchmark.css">
+  <link rel="stylesheet" href="studio.css">
+  <script src="benchmark.js" defer></script>
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header class="app-head">
+    <div class="head-inner">
+      <a class="brand" href="#play" aria-label="PhiraMind home"><img src="brand.svg" alt="">PhiraMind</a>
+      <nav aria-label="Workspace">
+        <a href="#play" id="navPlay" aria-current="page">Play</a>
+        <a href="#results" id="navResults">Benchmark</a>
+      </nav>
+      <span class="connection" id="connection">Offline guest</span>
+      <button id="quit" class="icon-button" aria-label="Quit Studio" title="Quit Studio">
+        <svg viewBox="0 0 24 24"><path d="M12 3v9M7.5 5.5a8.5 8.5 0 1 0 9 0"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="studio" id="playPage">
+    <div class="deck">
+      <div class="stage" id="stage">
+        <img id="cover" src="art/0" alt="">
+        <img id="screen" hidden alt="Live Phira screen from the local Android emulator">
+        <canvas id="hands" width="960" height="540" aria-label="Live touch trails"></canvas>
+        <div class="stage-title" id="intro">
+          <span class="stage-tag" id="stageTag">Original calibration chart</span>
+          <strong id="headline">Slipstream</strong>
+          <span id="artist">PhiraMind</span>
+        </div>
+        <div class="waiting" id="loading" hidden>
+          <div class="pulse"><i></i><i></i><i></i><i></i><i></i></div>
+          <strong id="loadTitle">Preparing Android</strong>
+          <span id="loadCaption">Your first launch can take a minute.</span>
+        </div>
+        <div class="stage-tools" id="tools" hidden>
+          <span class="live" id="liveTag">Live</span>
+          <button class="overlay-toggle" id="overlayToggle" aria-pressed="true">Touches on</button>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="title-block">
+          <h1 id="title">Slipstream</h1>
+          <p id="subline"></p>
+        </div>
+        <button class="action" id="action" disabled>
+          <svg viewBox="0 0 18 18" id="playIcon"><path d="M3 3Q3 1 5 2L16 8Q17 9 16 10L5 16Q3 17 3 15Z"/></svg>
+          <svg viewBox="0 0 18 18" id="stopIcon" hidden><rect x="2" y="2" width="14" height="14" rx="2"/></svg>
+          <span>Play with AI</span>
+        </button>
+      </div>
+      <div id="message" role="status" aria-live="polite" hidden></div>
+      <div id="downloads" class="downloads" hidden>
+        <a href="#" id="watch" target="_blank" rel="noreferrer">Watch replay</a>
+        <a href="#" id="sheet" target="_blank" rel="noreferrer">Result screen</a>
+        <a href="#" id="log" download>Touch log</a>
+      </div>
+      <section class="gestures">
+        <div class="gestures-heading">
+          <h2 id="statsTitle">Chart notes</h2>
+          <span id="statsLabel"></span>
+        </div>
+        <div class="roll" id="roll" hidden><canvas id="timeline" height="76" width="960"></canvas></div>
+        <div class="density" id="mix"></div>
+        <div id="types"></div>
+        <p id="finePrint">Only the game screen goes to the model. Audio stays off during play.</p>
+      </section>
+    </div>
+    <aside class="library" aria-label="Chart library">
+      <div class="library-head">
+        <div class="library-row"><h2>Chart library</h2><span id="libraryTotal"></span></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="find" placeholder="Song, artist or chart ID" autocomplete="off" aria-label="Search the library">
+          <kbd>/</kbd>
+        </label>
+        <div class="library-row filters">
+          <select id="levels" aria-label="Filter by difficulty">
+            <option value="all">All levels</option>
+            <option value="easy">Under 8</option>
+            <option value="middle">8 to 12</option>
+            <option value="hard">13 to 15</option>
+            <option value="expert">16 and up</option>
+          </select>
+          <select id="sort" aria-label="Sort charts">
+            <option value="featured">Featured</option>
+            <option value="title">Song title</option>
+            <option value="level">Easiest first</option>
+            <option value="length">Shortest first</option>
+            <option value="notes">Most notes</option>
+          </select>
+        </div>
+      </div>
+      <div id="songs" role="list" aria-label="Available songs" tabindex="0"></div>
+    </aside>
+  </main>
+  <main class="bench" id="resultsPage" hidden></main>
+  <main id="closed" hidden>
+    <h2>Studio is closed</h2>
+    <p>Open PhiraMind Studio.command to start another session.</p>
+  </main>
+</body>
+</html>

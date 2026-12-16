@@ -1,0 +1,347 @@
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const show = (id, visible) => { $(id).toggleAttribute("hidden", !visible); };
+  const text = (id, value) => { $(id).textContent = value; };
+  const fmt = n => Number(n).toLocaleString("en-US");
+  const time = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+  const node = (kind, content, cls) => {
+    const e = document.createElement(kind);
+    if (content !== undefined) e.textContent = content;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const modes = {
+    boot: ["Preparing Android", "The first launch can take a minute."],
+    load: ["Opening chart", "Phira is running in offline guest mode."],
+    start: ["Waiting for the song", "The agent watches for the gameplay screen."],
+    save: ["Finishing the replay", "Checking the judgment counts and touch log."],
+    stopping: ["Stopping play", "Closing the private emulator."]
+  };
+  const palette = ["#4782eb", "#16ac91", "#e35470", "#e5a024"];
+  const trails = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
+  const glyphs = [
+    '<circle cx="11" cy="11" r="6" fill="none" stroke-width="3"/>',
+    '<rect x="7.5" y="2" width="7" height="18" rx="3.5" transform="rotate(27 11 11)"/>',
+    '<path d="m3 15 8-9 8 9" fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>',
+    '<path d="m11 3 8 8-8 8-8-8z"/>'
+  ];
+  const counts = [];
+  ["Tap", "Hold", "Flick", "Drag"].forEach((name,i) => {
+    const item = node("div");
+    item.innerHTML = '<svg aria-hidden="true" viewBox="0 0 22 22" stroke="' + palette[i] + '" fill="' + palette[i] + '">' + glyphs[i] + "</svg>";
+    counts[i] = node("b", "0");
+    item.append(node("span", name), counts[i]);
+    $("types").appendChild(item);
+  });
+  let songs = [], visible = [], listed = 0, selected, last = -1, phase = "", run = null;
+  let busy = false, pending = false, overlay = true, quit = false, timer, benchLoaded = false;
+  let lastFrame, failures = 0;
+  const lanes = $("timeline").getContext("2d"), hands = $("hands").getContext("2d");
+  const idle = p => ["ready", "done", "failed", "stopped"].includes(p);
+  const message = (str, issue=false) => {
+    text("message", str || "");
+    $("message").className = issue ? "issue" : "";
+    show("message", Boolean(str));
+  };
+
+  async function command(name, data={}) {
+    const res = await fetch(name, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || "Cannot start this run.");
+  }
+  function drawCounts(values) {
+    counts.forEach((item,i) => { item.textContent = fmt(values[i]); });
+  }
+  function showMix(song) {
+    show("mix",true);
+    show("roll",false);
+    text("statsTitle","Chart notes");
+    text("statsLabel", fmt(song.notes) + " notes");
+    drawCounts(song.counts);
+    const density = $("mix");
+    density.replaceChildren();
+    song.counts.forEach((n,i) => {
+      if (!n) return;
+      const strip = node("i");
+      strip.style.flex = String(n);
+      strip.style.backgroundColor = palette[i];
+      density.appendChild(strip);
+    });
+    text("finePrint", "Only the game screen goes to the model. Audio stays off during play.");
+  }
+  function drawHands(frame) {
+    hands.clearRect(0, 0, 960, 540);
+    if (!overlay || !frame) return;
+    const ctx = hands;
+    ctx.save();
+    for (const [finger,kind,alpha,path] of frame.pointers) {
+      const color = trails[kind];
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 6;
+      for (let i = 1; i < path.length; i++) {
+        ctx.beginPath();
+        ctx.globalAlpha = alpha * i / path.length;
+        ctx.moveTo(path[i-1][0]*959, path[i-1][1]*539);
+        ctx.lineTo(path[i][0]*959, path[i][1]*539);
+        ctx.stroke();
+      }
+      const [u,v] = path[path.length-1], x = u*959, y = v*539;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#172039";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0b2337";
+      ctx.font = 'bold 14px "Helvetica Neue",sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(finger+1),x,y+0.5);
+    }
+    ctx.restore();
+  }
+  function roll(frame) {
+    const w = 960, h = 76;
+    lanes.clearRect(0,0,w,h);
+    for(let i=0;i<8;i++) {
+      lanes.fillStyle = "#cbd3df";
+      lanes.fillRect(0, 4+i*9.5, w, 1);
+    }
+    for(const [finger,kind,a,b] of frame.bars) {
+      lanes.fillStyle = palette[kind];
+      const x = w*(1-a/6);
+      lanes.fillRect(x,1+finger*9.5, Math.max(5,w*(a-b)/6),7);
+    }
+    lanes.fillStyle = "#1a2337";
+    lanes.fillRect(w-2,0,2,h);
+  }
+  function frame(data) {
+    lastFrame = data;
+    last = data.seq;
+    $("screen").src = "data:image/jpeg;base64," + data.image;
+    drawHands(data);
+    show("screen",true);
+    show("tools",true);
+    show("intro",false);
+    show("roll",true);
+    show("mix",false);
+    text("statsTitle", "Finger activity");
+    text("statsLabel", data.contacts + " down  /  " + data.peak + " peak");
+    text("liveTag", "Live  " + time(data.elapsed));
+    text("finePrint", "Last 6 seconds of touch input. " + fmt(data.downs) + " presses. " +
+      (data.latency == null ? "" : data.latency.toFixed(2) + " ms median processing time."));
+    drawCounts(data.counts);
+    roll(data);
+  }
+  function level(song) {
+    if (!song.id) return "PM 02";
+    const kind = song.level.match(/^(EZ|HD|IN|AT|SP|EX|Legacy)\b/i);
+    const value = Number(song.difficulty).toFixed(1).replace(/\.0$/, "");
+    return (kind ? kind[0] + " " : "Lv. ") + value;
+  }
+  function controls() {
+    $("action").disabled = !selected || pending || phase === "stopping" || phase === "save";
+    $("action").classList.toggle("stop", busy);
+    $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
+    show("playIcon",!busy); show("stopIcon",busy);
+    $("quit").disabled = pending || busy;
+    document.querySelectorAll(".song").forEach(item => {
+      item.disabled = busy || pending;
+      item.setAttribute("aria-pressed", String(Number(item.dataset.key) === selected?.id));
+    });
+  }
+  function choose(song) {
+    selected = song;
+    const welcome = song.id === 0;
+    const cover = $("cover");
+    const next = new Image();
+    const thumb = document.querySelector('.song[data-key="' + song.id + '"] img');
+    if (thumb?.complete && song.id) cover.src = thumb.src;
+    next.onload = () => { if (selected.id === song.id) cover.src = next.src; };
+    next.src = "art/" + song.id;
+    text("headline",song.name);
+    $("headline").classList.toggle("long",Array.from(song.name).reduce((n,c) => n+(c.codePointAt(0)>255?1.7:1),0) > 18);
+    text("stageTag", welcome ? "Original calibration chart" : "Chart " + song.id);
+    text("artist", song.composer);
+    text("title",welcome ? "Calibration run" : song.name);
+    text("subline",level(song) + "   /   " + time(song.duration) + "   /   " + (welcome ? "All four gestures" : "Chart by " + song.charter));
+    show("cover",true); show("intro",true); show("tools",false);
+    show("screen",false); show("loading",false); show("downloads",false);
+    drawHands(null); showMix(song); message("");
+    lastFrame = null;
+    phase = "ready";
+    controls();
+  }
+  function addRows() {
+    $("more")?.remove();
+    for (const song of visible.slice(listed,listed+32)) {
+      const row = node("div");
+      row.setAttribute("role","listitem");
+      const button = node("button",undefined,"song");
+      button.dataset.key = song.id;
+      button.title = song.name + " — " + song.composer + (song.id ? " (#" + song.id + ")" : "");
+      button.setAttribute("aria-pressed",String(song.id === selected?.id));
+      button.disabled = busy || pending;
+      const art = node("img");
+      art.width=art.height=49; art.loading="lazy"; art.alt="";
+      art.src = "thumb/" + song.id;
+      const track = node("div",undefined,"track");
+      track.append(node("span", song.name),node("small",song.composer || song.charter));
+      const meta = node("div",level(song),"level");
+      meta.appendChild(node("small",time(song.duration)));
+      button.append(art,track,meta);
+      button.addEventListener("click", () => {
+        if (busy || pending) return;
+        choose(song);
+        if (innerWidth <= 870) $("stage").scrollIntoView({block:"nearest"});
+      });
+      row.appendChild(button);
+      $("songs").appendChild(row);
+      listed++;
+    }
+    if (listed < visible.length) {
+      const more = node("button","Show more songs");
+      more.id = "more";
+      more.onclick=addRows; $("songs").append(more);
+    }
+  }
+  function filter() {
+    const q = $("find").value.toLocaleLowerCase().trim();
+    const band = $("levels").value;
+    visible = songs.filter(s => {
+      const d = s.difficulty;
+      if (band !== "all" && (d<8?"easy":d<13?"middle":d<16?"hard":"expert") !== band) return false;
+      return !q || [s.id,s.name,s.charter,s.composer,s.level].join(" ").toLocaleLowerCase().includes(q);
+    });
+    const order = $("sort").value;
+    if(order === "title") visible.sort((a,b) => a.name.localeCompare(b.name));
+    if(order === "level") visible.sort((a,b) => a.difficulty-b.difficulty);
+    if(order === "length") visible.sort((a,b) => a.duration-b.duration);
+    if(order === "notes") visible.sort((a,b) => b.notes-a.notes);
+    if(order === "featured") {
+      const picks = [0,3591,11286,13160,30647,51450];
+      const rank = s => picks.includes(s.id) ? picks.indexOf(s.id) : picks.length;
+      visible.sort((a,b) => rank(a)-rank(b));
+    }
+    text("libraryTotal", fmt(visible.length) + (visible.length===1?" chart":" charts"));
+    listed=0;
+    $("songs").replaceChildren(); $("songs").scrollTop = 0; addRows();
+    if(!visible.length) $("songs").append(node("p","No matches. Try another title or level.","empty"));
+    else if(songs.length===1) $("songs").append(node("p","Only the demo is installed. Add local packages to data/packages for more songs.","empty"));
+  }
+  function complete(s) {
+    const outcome=s.report?.result;
+    const base = "run/" + s.run + "/";
+    $("sheet").href = base+"result.png"; $("watch").href=base+"replay.mp4";
+    $("log").href=base+"trace.jsonl"; $("log").download=s.run+".jsonl";
+    show("sheet",s.result); show("watch", s.replay); show("downloads",true);
+    if (s.result) {
+      $("screen").src=base+"result.png";
+      show("screen",true); show("intro",false);
+    }
+    drawHands(null);
+    const mv = s.report?.movement;
+    if(mv) text("statsLabel", fmt(mv.events.DOWN || 0)+" presses  /  "+mv.peak_contacts+" peak");
+    if(lastFrame) text("finePrint","Gesture decisions across the song. The timeline shows only the final six seconds.");
+    message(outcome ? fmt(outcome.score) + " points, " + outcome.accuracy_pct.toFixed(2) + "% accuracy. " +
+      fmt(outcome.perfect)+" Perfect, "+fmt(outcome.good)+" Good, "+fmt(outcome.bad)+" Bad, "+fmt(outcome.miss)+" Miss." :
+      "Playback complete. Check the judgment counts on the result screen.");
+  }
+  function sync(s) {
+    if (s.run !== run) {
+      run = s.run; last = -1;
+      choose(songs.find(x=>x.id===s.id) || songs[0]);
+    } else if (!busy && idle(s.phase) && phase === "ready" && !pending) {
+      return;
+    }
+    if(s.frame && s.frame.seq > last) frame(s.frame);
+    if (phase === s.phase) return;
+    phase=s.phase; busy=!idle(phase);
+    controls();
+    show("loading",Boolean(modes[phase])); show("tools",phase==="playing" && Boolean(lastFrame));
+    if(modes[phase]) {
+      const [heading,body] = modes[phase];
+      text("loadTitle",heading); text("loadCaption",body);
+    }
+    if(phase === "done") complete(s);
+    if(phase === "failed" || phase === "stopped") {
+      choose(selected);
+      message(s.error || "Playback stopped. The emulator has closed.", Boolean(s.error));
+    }
+    if (s.warning) message(s.warning,true);
+  }
+  async function poll() {
+    clearTimeout(timer);
+    if (quit) return;
+    try {
+      const res = await fetch("state?"+Math.max(last,0));
+      if(!res.ok) throw new Error("Server unavailable");
+      const state = await res.json();
+      if(!pending) sync(state);
+      if (failures) {text("connection","Offline guest"); $("connection").classList.remove("lost");}
+      failures = 0;
+    } catch (err) {
+      if (++failures>2) {
+        text("connection","Disconnected"); $("connection").classList.add("lost");
+        message("Studio disconnected. Reopen PhiraMind Studio.command if its terminal has closed.", true);
+      }
+    }
+    if (!quit) timer = setTimeout(poll, failures ? 2000 : busy ? (phase==="playing" ? 31 : 240) : 1650);
+  }
+  $("action").onclick = async () => {
+    if (pending || !selected) return;
+    pending=true; controls(); message(""); clearTimeout(timer);
+    try {
+      await command(busy?"stop":"play",{id:selected.id});
+    } catch (err) { message(err.message,true); }
+    finally {pending=false;controls();poll();}
+  };
+  $("overlayToggle").onclick=()=>{
+    overlay=!overlay; drawHands(lastFrame);
+    $("overlayToggle").setAttribute("aria-pressed",String(overlay));
+    text("overlayToggle",overlay?"Touches on":"Touches off");
+  };
+  $("quit").onclick=async ()=>{
+    try {
+      await command("quit"); quit=true; clearTimeout(timer);
+      document.querySelector(".app-head").hidden = true;
+      show("closed",true);show("resultsPage",false);show("playPage",false);
+    } catch(err) {message(err.message,true);}
+  };
+  $("find").oninput=filter;
+  $("levels").onchange=$("sort").onchange=filter;
+  $("songs").addEventListener("scroll",()=>{
+    const scroller=$("songs");
+    if(listed<visible.length && scroller.scrollTop+scroller.clientHeight>scroller.scrollHeight-100) addRows();
+  });
+  window.addEventListener("keydown", e=>{
+    if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !$("playPage").hidden &&
+       !e.target.matches("input, textarea, select")) { e.preventDefault();$("find").focus(); }
+  });
+  async function page(){
+    if(quit) return;
+    const results = location.hash==="#results";
+    show("playPage",!results); show("resultsPage",results);
+    $(results?"navPlay":"navResults").removeAttribute("aria-current");
+    $(results?"navResults":"navPlay").setAttribute("aria-current","page");
+    if(results && !benchLoaded) {
+      try {
+        const data=await (await fetch("benchmark")).json();
+        if(data) {
+          window.renderBenchmark($("resultsPage"),data,"proof/","");
+          benchLoaded=true;
+        } else text("resultsPage","The benchmark will appear here once the held-out run has been audited.");
+      } catch { text("resultsPage","Could not load the benchmark. Reopen the tab to try again."); }
+    }
+  }
+  window.addEventListener("hashchange",page);
+  async function init() {
+    try {
+      songs=await (await fetch("library")).json();
+      choose(songs[0]); filter(); page(); poll();
+    } catch(err) {message("Cannot load the local library. " + err.message,true);}
+  }
+  init();
+})();

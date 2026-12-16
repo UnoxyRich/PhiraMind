@@ -1,0 +1,166 @@
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(332px, 31.5%);
+  gap: clamp(24px, 3.1vw, 58px);
+  padding-block: clamp(22px, 3vw, 44px);
+  align-items: start;
+}
+.deck { min-width: 0 }
+.stage {
+  position: relative;
+  isolation: isolate;
+  background: #16243e;
+  color: white;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 20px;
+  container-type: inline-size;
+  box-shadow: 0 12px 22px -16px #14243e85;
+}
+.stage > img, #hands { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover }
+#hands { pointer-events: none; z-index: 1 }
+.stage-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: end;
+  padding: 6% 6.2%;
+  background: linear-gradient(75deg, #07122adc, #07152d15 86%), linear-gradient(0deg, #080f2880, transparent 65%);
+  font-family: var(--display);
+}
+.stage-title strong {
+  width: 100%;
+  font-size: clamp(30px, 8.6cqw, 100px);
+  line-height: 1.09;
+  letter-spacing: -.059em;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: .06em;
+}
+.stage-title strong.long { font-size: 5.8cqw; letter-spacing: -.03em }
+.stage-tag { font-size: clamp(11px, 1.85cqw, 19px); font-weight: 600; padding-bottom: 1.3cqw; color: #dbf9f3 }
+#artist { font-size: clamp(14px, 2.5cqw, 30px); font-weight: 500; margin-top: .5cqw; color: #edf0fe; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  padding: 16px; text-align: center;
+  background: #08132dc9;
+  backdrop-filter: blur(9px);
+  z-index: 3;
+}
+.waiting strong { font: 650 clamp(18px,3.6cqw,34px)/1.4 var(--display); letter-spacing: -.03em }
+.waiting span { margin-top: 8px; font-size: clamp(12px,1.8cqw,17px); color: #d7def0 }
+.pulse { display: flex; align-items: center; height: min(12cqw,65px); gap: 6px; margin-bottom: 2cqw }
+.pulse i { width: 6px; border-radius: 9px; height: 62%; background: #84ebce; animation: pulse .9s infinite alternate ease-in-out }
+.pulse i:nth-child(2), .pulse i:nth-child(4) { height: 85%; animation-delay: -.4s }
+.pulse i:nth-child(3) { height: 99%; animation-delay: -.7s; background: white }
+@keyframes pulse { to { transform: scaleY(.21) } }
+.stage-tools { display: flex; position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; white-space: nowrap; z-index: 2; gap: 7px; align-items: center }
+.stage-tools > * { background: #0c1427db; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500 }
+.live::before { content: ""; display: inline-block; height: 7px; width: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: #5be4ad }
+.overlay-toggle:hover { background: #4039c6 }
+.transport { display: flex; gap: 22px; align-items: center; justify-content: space-between; padding: 26px 1px }
+.title-block { min-width: 0 }
+.title-block h1 { overflow-wrap: anywhere; font-size: clamp(21px, 1.75vw, 28px); letter-spacing: -.038em }
+.title-block p { margin-top: 6px; color: var(--muted); font-size: 15px }
+.action {
+  display: inline-flex; justify-content: center; align-items: center; gap: 12px;
+  background: var(--action); color: #fff; border-radius: 13px;
+  font-weight: 600; padding: 16px 24px; min-width: 180px; letter-spacing: -.01em;
+  transition: background .13s, transform .13s;
+  flex: none;
+}
+.action svg { width: 18px; height: 18px; fill: currentColor }
+.action:hover:not(:disabled) { background: #3932bb }
+.action.stop { background: var(--coral) }
+.action.stop:hover:not(:disabled) { background: #a32440 }
+.action:active:not(:disabled) { transform: translateY(1px) }
+#message { color: var(--ink); margin: 0 0 16px; overflow-wrap: anywhere }
+#message.issue { color: var(--coral) }
+.downloads { display: flex; gap: 22px; font-weight: 550; flex-wrap: wrap; margin-block: -2px 22px }
+.gestures { border-top: 1px solid #d4dbe6; padding: 23px 0 0 }
+.gestures-heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; gap: 12px }
+.gestures h2 { font-size: 19px; letter-spacing: -.02em }
+#statsLabel { font-size: 14px; color: var(--muted); text-align: right }
+.density { height: 9px; display: flex; gap: 3px; overflow: hidden; border-radius: 5px }
+.density i { min-width: 2px; border-radius: 2px }
+#types { display: flex; gap: 15px 24px; margin-top: 17px; flex-wrap: wrap; justify-content: space-between }
+#types > div { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px }
+#types b { color: var(--ink); font-weight: 600; font-size: 17px }
+#types svg { width: 21px; height: 21px }
+.roll { border-radius: 10px; padding: 10px; background: #e7ebf2 }
+#timeline { width: 100%; height: 76px; display: block }
+#finePrint { color: var(--muted); font-size: 14px; margin-top: 22px }
+.library {
+  background: white;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  height: clamp(590px, calc(100dvh - 148px), 1015px);
+  overflow: hidden;
+  position: sticky; top: 20px;
+}
+.library-head { padding: 24px 22px 12px; border-bottom: 1px solid var(--rule) }
+.library-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline }
+.library-row h2 { letter-spacing: -.03em }
+#libraryTotal { font-size: 14px; color: var(--muted) }
+.library .search { margin-block: 19px 11px }
+#songs { overflow-y: auto; flex: 1; overscroll-behavior: contain; padding: 8px; scrollbar-width: thin; scrollbar-color: #bac4d5 transparent; outline-offset: -4px }
+.song {
+  display: flex; align-items: center; gap: 13px; text-align: left;
+  width: 100%; min-height: 77px; padding: 10px 13px;
+  border-radius: 12px; color: var(--ink); transition: background .12s;
+}
+.song:not(:disabled):hover { background: #f3f5fa }
+.song[aria-pressed=true], .song[aria-pressed=true]:hover { background: var(--soft); color: #3c35b3 }
+.song:disabled { opacity: .74 }
+.song:focus-visible { outline-offset: -3px }
+.song img { width: 49px; height: 49px; border-radius: 8px; background: #dce1ea; object-fit: cover; flex: none }
+.track { min-width: 0; flex: 1 }
+.track span, .track small { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.track span { font-size: 15.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.44 }
+.track small { font-size: 13.5px; color: var(--muted); margin-top: 3px }
+.level { font-size: 14px; font-weight: 550; text-align: right; flex: none }
+.level small { font-size: 13px; font-weight: 400; color: var(--muted); display: block; margin-top: 3px }
+.empty { text-align: center; color: var(--muted); padding: 26px 15px; font-size: 15px }
+#more { display: block; width: calc(100% - 16px); margin: 7px; padding: 12px; border-radius: 10px; color: var(--accent); background: var(--soft); font-size: 15px }
+#closed { width: min(480px,90vw); text-align: center; margin: 25vh auto 0 }
+#closed p { margin-top: 12px }
+@media(max-width: 1040px) {
+  .studio { padding-inline: 28px; gap: 24px; grid-template-columns: minmax(0,1fr) 318px }
+  .action { padding: 14px 17px; min-width: 145px }
+  .library-head { padding-inline: 16px }
+  .transport { gap: 14px }
+  #types { gap: 10px }
+}
+@media(max-width: 870px) {
+  .studio { display: block; max-width: 780px }
+  .library { height: 585px; position: static; margin-top: 28px }
+  .library-head { padding: 21px 22px 12px }
+  .library .search { margin-block: 13px 8px }
+}
+@media(max-width: 560px) {
+  .studio { padding: 16px }
+  .stage, .library { border-radius: 15px }
+  .transport { padding: 19px 0; align-items: stretch; flex-direction: column }
+  .title-block p { font-size: 14px; margin-top: 5px }
+  .action { min-height: 49px }
+  .gestures { padding-top: 17px }
+  #types { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; gap: 10px 24px }
+  #types > div { font-size: 14px }
+  #types b { font-size: 16px }
+  #finePrint { font-size: 13px; margin-top: 16px }
+  .library { margin-top: 21px }
+  #statsLabel { max-width: 50%; font-size: 13px }
+  .stage-tools > * { font-size: 12px; padding: 4px 7px }
+}
