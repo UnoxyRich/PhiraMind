@@ -1,0 +1,30 @@
+[
+  {
+    "id": 37436,
+    "score": 852103,
+    "perfect": 2424,
+    "good": 10,
+    "bad": 6,
+    "miss": 153,
+    "max_combo": 212,
+    "error_ms": 67,
+    "displayed_notes": 2592,
+    "accuracy_bp": 9377,
+    "screenshot_sha256": "f5d71e19626d4042a27079b20e95cd015907b63b52bfd74287874f7a5ff98b0e",
+    "reason": "The four visible counters sum to 2,593. The screen shows a maximum combo of 212 / 2,592. The latter denominator matches the chart, score of 852,103 and displayed accuracy of 93.77%. All visible counters are preserved."
+  },
+  {
+    "id": 51450,
+    "score": 454526,
+    "perfect": 917,
+    "good": 54,
+    "bad": 16,
+    "miss": 912,
+    "max_combo": 58,
+    "error_ms": 178,
+    "displayed_notes": 1898,
+    "accuracy_bp": 5016,
+    "screenshot_sha256": "11e7ab70cf71d96413e2540b6f30cc095aa8d23ed5973c57c341b0d3236e4b16",
+    "reason": "The four visible counters sum to 1,899. The screen shows a maximum combo of 58 / 1,898. The latter denominator matches the chart, score of 454,526 and displayed accuracy of 50.16%. All visible counters are preserved."
+  }
+]

@@ -45,6 +45,8 @@ Open **Compare-hands.html** in the prepared folder. The two Relay runs scored 27
 
 A fresh checkout can generate the same tool from the committed contact logs with `python -m scripts.pairs Compare-hands.html`. Without the local videos, the positions appear over a 20 mm grid. See the [pairing method](docs/FINGERING.md#compare-the-same-passage-on-two-sizes).
 
+Open **Compare-songs.html** to compare 15,094 matching presses from community songs. The viewer starts with a chord where the phone's right index travels 58.3 mm while the tablet's right middle finger moves 0.4 mm. Pick a different song, hand change or gesture to compare both screen recordings at the selected landing. Build the viewer from the repository with `python -m scripts.song_pairs Compare-songs.html`. The [comparison notes](docs/FINGERING.md#same-songs-on-two-layouts) cover matching limits and a run affected by host load.
+
 ## Connect a dedicated Android device
 
 Physical phone timing has **not been validated**. The measured setup uses Android 15 on an ARM64 emulator, landscape 960×540, the default resource pack and normal speed. For an authorized Android device install [ADB](https://developer.android.com/tools/adb) and [scrcpy 4.1](https://github.com/Genymobile/scrcpy/releases/tag/v4.1) on the host. Open Phira, use Guest mode, enable **Settings → General → Offline Mode**, and open the details of an imported local song.

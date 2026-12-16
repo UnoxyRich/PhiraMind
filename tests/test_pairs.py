@@ -60,3 +60,16 @@ def test_community_alignment_ignores_first_press_and_requires_mutual_uniqueness(
     assert align([], keep) == (None, [])
     song, stat = pair_song(dict(id=123, name="One"), (big, tablet[:3], series), (small, phone[:3], other))
     assert not stat["usable"] and not song["rows"]
+
+
+def test_two_profile_evidence_can_rebuild_the_song_comparison(tmp_path):
+    from scripts.results import load
+    from scripts.song_pairs import MATCHED, overview
+
+    result = overview(tmp_path)
+    summary = result["summary"]
+    assert summary == load(MATCHED / "summary.json")
+    assert summary["phone_minus_tablet"]["pairs"] == 22
+    assert (summary["aligned_songs"], summary["matched"], summary["changed"]) == (21, 15094, 5885)
+    assert [r["id"] for r in summary["charts"] if not r["usable"]] == [51450]
+    assert all(s["phone"]["movie"] is s["tablet"]["movie"] is None for s in result["songs"])

@@ -1,0 +1,275 @@
+{
+  "sources": {
+    "tablet": {
+      "report": {
+        "transfer-linked.json": "a2433a2ffa659ac30e8bc4f047bf27809d3e82ec244356c1e89a63bd41f1af80"
+      },
+      "archive": "f6bc1f13c495b2432592022e25d3efa6ec7cdd442c53ccef24d1580b991b3ec0"
+    },
+    "phone": {
+      "report": {
+        "phone-panel.json": "e81f1563f2556e2f16d83c05be9306c6681377f33cab42ca76543fb9a65f03ce"
+      },
+      "archive": "9dbb979b942c46885eeee70f716e86f1e2219a0280ef1426bef55e1cd8d2c9b5"
+    }
+  },
+  "phone_minus_tablet": {
+    "pairs": 22,
+    "unavailable_ids": [],
+    "mean_change_pp": -2.68892,
+    "bootstrap_95_pp": [
+      -6.17395,
+      -0.49676
+    ],
+    "higher": 1,
+    "tied": 2,
+    "lower": 19
+  },
+  "aligned_songs": 21,
+  "matched": 15094,
+  "changed": 5885,
+  "charts": [
+    {
+      "id": 26,
+      "offset_us": -16687,
+      "eligible": [
+        1302,
+        1264
+      ],
+      "matched": 1152,
+      "changed": 571,
+      "usable": true
+    },
+    {
+      "id": 2613,
+      "offset_us": 15374,
+      "eligible": [
+        1212,
+        1185
+      ],
+      "matched": 1085,
+      "changed": 429,
+      "usable": true
+    },
+    {
+      "id": 3591,
+      "offset_us": -16660,
+      "eligible": [
+        501,
+        496
+      ],
+      "matched": 471,
+      "changed": 171,
+      "usable": true
+    },
+    {
+      "id": 7543,
+      "offset_us": -302,
+      "eligible": [
+        556,
+        557
+      ],
+      "matched": 531,
+      "changed": 164,
+      "usable": true
+    },
+    {
+      "id": 10991,
+      "offset_us": 15687,
+      "eligible": [
+        337,
+        327
+      ],
+      "matched": 257,
+      "changed": 94,
+      "usable": true
+    },
+    {
+      "id": 11286,
+      "offset_us": -16315,
+      "eligible": [
+        459,
+        459
+      ],
+      "matched": 452,
+      "changed": 107,
+      "usable": true
+    },
+    {
+      "id": 13235,
+      "offset_us": -16598,
+      "eligible": [
+        724,
+        718
+      ],
+      "matched": 693,
+      "changed": 252,
+      "usable": true
+    },
+    {
+      "id": 13526,
+      "offset_us": 15595,
+      "eligible": [
+        225,
+        222
+      ],
+      "matched": 181,
+      "changed": 53,
+      "usable": true
+    },
+    {
+      "id": 14143,
+      "offset_us": 1581,
+      "eligible": [
+        818,
+        829
+      ],
+      "matched": 736,
+      "changed": 259,
+      "usable": true
+    },
+    {
+      "id": 15089,
+      "offset_us": -32871,
+      "eligible": [
+        234,
+        235
+      ],
+      "matched": 230,
+      "changed": 26,
+      "usable": true
+    },
+    {
+      "id": 15545,
+      "offset_us": 32934,
+      "eligible": [
+        400,
+        398
+      ],
+      "matched": 390,
+      "changed": 102,
+      "usable": true
+    },
+    {
+      "id": 21700,
+      "offset_us": 15754,
+      "eligible": [
+        1467,
+        1441
+      ],
+      "matched": 1192,
+      "changed": 538,
+      "usable": true
+    },
+    {
+      "id": 30647,
+      "offset_us": 31870,
+      "eligible": [
+        714,
+        703
+      ],
+      "matched": 599,
+      "changed": 258,
+      "usable": true
+    },
+    {
+      "id": 37436,
+      "offset_us": 16609,
+      "eligible": [
+        2162,
+        2078
+      ],
+      "matched": 1615,
+      "changed": 886,
+      "usable": true
+    },
+    {
+      "id": 40410,
+      "offset_us": -49940,
+      "eligible": [
+        949,
+        921
+      ],
+      "matched": 744,
+      "changed": 314,
+      "usable": true
+    },
+    {
+      "id": 41195,
+      "offset_us": 48690,
+      "eligible": [
+        927,
+        925
+      ],
+      "matched": 897,
+      "changed": 246,
+      "usable": true
+    },
+    {
+      "id": 42539,
+      "offset_us": -1992,
+      "eligible": [
+        587,
+        587
+      ],
+      "matched": 566,
+      "changed": 209,
+      "usable": true
+    },
+    {
+      "id": 47280,
+      "offset_us": -17418,
+      "eligible": [
+        1134,
+        1115
+      ],
+      "matched": 991,
+      "changed": 327,
+      "usable": true
+    },
+    {
+      "id": 49311,
+      "offset_us": 66423,
+      "eligible": [
+        213,
+        211
+      ],
+      "matched": 201,
+      "changed": 32,
+      "usable": true
+    },
+    {
+      "id": 51450,
+      "offset_us": 411550,
+      "eligible": [
+        572,
+        325
+      ],
+      "matched": 0,
+      "changed": 0,
+      "usable": false
+    },
+    {
+      "id": 67571,
+      "offset_us": 33272,
+      "eligible": [
+        825,
+        827
+      ],
+      "matched": 776,
+      "changed": 260,
+      "usable": true
+    },
+    {
+      "id": 69226,
+      "offset_us": 32850,
+      "eligible": [
+        1565,
+        1528
+      ],
+      "matched": 1335,
+      "changed": 587,
+      "usable": true
+    }
+  ]
+}

@@ -58,6 +58,28 @@ The assigned hand agreed on all 214 matches. The digit changed on 28 taps, seven
 
 The optional clips are `Evidence/Finger-study.mp4` and `Evidence/Phone-study.mp4` next to the generated page. The builder checks their hashes. It links each landing to the corresponding press inside the full HTML study when present.
 
+### Same songs on two layouts
+
+The [phone](../experiments/validation/phone-panel.json) and [tablet](../experiments/validation/transfer-linked.json) settings each completed all 22 validation songs in the original comparison panel. These are separate live plays at 960 × 540, with the same visual weights and timing policy. Both the simulated scale and finger count changed. Capture rate and the timing of the game also varied.
+
+| Observed measure | Tablet, 210 mm and 8 fingers | Phone, 148 mm and 4 fingers |
+| --- | ---: | ---: |
+| Mean accuracy, all 22 | 97.76% | 95.07% |
+| Presses | 20,149 | 19,545 |
+| Rapid repeats with a different finger | 943 / 987 | 910 / 1,082 |
+| Median reach from previous lift | 14.2 mm | 14.6 mm |
+| 95th percentile reach | 53.4 mm | 47.1 mm |
+| Median tap duration | 64.5 ms | 52.8 ms |
+| Presses while holding with another finger | 4,993 | 4,399 |
+
+The [paired comparison](../experiments/validation/matched/summary.json) found a mean accuracy change of −2.69 percentage points going from tablet to phone. A low-rate phone run on chart 51450 had only 12.7 controller frames/s, 50.16% accuracy and unusually short and long taps (6.5 ms to 1,293 ms). Its full result remains in the table above. The other 21 songs averaged 97.97% and 97.21%, respectively. On charts 37436 and 51450, the phone's four judgment counters summed to one more than the displayed chart size. The [manual transcriptions](../experiments/validation/phone-panel-reviewed.json) retain every counter and use the on-screen denominator, verified against the score and accuracy. Press and timing metrics in the [host audit](../experiments/validation/phone-panel-host.json) do not depend on the judgment counts.
+
+For matching, we estimated one offset per song using the densest 50 ms interval of nearby same-gesture pairs. We then required unique matches in both directions within 50 ms and 4% of the 960-pixel width. Finger identity, travel and score play no role in matching. Drag handoffs are omitted because one finger can follow a chain while several fingers can take turns on the same chain. We require at least 12 pairs and at least half of the smaller non-drag press count. Chart 51450 did not pass. Its original contacts remain in both archives.
+
+On the other 21 songs there were 17,311 eligible tablet presses and 17,026 phone presses. The matching rule retained 15,094 pairs. The controller used a different finger on 5,885 pairs (39.0%). These are approximate press matches. The game reports aggregate judgments without identifying the specific note credited to a contact.
+
+Use `python -m scripts.song_pairs ../Compare-songs.html` in a prepared checkout. Select song 26 and choose **Largest change in reach**. At 98.99 s the right middle finger travels 0.4 mm on the tablet. The phone uses the right index with 217 ms available for a 58.3 mm reach that requires 133 ms under the planner's limits.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.
