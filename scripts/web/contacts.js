@@ -23,21 +23,45 @@ window.renderContacts = function(root, info, clip) {
     }
     return points;
   }
-  const gestures = [], current = new Map(), starts = [];
+  const sent = new DataView(Uint8Array.from(atob(info.sent || ""), c=>c.charCodeAt(0)).buffer);
+  const width = info.width_mm || 210;
+  const hand = f=>(f%2 ? "R" : "L") + String(1 + Math.floor(f/2));
+  const length = (p,q)=>width*Math.hypot((p[1]-q[1])/959,(p[2]-q[2])*9/(16*539));
+  const gestures=[], current=new Map(), prior=new Map();
+  let starts=[], selected=[], lastGesture;
   for (let b=0;b<data.byteLength;b+=9) {
     const time = data.getUint32(b,true)/1e6, bits=data.getUint8(b+4);
-    const xy = [time, data.getUint16(b+5,true)*960/65535, data.getUint16(b+7,true)*540/65535];
+    const packet=(b/9)*8, us=sent.byteLength ? sent.getUint32(packet,true) : Math.round(1e6*time);
+    const xy=sent.byteLength ? [time,sent.getUint16(packet+4,true),sent.getUint16(packet+6,true)] :
+      [time,data.getUint16(b+5,true)*959/65535,data.getUint16(b+7,true)*539/65535];
     const phase=bits&3, finger=(bits>>2)&15;
     if (phase===0 || phase===3) {
-      const gesture={time,end:info.duration,points:[xy],finger,kind:bits>>6,dual:phase===3};
+      const gesture={time,us,end:info.duration,points:[xy],finger,kind:bits>>6,dual:phase===3,path:0};
+      const old=prior.get(finger);
+      if (old) {
+        gesture.gap=(us-old.lift)/1000;
+        gesture.reach=length(xy,old.points.at(-1));
+      }
+      for (let i=gestures.length-1; i>=0; i--) {
+        const earlier=gestures[i], diff=us-earlier.us;
+        if (diff>157000) break;
+        if (diff<=35000) gesture.chord=earlier.chord=true;
+        if (gesture.kind===0 && earlier.kind===0 && diff>=50000 && length(xy,earlier.points[0])<13) {
+          if (earlier.finger!==finger) gesture.roll=hand(earlier.finger);
+          break;
+        }
+      }
+      gesture.anchor=Array.from(current.values()).find(q=>q.kind===1 && us-q.us>55000);
       current.set(finger,gesture);
       gestures.push(gesture);
-      if (!starts.length || time-starts.at(-1)>.035) starts.push(time);
     } else {
       const gesture=current.get(finger);
+      gesture.path+=length(xy,gesture.points.at(-1));
       gesture.points.push(xy);
       if (phase===1) {
         gesture.end=time;
+        gesture.lift=us;
+        prior.set(finger,gesture);
         current.delete(finger);
       }
     }
@@ -55,6 +79,12 @@ window.renderContacts = function(root, info, clip) {
     '<option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>' +
     '<button class="trace-air" aria-pressed="true" type="button" title="Dashed rings show planned positions in the air">Plans on</button>'+
     '<button class="trace-toggle" aria-pressed="true" type="button">Touches on</button></div>' +
+    '<div class="technique" hidden><label>Step through<select aria-label="Step through technique"></select></label>' +
+    '<div class="stroke"><small>Finger</small><strong></strong></div>' +
+    '<div class="touch-reach"><small>Reach</small><strong></strong></div>' +
+    '<div class="touch-flight"><small>Lift to press</small><strong></strong></div>' +
+    '<div class="touch-dwell"><small>Contact</small><strong></strong></div>' +
+    '<div class="touch-slide"><small>On glass</small><strong></strong></div></div>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
@@ -66,15 +96,67 @@ window.renderContacts = function(root, info, clip) {
   plans.hidden=!showPlans;
   const pretty=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
   let frame=null, showing=true, playing=false, last=performance.now(), disposed=false;
-  let position=Math.min(duration,starts.length ? starts[0]+.006 : 0);
+  let position=0;
   let video=false;
+  const panel=find(".technique"), filter=panel.querySelector("select");
+  const categories = [
+    ["All presses", () => true],
+    ["Finger rolls", g=>g.roll],
+    ["Chords", g=>g.chord],
+    ["During a hold", g=>g.anchor],
+    ["Hold + flick", g=>g.dual],
+    ["Long slides", g=>g.kind===3 && g.path>=24],
+    ["Wide reaches", g=>g.reach>=50],
+  ];
+  const digits=["index","middle","ring","little","thumb"];
+  for (const f of [0,2,4,6,8,1,3,5,7,9]) {
+    categories.push([hand(f)+" · "+(f%2?"Right ":"Left ")+digits[f>>1],g=>g.finger===f]);
+  }
   const bands=find(".trace-slider canvas").getContext("2d");
   seek.max=String(duration);
   const lanes=1+gestures.reduce((n,g)=>Math.max(n,g.finger),1);
-  for (const g of gestures) {
-    bands.fillStyle=palette[g.kind];
-    bands.fillRect(920*g.time/duration,g.finger*26/lanes,Math.max(1.6,920*(g.end-g.time)/duration),Math.max(1,26/lanes-.6));
+  for (const [index,[text,choose]] of categories.entries()) {
+    const amount=gestures.filter(choose).length;
+    if (amount) filter.add(new Option(text+" ("+amount+")", String(index)));
   }
+  panel.hidden=!sent.byteLength || !gestures.length;
+  function chooseCategory() {
+    const keep=categories[Number(filter.value)][1];
+    selected=gestures.filter(keep);
+    starts=[];
+    bands.clearRect(0,0,920,26);
+    for (const g of gestures) {
+      const include=keep(g);
+      if (include && (!starts.length || g.time-starts.at(-1)>.035)) starts.push(g.time);
+      bands.fillStyle=palette[g.kind];
+      bands.globalAlpha=include?1:.14;
+      bands.fillRect(920*g.time/duration,g.finger*26/lanes,Math.max(1.6,920*(g.end-g.time)/duration),Math.max(1,26/lanes-.6));
+    }
+    lastGesture=undefined;
+  }
+  function detail(g) {
+    if (panel.hidden || lastGesture===g) return;
+    lastGesture=g;
+    const values=["—","—","—","—","—"];
+    if (g) {
+      let name=g.dual ? "Hold + flick" : ["Tap","Hold","Flick","Drag"][g.kind];
+      if (g.roll) name=g.roll+" → "+hand(g.finger);
+      values[0]=g.roll ? name : hand(g.finger)+" · "+name;
+      values[1]=g.reach===undefined?"First press":g.reach.toFixed(1)+" mm";
+      values[2]=g.gap===undefined?"—":Math.round(g.gap)+" ms";
+      values[3]=Math.round((g.lift-g.us)/1000)+" ms";
+      values[4]=g.path.toFixed(1)+" mm";
+    }
+    panel.querySelectorAll("strong").forEach((s,k)=>s.textContent=values[k]);
+    panel.querySelector(".stroke strong").style.color=g?palette[g.kind]:"white";
+  }
+  chooseCategory();
+  position=Math.min(duration,starts.length ? starts[0]+.006 : 0);
+  filter.onchange=()=>{
+    pause();
+    chooseCategory();
+    jump((starts[0]||0)+.006);
+  };
   const labels=find(".trace-key").children;
   palette.forEach((c,k)=>labels[k].style.setProperty("--pen",c));
   function draw(t) {
@@ -90,6 +172,8 @@ window.renderContacts = function(root, info, clip) {
       ctx.stroke();
     }
     if (showing && showPlans) window.drawHover(ctx,plansAt(t));
+    const focused=selected.findLast(g=>g.time<=t);
+    detail(focused || null);
     let n=0;
     for (const g of gestures) {
       if (t<g.time) break;
@@ -131,7 +215,7 @@ window.renderContacts = function(root, info, clip) {
       ctx.textAlign="center";
       ctx.textBaseline="middle";
       ctx.fillStyle="white";
-      ctx.fillText((g.finger%2?"R":"L")+String(1+Math.floor(g.finger/2)),x,y);
+      ctx.fillText(hand(g.finger),x,y);
       ctx.restore();
     }
     count.textContent=n+(n===1?" finger":" fingers");

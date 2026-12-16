@@ -277,3 +277,21 @@ select:hover { color: var(--accent) }
   .trace-key span:last-child { width:100%; margin-left:0 }
   .trace-surface span { bottom:4px; font-size:10px; padding:2px 5px }
 }
+.technique {
+  padding:12px 0 5px;
+  display:grid;
+  grid-template-columns: minmax(145px,1.5fr) minmax(119px,1.1fr) 1fr 1fr 1fr .8fr;
+  gap:10px;
+  align-items:end;
+}
+.technique small,.technique label { display:block; font-weight:500; font-size:12px; color:#adbed5 }
+.technique select { display:block; width:100%; border-radius:6px; border:0; padding:0 4px; min-height:27px; margin-top:3px; font-size:13px; color:white; background:#233149 }
+.technique strong { display:block; line-height:27px; margin-top:3px; font-size:13px; font-weight:600; white-space:nowrap }
+@media(max-width:760px) {
+  .trace-actions { flex-wrap:wrap }
+  .technique { grid-template-columns:1fr 1fr 1fr 1fr; column-gap:6px; row-gap:5px }
+  .technique label,.technique .stroke { grid-column:span 2 }
+  .technique small,.technique label { font-size:11px }
+  .technique strong { font-size:12px; margin-top:0; line-height:21px }
+  .technique .stroke strong { line-height:27px }
+}

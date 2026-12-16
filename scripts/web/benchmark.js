@@ -233,6 +233,9 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   }
   if (data.hands) {
     const h=data.hands, c=h.counts;
+    if (data.hand_clock==="host-send") {
+      note.append(name("p","Use Step through inside a replay to jump between techniques or follow one finger. Reach is the straight-line distance from its last lift. On glass is the distance traced while touching. Durations use the host send clock. Android can add more delay."));
+    }
     note.append(name("p","The hand model assumes a "+settings.width_mm+" mm playfield. Solid rings show Android inputs. Dashed rings show planned positions before contact. These are engineering estimates. The agent has no human hand recordings."));
     note.append(name("p",fmt(c.alternated_repeats)+" of "+fmt(c.quick_repeats)+" repeat taps switched fingers. A repeat is a tap within 13 mm of an earlier tap 50 to 157 ms ago. "+fmt(c.continued_drag_targets)+" drag cues continued an existing slide, and "+fmt(c.drags_under_holds)+" passed under a held finger."));
   }
@@ -246,6 +249,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     "The controller used "+(settings.timing?"learned timing":"a fixed timing threshold")+" and up to "+settings.fingers+" fingers. The model was trained on 1,087 charts."));
   const check=name("details");
   check.append(name("summary","Model checksums"),name("p","Vision"),name("code",settings.model));
+  if(settings.chords)check.append(name("p","Overlap classifier"),name("code",settings.chords));
   if(settings.timing)check.append(name("p","Timing"),name("code",settings.timing));
   note.append(check);
 };
