@@ -1,0 +1,512 @@
+{
+  "split": "train",
+  "seconds": 48,
+  "seed": 1660,
+  "vision": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+  "charts": [
+    {
+      "id": 388,
+      "start": 19.598131,
+      "frames": 2828,
+      "states": 7555,
+      "tracks": 572
+    },
+    {
+      "id": 1086,
+      "start": 85.584149,
+      "frames": 2551,
+      "states": 3101,
+      "tracks": 324
+    },
+    {
+      "id": 3982,
+      "start": 62.430285,
+      "frames": 2440,
+      "states": 10883,
+      "tracks": 1031
+    },
+    {
+      "id": 7191,
+      "start": 3.051448,
+      "frames": 2832,
+      "states": 3721,
+      "tracks": 304
+    },
+    {
+      "id": 8113,
+      "start": 36.212136,
+      "frames": 2832,
+      "states": 2019,
+      "tracks": 156
+    },
+    {
+      "id": 8237,
+      "start": 1.077841,
+      "frames": 2837,
+      "states": 1357,
+      "tracks": 118
+    },
+    {
+      "id": 8836,
+      "start": 72.740978,
+      "frames": 2573,
+      "states": 4649,
+      "tracks": 446
+    },
+    {
+      "id": 9066,
+      "start": 51.689876,
+      "frames": 2811,
+      "states": 4609,
+      "tracks": 337
+    },
+    {
+      "id": 9690,
+      "start": 71.773587,
+      "frames": 2829,
+      "states": 2365,
+      "tracks": 210
+    },
+    {
+      "id": 12160,
+      "start": 14.040034,
+      "frames": 2780,
+      "states": 5341,
+      "tracks": 466
+    },
+    {
+      "id": 14286,
+      "start": 16.84194,
+      "frames": 2830,
+      "states": 2375,
+      "tracks": 242
+    },
+    {
+      "id": 14322,
+      "start": 54.075194,
+      "frames": 2831,
+      "states": 4967,
+      "tracks": 466
+    },
+    {
+      "id": 17479,
+      "start": 4.628966,
+      "frames": 2830,
+      "states": 8045,
+      "tracks": 745
+    },
+    {
+      "id": 17676,
+      "start": 36.991747,
+      "frames": 2826,
+      "states": 4948,
+      "tracks": 423
+    },
+    {
+      "id": 18247,
+      "start": 20.993839,
+      "frames": 2784,
+      "states": 2975,
+      "tracks": 216
+    },
+    {
+      "id": 18460,
+      "start": 30.330823,
+      "frames": 2771,
+      "states": 4448,
+      "tracks": 368
+    },
+    {
+      "id": 18609,
+      "start": 11.173123,
+      "frames": 2830,
+      "states": 3693,
+      "tracks": 304
+    },
+    {
+      "id": 18696,
+      "start": 35.138186,
+      "frames": 2824,
+      "states": 4023,
+      "tracks": 340
+    },
+    {
+      "id": 19231,
+      "start": 56.824481,
+      "frames": 2793,
+      "states": 2915,
+      "tracks": 317
+    },
+    {
+      "id": 19335,
+      "start": 19.043963,
+      "frames": 2829,
+      "states": 3089,
+      "tracks": 323
+    },
+    {
+      "id": 19912,
+      "start": 42.012241,
+      "frames": 2824,
+      "states": 4432,
+      "tracks": 349
+    },
+    {
+      "id": 19997,
+      "start": 59.773021,
+      "frames": 2451,
+      "states": 5001,
+      "tracks": 445
+    },
+    {
+      "id": 20158,
+      "start": 48.065789,
+      "frames": 2830,
+      "states": 3493,
+      "tracks": 278
+    },
+    {
+      "id": 20577,
+      "start": 65.217164,
+      "frames": 2832,
+      "states": 3269,
+      "tracks": 370
+    },
+    {
+      "id": 22339,
+      "start": 49.808696,
+      "frames": 2797,
+      "states": 8205,
+      "tracks": 897
+    },
+    {
+      "id": 23569,
+      "start": 0.802539,
+      "frames": 2830,
+      "states": 1197,
+      "tracks": 119
+    },
+    {
+      "id": 27559,
+      "start": 51.688553,
+      "frames": 2571,
+      "states": 3973,
+      "tracks": 500
+    },
+    {
+      "id": 28362,
+      "start": 12.530928,
+      "frames": 2816,
+      "states": 4079,
+      "tracks": 366
+    },
+    {
+      "id": 29809,
+      "start": 0.414472,
+      "frames": 2838,
+      "states": 3554,
+      "tracks": 389
+    },
+    {
+      "id": 31207,
+      "start": 26.941354,
+      "frames": 2815,
+      "states": 4370,
+      "tracks": 364
+    },
+    {
+      "id": 31387,
+      "start": 46.756865,
+      "frames": 2375,
+      "states": 7093,
+      "tracks": 1687
+    },
+    {
+      "id": 31569,
+      "start": 10.438157,
+      "frames": 2834,
+      "states": 5247,
+      "tracks": 455
+    },
+    {
+      "id": 31924,
+      "start": 43.310007,
+      "frames": 2710,
+      "states": 939,
+      "tracks": 87
+    },
+    {
+      "id": 32916,
+      "start": 16.079097,
+      "frames": 2831,
+      "states": 3392,
+      "tracks": 283
+    },
+    {
+      "id": 34326,
+      "start": 17.65607,
+      "frames": 2833,
+      "states": 3183,
+      "tracks": 275
+    },
+    {
+      "id": 35040,
+      "start": 18.517774,
+      "frames": 2824,
+      "states": 5267,
+      "tracks": 531
+    },
+    {
+      "id": 35760,
+      "start": 7.696338,
+      "frames": 2831,
+      "states": 6115,
+      "tracks": 552
+    },
+    {
+      "id": 36353,
+      "start": 16.363063,
+      "frames": 2823,
+      "states": 4124,
+      "tracks": 327
+    },
+    {
+      "id": 36398,
+      "start": 22.503398,
+      "frames": 2830,
+      "states": 3190,
+      "tracks": 258
+    },
+    {
+      "id": 36890,
+      "start": 1.580438,
+      "frames": 2804,
+      "states": 7174,
+      "tracks": 875
+    },
+    {
+      "id": 36899,
+      "start": 5.515781,
+      "frames": 2835,
+      "states": 4622,
+      "tracks": 375
+    },
+    {
+      "id": 37752,
+      "start": 15.269121,
+      "frames": 2800,
+      "states": 4854,
+      "tracks": 533
+    },
+    {
+      "id": 38965,
+      "start": 44.23765,
+      "frames": 2738,
+      "states": 3194,
+      "tracks": 370
+    },
+    {
+      "id": 40169,
+      "start": 8.006485,
+      "frames": 2825,
+      "states": 3107,
+      "tracks": 302
+    },
+    {
+      "id": 40364,
+      "start": 50.376139,
+      "frames": 2525,
+      "states": 3890,
+      "tracks": 392
+    },
+    {
+      "id": 41267,
+      "start": 13.668385,
+      "frames": 2835,
+      "states": 2726,
+      "tracks": 233
+    },
+    {
+      "id": 41801,
+      "start": 30.597481,
+      "frames": 2806,
+      "states": 4149,
+      "tracks": 375
+    },
+    {
+      "id": 43421,
+      "start": 50.63098,
+      "frames": 2565,
+      "states": 5932,
+      "tracks": 587
+    },
+    {
+      "id": 45342,
+      "start": 26.944125,
+      "frames": 2832,
+      "states": 3485,
+      "tracks": 271
+    },
+    {
+      "id": 46015,
+      "start": 20.279081,
+      "frames": 2809,
+      "states": 3403,
+      "tracks": 509
+    },
+    {
+      "id": 47053,
+      "start": 53.756483,
+      "frames": 2804,
+      "states": 4586,
+      "tracks": 396
+    },
+    {
+      "id": 48987,
+      "start": 11.010852,
+      "frames": 2817,
+      "states": 3676,
+      "tracks": 301
+    },
+    {
+      "id": 49043,
+      "start": 46.668882,
+      "frames": 2694,
+      "states": 5449,
+      "tracks": 562
+    },
+    {
+      "id": 49255,
+      "start": 50.413189,
+      "frames": 2587,
+      "states": 2157,
+      "tracks": 213
+    },
+    {
+      "id": 49619,
+      "start": 4.78069,
+      "frames": 2832,
+      "states": 5920,
+      "tracks": 691
+    },
+    {
+      "id": 50040,
+      "start": 53.747753,
+      "frames": 2564,
+      "states": 3423,
+      "tracks": 311
+    },
+    {
+      "id": 50387,
+      "start": 51.088536,
+      "frames": 2463,
+      "states": 5799,
+      "tracks": 616
+    },
+    {
+      "id": 51263,
+      "start": 13.37187,
+      "frames": 2825,
+      "states": 5100,
+      "tracks": 450
+    },
+    {
+      "id": 52032,
+      "start": 27.070104,
+      "frames": 2837,
+      "states": 6093,
+      "tracks": 474
+    },
+    {
+      "id": 52453,
+      "start": 39.006788,
+      "frames": 2821,
+      "states": 3034,
+      "tracks": 266
+    },
+    {
+      "id": 53234,
+      "start": 0.0,
+      "frames": 2460,
+      "states": 7794,
+      "tracks": 1091
+    },
+    {
+      "id": 53593,
+      "start": 52.907474,
+      "frames": 2183,
+      "states": 1460,
+      "tracks": 133
+    },
+    {
+      "id": 55142,
+      "start": 0.02533,
+      "frames": 2834,
+      "states": 3834,
+      "tracks": 397
+    },
+    {
+      "id": 55542,
+      "start": 51.176711,
+      "frames": 2827,
+      "states": 6310,
+      "tracks": 540
+    },
+    {
+      "id": 56314,
+      "start": 45.617799,
+      "frames": 2647,
+      "states": 5176,
+      "tracks": 419
+    },
+    {
+      "id": 56760,
+      "start": 23.259706,
+      "frames": 2833,
+      "states": 2866,
+      "tracks": 213
+    },
+    {
+      "id": 63577,
+      "start": 0.984288,
+      "frames": 2800,
+      "states": 2572,
+      "tracks": 211
+    },
+    {
+      "id": 64091,
+      "start": 0.696784,
+      "frames": 2807,
+      "states": 6418,
+      "tracks": 900
+    },
+    {
+      "id": 67088,
+      "start": 30.353233,
+      "frames": 2779,
+      "states": 4357,
+      "tracks": 330
+    },
+    {
+      "id": 77983,
+      "start": 12.796574,
+      "frames": 2824,
+      "states": 3358,
+      "tracks": 327
+    },
+    {
+      "id": 78293,
+      "start": 24.724645,
+      "frames": 2813,
+      "states": 6958,
+      "tracks": 661
+    }
+  ],
+  "android_states": 310077,
+  "android_tracks": 30564,
+  "android_sha256": "02df5b99f152b0c29590d83212b29b0201f5e5222753bd901afdae29228a2fec",
+  "rendered_sha256": "0021b19435026d26e3568e8af0c6cfe1c962e6940182916c0d2b3baae3bac2dd",
+  "mixed_sha256": "18c2ded574e3f3c8589c78dbb147f37a034744c1a34093c372cc761039dc99e4",
+  "mixed_states": 941355,
+  "mixed_tracks": 88472
+}

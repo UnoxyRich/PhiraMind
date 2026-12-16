@@ -152,5 +152,21 @@
     "pt_sha256": "2e094fd0f45641eb36bac47617d0b7e0c25a562340ddc7e4bdc411ca0b17d0b5",
     "onnx_sha256": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43"
   },
-  "deployed_stage": "playable"
+  "deployed_stage": "playable",
+  "transfer_timing": {
+    "rendered": {
+      "seed_fit": 128,
+      "selected_epoch": 28,
+      "npz_sha256": "c4555fc2de5138fa606035470c03c3231df9a213e71870dc3194932737a31975",
+      "fit_sha256": "9ddec5c3b8e2a417ad64c1cffbb73b37825cebaf9a70568e5a03d979feef58fb",
+      "history_sha256": "1e2f5f95cbb14ddde8844ba30d23bc4e12952e3804e9a47b76c55db831283a6f"
+    },
+    "mixed": {
+      "seed_fit": 128,
+      "selected_epoch": 20,
+      "npz_sha256": "a50fdf5dde82e8a47c359ba130a59fd6ce56e720584cbf1ac7315d612b6a8c1f",
+      "fit_sha256": "11972699cb7b1d23b0b6ddc5142c1351321ada3ea385e1567948aad0ae94d672",
+      "history_sha256": "ee43246233b11c769076e682b248040a5bf582bd0969000a9b3f7ee3d5ba3e4a"
+    }
+  }
 }

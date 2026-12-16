@@ -129,6 +129,17 @@ At a common confidence threshold of 0.48 the Android recordings show an improvem
 
 The two validation baselines are [the same Android videos](../experiments/experience/playable-experience-val.json) and [the same rendered examples](../experiments/visual/playable-playable-val.json). The [Transfer checkpoint](../experiments/visual/transfer.pt) and its [ONNX export](../experiments/experience/transfer.onnx) can be used independently of the deployed defaults.
 
+### Which timing policy should press?
+
+Two separately trained timing policies use the same Transfer visual model. The second adds [training trajectories](../experiments/timing/transfer-train-sources.json) from 71 Android sessions and [validation trajectories](../experiments/timing/transfer-val-sources.json) from 22 different charts. Repeated screen observations belong to a single track until contact or track loss.
+
+| Training source | Training states | Training tracks | Validation tracks | Fixed return | Best fitted return | Epoch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Rendered](../experiments/timing/transfer-rendered-fit.json) | 631,278 | 57,908 | 6,715 | 0.386888 | 0.402529 | 28 |
+| [Rendered and Android](../experiments/timing/transfer-mixed-fit.json) | 941,355 | 88,472 | 19,604 | 0.348195 | 0.366010 | 20 |
+
+Compare returns within each row. The second evaluation includes 12,889 more tracks. For that mixture, nonpositive rewarded contacts fell from 792 to 365 and positive ones rose from 11,686 to 11,714. Some tracks expire without a contact. Timing selection in a live game also depends on tracking, hand availability and frame delays. The [rendered weights](../experiments/experience/transfer-rendered.npz) and [mixed weights](../experiments/experience/transfer-mixed.npz) both require the Transfer vision model.
+
 ## Android validation
 
 Use the reference display, default appearance, normal speed and offline Guest mode. In a second terminal with the same Python environment active, start a dedicated Android 15 guest. Leave it running for the benchmark.

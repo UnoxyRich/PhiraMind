@@ -1,6 +1,10 @@
+import json
+
+import numpy as np
 import pytest
 
 from phiramind.motion import manifest
+from phiramind.timing import FEATURES, Timing
 from scripts import capture_training as capture
 
 
@@ -40,6 +44,49 @@ def test_transfer_mix_bound_to_aligned_captures_and_original_rendered_windows():
     report = capture.load(folder / "transfer-experience-val.json")
     assert report["model_sha256"] == fit["onnx_sha256"]
     assert report["examples"] == capture.load(folder / "val.json")["examples"]
+
+
+def test_transfer_timing_uses_disjoint_captures_and_the_highest_validation_return():
+    folder = capture.PLAN.parent
+    logs = folder.parent / "timing"
+    meta = capture.load(folder.parent / "training.json")
+    vision = capture.digest(folder / "transfer.onnx")
+    reports = {}
+    for name in ("rendered", "mixed"):
+        item = meta["transfer_timing"][name]
+        path = folder / f"transfer-{name}.npz"
+        assert capture.digest(path) == item["npz_sha256"]
+        assert np.isfinite(Timing(path).values(np.zeros((2, FEATURES)))).all()
+        fit = logs / f"transfer-{name}-fit.json"
+        history = logs / f"transfer-{name}-history.jsonl"
+        assert capture.digest(fit) == item["fit_sha256"]
+        assert capture.digest(history) == item["history_sha256"]
+        reports[name] = report = capture.load(fit)
+        assert report["seed"] == item["seed_fit"] and report["vision"] == vision
+        rows = [json.loads(line) for line in history.read_text().splitlines()]
+        assert len(rows) == report["epochs"]
+        assert max(rows, key=lambda row: row["mean_return"]) == report["best"]
+        assert report["best"]["epoch"] == item["selected_epoch"]
+        assert report["best"]["mean_return"] > report["baseline"]["mean_return"]
+
+    def measured(name, split, field):
+        report = reports[name]
+        if split == "val" and field == "tracks":
+            return report["best"]["tracks"]
+        return report[split + "_" + field]
+
+    for split in ("train", "val"):
+        sources = capture.load(logs / f"transfer-{split}-sources.json")
+        assert sources["split"] == split and sources["vision"] == vision
+        ids = sorted(row["id"] for row in sources["charts"])
+        recordings = capture.load(folder / f"{split}.json")
+        assert ids == sorted(row["id"] for row in recordings["checks"] if row["usable"])
+        assert set(ids) <= {row["id"] for row in manifest(capture.LOCK, split)}
+        for field in ("states", "tracks"):
+            total = sum(row[field] for row in sources["charts"])
+            assert total == sources["android_" + field]
+            combined = total + measured("rendered", split, field)
+            assert combined == sources["mixed_" + field] == measured("mixed", split, field)
 
 
 def test_stratified_capture_cannot_mix_song_groups_or_access_validation(monkeypatch, tmp_path):
