@@ -1,0 +1,38 @@
+PhiraMind  /  Hands in 3D
+
+Extract the whole folder. Keep each scene beside its matching screen movie.
+
+BLENDER
+Open Eight-finger-study.blend. Frame 137 freezes eight fingertips on the
+glass. Scrub backward to see both wrists prepare, then play the six seconds
+at 60 fps. BenzenE.blend contains a full six-finger run and opens at a hold
+and tap on frame 609. Both files were made with Blender 5.3.
+
+Press Space to play. The Outliner contains five cameras. Unhide Poses, turn
+on overlays and use Pose Mode to edit the two rigs. Press F12 for a rendered
+frame. The matching -screen.mp4 file supplies the tablet's video texture.
+
+FULL 3D EDITION
+Hands-in-motion.mp4 is a 30-second introduction at 1080p60. At 0:18 the
+eight-finger passage slows to one eighth speed. X-ray follows at 0:23.
+The stereo taps are synthesized from the model's contact times.
+
+Open Hands in 3D.html with WebGL 2. Keep Evidence next to it. Press K to
+pause, then use the left and right arrows to step by press. Drag to orbit,
+scroll to zoom and Shift-drag to pan. Across faces the fingers. Press L to
+loop or X for X-ray. Select a finger to follow its bend, lift and speed.
+The closest gap is measured between modeled finger segments.
+
+Recorded motion shows what the controller actually did during offline
+Android play. Reconstructed sessions have only historical touch logs.
+Amber marks a target the constrained hand could not follow closely.
+A hand may obscure another in one camera view. Rotate to check the depth.
+
+The two animated GLBs include both hands and touch markers. They work
+without the video textures. PhiraMind-Hand.glb is the right hand at rest.
+Android-touches.csv compares five recorded touch schedules against a
+separate Android test app. It includes measured differences at lift.
+
+The player uses estimated hand proportions, collision checks, joint limits,
+travel times and finger recovery. No motion capture or physical device was
+used. Game footage stays local. No external service is required to replay.
