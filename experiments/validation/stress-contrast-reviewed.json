@@ -1,0 +1,12 @@
+[
+  {
+    "id": 51450,
+    "score": 862816,
+    "perfect": 1771,
+    "good": 5,
+    "bad": 1,
+    "miss": 121,
+    "screenshot_sha256": "fbd25ca1d45789712957e9e5544c6d924a1415763b97e20cc289f35af9e9eec6",
+    "reason": "Read the settled score, all four judgments and combo directly from the result screen after automatic review flagged the digits."
+  }
+]
