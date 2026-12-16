@@ -29,6 +29,7 @@ LIVE = {
     "live-studio": ("Relay · Studio", "physical/studio", 7.894094),
     "live-frog-phone": ("Frog", "physical/frog-phone", 17.194908),
     "live-frog-tablet": ("Frog", "physical/frog-tablet", 17.678696),
+    "live-lay-down": ("Lay Down", "physical/lay-down", 35.412367),
 }
 SCRIPTS = ("contacts.js", "hand_model.js", "hand_motion.js", "hand_scene.js", "hand_view.js")
 DEMOS = {

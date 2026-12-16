@@ -854,6 +854,11 @@ dt {
     width: 6px;
     height: 6px;
   }
+  .controls .context {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
   #facts {
     font-size: 11px;
   }
@@ -929,6 +934,10 @@ dt {
   top: 28px;
   padding: 7px 12px;
   letter-spacing: 0.12px;
+}
+#compareSize {
+  min-height: 28px;
+  border-radius: 0;
 }
 #compareSize,
 #recordedRun {

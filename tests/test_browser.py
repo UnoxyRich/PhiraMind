@@ -806,6 +806,7 @@ def test_3d_offline_orbit_and_step_to_an_eight_note_chord(browser, tmp_path):
         page.set_viewport_size({"width": 390, "height": 844})
         page.locator("#session").select_option("live-frog-phone")
         pw.expect(page.locator("#facts")).to_contain_text("98.94% accuracy")
+        assert page.locator("#facts").evaluate("el => el.scrollWidth <= el.clientWidth")
         before_switch = float(page.locator("#seek").input_value())
         page.get_by_role("button", name="Switch to 210 mm").click()
         pw.expect(page.locator("#facts")).to_contain_text("99.64% accuracy")

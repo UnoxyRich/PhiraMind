@@ -117,6 +117,7 @@
     const counterpart = {
       44539: "live-eight",
       10875: "live-six",
+      24135: "live-lay-down",
       six: "live-six",
       two: "live-two",
       phone: "live-phone",

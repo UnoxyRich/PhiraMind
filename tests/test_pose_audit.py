@@ -97,3 +97,33 @@ def test_actual_skinned_triangles_during_eight_way_contact():
     assert 0 < run["max_planted_skin_distance_mm"] <= 0.08
     assert run["min_capsule_gap_mm"] >= 0.08999
     assert report["intersections"] == 0
+
+
+def test_published_motion_reports_cover_exactly_the_displayed_sessions(tmp_path):
+    from phiramind.body import MODEL
+    from scripts.results import digest, load
+
+    root = hand_view.PHYSICAL
+    sessions = hand_view.sessions(tmp_path)
+    keys = [r["key"] for r in sessions]
+    surface = load(root / "surfaces.json")
+    view = load(root / "hand-view.json")
+    results = load(root / "summary.json")
+    assert surface["kernel_sha256"] == digest(MODEL)
+    assert surface["mesh_sha256"] == digest(hand_view.ASSETS / "hand.glb")
+    assert surface["intersections"] == sum(r["intersections"] for r in surface["runs"]) == 0
+    assert surface["frames"] == sum(r["frames"] for r in surface["runs"])
+    for report in surface, view:
+        assert [r["key"] for r in report["runs"]] == keys
+        assert {r["key"] for r in report["runs"] if r["recorded"]} == set(hand_view.LIVE)
+        assert min(r["min_capsule_gap_mm"] for r in report["runs"]) >= 0.08999
+    assert all(not r["limited_targets"] for r in view["runs"] if r["recorded"])
+    games = {r["session"]: r for r in results["runs"]}
+    assert games.keys() == hand_view.LIVE.keys()
+    for name, count in results["totals"].items():
+        assert sum(game[name] for game in games.values()) == count
+    for row in sessions:
+        if row["key"] in games:
+            job = games[row["key"]]
+            assert job["game"] == row["game"]
+            assert job["presses"] == read_bundle(root / row["key"])["verification"]["presses"]

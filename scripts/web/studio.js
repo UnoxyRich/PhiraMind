@@ -255,7 +255,7 @@
     selected = song;
     $("archivedRun").href = "#replay-" + song.id;
     $("compareHands").href = song.split==="val" ? "compare#song-"+song.id : "compare";
-    const recording = ({0:"live-two","-1":"live-phone",10875:"live-six",44539:"live-eight"})[song.id] || (song.benchmark?song.id:null);
+    const recording = ({0:"live-two","-1":"live-phone",10875:"live-six",44539:"live-eight",24135:"live-lay-down",37329:"live-frog-tablet"})[song.id] || (song.benchmark?song.id:null);
     $("hands3d").href=recording?"hands#"+recording:"hands";
     const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");

@@ -7,7 +7,7 @@
   "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
   "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
   "triangles_per_hand": 70210,
-  "frames": 2125677,
+  "frames": 2170788,
   "intersections": 0,
   "runs": [
     {
@@ -63,6 +63,50 @@
       "min_skin_z_mm": 0.00716,
       "max_planted_skin_distance_mm": 0.040641,
       "min_capsule_gap_mm": 0.09208,
+      "adjusted_interpolations": 0
+    },
+    {
+      "key": "live-studio",
+      "recorded": true,
+      "frames": 6796,
+      "intersections": 0,
+      "examples": [],
+      "min_skin_z_mm": -0.00242,
+      "max_planted_skin_distance_mm": 0.04211,
+      "min_capsule_gap_mm": 0.09061,
+      "adjusted_interpolations": 0
+    },
+    {
+      "key": "live-frog-phone",
+      "recorded": true,
+      "frames": 8382,
+      "intersections": 0,
+      "examples": [],
+      "min_skin_z_mm": 0.00741,
+      "max_planted_skin_distance_mm": 0.041933,
+      "min_capsule_gap_mm": 0.09016,
+      "adjusted_interpolations": 0
+    },
+    {
+      "key": "live-frog-tablet",
+      "recorded": true,
+      "frames": 8255,
+      "intersections": 0,
+      "examples": [],
+      "min_skin_z_mm": 0.00451,
+      "max_planted_skin_distance_mm": 0.041556,
+      "min_capsule_gap_mm": 0.09003,
+      "adjusted_interpolations": 0
+    },
+    {
+      "key": "live-lay-down",
+      "recorded": true,
+      "frames": 21678,
+      "intersections": 0,
+      "examples": [],
+      "min_skin_z_mm": 0.00139,
+      "max_planted_skin_distance_mm": 0.041679,
+      "min_capsule_gap_mm": 0.09016,
       "adjusted_interpolations": 0
     },
     {
