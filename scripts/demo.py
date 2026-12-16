@@ -146,6 +146,7 @@ def demo(args):
             hands=args.hands,
             anticipate=args.anticipate,
             smooth_landings=args.smooth_landings,
+            linked_fingers=args.linked_fingers,
             width_mm=args.width_mm,
             drag_confidence=args.drag_confidence,
             merge_flicks=args.merge_flicks,

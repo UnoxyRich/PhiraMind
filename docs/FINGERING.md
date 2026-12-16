@@ -127,3 +127,24 @@ The [paired rehearsal](../experiments/validation/landings.json) uses the same 22
 The limited settings left 284 phone and 607 tablet presses without a preceding visible forecast. These are counted separately. Quick-repeat alternation fell from 91.0% to 87.4% on the phone and from 97.3% to 96.6% on the tablet. The tighter landing area can leave fewer fingers able to take a nearby strike. No human recordings were used to choose these limits.
 
 To compare two settings, supply the same validation folders and choose `--smooth-landings` for one rehearsal and `--no-smooth-landings` for the other. Keep the same width, finger count and `--anticipate` setting.
+
+## Keeping the rest of the hand in reach
+
+A free index finger and a free middle finger could each reach their own target on time and still be too far apart to belong to the same hand. With `--linked-fingers`, each frame now includes a check across the whole pose.
+
+1. Keep fingers in contact fixed at their current points. Move resting fingers more readily than those already aimed at a cue.
+2. Bring each pair toward its allowed span and order. Encourage 7.5 mm of visible separation when one or both tips are approaching a cue. Two fingertips can overlap in projection as one lifts above the other. The full pad clearance still applies when both touch.
+3. Recheck travel from the **previous frame** after each correction. Iterate at most 15 times. A fresh landing pins the new contact and triggers a second pass with the same time budget. Corrected positions and velocities feed the next decision.
+
+The [paired trial](../experiments/validation/linked.json) reruns the visual detections from 22 Transfer validation videos with smooth landings enabled. Each pair count is one video frame with at least one visible forecast, so a single sustained stretch can count many times. Contact-only pairs have their own audit. The measurements include pixel and forecast quantization.
+
+| Posture | Linked | Excess span | Same-hand order violations | Opposite-hand crossings | Projections under 6 mm | Approaches over speed limit |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: |
+| 148 mm, 4 fingers | Off | 11,572 | 20,937 | 7,665 | 23,088 | 0 |
+| 148 mm, 4 fingers | On | 0 | 0 | 0 | 45 | 0 |
+| 210 mm, 8 fingers | Off | 24,780 | 25,060 | 1,938 | 28,080 | 0 |
+| 210 mm, 8 fingers | On | 0 | 0 | 0 | 58 | 0 |
+
+The linked runs also stayed inside the free-finger speed limit on all 266,228 phone and 327,033 tablet steps between consecutive forecasts. The average chart p95 of the last step to contact increased from 8.53 to 9.62 mm on the phone and from 7.54 to 8.61 mm on the tablet. Fingers now have to leave room for their neighbors. The vertical height of a raised finger is unknown. The 6 mm counts are two-dimensional projections.
+
+To measure a new trial, use the [rehearsal commands](#anticipating-the-next-beat) with both `--anticipate` and `--smooth-landings`. Toggle `--linked-fingers` and `--no-linked-fingers` on the same source recordings and compare the resulting files with `scripts.layouts`.

@@ -45,6 +45,16 @@ def downs(rows):
     return [(r["pts"], f, x, y) for r in rows for p, f, x, y in r["events"] if p == Phase.DOWN]
 
 
+def test_rehearsal_clears_hover_on_the_same_frame_as_live_release():
+    c = Controller(Tuning(hands=True, anticipate=True, smooth_landings=True, linked_fingers=True))
+    rows = [
+        dict(pts=10.0, seq=1, intents=[astuple(obs(0.42, eta=0.14))]),
+        dict(pts=10.018, seq=2, cleanup=True),
+    ]
+    forecast, release = simulate(c, rows)
+    assert forecast["hover"] and release["cleanup"] and not release["hover"]
+
+
 def test_flight_budget_recovers_then_limits_acceleration_and_peak_speed():
     assert flight_time(0) == 0.038
     assert 0.07 < flight_time(20) < 0.09

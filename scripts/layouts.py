@@ -7,6 +7,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from . import poses
 from .benchmark import save_json
 from .results import load
 
@@ -22,13 +23,19 @@ def compare(reports):
             raise ValueError("Compare each source recording exactly once in every layout")
         sources = traces
         profiles = {
-            (r["playfield_mm"], r["fingers_available"], r["anticipate"], r.get("smooth_landings", False))
+            (
+                r["playfield_mm"],
+                r["fingers_available"],
+                r["anticipate"],
+                r.get("smooth_landings", False),
+                r.get("linked_fingers", False),
+            )
             for r in rows
         }
         if len(profiles) != 1 or profiles & seen:
             raise ValueError("Each file must represent one distinct hand layout")
         seen.update(profiles)
-        width, fingers, anticipate, smooth = profiles.pop()
+        width, fingers, anticipate, smooth, linked = profiles.pop()
         counts, labels, problems = Counter(), Counter(), Counter()
         distances = []
         for r in rows:
@@ -38,6 +45,8 @@ def compare(reports):
             if r["flight_distance_mm"]:
                 distances.append(r["flight_distance_mm"]["median"])
         summary = {}
+        if all("poses" in r for r in rows):
+            summary.update(poses=poses.combine(rows), linked_fingers=linked)
         if all("approach" in r for r in rows):
             forecasts = [r["approach"] for r in rows]
             summary["approach"] = {
@@ -78,7 +87,14 @@ def compare(reports):
         scope="Simulated decisions on identical validation detections. No new game judgments.",
         trace_sha256=dict(sorted(sources.items(), key=lambda item: int(item[0]))),
         profiles=sorted(
-            cases, key=lambda r: (r["width_mm"], r["fingers"], r["anticipate"], r["smooth_landings"])
+            cases,
+            key=lambda r: (
+                r["width_mm"],
+                r["fingers"],
+                r["anticipate"],
+                r["smooth_landings"],
+                r.get("linked_fingers", False),
+            ),
         ),
     )
 

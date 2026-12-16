@@ -32,6 +32,7 @@ class Tuning:
     hands: bool = False
     anticipate: bool = False
     smooth_landings: bool = False
+    linked_fingers: bool = False
     width_mm: float = TABLET_MM
 
 
@@ -168,7 +169,13 @@ class Controller:
         self.debug = []
 
     def _hands(self):
-        return Hands(self.cfg.fingers, self.cfg.width_mm, self.cfg.anticipate, self.cfg.smooth_landings)
+        return Hands(
+            self.cfg.fingers,
+            self.cfg.width_mm,
+            self.cfg.anticipate,
+            self.cfg.smooth_landings,
+            self.cfg.linked_fingers,
+        )
 
     def reset(self, released_at=None):
         """End every contact. Within a session keep the last lift for each finger."""
@@ -715,4 +722,6 @@ class Controller:
             self.hands.prepare(ts, dt, self._preview(ts), self.active, self.lifted)
         for tr, x, y in self._select(ts):
             self._begin(tr, x, y, ts, events)
+        if self.hands and self.cfg.linked_fingers and any(e.phase == Phase.DOWN for e in events):
+            self.hands.settle(ts, self.active)
         return events

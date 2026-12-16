@@ -12,6 +12,7 @@ from phiramind.hands import MAX_SPEED, flight_time, label, separation
 from phiramind.screen import Viewport
 from phiramind.spec import ASPECT, NAMES, TAP
 
+from . import poses
 from .benchmark import save_json
 from .contact_log import ACTION, AIR, CLEAR, SEND, check_sent, event_counts
 from .hand_audit import Audit, stats
@@ -247,8 +248,10 @@ def inspect(directory, csv_path=None, approaches=None):
             air = archive / f"{key}.air"
             if digest(air) != item["hover_sha256"]:
                 raise ValueError(f"Approach evidence differs for chart {key}")
-            attach_approaches(hits, air.read_bytes(), width)
-            per_chart.append(dict(id=key, **approach_metrics(hits)))
+            forecasts = air.read_bytes()
+            attach_approaches(hits, forecasts, width)
+            posture = poses.measure(poses.from_archive(packets(blob, stamps), forecasts), width)
+            per_chart.append(dict(id=key, poses=posture, **approach_metrics(hits)))
             rows.extend(hits)
     result = combined.result()
     if physical_metrics(result) != physical_metrics(hands["summary"]):
@@ -262,6 +265,7 @@ def inspect(directory, csv_path=None, approaches=None):
                 speed_limit_mm_s=MAX_SPEED,
                 index_sha256=digest(archive / "index.json"),
                 summary=approach_metrics(rows),
+                poses=poses.combine(per_chart),
                 charts=per_chart,
             ),
         )

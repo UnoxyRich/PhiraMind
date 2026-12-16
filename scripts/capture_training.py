@@ -107,6 +107,7 @@ def capture(plan, serial, shard, data, destination, model, timing, recover=None)
         hands=False,
         anticipate=False,
         smooth_landings=False,
+        linked_fingers=False,
         width_mm=210.0,
         split="train",
         root=data,

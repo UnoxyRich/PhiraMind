@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from itertools import combinations
 
 from .spec import ASPECT, DRAG, FLICK, HOLD
 
@@ -165,10 +166,13 @@ class Tip:
 class Hands:
     """Reserve approaching cues, then choose a feasible landing for each press."""
 
-    def __init__(self, count, width, anticipate=False, smooth_landings=False):
+    def __init__(self, count, width, anticipate=False, smooth_landings=False, linked_fingers=False):
         self.width = width
         self.anticipate = anticipate
         self.smooth_landings = smooth_landings
+        self.linked_fingers = linked_fingers
+        ordered = sorted(range(count), key=lambda f: (f % 2, order(f) if f % 2 else -order(f)))
+        self.links = [(f, g, span(f, g) if f % 2 == g % 2 else None) for f, g in combinations(ordered, 2)]
         self.approach = []
         self.step = 0.0
         self.cues = ()
@@ -256,7 +260,7 @@ class Hands:
 
     def prepare(self, now, dt, targets, active, lifts):
         """Advance free tips using only cues already visible on screen."""
-        if self.smooth_landings:
+        if self.smooth_landings or self.linked_fingers:
             # Preserve the previous frame *before* advancing any predictions.
             # Do not grant another full time step after moving to a forecast.
             self.approach = [(t.x, t.y, t.vx, t.vy) for t in self.tips]
@@ -330,6 +334,76 @@ class Hands:
                 tip.ty = hy + 0.88 * sum(z[1] for z in palm) / max(1, len(palm))
                 horizon = 0.077
             tip.move(tip.tx, tip.ty, min(0.032, max(0.0001, dt)), horizon, w)
+        if self.linked_fingers:
+            self.settle(now, active)
+
+    def settle(self, now, active):
+        """Keep free digits within reach of the rest of their hand.
+
+        Project pairs in anatomical order. A finger already touching the glass
+        is fixed. Allow a resting finger to yield more than one aiming at a cue.
+        Iterate against the original frame's speed budget, including when a
+        new contact requires a second pass. Corrected velocities carry forward.
+        """
+        w, h = self.width, self.width / ASPECT
+        xs = [t.x * w for t in self.tips]
+        ys = [t.y * h for t in self.tips]
+        old = [(x * w, y * h) for x, y, _, _ in self.approach]
+        travel = max(0, self.step * MAX_SPEED - 0.035)
+        weight = [
+            0 if f in active else 0.14 if now - tip.seen < 0.055 else 1 for f, tip in enumerate(self.tips)
+        ]
+        pairs = [
+            (f, g, spread, weight[f] / (weight[f] + weight[g]))
+            for f, g, spread in self.links
+            if weight[f] or weight[g]
+        ]
+        # Leave 1 mm of slack for solver convergence, logging and rounding.
+        # Raised fingers may pass over a planted pad during a roll. Prefer
+        # 7.5 mm projected clearance for visible tips, with lower priority
+        # than a feasible span, ordering and speed.
+        for iteration in range(15):
+            changed = False
+            for f, g, spread, share in pairs:
+                u, v = xs[f] - xs[g], ys[f] - ys[g]
+                d2 = u * u + v * v
+                dx = dy = 0.0
+                if spread and d2 > (spread - 1) ** 2:
+                    scale = (spread - 1.025) / math.sqrt(d2) - 1
+                    dx, dy = u * scale, v * scale
+                elif iteration < 3 and max(weight[f], weight[g]) < 1 and d2 < 7.5**2:
+                    if d2 > 1e-10:
+                        scale = 7.5 / math.sqrt(d2) - 1
+                        dx, dy = u * scale, v * scale
+                    else:
+                        dx = -7.5
+                bound = 9 if spread else 13
+                if u + dx > bound:
+                    dx = bound - 0.025 - u
+                if dx or dy:
+                    xs[f] += dx * share
+                    ys[f] += dy * share
+                    xs[g] -= dx * (1 - share)
+                    ys[g] -= dy * (1 - share)
+                    changed = True
+            for f, (x, y) in enumerate(old):
+                if not weight[f]:
+                    continue
+                u, v = xs[f] - x, ys[f] - y
+                if u * u + v * v > travel * travel:
+                    scale = travel / math.hypot(u, v)
+                    xs[f], ys[f] = x + u * scale, y + v * scale
+                    changed = True
+                xs[f], ys[f] = min(w, max(0, xs[f])), min(h, max(0, ys[f]))
+            if not changed:
+                break
+        for f, tip in enumerate(self.tips):
+            if not weight[f] or abs(tip.x * w - xs[f]) + abs(tip.y * h - ys[f]) < 1e-5:
+                continue
+            if self.step > 0:
+                tip.vx = (xs[f] - old[f][0]) / self.step
+                tip.vy = (ys[f] - old[f][1]) / self.step
+            tip.x, tip.y = xs[f] / w, ys[f] / h
 
     def landing(self, f, u, v, constrain):
         """Project a press into the last free frame's reachable area.

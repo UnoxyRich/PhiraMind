@@ -5,6 +5,24 @@ import pytest
 from scripts.layouts import compare
 
 
+def test_linked_fingers_improve_the_recorded_pose_without_forecast_speed_violations():
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[1] / "experiments/validation"
+    trial = json.loads((folder / "linked.json").read_text())
+    source = json.loads((folder / "transfer-fixed-host.json").read_text())
+    assert trial["trace_sha256"] == {str(r["id"]): r["sha256"] for r in source["charts"]}
+    data = {(r["width_mm"], r["linked_fingers"]): r for r in trial["profiles"]}
+    for width in (148, 210):
+        linked, original = data[width, True], data[width, False]
+        assert linked["anticipate"] and linked["smooth_landings"]
+        assert linked["approach"]["above_speed_limit"] == 0
+        assert sum(linked["checks"].values()) == 0
+        for key in ("overspan", "inverted", "crossed", "fast_steps"):
+            assert linked["poses"][key] == 0 < original["poses"][key]
+        assert linked["poses"]["projected_within_6mm"] < original["poses"]["projected_within_6mm"]
+
+
 def test_a_hand_comparison_must_use_the_same_images_and_different_settings(tmp_path):
     def example(name, width, sha="same"):
         path = tmp_path / name

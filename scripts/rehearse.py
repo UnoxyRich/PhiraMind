@@ -19,6 +19,7 @@ from phiramind.hands import MAX_SPEED, separation
 from phiramind.timing import Timing
 from phiramind.vision import Intent
 
+from . import poses
 from .benchmark import save_json
 from .hand_audit import Audit, stats
 from .results import digest, load
@@ -31,7 +32,8 @@ def simulate(controller, rows, *, exact=False):
         t = row["pts"]
         intents = [Intent(*o) for o in row.get("intents", ())]
         start = perf_counter()
-        if row.get("cleanup"):
+        cleanup = bool(row.get("cleanup"))
+        if cleanup:
             events = controller.reset(t)
         else:
             events = controller.update(t, intents, overlaps=row.get("overlaps", ()))
@@ -44,9 +46,14 @@ def simulate(controller, rows, *, exact=False):
             pts=t,
             ms=elapsed,
             events=next_events,
-            hover=controller.hands.hovering(t, controller.active) if controller.hands else [],
+            # Live release rows clear the visual forecast, even if some
+            # earlier tips are still retained internally for the next frame.
+            hover=controller.hands.hovering(t, controller.active)
+            if controller.hands and not cleanup
+            else [],
             gestures=list(controller.debug),
             hold_flicks=[f for f, c in controller.active.items() if c.start == t and c.sweep],
+            cleanup=cleanup,
         )
 
     if last is not None and controller.active:
@@ -112,6 +119,8 @@ def play_one(job):
             tuning["anticipate"] = opt.anticipate
         if opt.smooth_landings is not None:
             tuning["smooth_landings"] = opt.smooth_landings
+        if opt.linked_fingers is not None:
+            tuning["linked_fingers"] = opt.linked_fingers
         if opt.fingers is not None:
             tuning["fingers"] = opt.fingers
         if opt.width_mm:
@@ -140,7 +149,9 @@ def play_one(job):
         playfield_mm=tuning.get("width_mm", 210.0),
         anticipate=tuning.get("anticipate", False),
         smooth_landings=tuning.get("smooth_landings", False),
+        linked_fingers=tuning.get("linked_fingers", False),
         approach=approaches(rows, controller.cfg.width_mm),
+        poses=poses.measure(poses.from_rehearsal(rows), controller.cfg.width_mm),
         original=before,
         decisions=count,
         controller_ms=stats([r["ms"] for r in rows]),
@@ -150,7 +161,8 @@ def play_one(job):
 
 def run(opt):
     if opt.exact and any(
-        v is not None for v in (opt.anticipate, opt.smooth_landings, opt.fingers, opt.width_mm)
+        v is not None
+        for v in (opt.anticipate, opt.smooth_landings, opt.linked_fingers, opt.fingers, opt.width_mm)
     ):
         raise ValueError("Exact replay must use the original controller settings")
     trials = [
@@ -201,6 +213,7 @@ if __name__ == "__main__":
     p.add_argument("--fingers", type=int, choices=range(1, 11))
     p.add_argument("--anticipate", action=argparse.BooleanOptionalAction)
     p.add_argument("--smooth-landings", action=argparse.BooleanOptionalAction)
+    p.add_argument("--linked-fingers", action=argparse.BooleanOptionalAction)
     p.add_argument("--ids", nargs="+", type=int)
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--traces", type=Path)

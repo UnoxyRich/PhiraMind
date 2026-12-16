@@ -184,6 +184,7 @@ def run(a):
             hands=a.hands,
             anticipate=a.anticipate,
             smooth_landings=a.smooth_landings,
+            linked_fingers=a.linked_fingers,
             width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
             merge_flicks=a.merge_flicks,
@@ -476,6 +477,12 @@ def add_policy_options(p):
         action=argparse.BooleanOptionalAction,
         default=Tuning().smooth_landings,
         help="Limit the last approach step using fingertip speed, heading and pad radius",
+    )
+    p.add_argument(
+        "--linked-fingers",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().linked_fingers,
+        help="Keep airborne fingers on the same hand within reach of one another",
     )
     p.add_argument(
         "--hands",
