@@ -130,7 +130,11 @@ def volume(step):
     relief += 1.35 * bell(x - 18, 4) * bell(y + 71, 6) + 0.75 * bell(x + 18, 5) * bell(y + 76, 8)
     relief += 0.49 * vessels(x, y)
     relief += 0.48 * bell(x + 7.1, 4) * bell(y + 85, 28)
-    relief -= 0.32 * bell(y + 67 + 0.004 * x * x, 1.17) * bell(x, 23)
+    # Break the dorsal wrist fold around the extensor tendons. A single
+    # straight groove all the way across looks like a separate glove cuff.
+    fold = y + 67 + 0.006 * x * x - 0.53 * np.sin(x * 0.19)
+    relief -= 0.115 * bell(fold, 1.52) * bell(x - 7, 12)
+    relief -= 0.082 * bell(fold + 2.2 + 0.13 * x, 1.26) * bell(x + 10, 9)
     Z = (z - top - arch - relief * ease(1, 8, z)) / thick
     edge = np.minimum(y + 237, 11.7 - y - 0.0075 * (x + 5) ** 2)
     field = ((np.abs(X) ** shape + np.abs(Z) ** shape) ** (1 / shape) - 1) * thick

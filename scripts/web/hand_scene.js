@@ -166,41 +166,89 @@ globalThis.HandStage = (() => {
     scene.add(rim, edge, new T.HemisphereLight(0xfff4f3, 0x936e72, 0.68));
   }
 
-  function surfaceMat(nail) {
+  function surfaceMat(nail, blockers) {
     const mat = new T.MeshStandardMaterial({
       vertexColors: true,
-      roughness: nail ? 0.31 : 0.55,
+      roughness: nail ? 0.295 : 0.51,
       metalness: 0,
       side: nail ? T.DoubleSide : T.FrontSide,
       envMapIntensity: nail ? 0.42 : 0.2,
     });
+    mat.customProgramCacheKey = () => (nail ? "nail" : "skin");
     mat.onBeforeCompile = (shader) => {
+      // Approximate the solid angle of neighboring pads and knuckles in the
+      // outward-facing hemisphere. Compute per vertex, before rasterization.
+      // Unlike painted shadows this follows the fingers as they spread.
+      shader.uniforms.blockers = { value: blockers };
+      const varyings = "varying vec3 pRest; varying vec3 pWorld; varying float cover;\n";
       shader.vertexShader =
-        "varying vec3 pRest; varying vec3 pWorld;\n" +
+        varyings +
+        "uniform vec4 blockers[20];\n" +
         shader.vertexShader.replace(
           "#include <project_vertex>",
           `pRest=position;
           pWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+          vec3 surf=inverseTransformDirection(transformedNormal,viewMatrix);
+          cover=0.;
+          for(int b=0;b<20;b++) {
+            vec3 ray=blockers[b].xyz-pWorld;
+            float radius=blockers[b].w;
+            float invD=inversesqrt(1.+dot(ray,ray));
+            float cap=radius*invD;
+            float cosine=max(0.,dot(ray,surf)*invD+.22*cap);
+            cover+=cosine*cap*cap*smoothstep(.10,.42,cap);
+          }
+          cover=1.-exp(-cover*1.2);
           #include <project_vertex>`,
         );
       shader.fragmentShader =
-        "varying vec3 pRest; varying vec3 pWorld;\n" +
+        varyings +
+        `float hashSkin(vec3 p){
+          p=fract(p*vec3(.1031,.1030,.0973));
+          p+=dot(p,p.yzx+33.33);
+          return fract((p.x+p.y)*p.z);
+        }
+        float skinNoise(vec3 p) {
+          vec3 a=floor(p);
+          vec3 u=fract(p);
+          u=u*u*(3.-2.*u);
+          vec3 k=vec3(1.,0.,0.);
+          vec2 x0=vec2(hashSkin(a),hashSkin(a+k.yyx));
+          vec2 x1=vec2(hashSkin(a+k),hashSkin(a+k+k.yyx));
+          vec2 x2=vec2(hashSkin(a+k.yxy),hashSkin(a+k.yxy+k.yyx));
+          vec2 x3=vec2(hashSkin(a+k+k.yxy),hashSkin(a+1.));
+          vec2 slices=mix(mix(x0,x1,u.x),mix(x2,x3,u.x),u.y);
+          return mix(slices.x,slices.y,u.z)-.5;
+        }\n` +
         shader.fragmentShader
           .replace(
             "#include <color_fragment>",
             `
         #include <color_fragment>
         float edge=1.-smoothstep(4.,22.,pWorld.z);
-        float pore=fract(sin(dot(floor(pRest.xyz*5.3),vec3(127.1,311.7,47.33)))*43758.54);
-        diffuseColor.rgb*=vec3(.89,.93,1.0)*(.992+pore*.016);
+        float footprint=length(fwidth(pRest));
+        float pore=skinNoise(pRest*3.4)*(1.-smoothstep(.17,.74,footprint));
+        float flush=skinNoise(pRest*.36)+.55*skinNoise(pRest*1.21);
+        diffuseColor.rgb*=vec3(.89,.93,1.0)*(1.+pore*.064+flush*vec3(.017,.055,.065));
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.11,.87,.86),edge);
         `,
+          )
+          .replace(
+            "#include <roughnessmap_fragment>",
+            `#include <roughnessmap_fragment>
+             roughnessFactor+=.08*pore+.035*flush;`,
+          )
+          .replace(
+            "#include <normal_fragment_maps>",
+            `#include <normal_fragment_maps>
+             normal=normalize(normal - ${nail ? ".012" : ".082"}*vec3(dFdx(pore),dFdy(pore),0.));`,
           )
           .replace(
             "#include <opaque_fragment>",
             `
         float softRim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
         outgoingLight+=vec3(.018,.009,.01)+softRim*vec3(.098,.044,.035);
+        outgoingLight*=1.-vec3(.45,.56,.61)*cover;
         #include <opaque_fragment>`,
           );
     };
@@ -332,7 +380,8 @@ globalThis.HandStage = (() => {
       room.dispose();
       pm.dispose();
       light(s);
-      this.skin = [surfaceMat(false), surfaceMat(true)];
+      this.blockers = Array.from({ length: 20 }, () => new T.Vector4());
+      this.skin = [surfaceMat(false, this.blockers), surfaceMat(true, this.blockers)];
       this.hands = [HandModel.make(model, -1, this.skin), HandModel.make(model, 1, this.skin)];
       this.boneViews = color.map((c) => skeleton(s, c));
       this.handShadows = [];
@@ -531,6 +580,14 @@ globalThis.HandStage = (() => {
       this.state = states;
       for (const [i, s] of states.entries()) {
         this.hands[i].apply(s);
+        for (let j = 0; j < 5; j++) {
+          const base = i * 10 + j * 2;
+          const knuckle = s.pos[3 + j * 4],
+            tip = s.pos[5 + j * 4];
+          const size = s.pads[j]?.r ?? 6.9;
+          this.blockers[base].set(s.sign * knuckle.x, knuckle.y, knuckle.z, size + 1.7);
+          this.blockers[base + 1].set(s.sign * tip.x, tip.y, tip.z, size);
+        }
         if (this.style === "xray") this.boneViews[i].place(s);
         const shade = this.handShadows[i];
         shade.visible = this.style === "solid";
