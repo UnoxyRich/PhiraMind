@@ -37,5 +37,8 @@
   ],
   "transferFixed": [
     "transfer-fixed"
+  ],
+  "transferSmooth": [
+    "transfer-smooth"
   ]
 }
