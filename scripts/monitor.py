@@ -31,10 +31,12 @@ class History:
         self.peak = 0
         self.downs = 0
         self.hover = []
+        self.pose = None
 
     def add(self, row):
         now = row["pts"]
         self.hover = row.get("hover", [])
+        self.pose = row.get("pose")
         if self.origin is None:
             self.origin = now
         if not row.get("cleanup"):
@@ -83,7 +85,7 @@ class History:
             touch(*item, False)
         for i, (k, start, pts) in self.current.items():
             touch(i, k, start, now, pts, True)
-        return dict(
+        view = dict(
             elapsed=round(now - self.origin, 3),
             counts=self.counts.copy(),
             peak=self.peak,
@@ -95,6 +97,12 @@ class History:
             hover=self.hover,
             pointers=pointers,
         )
+        if self.pose:
+            # Fading 2D trails can linger after a release. Only the current
+            # pointer set is allowed to light up the glass in the 3D view.
+            view["pose"] = self.pose
+            view["planted"] = [[f, start - self.origin] for f, (_, start, _) in self.current.items()]
+        return view
 
 
 def complete_lines(source):

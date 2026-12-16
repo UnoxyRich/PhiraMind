@@ -126,6 +126,7 @@
   let songs = [], visible = [], listed = 0, selected, last = -1, phase = "", run = null;
   let busy = false, pending = false, overlay = true, quit = false, timer, benchLoaded = false;
   let lastFrame, failures = 0;
+  const preview3D = HandPreview(note=>message(note,true));
   const lanes = $("timeline").getContext("2d"), hands = $("hands").getContext("2d");
   const idle = p => ["ready", "done", "failed", "stopped"].includes(p);
   const message = (str, issue=false) => {
@@ -212,6 +213,7 @@
     lastFrame = data;
     last = data.seq;
     $("screen").src = "data:image/jpeg;base64," + data.image;
+    preview3D.update(data,Number($("width").value),overlay);
     drawHands(data);
     show("screen",true);
     show("tools",true);
@@ -249,10 +251,11 @@
     });
   }
   function choose(song) {
+    preview3D.reset();
     selected = song;
     $("archivedRun").href = "#replay-" + song.id;
     $("compareHands").href = song.split==="val" ? "compare#song-"+song.id : "compare";
-    const recording = ({0:"two","-1":"phone",10875:"six"})[song.id] || (song.benchmark?song.id:null);
+    const recording = ({0:"live-two","-1":"live-phone",10875:"live-six",44539:"live-eight"})[song.id] || (song.benchmark?song.id:null);
     $("hands3d").href=recording?"hands#"+recording:"hands";
     const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");
@@ -394,6 +397,7 @@
     if(s.frame && s.frame.seq > last) frame(s.frame);
     if (phase === s.phase) return;
     phase=s.phase; busy=!idle(phase);
+    if (phase !== "playing") preview3D.reset();
     controls();
     show("loading",Boolean(modes[phase])); show("tools",phase==="playing" && Boolean(lastFrame));
     if(modes[phase]) {
@@ -441,6 +445,7 @@
   };
   $("overlayToggle").onclick=()=>{
     overlay=!overlay; $("hoverToggle").disabled=!overlay; drawHands(lastFrame);
+    preview3D.markers(overlay);
     $("overlayToggle").setAttribute("aria-pressed",String(overlay));
     text("overlayToggle",overlay?"Touches on":"Touches off");
   };

@@ -252,3 +252,17 @@ def test_live_controller_rate_tracks_input_clock_and_resets_on_cleanup():
     history.add(dict(pts=6.1, ms=0, events=[], gestures=[], cleanup=True))
     assert history.view(6.1)["controller_hz"] is None
     assert history.view(6.1)["latency"] == 3
+
+
+def test_live_glass_only_renders_active_pads_while_old_trails_fade():
+    from phiramind.body import Body
+
+    history = History()
+    pose = Body(148).snapshot()
+    history.add(dict(pts=0.5, ms=3, events=[[0, 0, 0.4, 0.7]], gestures=[[0, 0]], pose=pose))
+    assert history.view(0.5)["planted"] == [[0, 0.0]]
+    history.add(dict(pts=0.55, ms=3, events=[[1, 0, 0.4, 0.7]], gestures=[], pose=pose))
+    frame = history.view(0.56)
+    assert frame["pointers"] and not frame["planted"] and frame["pose"] == pose
+    history.add(dict(pts=0.60, ms=3, events=[], gestures=[]))
+    assert "pose" not in history.view(0.60)

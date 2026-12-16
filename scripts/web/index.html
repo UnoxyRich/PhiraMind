@@ -10,6 +10,7 @@
   <script src="contacts.js" defer></script>
   <script src="study.js" defer></script>
   <script src="benchmark.js" defer></script>
+  <script src="hand_live.js" defer></script>
   <script src="studio.js" defer></script>
 </head>
 <body>
@@ -32,6 +33,10 @@
         <img id="cover" src="art/0" alt="">
         <img id="screen" hidden alt="Live Phira screen from the local Android emulator">
         <canvas id="hands" width="960" height="540" aria-label="Live touch trails"></canvas>
+        <div id="spatial" hidden>
+          <img id="liveGlass" alt="Phira on the simulated playfield">
+          <canvas id="liveStage" tabindex="0" aria-label="Live hand movement. Drag to orbit or double-click to reset."></canvas>
+        </div>
         <div class="stage-title" id="intro">
           <span class="stage-tag" id="stageTag">Original calibration chart</span>
           <strong id="headline">Slipstream</strong>
@@ -45,6 +50,8 @@
         <div class="stage-tools" id="tools" hidden>
           <span class="live" id="liveTag">Live</span>
           <div class="overlay-tools">
+          <button class="overlay-toggle" id="live3d" aria-pressed="false" title="Watch the simulated hands and drag to orbit" hidden>3D hands</button>
+          <button class="overlay-toggle" id="liveBones" aria-pressed="false" hidden>X-ray</button>
           <button class="overlay-toggle" id="hoverToggle" aria-pressed="false" title="Show planned fingertips before contact">Approach off</button>
           <button class="overlay-toggle" id="overlayToggle" aria-pressed="true">Touches on</button>
           </div>

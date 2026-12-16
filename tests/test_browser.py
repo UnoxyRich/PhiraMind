@@ -840,3 +840,72 @@ def test_studio_3d_replay_uses_the_same_local_origin_and_reads_current_run(brows
             page.close()
             server.shutdown()
             thread.join(5)
+
+
+def test_live_3d_follows_the_read_only_stream_and_returns_to_2d(browser, tmp_path):
+    import base64
+    import io
+
+    from PIL import Image
+
+    from scripts.contact_log import ACTION, POSE
+    from scripts.hand_view import PHYSICAL
+    from scripts.monitor import History
+
+    directory = PHYSICAL / "live-eight"
+    target = 78_926_000
+    raw = (directory / "touch.bin").read_bytes()
+    state = History()
+    for t, flags, x, y in ACTION.iter_unpack(raw):
+        if t > target:
+            break
+        f = (flags >> 2) & 15
+        phase = flags & 3
+        gestures = [[flags >> 6, f]] if phase in (0, 3) else []
+        state.add(
+            dict(
+                pts=t / 1e6,
+                ms=3,
+                gestures=gestures,
+                events=[[0 if phase == 3 else phase, f, x / 65535, y / 65535]],
+            )
+        )
+    poses = POSE.iter_unpack((directory / "hands.pose").read_bytes())
+    at, *pose = max(r for r in poses if r[0] <= target)
+    state.add(dict(pts=at / 1e6, ms=3, gestures=[], events=[], pose=pose))
+    view = state.view(at / 1e6)
+    assert len(view["planted"]) == 8
+    image = io.BytesIO()
+    Image.new("RGB", (960, 540), (16, 30, 42)).save(image, "JPEG")
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    studio.state.update(phase="playing", id=0, width=210, fingers=8, run="native-preview")
+    studio.frame = dict(seq=1, image=base64.b64encode(image.getvalue()).decode(), **view)
+    events = []
+    page = browser.new_page(viewport={"width": 1310, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda r: events.append(r.url) if r.method == "POST" else None)
+    with Server(studio) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            page.goto(server.url)
+            btn = page.get_by_role("button", name="3D hands", exact=True)
+            btn.click()
+            pw.expect(page.locator("#spatial")).to_be_visible(timeout=15000)
+            pw.expect(page.locator("#liveBones")).to_be_visible()
+            pw.expect(page.locator("#hoverToggle")).to_be_hidden()
+            assert "matrix3d(" in page.locator("#liveGlass").get_attribute("style")
+            page.locator("#liveBones").click()
+            pw.expect(page.locator("#liveBones")).to_have_attribute("aria-pressed", "true")
+            page.set_viewport_size({"width": 390, "height": 844})
+            assert page.evaluate("document.body.scrollWidth<=innerWidth")
+            page.locator("#overlayToggle").click()
+            btn.click()
+            pw.expect(page.locator("#spatial")).to_be_hidden()
+            pw.expect(page.locator("#hoverToggle")).to_be_visible()
+            assert not events and not errors
+        finally:
+            page.close()
+            server.shutdown()
+            worker.join(timeout=2)

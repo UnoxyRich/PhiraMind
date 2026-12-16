@@ -151,7 +151,7 @@ globalThis.HandMotion = (() => {
     return true;
   }
 
-  function surface(actor, h, lists, rig, t, live) {
+  function surface(actor, h, lists, rig, t, live, planted = null) {
     const { bones } = actor;
     const sign = h ? 1 : -1,
       pos = [],
@@ -169,10 +169,10 @@ globalThis.HandMotion = (() => {
     }
     for (let j = 0; j < 4; j++) {
       const f = h + 2 * j;
-      const { down } = neighbor(lists[f], t);
+      const down = planted ? planted.get(f) : neighbor(lists[f], t).down;
       const point = pos[5 + 4 * j],
         r = rig.digits[j][3];
-      const goal = down ? new V(...stroke(down, t), r) : point;
+      const goal = down && !planted ? new V(...stroke(down, t), r) : point;
       const error = down ? point.distanceTo(goal) : 0;
       const limited = !!down && !live && (error > 1 || point.z - r > 0.1);
       const bend = (actor.angles[f * 4 + 2] * 180) / Math.PI;
@@ -238,5 +238,21 @@ globalThis.HandMotion = (() => {
     };
     return motion;
   }
-  return { compile };
+  // The Studio preview receives the most recent completed actuator state.
+  // Never step the solver, predict a new target or feed an observation back.
+  function monitor(width, rig) {
+    const actor = kernel(width);
+    return {
+      display: width,
+      height: (width * 9) / 16,
+      read({ pose, planted, elapsed }) {
+        if (pose?.length !== 32 || !pose.every(Number.isFinite)) throw Error("Incomplete hand state");
+        actor.pose.set(pose);
+        if (actor.w.inspect()) throw Error("Invalid hand state");
+        const current = new Map(planted.map(([f, time]) => [f, { time }]));
+        return [0, 1].map((h) => surface(actor, h, null, rig, elapsed, true, current));
+      },
+    };
+  }
+  return { compile, monitor };
 })();

@@ -37,6 +37,7 @@ FILES = {
     "hand_model.js",
     "hand_motion.js",
     "hand_scene.js",
+    "hand_live.js",
     "hand_view.js",
     "brand.svg",
 }
