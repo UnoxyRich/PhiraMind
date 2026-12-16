@@ -1,0 +1,101 @@
+[
+  {
+    "id": 2613,
+    "score": 887531,
+    "perfect": 1236,
+    "good": 9,
+    "bad": 5,
+    "miss": 60,
+    "max_combo": 450,
+    "error_ms": 58,
+    "screenshot_sha256": "b72dc0b0e5c8062004712e8aa0e4dbf0611c3ba77cc457e6b285d28579a05caf"
+  },
+  {
+    "id": 13235,
+    "score": 950882,
+    "perfect": 792,
+    "good": 0,
+    "bad": 1,
+    "miss": 1,
+    "max_combo": 422,
+    "error_ms": 16,
+    "screenshot_sha256": "aa328efe7f9cf38162b0e06d3b01af0ea615b5fe0ba01e31217d565ddc0bcee5"
+  },
+  {
+    "id": 14143,
+    "score": 920675,
+    "perfect": 884,
+    "good": 5,
+    "bad": 3,
+    "miss": 4,
+    "max_combo": 264,
+    "error_ms": 24,
+    "screenshot_sha256": "506992a1306f34b9adfc0a247c048b921606867c3d2f6dcacf87f5bb5348b62f"
+  },
+  {
+    "id": 15089,
+    "score": 936709,
+    "perfect": 392,
+    "good": 0,
+    "bad": 0,
+    "miss": 3,
+    "max_combo": 172,
+    "error_ms": 23,
+    "screenshot_sha256": "2e5dcde47ede0912a8c1b29afb28b0069d41f37d70c70cb99f666d679fb15781"
+  },
+  {
+    "id": 21700,
+    "score": 895283,
+    "perfect": 1855,
+    "good": 12,
+    "bad": 4,
+    "miss": 54,
+    "max_combo": 469,
+    "error_ms": 45,
+    "screenshot_sha256": "9f43f9bdd378be0c05136a4efde9213a32b4a4da7bf348d6f7422e5e506a82a4"
+  },
+  {
+    "id": 41195,
+    "score": 936368,
+    "perfect": 1483,
+    "good": 2,
+    "bad": 1,
+    "miss": 9,
+    "max_combo": 640,
+    "error_ms": 24,
+    "screenshot_sha256": "61061b7cf7ed05a216073181b1d9012a4df3c65e59d6d40049360dbea0887774"
+  },
+  {
+    "id": 47280,
+    "score": 931238,
+    "perfect": 1652,
+    "good": 3,
+    "bad": 3,
+    "miss": 34,
+    "max_combo": 871,
+    "error_ms": 38,
+    "screenshot_sha256": "e5459742ee47171801117b07a05e41dabb9363c2ec3d53d5ac01b6213bbd8b61"
+  },
+  {
+    "id": 67571,
+    "score": 952744,
+    "perfect": 1273,
+    "good": 2,
+    "bad": 1,
+    "miss": 7,
+    "max_combo": 755,
+    "error_ms": 21,
+    "screenshot_sha256": "0fc5d1b9e85ddfd5b46736afa25bc90a75f70838f063917e0039865d84110dcd"
+  },
+  {
+    "id": 69226,
+    "score": 911070,
+    "perfect": 2381,
+    "good": 3,
+    "bad": 3,
+    "miss": 30,
+    "max_combo": 574,
+    "error_ms": 31,
+    "screenshot_sha256": "9cf55f1b028c3f4351aa0a4b4922420d87f933a889d9be620647f6870b23d68b"
+  }
+]

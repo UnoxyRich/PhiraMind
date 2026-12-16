@@ -1,0 +1,645 @@
+{
+  "schema": 1,
+  "reference": "optics",
+  "candidates": {
+    "optics": {
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.0,
+        "merge_flicks": false,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": null,
+        "split": "val",
+        "model": "6fa7206fe5975456cc5e87cf4891786c38269deeadfc34f5b00a4da4b1bba6f4",
+        "timing": "c3eb84d13684c14f05635473b7abcf0f9e3c18e0ecea0d47c7993754ba472959",
+        "threshold": 0.22,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "optics-learned.json": "c96859d21133106342c2999a466c6180cef19f3b5e12c7e2ddf3f1c84e5e5b6a",
+        "stress-optics.json": "c3550e6e3a87a63ba12482041b896e44ebc1d2eb387013d03cf136728a3fc59d",
+        "effects-optics.json": "7b59d32bdc5b0af61bf1ea5a15945ade5aac2ff3a5d3d2fca44be4283227af9d"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24047,
+        "good": 116,
+        "bad": 65,
+        "miss": 663,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.38093,
+        "median_accuracy_pct": 98.50576,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.43615,
+          98.31708
+        ],
+        "pooled_accuracy_pct": 96.91214,
+        "perfect_pct": 96.60922,
+        "mean_score": 920207.41,
+        "min_score": 848069,
+        "max_score": 1000000,
+        "all_perfect": 2,
+        "full_combo": 2,
+        "accuracy_at_least_95": 17,
+        "accuracy_at_least_99": 9,
+        "frames": 197436,
+        "controller_seconds": 3926.0,
+        "median_chart_latency_ms": [
+          3.026,
+          3.92,
+          4.866
+        ],
+        "interruptions": 114,
+        "peak_contacts": 8,
+        "events": {
+          "DOWN": 20764,
+          "MOVE": 57403,
+          "UP": 20764
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 34.5
+      },
+      "gestures_per_100_notes": 98.891,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": 0.0,
+        "bootstrap_95_pp": [
+          0.0,
+          0.0
+        ],
+        "higher": 0,
+        "tied": 22,
+        "lower": 0
+      },
+      "accuracy_by_chart": {
+        "26": 99.20033,
+        "2613": 92.8855,
+        "3591": 100.0,
+        "7543": 99.61157,
+        "10991": 97.49319,
+        "11286": 100.0,
+        "13235": 99.36398,
+        "13526": 92.72727,
+        "14143": 98.87277,
+        "15089": 99.49367,
+        "15545": 99.0393,
+        "21700": 94.18961,
+        "30647": 98.80713,
+        "37436": 96.86921,
+        "40410": 95.8373,
+        "41195": 99.70903,
+        "42539": 99.05603,
+        "47280": 94.72813,
+        "49311": 97.34219,
+        "51450": 91.84141,
+        "67571": 97.10834,
+        "69226": 98.20439
+      }
+    },
+    "contrast": {
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.0,
+        "merge_flicks": false,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": null,
+        "split": "val",
+        "model": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+        "timing": "d3759982c4ba5c74c86e95c7644fecccfa3ea3f21df6f724b40b1616827dc4ea",
+        "threshold": 0.22,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "contrast-learned.json": "03face683a75256be7e18071dab4b8614cdfccb1f84a90cdd875e628e9f2c89b",
+        "stress-contrast.json": "b6d37be359593945827a47bbc5611a1f84a09331c78fa7ccf8e53ccda04c48f0",
+        "effects-contrast.json": "5a27130e82c775963fb3f5389cb98f9f9464f86638221e540cf494a8e5383c25"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 21,
+        "status_counts": {
+          "failed_started": 1,
+          "recorded": 21
+        },
+        "perfect": 23598,
+        "good": 114,
+        "bad": 53,
+        "miss": 731,
+        "notes": 24496,
+        "groups": 20,
+        "mean_accuracy_pct": 96.66146,
+        "median_accuracy_pct": 97.6158,
+        "mean_accuracy_bootstrap_95_pct": [
+          95.29368,
+          97.88466
+        ],
+        "pooled_accuracy_pct": 96.63659,
+        "perfect_pct": 96.3341,
+        "mean_score": 912828.33,
+        "min_score": 818956,
+        "max_score": 1000000,
+        "all_perfect": 1,
+        "full_combo": 2,
+        "accuracy_at_least_95": 16,
+        "accuracy_at_least_99": 7,
+        "frames": 187412,
+        "controller_seconds": 3714.829,
+        "median_chart_latency_ms": [
+          3.035,
+          3.626,
+          4.444
+        ],
+        "interruptions": 100,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 20193,
+          "MOVE": 56535,
+          "UP": 20193
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 21,
+        "median_display_error_ms": 40.0
+      },
+      "gestures_per_100_notes": 98.118,
+      "versus_first": {
+        "pairs": 21,
+        "unavailable_ids": [
+          15089
+        ],
+        "mean_change_pp": -0.61886,
+        "bootstrap_95_pp": [
+          -1.81545,
+          0.24384
+        ],
+        "higher": 10,
+        "tied": 1,
+        "lower": 10
+      },
+      "accuracy_by_chart": {
+        "26": 99.29164,
+        "2613": 92.74046,
+        "3591": 99.86817,
+        "7543": 98.18182,
+        "10991": 97.6158,
+        "11286": 100.0,
+        "13235": 97.41814,
+        "13526": 89.54545,
+        "14143": 89.13504,
+        "15089": null,
+        "15545": 99.26856,
+        "21700": 93.82857,
+        "30647": 99.17276,
+        "37436": 95.28356,
+        "40410": 96.91287,
+        "41195": 99.50836,
+        "42539": 99.39099,
+        "47280": 97.55319,
+        "49311": 95.34884,
+        "51450": 93.47998,
+        "67571": 97.89166,
+        "69226": 98.4547
+      }
+    },
+    "fast": {
+      "settings": {
+        "repeat_ms": 56.0,
+        "drag_confidence": 0.0,
+        "merge_flicks": false,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": null,
+        "split": "val",
+        "model": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+        "timing": "d3759982c4ba5c74c86e95c7644fecccfa3ea3f21df6f724b40b1616827dc4ea",
+        "threshold": 0.32,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "contrast-fast.json": "700fc459c96fad5f06dc1daaca4ea1d6c79c583ab3741f639ba89187825a1c35",
+        "stress-contrast-fast.json": "f52b2c66eef3425685fd03ef7600a9b9ecdeaf606039a9d7fa0891ed02f640a5",
+        "effects-contrast-fast.json": "265cbeb2413e44a1cd7ece77571252220dd6886fe84e0a339a6c9619a1e7eb3b"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24025,
+        "good": 110,
+        "bad": 55,
+        "miss": 701,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 96.9797,
+        "median_accuracy_pct": 98.02807,
+        "mean_accuracy_bootstrap_95_pct": [
+          95.86875,
+          98.05309
+        ],
+        "pooled_accuracy_pct": 96.80808,
+        "perfect_pct": 96.52083,
+        "mean_score": 914820.23,
+        "min_score": 824091,
+        "max_score": 1000000,
+        "all_perfect": 1,
+        "full_combo": 1,
+        "accuracy_at_least_95": 18,
+        "accuracy_at_least_99": 6,
+        "frames": 197864,
+        "controller_seconds": 3933.639,
+        "median_chart_latency_ms": [
+          2.94,
+          3.67,
+          4.588
+        ],
+        "interruptions": 109,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 20671,
+          "MOVE": 57109,
+          "UP": 20671
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 37.0
+      },
+      "gestures_per_100_notes": 98.57,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": -0.40122,
+        "bootstrap_95_pp": [
+          -0.83803,
+          -0.01378
+        ],
+        "higher": 7,
+        "tied": 1,
+        "lower": 14
+      },
+      "accuracy_by_chart": {
+        "26": 99.34422,
+        "2613": 92.50763,
+        "3591": 100.0,
+        "7543": 99.17355,
+        "10991": 95.66757,
+        "11286": 99.80806,
+        "13235": 98.80353,
+        "13526": 89.54545,
+        "14143": 97.60045,
+        "15089": 98.4557,
+        "15545": 98.83188,
+        "21700": 94.15584,
+        "30647": 98.80256,
+        "37436": 95.84684,
+        "40410": 97.04901,
+        "41195": 99.26421,
+        "42539": 99.83557,
+        "47280": 95.10934,
+        "49311": 95.34884,
+        "51450": 92.35511,
+        "67571": 97.4279,
+        "69226": 98.62019
+      }
+    },
+    "fixed": {
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.0,
+        "merge_flicks": false,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": null,
+        "split": "val",
+        "model": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+        "timing": null,
+        "threshold": 0.48,
+        "lead_ms": 45.0,
+        "q_margin": 0.0,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "contrast-fixed.json": "3d7413ee021904f4ffcf2e72d7e2160c8ed95e5096f2df9427753c8445d92737",
+        "stress-contrast-fixed.json": "88cd90472fa09c6343089ca14a22164c3685edff27afee072a03931c16fafe59",
+        "effects-contrast-fixed.json": "86061da34d710c553c8bc44c88fad17e827997666b48edfb7e13b8bc603192e2"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24245,
+        "good": 158,
+        "bad": 71,
+        "miss": 417,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.94447,
+        "median_accuracy_pct": 98.62257,
+        "mean_accuracy_bootstrap_95_pct": [
+          97.2468,
+          98.60273
+        ],
+        "pooled_accuracy_pct": 97.81728,
+        "perfect_pct": 97.40468,
+        "mean_score": 925832.86,
+        "min_score": 868159,
+        "max_score": 982806,
+        "all_perfect": 0,
+        "full_combo": 0,
+        "accuracy_at_least_95": 19,
+        "accuracy_at_least_99": 8,
+        "frames": 202012,
+        "controller_seconds": 3930.614,
+        "median_chart_latency_ms": [
+          2.915,
+          3.34,
+          4.212
+        ],
+        "interruptions": 84,
+        "peak_contacts": 8,
+        "events": {
+          "DOWN": 21784,
+          "MOVE": 61953,
+          "UP": 21784
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 30.5
+      },
+      "gestures_per_100_notes": 102.145,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": 0.56355,
+        "bootstrap_95_pp": [
+          0.08011,
+          1.02056
+        ],
+        "higher": 13,
+        "tied": 2,
+        "lower": 7
+      },
+      "accuracy_by_chart": {
+        "26": 98.74377,
+        "2613": 94.58779,
+        "3591": 99.67985,
+        "7543": 99.50413,
+        "10991": 98.50136,
+        "11286": 99.28023,
+        "13235": 98.8539,
+        "13526": 93.18182,
+        "14143": 99.28571,
+        "15089": 99.74684,
+        "15545": 99.0393,
+        "21700": 96.9974,
+        "30647": 96.75046,
+        "37436": 98.1983,
+        "40410": 97.22941,
+        "41195": 99.52843,
+        "42539": 99.39099,
+        "47280": 97.4734,
+        "49311": 97.34219,
+        "51450": 94.56533,
+        "67571": 98.07482,
+        "69226": 98.82292
+      }
+    },
+    "paired": {
+      "settings": {
+        "repeat_ms": 65.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2",
+        "timing": "8dac882cb86538f867d028ae467b1d5dcc697f118cdcf6b46362c1939d9e7437",
+        "threshold": 0.3,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "paired-learned.json": "4020b24e16346aab082e5ced0116013e500c10c700cd4fea95c9eb6edee788b4",
+        "stress-paired.json": "ac0fbcdedbed26240b7aa1a2e2c21994142b6b836355b7817d839299d9d9e6f7",
+        "effects-paired.json": "8d88c80171edfd56aa7f63429b1f27c2b887ced71ea4e3c71d946ee506724a03"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24197,
+        "good": 66,
+        "bad": 29,
+        "miss": 599,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.60544,
+        "median_accuracy_pct": 98.75681,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.54539,
+          98.62275
+        ],
+        "pooled_accuracy_pct": 97.3842,
+        "perfect_pct": 97.21184,
+        "mean_score": 927710.23,
+        "min_score": 859233,
+        "max_score": 1000000,
+        "all_perfect": 2,
+        "full_combo": 2,
+        "accuracy_at_least_95": 18,
+        "accuracy_at_least_99": 10,
+        "frames": 201147,
+        "controller_seconds": 3917.571,
+        "median_chart_latency_ms": [
+          3.139,
+          4.031,
+          4.672
+        ],
+        "interruptions": 82,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 20321,
+          "MOVE": 59419,
+          "UP": 20321
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 29.0
+      },
+      "gestures_per_100_notes": 96.838,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": 0.22452,
+        "bootstrap_95_pp": [
+          -0.19421,
+          0.63405
+        ],
+        "higher": 15,
+        "tied": 2,
+        "lower": 5
+      },
+      "accuracy_by_chart": {
+        "26": 99.43553,
+        "2613": 92.96565,
+        "3591": 99.74576,
+        "7543": 99.66942,
+        "10991": 98.24251,
+        "11286": 100.0,
+        "13235": 100.0,
+        "13526": 90.90909,
+        "14143": 99.28013,
+        "15089": 99.49367,
+        "15545": 99.05022,
+        "21700": 94.05455,
+        "30647": 98.86654,
+        "37436": 96.92323,
+        "40410": 96.66099,
+        "41195": 99.26421,
+        "42539": 99.8782,
+        "47280": 97.53546,
+        "49311": 95.01661,
+        "51450": 93.11117,
+        "67571": 98.56976,
+        "69226": 98.64708
+      }
+    },
+    "pairedFixed": {
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": false,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2",
+        "timing": null,
+        "threshold": 0.48,
+        "lead_ms": 45.0,
+        "q_margin": 0.0,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "paired-fixed.json": "3c7ae116afcaa73900bdf25c21edfc87dd3714fff4a881d665d2d91223937992",
+        "stress-paired-fixed.json": "e27b1bf9eb1ebc40a5ff82816f0fbf964d19d5919cb00d4866084d80334444b8",
+        "effects-paired-fixed.json": "182262c60562ac5db0868f62f9f91c96699d8c6290a52847623150266e8e1495"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24269,
+        "good": 118,
+        "bad": 44,
+        "miss": 460,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.86574,
+        "median_accuracy_pct": 98.6592,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.90353,
+          98.67108
+        ],
+        "pooled_accuracy_pct": 97.80925,
+        "perfect_pct": 97.5011,
+        "mean_score": 923440.86,
+        "min_score": 846364,
+        "max_score": 999395,
+        "all_perfect": 0,
+        "full_combo": 1,
+        "accuracy_at_least_95": 19,
+        "accuracy_at_least_99": 10,
+        "frames": 201693,
+        "controller_seconds": 3917.962,
+        "median_chart_latency_ms": [
+          3.226,
+          3.994,
+          4.72
+        ],
+        "interruptions": 81,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 20974,
+          "MOVE": 59930,
+          "UP": 20974
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 29.5
+      },
+      "gestures_per_100_notes": 98.16,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": 0.48481,
+        "bootstrap_95_pp": [
+          -0.03586,
+          0.98874
+        ],
+        "higher": 13,
+        "tied": 1,
+        "lower": 8
+      },
+      "accuracy_by_chart": {
+        "26": 98.72717,
+        "2613": 94.79771,
+        "3591": 99.36911,
+        "7543": 99.33884,
+        "10991": 97.69755,
+        "11286": 99.93282,
+        "13235": 99.74811,
+        "13526": 90.0,
+        "14143": 99.02344,
+        "15089": 99.24051,
+        "15545": 99.26856,
+        "21700": 96.76883,
+        "30647": 98.5192,
+        "37436": 97.2936,
+        "40410": 97.11368,
+        "41195": 99.28428,
+        "42539": 99.34836,
+        "47280": 97.75118,
+        "49311": 97.34219,
+        "51450": 94.56797,
+        "67571": 99.3219,
+        "69226": 98.59123
+      }
+    }
+  }
+}

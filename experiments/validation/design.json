@@ -1,0 +1,32 @@
+{
+  "optics": [
+    "optics-learned",
+    "stress-optics",
+    "effects-optics"
+  ],
+  "contrast": [
+    "contrast-learned",
+    "stress-contrast",
+    "effects-contrast"
+  ],
+  "fast": [
+    "contrast-fast",
+    "stress-contrast-fast",
+    "effects-contrast-fast"
+  ],
+  "fixed": [
+    "contrast-fixed",
+    "stress-contrast-fixed",
+    "effects-contrast-fixed"
+  ],
+  "paired": [
+    "paired-learned",
+    "stress-paired",
+    "effects-paired"
+  ],
+  "pairedFixed": [
+    "paired-fixed",
+    "stress-paired-fixed",
+    "effects-paired-fixed"
+  ]
+}
