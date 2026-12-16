@@ -1,0 +1,67 @@
+# How to check a PhiraMind run
+
+## Three questions
+
+1. **What did Phira award?** The reference is the result screen in an unmodified Phira 0.8.3 Android guest. The launcher stores the score, judgments, maximum combo and displayed timing error. The agent sees none of this while choosing touches.
+2. **What did the host send?** Each pointer has an ordered stream of presses, moves and releases. The [movement audit](FINGERING.md) uses actual integer target pixels and host send times. It also checks proposed approaches on the separate video clock.
+3. **Can the screen explain the decisions?** The pixel replay runs the same visual networks and controller on the silent recording, using the original frame schedule. It checks every generated contact, its destination and the recorded approach positions. This does not measure Android input latency or repeat the game itself.
+
+## Read the scorecard
+
+Every chart in the reserved split is scheduled once. An interruption remains visible. Coverage reports completed charts divided by scheduled charts. The primary accuracy is the arithmetic mean of completed chart accuracies. Phira weights a Perfect by 1, a Good by 0.65 and a Bad or Miss by 0, then divides by the number of judged notes. Pooled accuracy instead weights notes equally across songs. Perfect rate is the total number of Perfect judgments divided by total judgments.
+
+Score on the million-point scale depends on combo as well as accuracy. A full combo permits Good judgments. An All Perfect run also requires every judgment to be Perfect. The median displayed timing error summarizes the ± values on the game screens. It is a different quantity from absolute time prediction error on labeled images, host processing time per frame, and physical input latency.
+
+The interval on mean accuracy resamples whole song groups with replacement 10,000 times. Remixes can still be related despite the grouping rules. This interval describes variation among songs in the sample and does not capture device-to-device variation or repeated plays. See the [training guide](TRAINING.md) for the split, training history and validation selection rule.
+
+## Check an existing archive
+
+Run the following in a checkout containing the completed results. The first check works without song archives, recordings or a connected phone. It recomputes scores, note group summaries, controller schedules, compact event counts, travel, hand spacing and approach statistics. It checks the stored pixel replay ledger against those files.
+
+```bash
+python -m scripts.check_release
+python -m scripts.presses experiments/holdout --csv presses.csv --approaches approaches.json
+```
+
+The local delivery also contains the original, silent screen recordings and screenshots. The next commands check their hashes, rerun vision and control, and compare the resulting ledger. Exact numerical identity can depend on the inference libraries and hardware.
+
+```bash
+python -m scripts.check_release --media ../Evidence/test
+python -m scripts.pixel_check experiments/holdout --movies ../Evidence/test --workers 4 --out replay.json
+cmp experiments/holdout/pixels.json replay.json
+```
+
+## Run an independent replication
+
+Prepare the chart packages and Android emulator as described in [Training](TRAINING.md). Use a new output directory for the replication. The commands below use a single dedicated guest for all shards, in sequence. Separate managed guests can run distinct shards concurrently. The number and assignment of shards are part of the frozen protocol.
+
+```bash
+raw=runs/replication
+out=runs/replication-report
+mkdir -p "$out"
+cp experiments/holdout/protocol.json "$out/"
+for shard in $(python -c 'import json; print(*(s["shard"] for s in json.load(open("experiments/holdout/protocol.json"))["shards"]))'); do
+  python -m scripts.protocol run data "$raw" --serial emulator-5580 --shard "$shard" || exit 1
+done
+python -m scripts.results "$raw" --audit --out "$out/results.json"
+python -m scripts.review "$raw" "$out/results.json" "$out/screens" --blind
+```
+
+The launcher checks the runtime and model hashes before each new song. A fresh process receives only the device, model and control options, plus a recording destination. The time limit is common to all songs. Reopening the same destination preserves prior trials. Video capture, Android scheduling and the game clock introduce run-to-run variation.
+
+Read the original digits on each sheet. Prepare a text file with one space-separated row per completed chart, in the order `id score perfect good bad miss max_combo error_ms`. Use the positive magnitude of the displayed error. Keep the automatic readout hidden until the transcription is complete. The transcription tool binds each row to its screenshot SHA-256. A row marked for review requires a separate JSON array of reviewed rows with the screenshot hash, judgment counts, score, ID and the reason for a manual reading. Add `--reviewed path/to/reviewed.json` to the second scoring command when applicable.
+
+```bash
+python -m scripts.transcribe "$out/results.json" "$out/readings.json" < screen-readings.txt
+python -m scripts.results "$raw" --audit --readings "$out/readings.json" --out "$out/results.json"
+python -m scripts.protocol verify "$out/results.json"
+python -m scripts.hand_audit "$raw" --dispatch --out "$out/hands.json"
+python -m scripts.patterns "$out/results.json" "$out/patterns.json"
+python -m scripts.contact_log "$raw" "$out/results.json" "$out/contacts" --movies "$out/Evidence/test"
+python -m scripts.presses "$out" --csv "$out/Presses.csv" --approaches "$out/approaches.json"
+python -m scripts.pixel_check "$out" --movies "$out/Evidence/test" --out "$out/pixels.json"
+python -m scripts.report "$out" --report "$out/results.json" --captures "$raw"
+python -m scripts.check_release --directory "$out" --media "$out/Evidence/test"
+```
+
+Open `Results.html` in the replication report directory. Keep the adjacent Evidence folder available for video and result screens. The contact overlay also supports a trace-only view when videos are missing.

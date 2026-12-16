@@ -90,6 +90,8 @@ The three `planned_step_` fields describe a separate check. Compare the final vi
 
 The [Relay calibration log](../experiments/calibration/relay/session.json) is a separate offline Android trial. It used the Transfer model with fixed lead times, timing history, smooth landings and linked fingers. Phira showed 270 Perfect judgments and ±9 ms error. The controller sent 111 presses per hand, alternated digits on all 28 rapid repeats and played all four hold-and-flick combinations with one stroke apiece. This chart was designed for testing technique and is excluded from the unseen benchmark.
 
+In the [packet audit](../experiments/calibration/relay/hands.json), the median tap lasted 64.9 ms. Median lift-to-press travel was 7.0 mm and the 95th percentile was 38.1 mm. The nearest two centers at a press were 10.43 mm apart. All 333 checks of a moving segment against another contact also cleared the 9.5 mm spacing target. Adding the lengths across fingers gives 2.43 m of straight-line travel between contacts and 1.05 m along the glass.
+
 With the local delivery installed, run this from the repository root. Use the silent, unannotated capture that accompanies Finger study.
 
 ```bash

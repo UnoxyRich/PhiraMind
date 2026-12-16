@@ -107,7 +107,8 @@ def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
     from phiramind.screen import Viewport
     from scripts.hand_audit import Audit
     from scripts.pixel_check import read_bundle
-    from scripts.presses import as_trace
+    from scripts.presses import as_trace, physical_metrics
+    from scripts.results import load
 
     root = Path(__file__).resolve().parents[1] / "experiments"
     folder = root / "calibration" / "relay"
@@ -122,6 +123,10 @@ def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
     raw, sent = (folder / "touch.bin").read_bytes(), (folder / "touch.sent").read_bytes()
     audit.add(as_trace(raw, sent), record["tuning"]["width_mm"], dispatch=Viewport(960, 540))
     summary = audit.result()
+    measurements = load(folder / "hands.json")
+    assert measurements["sha256"] == record["trace_sha256"]
+    assert physical_metrics(measurements["summary"]) == physical_metrics(summary)
+    assert summary["stroke_clearance"]["below_pad_spacing"] == 0
     assert sum(summary["checks"].values()) == 0
     assert summary["counts"]["presses"] == record["verification"]["presses"]
     assert summary["counts"]["left"] == 111 and summary["counts"]["presses"] == 222

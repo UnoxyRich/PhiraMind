@@ -11,7 +11,7 @@ Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finde
 - **Touches on** toggles the contact overlay. **Approach** adds dashed rings for planned fingertips above the glass. The history shows the last six seconds of contact. These graphics are drawn after inference.
 - Open **Finger study** after play. Select a technique or fingertip and step through its presses. Open **Compare finger travel** to see which fingers were occupied and which had time to reach the note. See [how the hand planner works](docs/FINGERING.md).
 - **Stop** ends a session and closes its emulator. After a completed song you can open the result screen, watch the annotated replay or download the touch log. The power button quits Studio.
-- **Benchmark** opens the evaluation results when installed. No network service is needed to view them.
+- **Benchmark** opens the evaluation results when installed. Expand **Compare note angles and density** to find different types of charts. The [evaluation guide](docs/EVALUATION.md) explains the metrics and how to check a run.
 
 The prepared Mac has the runtime installed. A fresh checkout on Apple silicon needs Python 3.11+ or uv, Android SDK Platform Tools, the Android emulator and the Android 15 Google APIs ARM64 image. Set `ANDROID_HOME` if the SDK is outside `~/Library/Android/sdk`. Install FFmpeg for MP4 export. The launchers set up a local virtual environment and check the official Phira 0.8.3 ARM64 APK and scrcpy 4.1 server by SHA-256. First launch may need internet access for dependencies. The guest runs in airplane mode. Keep emulator port 5584 free.
 
