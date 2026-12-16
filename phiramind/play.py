@@ -16,7 +16,15 @@ from .android import Bridge, Phase, Touch, in_game_app
 from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
 from .controller import Controller, Tuning, distance
-from .screen import Viewport, departing_hud, paused_visible, results_visible, song_visible, start_point
+from .screen import (
+    ProgressGate,
+    Viewport,
+    departing_hud,
+    paused_visible,
+    results_visible,
+    song_visible,
+    start_point,
+)
 from .spec import HOLD, SUSTAIN
 from .timing import Timing
 from .vision import Perception
@@ -196,6 +204,8 @@ def run(a):
     last_hud = None
     last_play = None
     evidence = MotionEvidence()
+    progress = ProgressGate()
+    meter_frames = 0
     blocked = False
     motion_only_frames = 0
     frames, decisions, downs, max_fingers = 0, 0, 0, 0
@@ -246,6 +256,19 @@ def run(a):
             field = viewport.crop(f.bgr)
             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
             paused = paused_visible(field)
+            if (
+                a.start
+                and not valid
+                and not paused
+                and not blocked
+                and (last_hud is None or progress.active)
+                and f.pts - first.pts > 1.5
+                and progress.update(field, f.pts)
+                and not song_visible(f.bgr)
+                and not results_visible(f.bgr)
+            ):
+                valid = True
+                meter_frames += 1
             if valid and not paused:
                 if first_hud is None:
                     first_hud = f.pts
@@ -334,6 +357,7 @@ def run(a):
             "playfield_left_px": viewport.left,
             "interruptions": interruptions,
             "motion_only_frames": motion_only_frames,
+            "meter_frames": meter_frames,
             "frames": frames,
             "decisions": decisions,
             "downs": downs,

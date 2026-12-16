@@ -134,3 +134,79 @@ def departing_hud(bgr, *, require_progress=False):
         if digits.std() >= 28 and 0.032 <= (digits > 151).mean() <= 0.68:
             return True
     return False
+
+
+def meter_position(bgr):
+    """Read the moving top edge only when a pair of isolated pause bars is present."""
+    h, w = bgr.shape[:2]
+    if w < 320 or h < 180:
+        return None
+    strip = normalized_patch(bgr, 0, 21, 48, 39)
+
+    def average(x0, x1):
+        return strip[:, round(x0 * w / 960) : round(x1 * w / 960)].mean((0, 1))
+
+    a, b = average(19, 24), average(33, 38)
+    gap = np.maximum(average(27, 31), np.maximum(average(11, 16), average(42, 47)))
+    bars = np.minimum(a, b)
+    channels = np.flatnonzero((bars > 82) & (bars - gap > 38) & (np.abs(a - b) < 18))
+    if not len(channels):
+        return None
+    # Reject text, grain and long vertical stripes at these coordinates.
+    top = normalized_patch(bgr, 19, 10, 38, 14).mean((0, 1))
+    bottom = normalized_patch(bgr, 19, 46, 38, 50).mean((0, 1))
+    flat = False
+    for c in channels:
+        if bars[c] - max(top[c], bottom[c]) < 28:
+            continue
+        if (
+            max(strip[:, round(u * w / 960) : round(v * w / 960), c].std() for u, v in [(19, 24), (33, 38)])
+            < 13
+        ):
+            flat = True
+            break
+    if not flat:
+        return None
+    edge = normalized_patch(bgr, 0, 0, 960, 4).mean((0, 2))
+    lower = normalized_patch(bgr, 0, 7, 960, 11).mean((0, 2))
+    marks = (edge > 88) & (edge - lower > 45)
+    tip = int(np.argmin(marks))
+    size = max(1, round(w / 960))
+    if tip < 2 * size or tip + 5 * size > w:
+        return None
+    if edge[tip - 2 * size : tip].mean() < 215 or marks[tip : tip + 5 * size].any():
+        return None
+    return tip / w
+
+
+class ProgressGate:
+    """An alternate HUD for charts hiding the score, after a confirmed launch tap.
+
+    Require a stable pause icon, a bright playhead and a growing progress bar
+    over several frames. A still image or unaided note predictions cannot start play.
+    """
+
+    def __init__(self):
+        self.samples = []
+        self.active = False
+
+    def update(self, bgr, now):
+        tip = meter_position(bgr)
+        if tip is None:
+            return False
+        if self.samples:
+            last, pos = self.samples[-1]
+            if not 0 < now - last <= 0.45 or tip < pos - 0.001 or tip > pos + 0.004 + 0.12 * (now - last):
+                self.samples.clear()
+        self.samples = [p for p in self.samples if now - p[0] < 2.8]
+        self.samples.append((now, tip))
+        start, x = self.samples[0]
+        confirmed = (
+            len(self.samples) >= 5
+            and now - start >= 0.095
+            and 0.002 <= tip - x <= 0.12 * (now - start) + 0.002
+            and len({p for _, p in self.samples}) >= 3
+        )
+        if confirmed:
+            self.active = True
+        return confirmed

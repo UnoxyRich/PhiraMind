@@ -102,3 +102,21 @@ def test_blend_reads_only_requested_frames_and_rejects_a_foreign_chart():
     assert x[[1, 3, 0, 2, 3]][:, 0, 0, 0].tolist() == [19, 78, 17, 71, 78]
     with pytest.raises(ValueError, match="outside"):
         blend(a, data([3], [5]))
+
+
+def test_recovery_never_replaces_a_finished_training_game_or_a_validation_trial(tmp_path):
+    import json
+
+    from scripts.prepare_experience import recording_path
+
+    raw = tmp_path / "8"
+    raw.mkdir()
+    assert recording_path(tmp_path, 8, "train") == raw
+    recovery = tmp_path / "recovery" / "8"
+    recovery.mkdir(parents=True)
+    (raw / "trial.json").write_text(json.dumps(dict(id=8, split="train", status="recorded")))
+    with pytest.raises(ValueError, match="Unexpected recovery"):
+        recording_path(tmp_path, 8, "train")
+    (raw / "trial.json").write_text(json.dumps(dict(id=8, split="train", status="failed_started")))
+    assert recording_path(tmp_path, 8, "train") == recovery
+    assert recording_path(tmp_path, 8, "val") == raw

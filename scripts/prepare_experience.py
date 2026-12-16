@@ -20,6 +20,21 @@ from .protocol import LOCK
 from .results import digest, load, read_design, verify_player
 
 
+def recording_path(directory, key, split):
+    original = directory / str(key)
+    recovered = directory / "recovery" / str(key)
+    if not recovered.exists() or split != "train":
+        return original
+    first = load(original / "trial.json")
+    if (
+        first.get("split") != "train"
+        or first.get("id") != key
+        or first.get("status") not in ("failed_opening", "failed_started")
+    ):
+        raise ValueError("Unexpected recovery for a non-failed training chart")
+    return recovered
+
+
 def inputs(directories, split):
     if split not in ("train", "val"):
         raise ValueError("Only training or validation may be aligned")
@@ -31,7 +46,7 @@ def inputs(directories, split):
         if cfg["split"] != split or not set(ids) <= allowed or set(ids) & set(out):
             raise ValueError("Duplicate entry or wrong split for raw observations")
         for key in ids:
-            out[key] = (directory / str(key), cfg)
+            out[key] = (recording_path(directory, key, split), cfg)
     if split == "train":
         plan = load(PLAN)
         if digest(LOCK) != plan["manifest_sha256"] or sorted(out) != plan["ids"]:
@@ -62,6 +77,7 @@ def inspect(task):
     return dict(
         id=key,
         **ex.alignment(data, trace),
+        **({"recovered": True} if directory.parent.name == "recovery" else {}),
         trace_sha256=digest(trace),
         video_sha256=digest(play / "screen.h264"),
     )

@@ -115,3 +115,34 @@ def test_departing_bars_with_hidden_score_require_progress_to_reach_the_right_ed
     assert not quiet_exit(frame, 104, 7, True, {})
     frame[5:25, 18:25] = 18
     assert not quiet_exit(frame, 104, 7, False, {})
+
+
+def test_scoreless_start_requires_a_growing_playhead_and_isolated_pause_icon():
+    from phiramind.screen import ProgressGate, meter_position
+
+    def frame(x):
+        image = np.full((540, 960, 3), 50, dtype=np.uint8)
+        image[18:42, 18:25] = image[18:42, 32:40] = 130
+        image[:4, :x] = 170
+        image[:4, x - 3 : x] = 253
+        return image
+
+    meter = ProgressGate()
+    for i in range(15):
+        assert not meter.update(frame(32), i / 60)
+    assert not meter.active
+    assert not meter.update(frame(300), 0.3)
+    assert not meter.update(frame(299), 0.34)
+    assert not meter.update(frame(11), 0.39)
+    for i in range(9):
+        result = meter.update(frame(11 + i // 3), 0.40 + i / 60)
+    assert result and meter.active
+    back = frame(20)
+    back[18:42, 25:32] = 130
+    assert meter_position(back) is None
+    bare = frame(41)
+    bare[18:42, 18:25] = 50
+    assert meter_position(bare) is None
+    assert not meter.update(bare, 0.63)
+    assert not meter.update(frame(13), 1.9)
+    assert meter_position(np.zeros((60, 80, 3))) is None

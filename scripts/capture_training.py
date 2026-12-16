@@ -9,7 +9,8 @@ from pathlib import Path
 from phiramind.motion import manifest
 from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
 
-from .benchmark import benchmark, save_json, tasks
+from .benchmark import benchmark, save_json, tasks, trial
+from .menus import Menus
 from .protocol import LOCK, check_device
 from .results import digest, load
 
@@ -71,7 +72,7 @@ def design(shards=4):
     )
 
 
-def capture(plan, serial, shard, data, destination, model, timing):
+def capture(plan, serial, shard, data, destination, model, timing, recover=None):
     if (
         plan["manifest_sha256"] != digest(LOCK)
         or plan["vision"] != digest(model)
@@ -85,6 +86,19 @@ def capture(plan, serial, shard, data, destination, model, timing):
     expected = [r["id"] for r in tasks(rows, None, shard, shards)]
     if plan["shards"][shard - 1] != dict(shard=shard, ids=expected):
         raise ValueError("Mismatched capture schedule")
+    if recover is not None:
+        if recover not in expected:
+            raise ValueError("Only recover training IDs in the requested shard")
+        old = load(destination / str(recover) / "trial.json")
+        if (
+            old.get("id") != recover
+            or old.get("split") != "train"
+            or old.get("status") not in ("failed_opening", "failed_started")
+        ):
+            raise ValueError("Only failed training recordings can be recovered")
+        destination = destination / "recovery"
+        if (destination / str(recover)).exists():
+            raise FileExistsError("A recovery attempt already exists")
     check_device(serial)
     opts = argparse.Namespace(
         **plan["settings"],
@@ -102,7 +116,14 @@ def capture(plan, serial, shard, data, destination, model, timing):
         model=model,
         timing=timing,
     )
-    benchmark(opts)
+    if recover is None:
+        benchmark(opts)
+    else:
+        row = next(r for r in rows if r["id"] == recover)
+        result = trial(Menus(serial), row, opts, True)
+        print(recover, result["status"], flush=True)
+        if result["status"] != "recorded":
+            raise RuntimeError(result.get("reason", "Training recording failed"))
 
 
 if __name__ == "__main__":
@@ -115,6 +136,9 @@ if __name__ == "__main__":
     play.add_argument("destination", type=Path)
     play.add_argument("--serial", required=True)
     play.add_argument("--shard", required=True, type=int)
+    play.add_argument(
+        "--recover", type=int, help="Re-record one failed training chart and preserve the first attempt"
+    )
     play.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     play.add_argument("--timing", type=Path, default=FITTED_TIMING)
     args = p.parse_args()
@@ -125,5 +149,12 @@ if __name__ == "__main__":
         save_json(args.plan, design())
     else:
         capture(
-            load(args.plan), args.serial, args.shard, args.data, args.destination, args.model, args.timing
+            load(args.plan),
+            args.serial,
+            args.shard,
+            args.data,
+            args.destination,
+            args.model,
+            args.timing,
+            args.recover,
         )
