@@ -85,3 +85,53 @@ def test_each_stage_contains_all_training_and_validation_charts():
         assert reports[0]["negative_only_charts"] == [16711]
         assert reports[0]["visible_labels"] > 500_000
         assert all(len(row["reproduced_windows"]) == 9 for row in reports)
+
+
+def test_playable_labels_leave_decoy_pixels_intact():
+    from phiramind import motion as m
+    from phiramind import samples as s
+
+    rows = np.zeros((2, 20), dtype=np.float32)
+    rows[:, m.UID] = [6, 9]
+    rows[:, m.X] = [0.25, 0.75]
+    rows[:, m.Y] = 0.5
+    rows[:, m.ETA] = 0.05
+    rows[:, [m.ALPHA, m.SCALE]] = 1
+    rows[1, m.FAKE] = 1
+    texture = np.ones((8, 32, 4), dtype="f")
+    texture[:, :, :3] *= 160
+    pack = {(0, False, 0): (texture, 32, 8)}
+    style = ((230, 230, 230), 1, 0, 0, 0, -0.08, False, False)
+    bg = np.zeros((s.H, s.W, 3), dtype="f")
+    visible, all_notes = s.render(rows, pack, bg, style, 0)
+    same, playable = s.render(rows, pack, bg, style, 0, playable_only=True)
+    np.testing.assert_array_equal(visible, same)
+    assert (same[s.HEIGHT // 2, 3 * s.WIDTH // 4] == 160).all()
+    assert all_notes[all_notes[:, 2] >= 0, -1].tolist() == [6, 9]
+    assert playable[playable[:, 2] >= 0, -1].tolist() == [6]
+
+
+def test_extra_decoy_sampling_keeps_anchors_and_rests_and_ignores_invisible_cues():
+    from phiramind import motion as m
+
+    a = np.zeros((40, 20), dtype="f")
+    a[:, m.FRAME] = np.arange(40) + 1000
+    a[:, m.FAKE] = 1
+    a[0, [m.FRAME, m.FAKE]] = [100, 0]
+    a[1:, m.ETA] = 0.07
+    a[:, [m.X, m.Y]] = 0.5
+    a[:, [m.ALPHA, m.SCALE]] = 1
+    a[31:, m.ALPHA] = 0
+
+    def ticks(mine):
+        return sample_ticks(a, 96, np.random.default_rng(400), include_decoys=mine)
+
+    before, after = ticks(False), ticks(True)
+    np.testing.assert_array_equal(after, ticks(True))
+    added = after[after != before]
+    assert len(added) == len(set(added)) == 4
+    assert (added >= 1001).all() and (added <= 1030).all()
+    np.testing.assert_array_equal(before[:48], after[:48])
+    np.testing.assert_array_equal(before[-10:], after[-10:])
+    a[1:, m.ALPHA] = 0
+    np.testing.assert_array_equal(before, ticks(True))

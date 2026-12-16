@@ -20,3 +20,18 @@ def test_matching_is_one_to_one_and_type_sensitive():
     )
     assert report["all"]["f1"] == 1
     assert report["near_contact"]["abs_time_error_ms"]["mean"] == 10
+
+
+def test_decoy_probe_credits_a_real_target_first_and_keeps_the_original_cap():
+    from scripts.decoys import detections, partition
+
+    real = [0.4, 0.5, 0, 0, 0, 0.4, 0.5, 0, 4]
+    fake = [0.401, 0.5, 0, 0, 0, 0.401, 0.5, 0, 7]
+    padding = [0, 0, -1, 0, 0, 0, 0, 0, 0]
+    newly_visible = [0.7, 0.8, 0, 0, 0, 0.7, 0.8, 0, 8]
+    available, decoys = partition([real, fake, padding], [real, newly_visible, padding])
+    assert available == [real] and decoys == [fake]
+    cue = Intent(0.401, 0.5, 0, 0.0, 0.0, 0.4, 0.5, 0, 1, 0.8, 0.95)
+    assert detections([cue], available, decoys) == (1, 0)
+    assert detections([cue], [], decoys) == (0, 1)
+    assert detections([cue, cue], available, decoys) == (1, 1)

@@ -215,7 +215,9 @@ def game_fx(image, flashes, atlas, frame, scale):
                 patch += np.asarray(color, dtype="f") * alpha
 
 
-def render(rows, pack, bg, style, frame, with_labels=True, flashes=None, fx_pack=None):
+def render(
+    rows, pack, bg, style, frame, with_labels=True, flashes=None, fx_pack=None, *, playable_only=False
+):
     image = bg.astype(np.uint8)
     line_color, note_scale, progress, score, combo, hit_cutoff, show_fx, mult = style
     hud(image, progress, score, combo)
@@ -263,6 +265,10 @@ def render(rows, pack, bg, style, frame, with_labels=True, flashes=None, fx_pack
                 stamp(image, part, x + s * dist, y - c * dist, angle, scale, alpha)
         else:
             stamp(image, pack[kind, hint, 0], x, y, angle, scale, alpha)
+        # Earlier stages learn every visible note. During final fine-tuning
+        # a decoy stays in the pixels but is no longer a positive action label.
+        if playable_only and fake:
+            continue
         if with_labels and 0.008 < u < 0.992 and 0.006 < v < 0.994 and alpha > 0.22 and scale > 0.3:
             # Active holds track the moving contact point, not the initial hit location.
             if active:
@@ -286,7 +292,18 @@ def window(rows, frames, tick):
 
 
 def example(
-    a, frames, tick, rng, pack, schedule=None, fx_pack=None, decorations=False, shaders=False, fades=False
+    a,
+    frames,
+    tick,
+    rng,
+    pack,
+    schedule=None,
+    fx_pack=None,
+    decorations=False,
+    shaders=False,
+    fades=False,
+    *,
+    playable_only=False,
 ):
     bg = backdrop(rng)
     style = (
@@ -327,6 +344,7 @@ def example(
             offset == 0,
             None if schedule is None else flash_at(schedule, tick + offset),
             fx_pack,
+            playable_only=playable_only,
         )
         sequence.append(image)
     if rng.random() < 0.7:
@@ -340,7 +358,7 @@ def example(
     return np.concatenate(sequence, axis=-1), labels
 
 
-def sample_ticks(a, count, rng):
+def sample_ticks(a, count, rng, *, include_decoys=False):
     h = a[m.label_frame(a)]
     if not len(h):
         raise ValueError("no labels")
@@ -354,11 +372,46 @@ def sample_ticks(a, count, rng):
     times = anchors[:, m.FRAME] / 60 + anchors[:, m.ETA] - offsets
     n = max(1, count // 9)
     times[-n:] = rng.uniform(0, max(1, h[:, m.FRAME].max() / 60), size=n)
-    return np.rint(times * 60).astype(int)
+    ticks = np.rint(times * 60).astype(int)
+    if include_decoys and count >= 8:
+        # Mine real fake-note sequences from the training split. Keep all
+        # near-contact anchors and uniformly sampled rests in their original slots.
+        fake = a[(a[:, m.FAKE] != 0) & (a[:, m.KIND] >= 0)]
+        life = np.where(fake[:, m.KIND] == HOLD, fake[:, m.END], fake[:, m.ETA])
+        on_screen = (
+            (life > 0)
+            & (fake[:, m.ETA] <= 0.30)
+            & (fake[:, m.ALPHA] > 0.22)
+            & (fake[:, m.SCALE] > 0.30)
+            & (fake[:, m.X] > 0.008)
+            & (fake[:, m.X] < 0.992)
+            & (fake[:, m.Y] > 0.006)
+            & (fake[:, m.Y] < 0.994)
+        )
+        options = np.unique(fake[on_screen, m.FRAME].astype(int))
+        size = min(count // 8, (len(options) + 8) // 9)
+        if size:
+            ticks[count - n - size : count - n] = rng.choice(options, size, replace=False)
+    return ticks
 
 
 def _worker(task):
-    chart, root, atlas, dest, start, count, total, seed, effects, decorations, shaders, fades = task
+    (
+        chart,
+        root,
+        atlas,
+        dest,
+        start,
+        count,
+        total,
+        seed,
+        effects,
+        decorations,
+        shaders,
+        fades,
+        playable_only,
+        split,
+    ) = task
     cv2.setNumThreads(1)
     pack = load_pack(atlas)
     images = np.memmap(dest / "frames.u8", dtype="uint8", mode="r+", shape=(total, *IMAGE_SHAPE))
@@ -367,12 +420,22 @@ def _worker(task):
     a = np.load(root / "motion" / f"{chart}.npy", mmap_mode="r")
     frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
     rng = np.random.default_rng(seed + chart * 1009)
-    ticks = sample_ticks(a, count, rng)
+    ticks = sample_ticks(a, count, rng, include_decoys=playable_only and split == "train")
     schedule = flash_schedule(a) if effects else None
     fx_pack = load_flashes(atlas) if effects else None
     for i, tick in enumerate(ticks, start=start):
         images[i], targets[i] = example(
-            a, frames, tick, rng, pack, schedule, fx_pack, decorations, shaders, fades
+            a,
+            frames,
+            tick,
+            rng,
+            pack,
+            schedule,
+            fx_pack,
+            decorations,
+            shaders,
+            fades,
+            playable_only=playable_only,
         )
         ids[i] = [chart, tick]
     return chart
@@ -404,6 +467,7 @@ def make_data(
     decorations=False,
     shaders=False,
     fades=False,
+    playable_only=False,
 ):
     records = m.manifest(path, split)
     if limit:
@@ -414,7 +478,22 @@ def make_data(
     dest = dest / split
     allocate(dest, total)
     tasks = [
-        (r["id"], root, atlas, dest, i * count, count, total, seed, effects, decorations, shaders, fades)
+        (
+            r["id"],
+            root,
+            atlas,
+            dest,
+            i * count,
+            count,
+            total,
+            seed,
+            effects,
+            decorations,
+            shaders,
+            fades,
+            playable_only,
+            split,
+        )
         for i, r in enumerate(records)
     ]
     begin = time.monotonic()
@@ -465,6 +544,11 @@ if __name__ == "__main__":
     p.add_argument(
         "--fades", action="store_true", help="Simulate monochrome passages, halos and stage fades"
     )
+    p.add_argument(
+        "--playable-only",
+        action="store_true",
+        help="Leave fake notes visible as negatives and sample extra decoy frames in training",
+    )
     args = p.parse_args()
     make_data(
         args.root,
@@ -480,4 +564,5 @@ if __name__ == "__main__":
         args.decorations,
         args.shaders,
         args.fades,
+        args.playable_only,
     )

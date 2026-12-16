@@ -26,6 +26,7 @@ def check(
     limit=None,
     shaders=False,
     fades=False,
+    playable_only=False,
 ):
     if split not in {"train", "val"}:
         raise ValueError("Only training and validation samples belong in this check")
@@ -42,7 +43,7 @@ def check(
         chart = row["id"]
         a = np.load(root / "motion" / f"{chart}.npy", mmap_mode="r")
         rng = np.random.default_rng(seed + chart * 1009)
-        times = s.sample_ticks(a, count, rng)
+        times = s.sample_ticks(a, count, rng, include_decoys=playable_only and split == "train")
         pts = sources[i * count : (i + 1) * count]
         if not np.all(pts[:, 0] == chart) or not np.array_equal(pts[:, 1], times):
             raise ValueError(f"Unexpected chart ID or time for {chart}")
@@ -51,7 +52,19 @@ def check(
         frames = np.ascontiguousarray(a[:, m.FRAME], dtype=np.int32)
         flashes = s.flash_schedule(a) if effects else None
         for k, tick in enumerate(times[:3]):
-            image, y = s.example(a, frames, tick, rng, pack, flashes, fx, decorations, shaders, fades)
+            image, y = s.example(
+                a,
+                frames,
+                tick,
+                rng,
+                pack,
+                flashes,
+                fx,
+                decorations,
+                shaders,
+                fades,
+                playable_only=playable_only,
+            )
             n = i * count + k
             if not np.array_equal(images[n], image) or not np.array_equal(labels[n], y):
                 raise ValueError(f"Could not reproduce {chart} frame {tick}")
@@ -73,6 +86,7 @@ def check(
         decorations=decorations,
         shaders=shaders,
         fades=fades,
+        playable_only=playable_only,
     )
 
 
@@ -90,6 +104,7 @@ def main():
     p.add_argument("--decorations", action="store_true")
     p.add_argument("--shaders", action="store_true")
     p.add_argument("--fades", action="store_true")
+    p.add_argument("--playable-only", action="store_true")
     a = p.parse_args()
     report = [
         check(
@@ -105,6 +120,7 @@ def main():
             a.limit,
             a.shaders,
             a.fades,
+            a.playable_only,
         )
         for split, count in (("train", 96), ("val", a.val_count))
     ]
