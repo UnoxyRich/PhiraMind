@@ -7,19 +7,19 @@ index bf23398..b88bd45 100644
      timing_history: bool = False
      width_mm: float = TABLET_MM
 -    anatomical: bool = False
- 
- 
+
+
  def distance(x, y, u, v):
 @@ -82,7 +81,6 @@ class Track:
      head_at: float = -math.inf
      paired: bool = False
      beats: tuple[tuple[float, float], ...] = ()
 -    landing: tuple[float, float, float] | None = None
- 
+
      def __post_init__(self):
          self.peak = self.score_mean = self.last.score
 @@ -115,10 +113,6 @@ class Track:
- 
+
      def see(self, obs, t):
          dt = t - self.t
 -        if self.landing is not None and (
@@ -31,7 +31,7 @@ index bf23398..b88bd45 100644
          self.vy += (clip((obs.y - self.last.y) / dt, -6, 6) - self.vy) * factor
 @@ -176,10 +170,6 @@ class Controller:
          self.debug = []
- 
+
      def _hands(self):
 -        if self.cfg.anatomical:
 -            from .anatomical import PhysicalHands
@@ -122,12 +122,12 @@ index bdb5cc7..8f2e442 100644
 @@ -5,7 +5,7 @@ from __future__ import annotations
  import math
  import time
- 
+
 -from .android import Phase, Touch
 +from .android import Phase
  from .hands import WRIST_SPEED, flight_time, separation, switch_excess
- 
- 
+
+
 @@ -29,10 +29,6 @@ class Dispatch:
          self.width = tuning.width_mm
          self.speed = min(850, 3.6 * self.width)
@@ -153,11 +153,11 @@ index bdb5cc7..8f2e442 100644
 @@ -64,38 +56,17 @@ class Dispatch:
              earliest = max(earliest, time_us + math.ceil(seconds * 1e6))
          return earliest
- 
+
 -    def send(self, link, events, *, cleanup=False, body=None):
 +    def send(self, link, events, *, cleanup=False):
          """Record host send times relative to stream startup, independent of frame PTS.
- 
+
          Releases on shutdown or loss of gameplay bypass all waits. The observation
          timestamp remains unchanged and continues to drive the visual controller.
          """
@@ -289,7 +289,7 @@ index 3ddae78..47b6da8 100644
          "--hands",
          action=argparse.BooleanOptionalAction,
 @@ -586,9 +567,6 @@ def add_policy_options(p):
- 
+
  def policy_args(parser, argv=None):
      args = parser.parse_args(argv)
 -    args.anatomical = args.anatomical and args.hands
@@ -303,9 +303,9 @@ index d556fb2..c7d1852 100644
 --- b/scripts/benchmark.py
 +++ a/scripts/benchmark.py
 @@ -17,7 +17,6 @@ from pathlib import Path
- 
+
  from PIL import Image
- 
+
 -from phiramind.body import MODEL as HAND_MODEL
  from phiramind.chords import MODEL as CHORD_MODEL
  from phiramind.collect import verify_package
@@ -384,15 +384,15 @@ index b3560bf..8390cd3 100644
 --- b/scripts/extra_validation.py
 +++ a/scripts/extra_validation.py
 @@ -4,7 +4,6 @@ from __future__ import annotations
- 
+
  import argparse
  from pathlib import Path
 -from tempfile import TemporaryDirectory
- 
+
  from phiramind.motion import manifest
  from phiramind.play import DEFAULT_MODEL
 @@ -51,12 +50,7 @@ def design():
- 
+
  def verify(plan, report):
      if design() != plan:
 -        from . import reference
@@ -403,15 +403,63 @@ index b3560bf..8390cd3 100644
 -            reference.materialize(Path(temp) / "validation", validation=True)
 +        raise ValueError("Live validation sources differ from plan")
      protocol.verify_report(plan, report)
- 
- 
+
+
+diff --git b/scripts/offline_device.py a/scripts/offline_device.py
+index 9da7d91..2324baa 100644
+--- b/scripts/offline_device.py
++++ a/scripts/offline_device.py
+@@ -79,21 +79,6 @@ def restore_size(adb):
+             raise RuntimeError("Could not restore the managed display")
+
+
+-def listed(serial):
+-    devices = subprocess.check_output(["adb", "devices"], text=True, timeout=3)
+-    return any(row.split()[0] == serial for row in devices.splitlines() if row.strip())
+-
+-
+-def wait_for_removal(serial):
+-    # The emulator process can finish before adb removes its offline entry.
+-    # A following run should still refuse an occupied port. Never disconnect
+-    # another device or restart the user's adb server to clear the entry.
+-    with contextlib.suppress(subprocess.SubprocessError, OSError):
+-        end = time.monotonic() + 3
+-        while time.monotonic() < end and listed(serial):
+-            time.sleep(0.1)
+-
+-
+ @contextlib.contextmanager
+ def launch(work, port, apk=None, headless=True):
+     sdk = Path(
+@@ -107,7 +92,11 @@ def launch(work, port, apk=None, headless=True):
+     if not shutil.which("adb"):
+         raise FileNotFoundError("Add Android SDK platform-tools to PATH")
+     serial = f"emulator-{port}"
+-    if listed(serial):
++    if any(
++        r.split()[0] == serial
++        for r in subprocess.check_output(["adb", "devices"], text=True).splitlines()
++        if r.strip()
++    ):
+         raise RuntimeError(f"{serial} already exists. Use a free port.")
+     package = game_apk(apk or (work / APK))
+     home, name = device_config(work, port)
+@@ -180,8 +169,6 @@ def launch(work, port, apk=None, headless=True):
+         except subprocess.TimeoutExpired:
+             proc.terminate()
+             proc.wait(timeout=10)
+-        if owned:
+-            wait_for_removal(serial)
+
+
+ if __name__ == "__main__":
 diff --git b/scripts/protocol.py a/scripts/protocol.py
 index 8794be0..fb3137d 100644
 --- b/scripts/protocol.py
 +++ a/scripts/protocol.py
 @@ -9,7 +9,6 @@ from dataclasses import asdict, replace
  from pathlib import Path
- 
+
  from phiramind.android import APP, VERSION, adb, find_server
 -from phiramind.body import MODEL as HAND_MODEL
  from phiramind.chords import MODEL as CHORD_MODEL

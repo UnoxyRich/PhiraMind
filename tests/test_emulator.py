@@ -3,6 +3,22 @@ import pytest
 from scripts.offline_device import device_config, game_apk
 
 
+def test_rapid_relaunch_waits_only_for_its_own_android_transport(monkeypatch):
+    from scripts import offline_device
+
+    replies = iter(["emulator-5584 offline\nphone device", "phone device\nemulator-5586 device"])
+    pauses = []
+
+    def query(command, **kwargs):
+        assert command == ["adb", "devices"]
+        return next(replies)
+
+    monkeypatch.setattr(offline_device.subprocess, "check_output", query)
+    monkeypatch.setattr(offline_device.time, "sleep", pauses.append)
+    offline_device.wait_for_removal("emulator-5584")
+    assert pauses == [0.1]
+
+
 def test_private_avd_has_no_cameras_and_stays_under_work(tmp_path):
     home, name = device_config(tmp_path, 5582)
     config = (home / f"{name}.avd" / "config.ini").read_text()

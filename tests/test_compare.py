@@ -59,13 +59,19 @@ def test_timing_choice_prioritizes_contact_limits_then_coverage_then_accuracy():
     assert choose(fixed, dict(better, checks={"short_flights": 1})) == FIXED
 
 
-def test_published_selection_matches_both_cli_modes_and_the_default():
+def test_published_timing_selection_is_preserved_under_the_new_actuator():
+    from phiramind.body import MODEL
     from scripts.protocol import design
-    from scripts.results import load
+    from scripts.results import digest, load
     from scripts.selection import FIXED, LEARNED, selection
 
     def options(**kwargs):
         config = design(**kwargs)["settings"]
+        # The two timing trials predate the articulated actuator. Check
+        # its activation and exact artifact separately, then compare every
+        # original timing and perception option with the frozen selection.
+        assert config.pop("anatomical") is True
+        assert config.pop("hand") == digest(MODEL)
         config.pop("shards")
         config["split"] = "val"
         return config

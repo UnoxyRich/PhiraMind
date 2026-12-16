@@ -23,6 +23,7 @@ PREVIOUS = (
     "scripts/benchmark.py",
     "scripts/demo.py",
     "scripts/extra_validation.py",
+    "scripts/offline_device.py",
 )
 
 

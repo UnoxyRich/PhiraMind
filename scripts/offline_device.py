@@ -79,6 +79,21 @@ def restore_size(adb):
             raise RuntimeError("Could not restore the managed display")
 
 
+def listed(serial):
+    devices = subprocess.check_output(["adb", "devices"], text=True, timeout=3)
+    return any(row.split()[0] == serial for row in devices.splitlines() if row.strip())
+
+
+def wait_for_removal(serial):
+    # The emulator process can finish before adb removes its offline entry.
+    # A following run should still refuse an occupied port. Never disconnect
+    # another device or restart the user's adb server to clear the entry.
+    with contextlib.suppress(subprocess.SubprocessError, OSError):
+        end = time.monotonic() + 3
+        while time.monotonic() < end and listed(serial):
+            time.sleep(0.1)
+
+
 @contextlib.contextmanager
 def launch(work, port, apk=None, headless=True):
     sdk = Path(
@@ -92,11 +107,7 @@ def launch(work, port, apk=None, headless=True):
     if not shutil.which("adb"):
         raise FileNotFoundError("Add Android SDK platform-tools to PATH")
     serial = f"emulator-{port}"
-    if any(
-        r.split()[0] == serial
-        for r in subprocess.check_output(["adb", "devices"], text=True).splitlines()
-        if r.strip()
-    ):
+    if listed(serial):
         raise RuntimeError(f"{serial} already exists. Use a free port.")
     package = game_apk(apk or (work / APK))
     home, name = device_config(work, port)
@@ -169,6 +180,8 @@ def launch(work, port, apk=None, headless=True):
         except subprocess.TimeoutExpired:
             proc.terminate()
             proc.wait(timeout=10)
+        if owned:
+            wait_for_removal(serial)
 
 
 if __name__ == "__main__":
