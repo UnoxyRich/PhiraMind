@@ -1,0 +1,765 @@
+{
+  "schema": 1,
+  "manifest_sha256": "86804bfda69fcaa75762c2e82dc8e64207739e8a072a9c53e347cea66e0b4d64",
+  "reader_sha256": "d4f66b7fef4afa6bba5a0c6777673ef5d47c031b1fc6ba2ce04648ac6568c6d2",
+  "settings": {
+    "split": "val",
+    "shards": 1,
+    "model": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+    "timing": null,
+    "chords": null,
+    "threshold": 0.48,
+    "lead_ms": 45.0,
+    "repeat_ms": 79.0,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "drag_confidence": 0.0,
+    "merge_flicks": false
+  },
+  "shards": [
+    {
+      "shard": 1,
+      "ids": [
+        2613,
+        13235,
+        14143,
+        15089,
+        21700,
+        41195,
+        47280,
+        67571,
+        69226
+      ]
+    }
+  ],
+  "summary": {
+    "scheduled": 9,
+    "completed": 9,
+    "status_counts": {
+      "recorded": 9
+    },
+    "perfect": 11927,
+    "good": 49,
+    "bad": 43,
+    "miss": 188,
+    "notes": 12207,
+    "groups": 9,
+    "mean_accuracy_pct": 98.15236,
+    "median_accuracy_pct": 98.82292,
+    "mean_accuracy_bootstrap_95_pct": [
+      97.05521,
+      99.05282
+    ],
+    "pooled_accuracy_pct": 97.96715,
+    "perfect_pct": 97.70623,
+    "mean_score": 925359.33,
+    "min_score": 888237,
+    "max_score": 961519,
+    "all_perfect": 0,
+    "full_combo": 0,
+    "accuracy_at_least_95": 8,
+    "accuracy_at_least_99": 3,
+    "frames": 105309,
+    "controller_seconds": 2037.97,
+    "median_chart_latency_ms": [
+      2.901,
+      3.234,
+      4.198
+    ],
+    "interruptions": 61,
+    "peak_contacts": 8,
+    "events": {
+      "DOWN": 11104,
+      "MOVE": 34493,
+      "UP": 11104
+    },
+    "reaches_over_4_widths_per_s": 0,
+    "visually_checked": 9,
+    "median_display_error_ms": 29.0
+  },
+  "charts": [
+    {
+      "id": 2613,
+      "group": "c112f05b922aa622",
+      "expected": 1310,
+      "status": "recorded",
+      "started": "2026-12-16T01:09:50+00:00",
+      "finished": "2026-12-16T01:14:10+00:00",
+      "screenshot_sha256": "466f9fb4771e5c9a2b6c05974cee77c82ea76c1b23d739e35bd2c96d40a0c1ff",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 9,
+        "motion_only_frames": 6667,
+        "frames": 12574,
+        "decisions": 1570,
+        "downs": 1506,
+        "peak_contacts": 8,
+        "latency_ms": [
+          2.93,
+          3.234,
+          4.143
+        ],
+        "elapsed_s": 235.996,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 1506,
+          "UP": 1506,
+          "MOVE": 6020
+        },
+        "touches_by_finger": {
+          "1": 404,
+          "0": 392,
+          "2": 271,
+          "3": 272,
+          "5": 61,
+          "4": 61,
+          "6": 24,
+          "7": 21
+        },
+        "peak_contacts": 8,
+        "duration_ms": {
+          "p50": 65.506,
+          "p95": 466.436,
+          "p99": 1893.233
+        },
+        "motion_widths_per_s": {
+          "p50": 0.25,
+          "p95": 2.176,
+          "p99": 2.674
+        },
+        "between_contacts_widths": 156.023,
+        "between_contacts_widths_per_s": {
+          "p50": 0.203,
+          "p95": 1.272,
+          "p99": 2.478
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 888237,
+        "accuracy_pct": 94.58779,
+        "perfect": 1230,
+        "good": 14,
+        "bad": 8,
+        "miss": 58,
+        "notes": 1310,
+        "max_combo": 484
+      },
+      "display_error_ms": 58
+    },
+    {
+      "id": 13235,
+      "group": "675419902bb256a0",
+      "expected": 794,
+      "status": "recorded",
+      "started": "2026-12-16T01:14:10+00:00",
+      "finished": "2026-12-16T01:16:40+00:00",
+      "screenshot_sha256": "355221174fac1baa006a4631cb0a6e631ceb0c5bcdc52b23d665b0fcb94c1c1f",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 3,
+        "motion_only_frames": 1913,
+        "frames": 6596,
+        "decisions": 865,
+        "downs": 799,
+        "peak_contacts": 8,
+        "latency_ms": [
+          2.9,
+          3.138,
+          4.09
+        ],
+        "elapsed_s": 137.581,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 799,
+          "UP": 799,
+          "MOVE": 2086
+        },
+        "touches_by_finger": {
+          "0": 253,
+          "1": 256,
+          "2": 105,
+          "4": 17,
+          "3": 135,
+          "5": 25,
+          "7": 6,
+          "6": 2
+        },
+        "peak_contacts": 8,
+        "duration_ms": {
+          "p50": 50.504,
+          "p95": 317.188,
+          "p99": 634.685
+        },
+        "motion_widths_per_s": {
+          "p50": 0.296,
+          "p95": 1.797,
+          "p99": 2.7
+        },
+        "between_contacts_widths": 67.834,
+        "between_contacts_widths_per_s": {
+          "p50": 0.112,
+          "p95": 0.854,
+          "p99": 1.741
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 923942,
+        "accuracy_pct": 98.8539,
+        "perfect": 781,
+        "good": 6,
+        "bad": 7,
+        "miss": 0,
+        "notes": 794,
+        "max_combo": 272
+      },
+      "display_error_ms": 24
+    },
+    {
+      "id": 14143,
+      "group": "d99e7f9d7f4cee1d",
+      "expected": 896,
+      "status": "recorded",
+      "started": "2026-12-16T01:16:40+00:00",
+      "finished": "2026-12-16T01:20:05+00:00",
+      "screenshot_sha256": "8537f16087d416c612c36caf286b09400c006bf9848253e683dfd6d77cc7033c",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 5,
+        "motion_only_frames": 2790,
+        "frames": 9782,
+        "decisions": 1102,
+        "downs": 1045,
+        "peak_contacts": 7,
+        "latency_ms": [
+          3.007,
+          4.347,
+          5.893
+        ],
+        "elapsed_s": 191.91,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 1045,
+          "UP": 1045,
+          "MOVE": 3325
+        },
+        "touches_by_finger": {
+          "1": 319,
+          "3": 165,
+          "0": 346,
+          "2": 148,
+          "5": 37,
+          "7": 4,
+          "4": 23,
+          "6": 3
+        },
+        "peak_contacts": 7,
+        "duration_ms": {
+          "p50": 116.331,
+          "p95": 449.675,
+          "p99": 633.62
+        },
+        "motion_widths_per_s": {
+          "p50": 0.252,
+          "p95": 2.219,
+          "p99": 2.508
+        },
+        "between_contacts_widths": 112.896,
+        "between_contacts_widths_per_s": {
+          "p50": 0.213,
+          "p95": 1.246,
+          "p99": 2.402
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 936205,
+        "accuracy_pct": 99.28571,
+        "perfect": 887,
+        "good": 4,
+        "bad": 3,
+        "miss": 2,
+        "notes": 896,
+        "max_combo": 382
+      },
+      "display_error_ms": 20
+    },
+    {
+      "id": 15089,
+      "group": "982162e20b7418fc",
+      "expected": 395,
+      "status": "recorded",
+      "started": "2026-12-16T01:20:05+00:00",
+      "finished": "2026-12-16T01:23:52+00:00",
+      "screenshot_sha256": "5d4281c1a705aee772079ddba3ad1a24491c87104e5947a381522210419bb416",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 0,
+        "motion_only_frames": 0,
+        "frames": 11872,
+        "decisions": 405,
+        "downs": 400,
+        "peak_contacts": 4,
+        "latency_ms": [
+          3.002,
+          5.243,
+          7.665
+        ],
+        "elapsed_s": 215.078,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 400,
+          "UP": 400,
+          "MOVE": 1739
+        },
+        "touches_by_finger": {
+          "0": 147,
+          "1": 134,
+          "3": 57,
+          "2": 51,
+          "4": 7,
+          "5": 4
+        },
+        "peak_contacts": 4,
+        "duration_ms": {
+          "p50": 165.551,
+          "p95": 1458.626,
+          "p99": 3101.97
+        },
+        "motion_widths_per_s": {
+          "p50": 0.137,
+          "p95": 0.628,
+          "p99": 2.138
+        },
+        "between_contacts_widths": 37.88,
+        "between_contacts_widths_per_s": {
+          "p50": 0.079,
+          "p95": 0.864,
+          "p99": 1.62
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 961519,
+        "accuracy_pct": 99.74684,
+        "perfect": 394,
+        "good": 0,
+        "bad": 0,
+        "miss": 1,
+        "notes": 395,
+        "max_combo": 252
+      },
+      "display_error_ms": 15
+    },
+    {
+      "id": 21700,
+      "group": "c8dae579155c1dd1",
+      "expected": 1925,
+      "status": "recorded",
+      "started": "2026-12-16T01:23:52+00:00",
+      "finished": "2026-12-16T01:27:06+00:00",
+      "screenshot_sha256": "3a66dfbc84fdad6519d5216c152a46cee6c673eff51d393cc9df2abb862b455b",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 10,
+        "motion_only_frames": 2026,
+        "frames": 9426,
+        "decisions": 2083,
+        "downs": 1808,
+        "peak_contacts": 7,
+        "latency_ms": [
+          2.98,
+          3.443,
+          4.226
+        ],
+        "elapsed_s": 181.955,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 1808,
+          "MOVE": 3802,
+          "UP": 1808
+        },
+        "touches_by_finger": {
+          "0": 440,
+          "2": 309,
+          "1": 460,
+          "3": 325,
+          "5": 102,
+          "7": 30,
+          "4": 112,
+          "6": 30
+        },
+        "peak_contacts": 7,
+        "duration_ms": {
+          "p50": 50.779,
+          "p95": 317.013,
+          "p99": 681.467
+        },
+        "motion_widths_per_s": {
+          "p50": 0.842,
+          "p95": 2.776,
+          "p99": 3.6
+        },
+        "between_contacts_widths": 198.619,
+        "between_contacts_widths_per_s": {
+          "p50": 0.209,
+          "p95": 2.158,
+          "p99": 3.163
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 891055,
+        "accuracy_pct": 96.9974,
+        "perfect": 1862,
+        "good": 8,
+        "bad": 10,
+        "miss": 45,
+        "notes": 1925,
+        "max_combo": 348
+      },
+      "display_error_ms": 43
+    },
+    {
+      "id": 41195,
+      "group": "e7dc19e478e71bee",
+      "expected": 1495,
+      "status": "recorded",
+      "started": "2026-12-16T01:27:06+00:00",
+      "finished": "2026-12-16T01:31:07+00:00",
+      "screenshot_sha256": "1b88241a6dbb7dd7d24b6adada5bc73de8e97b18403c5a54156dddc359dcfeb4",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 9,
+        "motion_only_frames": 4256,
+        "frames": 10142,
+        "decisions": 1492,
+        "downs": 1034,
+        "peak_contacts": 5,
+        "latency_ms": [
+          2.864,
+          3.151,
+          4.198
+        ],
+        "elapsed_s": 227.56,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 1034,
+          "UP": 1034,
+          "MOVE": 2757
+        },
+        "touches_by_finger": {
+          "1": 295,
+          "0": 291,
+          "3": 190,
+          "2": 200,
+          "4": 31,
+          "5": 24,
+          "6": 3
+        },
+        "peak_contacts": 5,
+        "duration_ms": {
+          "p50": 50.182,
+          "p95": 444.998,
+          "p99": 1295.188
+        },
+        "motion_widths_per_s": {
+          "p50": 0.384,
+          "p95": 3.549,
+          "p99": 3.6
+        },
+        "between_contacts_widths": 93.136,
+        "between_contacts_widths_per_s": {
+          "p50": 0.127,
+          "p95": 0.984,
+          "p99": 2.239
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 935957,
+        "accuracy_pct": 99.52843,
+        "perfect": 1486,
+        "good": 3,
+        "bad": 0,
+        "miss": 6,
+        "notes": 1495,
+        "max_combo": 601
+      },
+      "display_error_ms": 18
+    },
+    {
+      "id": 47280,
+      "group": "d1506c963d42768a",
+      "expected": 1692,
+      "status": "recorded",
+      "started": "2026-12-16T01:31:07+00:00",
+      "finished": "2026-12-16T01:35:37+00:00",
+      "screenshot_sha256": "2dbcd456e7b2956379f66c0ece0dec4a68396b80d62c30c91d5d09ca959afd09",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 9,
+        "motion_only_frames": 3655,
+        "frames": 13780,
+        "decisions": 1813,
+        "downs": 1491,
+        "peak_contacts": 7,
+        "latency_ms": [
+          2.901,
+          3.221,
+          4.122
+        ],
+        "elapsed_s": 253.055,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 1491,
+          "MOVE": 5546,
+          "UP": 1491
+        },
+        "touches_by_finger": {
+          "0": 409,
+          "2": 264,
+          "4": 56,
+          "1": 419,
+          "3": 256,
+          "5": 61,
+          "7": 14,
+          "6": 12
+        },
+        "peak_contacts": 7,
+        "duration_ms": {
+          "p50": 66.614,
+          "p95": 516.94,
+          "p99": 1193.753
+        },
+        "motion_widths_per_s": {
+          "p50": 0.297,
+          "p95": 2.225,
+          "p99": 3.567
+        },
+        "between_contacts_widths": 178.985,
+        "between_contacts_widths_per_s": {
+          "p50": 0.205,
+          "p95": 1.359,
+          "p99": 2.446
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 927261,
+        "accuracy_pct": 97.4734,
+        "perfect": 1646,
+        "good": 5,
+        "bad": 6,
+        "miss": 35,
+        "notes": 1692,
+        "max_combo": 846
+      },
+      "display_error_ms": 39
+    },
+    {
+      "id": 67571,
+      "group": "f1084d2b77b0bc26",
+      "expected": 1283,
+      "status": "recorded",
+      "started": "2026-12-16T01:35:37+00:00",
+      "finished": "2026-12-16T01:39:31+00:00",
+      "screenshot_sha256": "8d0cbeac03f964372d4c246db3735c67006a3f9c8139168965cd9f0fbd500ef3",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 2,
+        "motion_only_frames": 2040,
+        "frames": 10579,
+        "decisions": 1324,
+        "downs": 919,
+        "peak_contacts": 5,
+        "latency_ms": [
+          2.851,
+          3.073,
+          4.078
+        ],
+        "elapsed_s": 217.227,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 919,
+          "UP": 919,
+          "MOVE": 1330
+        },
+        "touches_by_finger": {
+          "0": 313,
+          "1": 320,
+          "3": 110,
+          "2": 113,
+          "5": 33,
+          "4": 25,
+          "6": 3,
+          "7": 2
+        },
+        "peak_contacts": 5,
+        "duration_ms": {
+          "p50": 50.326,
+          "p95": 535.43,
+          "p99": 2045.664
+        },
+        "motion_widths_per_s": {
+          "p50": 0.133,
+          "p95": 2.201,
+          "p99": 2.281
+        },
+        "between_contacts_widths": 74.723,
+        "between_contacts_widths_per_s": {
+          "p50": 0.066,
+          "p95": 0.954,
+          "p99": 1.496
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 918839,
+        "accuracy_pct": 98.07482,
+        "perfect": 1257,
+        "good": 2,
+        "bad": 8,
+        "miss": 16,
+        "notes": 1283,
+        "max_combo": 464
+      },
+      "display_error_ms": 33
+    },
+    {
+      "id": 69226,
+      "group": "50d892da0e13319d",
+      "expected": 2417,
+      "status": "recorded",
+      "started": "2026-12-16T01:39:31+00:00",
+      "finished": "2026-12-16T01:46:02+00:00",
+      "screenshot_sha256": "ba1080cd7bf41d98781a2210909eedf8295bca9d241c24c2149ee5ca961ed936",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 14,
+        "motion_only_frames": 7984,
+        "frames": 20558,
+        "decisions": 2562,
+        "downs": 2102,
+        "peak_contacts": 7,
+        "latency_ms": [
+          2.892,
+          3.26,
+          4.199
+        ],
+        "elapsed_s": 377.608,
+        "touch": true
+      },
+      "movement": {
+        "events": {
+          "DOWN": 2102,
+          "UP": 2102,
+          "MOVE": 7888
+        },
+        "touches_by_finger": {
+          "1": 570,
+          "0": 557,
+          "3": 369,
+          "2": 388,
+          "5": 98,
+          "4": 97,
+          "7": 11,
+          "6": 12
+        },
+        "peak_contacts": 7,
+        "duration_ms": {
+          "p50": 116.886,
+          "p95": 467.194,
+          "p99": 767.225
+        },
+        "motion_widths_per_s": {
+          "p50": 0.27,
+          "p95": 2.271,
+          "p99": 3.598
+        },
+        "between_contacts_widths": 222.036,
+        "between_contacts_widths_per_s": {
+          "p50": 0.162,
+          "p95": 1.267,
+          "p99": 2.416
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "automatic",
+      "game": {
+        "score": 945219,
+        "accuracy_pct": 98.82292,
+        "perfect": 2384,
+        "good": 7,
+        "bad": 1,
+        "miss": 25,
+        "notes": 2417,
+        "max_combo": 1349
+      },
+      "display_error_ms": 29
+    }
+  ]
+}
