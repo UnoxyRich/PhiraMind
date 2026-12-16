@@ -17,6 +17,8 @@
   },
   "corpus": {
     "manifest_sha256": "86804bfda69fcaa75762c2e82dc8e64207739e8a072a9c53e347cea66e0b4d64",
+    "downloads_sha256": "4d18c46a3152c4472ff73698c0825c1280adbc0cd9647c84ae86c34144a16cdd",
+    "library_sha256": "2de6f70e3714a4393c7cfc16dfd030f513df66ed64662672c5448cdb4120a063",
     "distinct_downloads": 1300,
     "retained": 1296,
     "omitted": {

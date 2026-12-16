@@ -1,10 +1,56 @@
+import json
 from collections import Counter
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
+import pytest
 
+from phiramind.collect import verify_package
 from phiramind.motion import manifest
 from phiramind.samples import sample_ticks, window
+from scripts.check_library import check
+from scripts.results import digest
+
+
+def test_offline_collection_check_includes_rejected_charts(tmp_path):
+    folder = tmp_path / "packages"
+    folder.mkdir()
+    rows = []
+    for key in (5, 19):
+        package = folder / f"{key}.pez"
+        with ZipFile(package, "w") as z:
+            z.writestr("example.json", json.dumps({"ticks": list(range(key + 10))}))
+        rows.append(verify_package(package, {"id": key}))
+    lock = tmp_path / "manifest.jsonl"
+    index = tmp_path / "downloads.jsonl"
+    library = tmp_path / "library.csv"
+    lock.write_text(json.dumps(rows[0]) + "\n")
+    index.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    library.write_text("id\n5\n19\n")
+    corpus = dict(
+        library_sha256=digest(library),
+        manifest_sha256=digest(lock),
+        downloads_sha256=digest(index),
+        distinct_downloads=2,
+        retained=1,
+        omitted={"sample_limit": [19]},
+    )
+    (tmp_path / "training.json").write_text(json.dumps({"corpus": corpus}))
+    assert check(tmp_path, lock) == dict(
+        verified=2, retained=1, excluded=[19], bytes=sum(row["size"] for row in rows)
+    )
+    with ZipFile(package, "a") as z:
+        z.writestr("change", "unexpected")
+    with pytest.raises(ValueError, match="Archive checksum mismatch for 19"):
+        check(tmp_path, lock)
+    package.unlink()
+    with pytest.raises(ValueError, match="Missing original package"):
+        check(tmp_path, lock)
+    assert not package.exists()
+    index.write_text(json.dumps(rows[0]) + "\n")
+    with pytest.raises(ValueError, match="library index"):
+        check(tmp_path, lock)
 
 
 def test_published_manifest_is_grouped_and_disjoint():
@@ -72,8 +118,6 @@ def test_group_split_is_reproducible_from_the_original_metadata():
 
 
 def test_each_stage_contains_all_training_and_validation_charts():
-    import json
-
     directory = Path(__file__).resolve().parents[1] / "experiments/visual"
     for stage in json.loads((directory.parent / "training.json").read_text())["vision"]:
         name = stage.get("rendered_stage", stage["stage"])

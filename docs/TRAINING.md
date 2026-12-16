@@ -30,6 +30,8 @@ python -m phiramind.motion data --workers 4
 cmp data/manifest.jsonl experiments/manifest.jsonl
 ```
 
+For the prepared local collection, `python -m scripts.check_library ../Charts` verifies the original indexes and reads all 1,300 packages, including the four exclusions. It checks separate SHA-256 digests for entire archives and chart files without writing or downloading anything. The indexes include the CSV, so save any spreadsheet edits separately.
+
 To reuse the prepared local downloads, start with a fresh `data` directory and link the adjacent package directory **before** running the collector.
 
 ```bash
@@ -100,6 +102,8 @@ WORKERS=6 bash scripts/train_transfer.sh data runs/transfer-local ../Training/tr
 ```
 
 Use `python -m scripts.recordings pack OUT TRAIN VALIDATION [MORE_VALIDATION ...]` to build this compact local collection from the original recording directories. It checks the published hashes, keeps the raw screen streams and detector traces, and removes device paths and unrelated files. Each split is consolidated into a single list of IDs for loading. The original collection schedule remains in the capture plan.
+
+Rebuilding from the packaged recordings on the training Mac reproduced all 45,440 training windows and 8,448 validation windows. The image, label and source arrays matched the saved [training hashes](../experiments/experience/train.json) and [validation hashes](../experiments/experience/val.json) byte for byte. This checks the inputs to optimization. Model training can still vary across runs.
 
 ### Record another set
 
