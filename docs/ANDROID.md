@@ -1,5 +1,29 @@
 # What Android received
 
+## Articulated hands
+
+Five touchscreen schedules from the [recorded performances](../experiments/physical/summary.json) were replayed on a fresh offline Android 15 guest with a 960 × 540 display. This time the receiving app was a separate [test activity](../scripts/android/receiver/Receiver.java). It records its own touchscreen callbacks, including batched history. It has no access to Phira's input queue. The comparison measures how Android delivered the saved gestures on a second run. It cannot measure end-to-end latency or a physical phone's input behavior.
+
+| Run | Presses and releases | Distinct movement steps in order | Peak contacts | Largest lift difference | p95 absolute duration difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Slipstream, 148 mm | 137 | 393 | 2 | 0 px | 0.951 ms |
+| Relay, 148 mm | 220 | 395 | 4 | 1.053 px | 1.063 ms |
+| Relay, 210 mm | 222 | 399 | 4 | 0 px | 1.173 ms |
+| BenzenE, 180 mm | 713 | 496 | 2 | 1.581 px | 0.950 ms |
+| 京剧猫, 210 mm | 1,520 | 3,904 | 8 | 7.071 px | 2.913 ms |
+
+The [receiver logs](../experiments/physical/receiver/summary.json) include 13,868 host packets. All 2,812 landings were at the requested pixels. Android returned a release for each and reported 21 lifts at slightly different coordinates. All 5,587 distinct movement steps appeared at their exact pixels in order across 882 moving strokes. Absolute duration differences compare the replay host against Android. The largest difference was 24.976 ms. One identical repeated move sample had a 2 ms timestamp reversal, which is preserved in the raw log.
+
+Recompute the per-press comparison from Git, or capture the five schedules again on a fresh emulator with the prerequisites below.
+
+```sh
+python -m scripts.receipt experiments/physical/receiver --physical --csv presses.csv
+python -m scripts.receiver runs/new-receiver --physical
+python -m scripts.receipt runs/new-receiver --physical --csv fresh.csv
+```
+
+## Previous Relay calibration
+
 The [live player](../phiramind/play.py) sends touchscreen packets to an unmodified Phira client. Its log ends at the host socket. To check delivery separately we replayed the two [Relay](../experiments/calibration) contact streams to a small [Android activity](../scripts/android/receiver/Receiver.java) in a fresh offline Android 15 emulator. This test uses the same transport and screen coordinates. The receiver records events delivered to its own window and has no network or screen-reading permissions.
 
 The guest has a 960 × 540 display. Each profile reuses the packets from an actual 270-note game. The tablet profile offers eight fingers across a simulated 210 mm field. The phone profile offers four across 148 mm. Both source games had a maximum of four simultaneous contacts. Each took 222 presses because a single contact can sweep through more than one note.

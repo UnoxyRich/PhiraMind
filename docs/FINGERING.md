@@ -2,6 +2,8 @@
 
 The controller models two hands resting over a landscape screen on a table. The learned policy estimates what is approaching. A geometry and timing model chooses which finger can play it. Its limits are engineering assumptions. We have no human motion capture, pressure measurements or demonstration logs from players. A passing audit shows internal consistency with the model and cannot establish that a movement looks or feels natural to everyone.
 
+The default player now runs the [articulated hand solver](BIOMECHANICS.md) on each observation before dispatch. The 3D view exposes the same poses. The older tables and paired studies below describe the planner used to collect those touch logs. Their span and travel checks remain useful approximations. They omit the full pose and cannot establish that every finger can reach the target. Use `--no-anatomical` to compare that planner.
+
 ## Try it
 
 In **PhiraMind Studio**, choose **Relay**, **Tablet · 210 mm** and **8 fingers**. Enable **Approach** during play. Solid rings mark contacts. Dashed rings show where the planner estimates a free fingertip is moving. Android receives only contacts. Open **Finger study** after play and select **Hold + flick**. Step through the examples at quarter speed, then choose a specific finger in the chart. The available shortcuts reflect gestures actually played in that run.
@@ -125,6 +127,8 @@ cmp experiments/validation/geometry.json runs/layouts.json
 ```
 
 ## Where to press
+
+This section describes the original planning rules used in the archived studies. On the current player, a proposed target also has to pass the [whole-hand motion checks](BIOMECHANICS.md).
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.
 2. Favor index and middle fingers, short travel and relaxed positions. An occupied finger is unavailable. Reserve space on the inside of an outer hold. A quick repeated tap favors a neighbor or the opposite hand.

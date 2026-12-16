@@ -1,11 +1,17 @@
 # Hands in 3D
 
-Open `data/Hands in 3D.html` in a WebGL 2 browser. Select a song at the top, then use **Moments** or click the timeline. The violet hand is left and the mint hand is right. **Across** shows the nails, the pads and the gap between a hovering finger and the tablet. **Side** is useful for watching the wrist.
+Open `data/Hands in 3D.html` in a WebGL 2 browser. The opening performance is **京剧猫**. Pause at **1:18.926** to see eight contacts. To return to that passage, select **Moments** and choose **8 fingers down**, or append `#live-eight/press/655` to the viewer address.
 
-The prepared collection holds five calibration performances and 90 recorded benchmark runs. In Studio, choose **Replay in 3D** after a new play finishes. This uses that run's recording, selected finger limit and screen size. The 3D reconstruction happens after play and cannot influence the score.
+**Player** looks over the wrists. **Across** shows the nails and the gap under each pad. **Side** shows the lift between taps. The left hand is violet and the right hand is mint. Use **X-ray** to expose the joints. Select a finger in either hand list to follow its bend, lift and speed. Select it again to follow the latest press. The nearest gap is measured between the closest modeled finger segments, including the thumbs.
+
+## Watch an actual run
+
+In Studio select a chart, the physical width of the landscape playfield and the number of fingers available. Click **Play with AI**. Once an articulated pose is available, click **3D hands**. Drag to orbit during play or turn on **X-ray**. Click **3D hands** again to return to the flat preview. The live display can skip observations to keep up. Its controls have no connection to the touch dispatcher.
+
+Choose **Replay in 3D** after the result. The player stores both palm transforms and all eight pad positions at every decision, including periods without touches. The viewer recovers joint angles using the same [hand solver](BIOMECHANICS.md). On **Frog** and **Relay**, use **Switch to 148 mm** or **Switch to 210 mm** to compare two real performances at the same time relative to each run's first press. The phone has four active fingers available and the tablet has eight. Each made its own decisions.
 
 | Control | Action |
-|---|---|
+| --- | --- |
 | Drag, wheel, pinch | Orbit or zoom |
 | Shift and drag | Pan |
 | 1, 2, 3, 4 | Player, overhead, side, across |
@@ -15,58 +21,52 @@ The prepared collection holds five calibration performances and 90 recorded benc
 | L | Loop four seconds |
 | R, F | Reset the camera or toggle full screen |
 
-Try `#six/press/56` for the BenzenE hold and tap, or `#44539/press/47` for eight fingers contacting the glass. Append the fragment to the viewer's address. Use a desktop browser for large displays and full keyboard control.
+## Read the labels
 
-## Local files
+- **Recorded motion** uses the poses that generated the touches in the offline game. The armature contains 22 joints on each side. A saved pose has two palm positions and rotations about the vertical axis plus eight 3D pad positions. The browser checks interpolated poses before displaying them.
+- **Reconstructed** identifies the five previous calibration runs and 90 historical benchmark recordings. These files contain touch targets without a hand pose. Only this playback path looks ahead in the finished recording. Amber dashes identify an original contact over 1 mm from the new pad, or one with a lift over 0.1 mm. The hand can fall short rather than stretch through its neighbor. **Watch recorded run** jumps to a new performance where one exists. The original scores are historical.
+- Without a local movie the viewer shows a measured grid. The game captures are silent. The separate short film includes stereo taps synthesized from actual touch times.
 
-The prepared checkout keeps the film, models and editable scene under `data/3D/`. The film has synthesized left and right tapping sounds driven by contact timestamps. For Blender, extract both files in `PhiraMind-Blender.zip` to the same folder. Open `BenzenE.blend` and press Space. The timeline opens near a three-finger chord. Frame 0 starts 0.6 seconds before the first press.
+## Edit the scenes
 
-The Blender scene contains five cameras, a lit desk, separate meshes, a 44-joint rig and a synchronized relative movie texture. To edit the bones, unhide **Poses** in the Outliner, turn on viewport overlays, select the rig and enter Pose Mode. For the finished lighting, render a frame with F12. The GLB works separately in glTF 2.0 viewers. It shows contacts on a blank tablet and needs no movie. The single right-hand asset holds its rest pose.
+Extract `data/3D/PhiraMind-Blender.zip` and keep both movies beside the scenes. Open **Eight-finger-study.blend** at frame 137 or **BenzenE.blend** at frame 609. Press Space to play. The first scene covers six seconds around the chord. The second contains 713 presses over the full performance. Both have five cameras, lighting and a tablet with a relative movie texture.
+
+To edit the bones, unhide **Poses** in the Outliner, turn on viewport overlays, select the rig and enter Pose Mode. Render with F12. The separate GLBs have both hands and touch markers on a blank tablet. They need no movie. **PhiraMind-Hand.glb** holds the original right hand at rest.
+
+The [export checks](../experiments/physical/exports.json) reopened the two Blender files and evaluated all 6,998 frames. An independent glTF check sampled 41,106 key times and midpoints. Neither check found an intersection in the tested regions. The largest discrepancy between a planted pad and its baked marker was under 0.015 mm. These tests measure the geometry of the animation. They do not validate individual human physiology.
 
 ## Reproduce
 
-From the repository root with project dependencies installed, generate a self-contained viewer. Keep the `Evidence` folder beside the HTML if available. Without movies, it shows the gestures over a measured grid. Node is only needed for animation export and the command-line checks.
+Generate the offline viewer from the repository root. The optional `--featured` flag selects the smaller set used in the portable ZIP. Put the local `Evidence` folder beside the HTML to add the videos.
 
 ```sh
 python -m scripts.hand_view "data/Hands in 3D.html" --verify
-python -m scripts.hand_export data/3D/BenzenE.glb --session six
-python -m scripts.hand_export data/3D/chord.glb --session 44539 --start 12 --seconds 3
+python -c 'import json; from scripts.hand_view import sessions; print(json.dumps(sessions()))' | node tools/hands/audit.mjs
 ```
 
-Select a calibration key (`six`, `phone`, `two`, `relay`, `wide`), a benchmark ID, or `--run runs/play-…` for a completed Studio folder containing `study.json`. Set `--fps` for the base sample rate. The exporter includes contact keyframes between regular samples. Add `--no-contacts` for clean meshes.
-
-With the matching local capture, FFmpeg, Node 20+ and Blender 5.3, build the synchronized scene. Replace `blender` with the Blender executable path if needed.
+Use Node 20 or later for export. Omit `--screen` to generate standalone GLBs without recordings or FFmpeg. To export a new Studio run, replace `--session live-six` with `--run runs/play-…`. The exporter adds contact keys between regular samples and subdivides rotation intervals. Use `--no-contacts` for clean meshes.
 
 ```sh
-python -m scripts.hand_export data/3D/BenzenE.glb --session six --screen
-blender --background --factory-startup --python-exit-code 1 --python tools/hands/blender_scene.py -- data/3D/BenzenE.glb --frame 625
+python -m scripts.hand_export data/3D/BenzenE.glb --session live-six --screen
+python -m scripts.hand_export data/3D/Eight-finger-study.glb --session live-eight --start 76.65 --seconds 6 --screen
+npm ci --prefix tools/hands
+node tools/hands/validate.mjs scripts/assets/hand.glb data/3D/BenzenE.glb data/3D/Eight-finger-study.glb
+python -m scripts.baked_audit data/3D/Eight-finger-study.glb
 ```
 
-The optional film requires local Google Chrome, Python Playwright and the four featured recordings. It uses the viewer's actual solver and native video projection. Render a preview with `--preview` first.
+Build the editable scenes with Blender 5.3. Substitute the executable path where necessary.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python tools/hands/blender_scene.py -- data/3D/BenzenE.glb --frame 609
+blender -b --factory-startup --python-exit-code 1 --python tools/hands/blender_scene.py -- data/3D/Eight-finger-study.glb --frame 137
+python -m scripts.blender_audit data/3D/Eight-finger-study.blend
+```
+
+The film uses Google Chrome, Python Playwright, FFmpeg and the five calibration movies. Render a preview with `--preview` first. The optional packaging command expects the prepared local collection, including the audited animations, stills and all featured recordings. It verifies the clips, scores, animated GLBs and archive checksums.
 
 ```sh
 python -m scripts.hand_film data/3D/Hands-in-motion.mp4
+python -m scripts.hand_package data
 ```
 
-## How the reconstruction works
-
-1. Decode the actual dispatched pixel positions on the capture clock. The physical playfield width and any screen margins set the coordinate system. The controller assigns the finger. Thumbs stay clear in these tabletop profiles.
-2. Fit a wrist position and rotation to nearby contacts. Adjust the reach before close notes and guide airborne fingers using the saved hover predictions. Short repeated notes use less lift.
-3. Solve three rigid segments for each finger. The distal joint relaxes in deep flexion. Swiveling the chain about the knuckle-to-pad axis separates adjacent fingers and clears the glass without moving the pad.
-4. Deform the original skinned mesh. Its rest pose uses millimeters internally and meters in glTF. The exporter reflects the left bind poses, normals and triangle winding, then bakes local rotations and wrist translations.
-
-To reproduce the [geometry audit](../experiments/validation/hand-view.json), run the following from the checkout.
-
-```sh
-python -c 'import json; from scripts.hand_view import sessions; print(json.dumps(sessions()))' | node tools/hands/audit.mjs
-npm ci --prefix tools/hands
-node tools/hands/validate.mjs scripts/assets/hand.glb data/3D/BenzenE.glb
-```
-
-The 95 replays contain 73,191 presses and 203,472 down or move packets at 167,626 distinct in-session sample times. The largest pad-center discrepancy was 0.000099 mm relative to the projected pixel targets. The checks also cover constant bone lengths, joint clearance at sampled instants and repeatability after seeking. A separate test composes the exported transforms for both hands at an eight-finger chord.
-
-These numbers measure the mathematical fit. No motion-capture gloves or human trajectories were recorded. Wrist orientation, flexion and lift are estimated. Dense passages can force rapid motion, finger overlap and slight mesh intersections between samples. The hand model does not simulate pressure or skin compression.
-
-## Assets
-
-The mesh is generated by `tools/hands/sculpt.py`. Install `tools/hands/requirements.txt` only to re-sculpt it. Rebuild the offline renderer with `npm ci --prefix tools/hands` and `npm run build --prefix tools/hands`. The bundled Three.js runtime includes its [MIT license](../scripts/assets/THREE-LICENSE.txt). The prepared recordings stay local.
+The hand mesh was generated by [the sculptor](../tools/hands/sculpt.py). Install `tools/hands/requirements.txt` only to re-sculpt it. Rebuild the offline renderer with `npm ci --prefix tools/hands` and `npm run build --prefix tools/hands`. The bundled Three.js runtime includes its [MIT license](../scripts/assets/THREE-LICENSE.txt). Keep recordings local.
