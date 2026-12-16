@@ -41,18 +41,26 @@ def simulate(controller, rows, *, exact=False):
         next_events = [list(astuple(e)) for e in events]
         if exact and next_events != row["events"]:
             raise ValueError(f"Action differs at frame {row['seq']}")
+        # A cleanup row clears the visual forecast even if the controller
+        # retains some positions for the next observation.
+        hover = controller.hands.hovering(t, controller.active) if controller.hands and not cleanup else []
+        sweeps = [f for f, c in controller.active.items() if c.start == t and c.sweep]
+        if exact:
+            for name, actual in (
+                ("gestures", [list(g) for g in controller.debug]),
+                ("hold_flicks", sweeps),
+                ("hover", [[f, round(x, 6), round(y, 6)] for f, x, y in hover]),
+            ):
+                if actual != row.get(name, []):
+                    raise ValueError(f"Recorded {name} differs at frame {row['seq']}")
         yield dict(
             seq=row["seq"],
             pts=t,
             ms=elapsed,
             events=next_events,
-            # Live release rows clear the visual forecast, even if some
-            # earlier tips are still retained internally for the next frame.
-            hover=controller.hands.hovering(t, controller.active)
-            if controller.hands and not cleanup
-            else [],
+            hover=hover,
             gestures=list(controller.debug),
-            hold_flicks=[f for f, c in controller.active.items() if c.start == t and c.sweep],
+            hold_flicks=sweeps,
             cleanup=cleanup,
         )
 
@@ -201,7 +209,7 @@ def run(opt):
             ),
         )
     if opt.out:
-        save_json(opt.out, dict(charts=output))
+        save_json(opt.out, dict(exact=opt.exact, charts=output))
 
 
 if __name__ == "__main__":

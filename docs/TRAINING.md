@@ -159,3 +159,16 @@ python -m scripts.review runs/val-timing runs/val-timing.json runs/review
 ```
 
 Inspect each screenshot before accepting a score. The automatic reader checks total judgments and the score formula. Ambiguous rows are marked for review. The trace audit replays each contact's lifecycle and counts large jumps. All results are local. Time spent on decoding, Android input dispatch and game presentation falls outside the reported model and controller processing time.
+
+### Choosing the release configuration
+
+The last comparison uses the same 22 validation charts, the Transfer network, the overlap classifier, eight linked fingers, a 210 mm playfield and motion history. It compares two profiles as a whole. Their confidence and repeat thresholds differ along with the timing policy.
+
+| Option | Timing | Minimum confidence | Repeat interval | Q margin |
+| --- | --- | ---: | ---: | ---: |
+| `--fixed` | 45 ms base lead, adjusted by gesture | 0.48 | 79 ms | Unused |
+| `--timing` | Fitted Q on rendered and Android tracks | 0.30 | 65 ms | −0.025 |
+
+The [selection rule](../scripts/selection.py) favors fewer violations of the six host contact constraints, then more completed songs, then greater mean game accuracy with equal weight per chart. Exact ties favor fixed lead times. The paired comparison resamples whole song groups 10,000 times. It describes this tuning panel and cannot establish a general advantage on new music.
+
+Use `python -m scripts.rehearse runs/val-fixed --exact --out runs/replayed.json` to reproduce actions, gestures, forecast positions and combined hold strokes from recorded detections. This requires a detailed trial and its original controller. To measure contact motion independently use `python -m scripts.hand_audit runs/val-fixed --dispatch`. A rehearsal holds the visual observations fixed. Only a live run can change the game's judgment.

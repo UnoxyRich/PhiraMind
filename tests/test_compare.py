@@ -46,3 +46,14 @@ def test_failed_trials_stay_visible_and_out_of_paired_differences():
         matched_results({7: done}, reference)
     with pytest.raises(ValueError, match="No common"):
         matched_results({7: missing}, {7: done})
+
+
+def test_timing_choice_prioritizes_contact_limits_then_coverage_then_accuracy():
+    from scripts.selection import FIXED, LEARNED, choose
+
+    fixed = dict(checks={"short_flights": 0}, completed=22, mean_accuracy_pct=97)
+    better = dict(fixed, mean_accuracy_pct=98)
+    assert choose(fixed, fixed) == FIXED
+    assert choose(fixed, better) == LEARNED
+    assert choose(fixed, dict(better, completed=21)) == FIXED
+    assert choose(fixed, dict(better, checks={"short_flights": 1})) == FIXED

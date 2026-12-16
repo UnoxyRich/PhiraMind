@@ -282,6 +282,14 @@ def test_rehearsal_reports_an_exact_mismatch_and_releases_a_different_last_strok
     assert result[-1]["cleanup"] and result[-1]["events"][0][0] == Phase.UP
 
 
+@pytest.mark.parametrize("name", ["gestures", "hold_flicks", "hover"])
+def test_exact_rehearsal_checks_plans_even_without_a_press(name):
+    empty = dict(pts=0.3, seq=1, intents=[], events=[])
+    assert list(simulate(Controller(Tuning(hands=True)), [empty], exact=True))
+    with pytest.raises(ValueError, match=name):
+        list(simulate(Controller(Tuning(hands=True)), [{**empty, name: [0]}], exact=True))
+
+
 def test_opposite_approaches_share_timing_only_with_independent_agreement():
     def played(staggered=False, same_direction=False):
         c = Controller(Tuning(hands=True, anticipate=True))
