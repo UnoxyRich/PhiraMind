@@ -83,3 +83,28 @@ def test_standalone_export_sort_filter_and_inspect(browser, tmp_path):
         assert not errors
     finally:
         page.close()
+
+
+def test_active_session_exposes_stop_and_recovers_after_cancellation(browser, tmp_path):
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    studio.state.update(phase="boot", run="browser-session", id=0)
+    page = browser.new_page()
+    page.set_default_timeout(5000)
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page.goto(server.url)
+            page.get_by_role("button", name="Stop", exact=True).wait_for()
+            assert page.locator("#stopIcon").is_visible()
+            assert not page.locator("#playIcon").is_visible()
+            assert page.locator("#quit").is_disabled() and page.locator(".song").is_disabled()
+            studio._set(phase="stopped")
+            page.get_by_role("button", name="Play with AI", exact=True).wait_for()
+            assert page.locator("#playIcon").is_visible() and not page.locator("#stopIcon").is_visible()
+            assert page.locator("#quit").is_enabled() and page.locator(".song").is_enabled()
+            assert not page.locator("#loading").is_visible()
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            page.close()
