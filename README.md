@@ -1,5 +1,7 @@
 # PhiraMind
 
+**See the hands play.** Open `data/Hands in 3D.html` in the prepared checkout or choose **Hands in 3D** in Studio. Drag to orbit, use the arrows to step between contacts, and press **X** to see the joints. **Replay in 3D** opens your latest completed play. See [the 3D guide](docs/HANDS_3D.md) for Blender, animated glTF and the motion checks.
+
 PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by watching an Android screen and sending multitouch events. It runs on the host computer. The player gets pixels and frame timestamps. The song file, audio, note schedule and game memory stay outside the live decision loop.
 
 The [one-attempt evaluation](docs/EVALUATION.md#reserved-android-results) completed **90 of 93 reserved charts** in offline Android 15 emulators. Mean in-game accuracy was **97.61%** on the 90 completed runs, including four All Perfect scores. Three attempts ended without a result. The [finger planner](docs/FINGERING.md#reserved-song-movement) alternated fingers on 96.1% of rapid repeats. Its movement constraints are engineered estimates. No physical phone or human motion capture was used for these measurements.

@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8">
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#181d28;color:white;overflow:hidden;font:500 26px -apple-system,BlinkMacSystemFont,sans-serif}
+video {position:absolute;left:0;top:0;object-fit:fill;transform-origin:0 0}
+canvas,.grade {position:absolute;inset:0;width:100%;height:100%}
+.grade {background:linear-gradient(0deg,#080a1499,transparent 18%,transparent 88%,#080a143d)}
+header,footer {position:absolute;left:3.5%;right:3.5%;display:flex;align-items:center;gap:18px;text-shadow:0 1px 8px #0508148c}
+header {top:5%;font-weight:660;letter-spacing:-.8px;font-size:32px}
+footer {bottom:5.5%;align-items:flex-end}
+header svg {width:45px}
+header path {stroke:#b6a1ff}header circle {fill:#62e7c7}
+#title {margin-left:auto;font-size:26px;font-weight:550;letter-spacing:0;color:#f0f1fc}
+#rate {background:#131625b0;padding:8px 15px;border:1px solid #ffffff20;border-radius:12px;font:620 24px -apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+#name {font-weight:650;font-size:42px;letter-spacing:-1.15px}
+#detail {font-weight:560;color:#cecedb;margin-bottom:8px;font-size:23px}
+#tips {margin-left:auto;display:flex;background:#10111fc9;border-radius:21px;padding:15px 23px 17px;gap:11px;align-items:center;border:1px solid #ffffff1c}
+#tips b {color:#b69aff;margin-right:8px;font-size:21px}
+#tips b:last-child {color:#5eecc1;margin-right:0;margin-left:8px}
+#tips i {width:19px;height:19px;border-radius:50%;background:#cbc1fb22;box-shadow:inset 0 0 0 2px #c5c3da5e}
+#tips i.active {background:var(--color);box-shadow:0 0 18px var(--color)}
+#tips i.split {margin-left:21px}
+#bar {position:absolute;bottom:0;left:0;height:5px;background:linear-gradient(90deg,#af99ff,#6be7c5)}
+</style>
+<video id="clip" muted playsinline preload="auto"></video><canvas id="stage"></canvas>
+<div class="grade"></div>
+<header>__MARK__ PhiraMind <span id="title"></span><span id="rate"></span></header>
+<footer><div><div id="detail"></div><div id="name"></div></div><div id="tips"></div></footer>
+<div id="bar"></div>
+<script>__RUNTIME__</script>
+<script>
+const records=__DATA__;
+const el=k=>document.getElementById(k);
+const model=HandModel.decode(Uint8Array.from(atob("__MESH__"),v=>v.charCodeAt(0)));
+const film=el("clip"),stage=new HandStage(el("stage"),film,model);
+const bank=new Map();
+let motion,tipList=[];
+const once=(event)=>new Promise((ok,no)=>{
+  film.addEventListener(event,ok,{once:true});film.onerror=()=>no(Error("Clip unavailable"));
+});
+globalThis.loadShot=async shot=>{
+  const record=records[shot.key];
+  if(!bank.has(record.key))bank.set(record.key,HandMotion.compile(record.replay,model.rig));
+  if(motion!==bank.get(record.key)){
+    motion=bank.get(record.key); stage.load(motion);
+    const loaded=once("loadeddata");film.src=record.clip;await loaded;
+  }
+  stage.mode(shot.mode);
+  el("name").textContent=shot.name;
+  el("detail").textContent=motion.width+" mm   ·   "+record.replay.fingers+" fingers";
+  el("title").textContent=record.title;
+  el("rate").textContent=shot.rate+"×";
+  const tips=el("tips");
+  tips.innerHTML="<b>L</b>";
+  const count=record.replay.fingers;
+  tipList=[];
+  for(let n=0;n<count;n++){
+    const i=n<count/2? count-2-2*n: 2*n-count+1;
+    const dot=tipList[i]=document.createElement("i");
+    dot.style.setProperty("--color",i%2?"#69f6cc":"#ba9ffa");
+    if(n===count/2)dot.className="split";
+    tips.append(dot);
+  }
+  tips.insertAdjacentHTML("beforeend","<b>R</b>");
+  return motion.gestures.filter(g=>g.time>=shot.start && g.time<shot.start+shot.duration*shot.rate).map(g=>[g.time,g.finger,g.kind]);
+};
+globalThis.renderFrame=async([shot,n,total,progress])=>{
+  const k=n/total, t=shot.start+k*shot.duration*shot.rate;
+  const waiting=once("seeked");film.currentTime=t;
+  const q=k*k*(3-2*k);
+  [stage.az,stage.el,stage.zoom,...stage.offset]=shot.a.map((v,i)=>v+(shot.b[i]-v)*q);
+  stage.state=null;stage.position();
+  const hands=stage.frame(t);
+  tipList.forEach((tip,i)=>tip.classList.toggle("active",!!hands[i%2].pads[i>>1].down));
+  el("bar").style.width=progress*100+"%";
+  await waiting;await new Promise(ok=>requestAnimationFrame(ok));
+};
+</script>
