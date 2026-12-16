@@ -23,7 +23,7 @@ from phiramind.kinematics import measure
 from phiramind.play import add_policy_options, policy_args
 
 from .benchmark import play_command
-from .catalog import media_issue
+from .catalog import library_folders, media_issue
 from .menus import Menus
 from .offline_device import launch
 from .scores import read
@@ -108,8 +108,7 @@ def library_song(chart_id, directory=None, lock=ROOT / "experiments/manifest.jso
         row = next((r for r in map(json.loads, source) if r["id"] == chart_id), None)
     if row is None:
         raise ValueError(f"Chart {chart_id} is outside this project's playable library")
-    folders = [directory] if directory else [ROOT / "data", ROOT.parent / "Charts"]
-    for folder in folders:
+    for folder in library_folders(directory):
         path = folder / "packages" / f"{chart_id}.pez"
         if path.is_file():
             verify_package(path, row)
@@ -225,7 +224,7 @@ if __name__ == "__main__":
     songs.add_argument("--relay", action="store_true", help="Play the original finger technique chart")
     songs.add_argument("--chart-id", type=int, help="Play this ID from the local corpus")
     p.add_argument(
-        "--library", type=Path, help="Directory containing packages/, defaults to data/ or ../Charts/"
+        "--library", type=Path, help="Directory containing packages/ (overrides automatic chart lookup)"
     )
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
     p.add_argument("--no-replay", action="store_true")

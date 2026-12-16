@@ -69,6 +69,47 @@ def test_catalog_exposes_only_installed_ids_and_checked_illustrations(tmp_path):
         cat.art(11, True)
 
 
+def test_studio_and_launcher_find_the_same_local_collection(tmp_path, monkeypatch):
+    from phiramind.collect import verify_package
+    from scripts import catalog, demo
+
+    root = tmp_path / "PhiraMind"
+    monkeypatch.setattr(catalog, "ROOT", root)
+    chart = root / "data/Charts/packages/4.pez"
+    chart.parent.mkdir(parents=True)
+    with ZipFile(chart, "w") as archive:
+        archive.writestr("notes.pec", b"chart" * 30)
+    lock = root / "manifest.jsonl"
+    lock.write_text(json.dumps(verify_package(chart, catalog.public(entries()[4]))))
+    assert Catalog(lock=lock).paths == {4: chart}
+    assert demo.library_song(4, lock=lock) == chart
+    assert not Catalog(tmp_path / "empty", lock).paths
+    with pytest.raises(FileNotFoundError):
+        demo.library_song(4, tmp_path / "empty", lock)
+
+    adjacent = tmp_path / "Charts/packages/4.pez"
+    adjacent.parent.mkdir(parents=True)
+    chart.rename(adjacent)
+    assert Catalog(lock=lock).paths == {4: adjacent}
+    assert demo.library_song(4, lock=lock) == adjacent
+
+
+def test_studio_finds_each_video_collection_independently(tmp_path, monkeypatch):
+    from scripts import catalog
+
+    root = tmp_path / "PhiraMind"
+    monkeypatch.setattr(catalog, "ROOT", root)
+    local = root / "data/Evidence"
+    adjacent = tmp_path / "Evidence"
+    (adjacent / "test").mkdir(parents=True)
+    (adjacent / "matched").mkdir()
+    (local / "test").mkdir(parents=True)
+    assert catalog.evidence_folder("test") == local / "test"
+    assert catalog.evidence_folder("matched") == adjacent / "matched"
+    (local / "matched").mkdir()
+    assert catalog.evidence_folder("matched") == local / "matched"
+
+
 def test_missing_intro_video_is_flagged_before_arming_android(tmp_path):
     from scripts.catalog import media_issue
 

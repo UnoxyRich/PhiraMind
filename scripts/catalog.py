@@ -30,6 +30,19 @@ FIELDS = [
 ]
 
 
+def library_folders(override=None):
+    """Keep an explicit --library isolated from the default package locations."""
+    if override is not None:
+        return (override,)
+    return ROOT / "data", ROOT / "data/Charts", ROOT.parent / "Charts"
+
+
+def evidence_folder(name):
+    """Find the requested part of a local archive in either installation layout."""
+    local = ROOT / "data/Evidence" / name
+    return local if local.is_dir() else ROOT.parent / "Evidence" / name
+
+
 def calibration(relay=False):
     notes = pattern("relay" if relay else "mixed")
     return dict(
@@ -110,7 +123,7 @@ def jpeg(data, thumb):
 
 class Catalog:
     def __init__(self, library=None, lock=LOCK):
-        folders = [library] if library else [ROOT / "data", ROOT.parent / "Charts"]
+        folders = library_folders(library)
         self.rows = {0: calibration(), -1: calibration(True)}
         self.paths = {}
         self.hashes = {}

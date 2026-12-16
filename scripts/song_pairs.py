@@ -12,7 +12,7 @@ from pathlib import Path
 from statistics import median
 
 from .benchmark import save_json
-from .catalog import entries
+from .catalog import entries, evidence_folder
 from .compare import VAL, combine, matched_results
 from .contact_log import check_sent
 from .pairs import SPACE_PX, TIME_US, describe, render, trajectories
@@ -21,7 +21,7 @@ from .results import digest, load
 
 MATCHED = VAL / "matched"
 NAMES = {"tablet": "transfer-linked", "phone": "phone-panel"}
-MOVIES = VAL.parents[2] / "Evidence/matched"
+MOVIES = evidence_folder("matched")
 
 
 def align(tablet, phone):

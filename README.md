@@ -12,9 +12,13 @@ The updated player also completed **93 of 94** separate [validation songs](docs/
 
 ## Play on a Mac
 
+The prepared GitHub checkout keeps the local collection under `data/`. Open `data/Start here.html` for the guided tour. Studio finds charts and replay videos there automatically. The entire checkout can be moved together. Recreate `.venv/` and the emulator cache in `build/demo/avd/` if the absolute path changes.
+
+Git tracks the source, model weights, chart manifest and compact touch logs. Chart packages, game recordings and training captures stay local. A new clone can play the two calibration songs without that collection. To transfer the collection, copy `data/` to the new checkout and run `(cd data && sha256sum -c SHA256SUMS)`. For documentation commands that use `../Charts`, `../Training` or `../Evidence`, substitute `data/Charts`, `data/Training` or `data/Evidence` in this layout.
+
 Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.
 
-- Press **/** to search by song, artist, author or chart ID. Select a song to inspect the note mix. The library looks in `data/packages/` and the adjacent `../Charts/packages/`.
+- Press **/** to search by song, artist, author or chart ID. Select a song to inspect the note mix. The library checks `data/packages/`, `data/Charts/packages/` and `../Charts/packages/` in order.
 - Choose **Relay** for a 270-note exercise with repeated taps, chords, anchored holds and flicks. Pick a simulated playfield width and the number of fingers available across both hands. A change takes effect on the next song.
 - Choose **Compare hands** between the finger display and width menu to open paired recordings in another tab. Selecting a song with a matching pair first takes you to that example. This viewer works without Android.
 - To match a phone, open the width menu and choose **Measure a screen…**. Enter the lit display's landscape width and height in millimeters. The preview shows a 50 mm reach on the playable area. Studio uses this scale for finger travel on the emulator.

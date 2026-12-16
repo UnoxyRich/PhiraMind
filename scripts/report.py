@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from .catalog import LOCK, ROOT, entries, public
+from .catalog import LOCK, ROOT, entries, evidence_folder, public
 from .contact_log import AIR, check_sent, event_counts
 from .interrupted import partial
 from .patterns import category, summarize
@@ -19,7 +19,7 @@ from .results import digest, load, tally
 
 WEB = ROOT / "scripts/web"
 RESULTS = ROOT / "experiments/holdout/results.json"
-EVIDENCE = ROOT.parent / "Evidence/test"
+EVIDENCE = evidence_folder("test")
 TECHNIQUES = {
     "rolls": "Alternating repeats",
     "chords": "Chord presses",
