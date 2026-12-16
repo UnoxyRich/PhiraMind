@@ -360,3 +360,63 @@ def test_hidden_hud_tracking_requires_an_acquired_contact_and_a_matching_body():
     assert tracking_body([body], c.active)
     for change in [dict(x=0.8), dict(score=0.4), dict(certainty=0.4), dict(kind=DRAG)]:
         assert not tracking_body([replace(body, **change)], c.active)
+
+
+def test_an_extra_frame_for_uncertain_taps_requires_two_recent_votes():
+    from dataclasses import replace
+
+    from phiramind.controller import Track, Tuning
+
+    c = Controller(Tuning(timing_history=True))
+    cue = replace(obs(0.32, eta=0.058), ready=0.60)
+    votes = ((0.89, 1.004), (0.92, 1.021))
+    tr = Track(cue, 1.0, hits=8, same_kind=8, beats=votes)
+    assert c._early_stroke(tr, 1, 0.045)
+    assert not Controller()._early_stroke(tr, 1, 0.045)
+    assert not c._early_stroke(replace(tr, beats=votes[:1]), 1, 0.045)
+    assert not c._early_stroke(replace(tr, last=replace(cue, ready=0.35)), 1, 0.045)
+    assert not c._early_stroke(replace(tr, last=replace(cue, eta=0.091)), 1, 0.045)
+
+
+def test_isolated_flick_can_prepare_early_while_a_chord_waits():
+    from phiramind.controller import Track, Tuning
+
+    c = Controller(Tuning(timing_history=True))
+    flick = Track(obs(0.65, FLICK, eta=0.103), 1, hits=10, same_kind=10, eta_rate=-0.92)
+    c.tracks = [flick]
+    assert c._early_stroke(flick, 1, 0.072)
+    c.tracks.append(Track(obs(0.24, eta=0.091), 1))
+    assert not c._early_stroke(flick, 1, 0.072)
+    c.tracks.pop()
+    c.approaches = [(0.96, 1.06, 0.65, 0.75)]
+    assert not c._early_stroke(flick, 1, 0.072)
+
+
+def test_edge_drag_needs_motion_toward_contact():
+    from dataclasses import replace
+
+    from phiramind.controller import Track, Tuning
+
+    c = Controller(Tuning(timing_history=True))
+    cue = obs(0.57, DRAG, y=0.96, eta=0.085)
+    tr = Track(cue, 1.0, hits=7, same_kind=7, eta_rate=-1.1, vx=0.75)
+    assert c._early_stroke(tr, 1.0, 0.063)
+    assert not c._early_stroke(replace(tr, vx=0.1), 1.0, 0.063)
+    assert not c._early_stroke(replace(tr, eta_rate=0.8), 1.0, 0.063)
+    assert not c._early_stroke(replace(tr, last=replace(cue, y=0.7)), 1.0, 0.063)
+
+
+def test_chord_confirmation_after_a_late_eta_correction_still_needs_close_votes():
+    from phiramind.controller import Tuning
+
+    c = Controller(Tuning(merge_flicks=True, timing_history=True))
+    cue = obs(0.45, FLICK, eta=0.027)
+    c.approaches = [
+        (1.0 - j / 60, 1.0 + due, 0.45, 0.75)
+        for j, due in enumerate((0.027, 0.066, 0.073, 0.090, 0.103, 0.104, 0.111))
+    ]
+    assert c._overlap(1.0, cue, 0.45, 0.75)
+    assert not c._overlap(1.0, cue, 0.60, 0.75)
+    c.approaches.append(c.approaches[-1])
+    c.approaches.pop(1)
+    assert not c._overlap(1.0, cue, 0.45, 0.75)

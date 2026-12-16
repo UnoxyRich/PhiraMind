@@ -56,6 +56,7 @@ def test_controller_switches_propagate_to_the_player():
         anticipate=True,
         smooth_landings=True,
         linked_fingers=True,
+        timing_history=True,
         width_mm=173,
         drag_confidence=0.77,
         details=True,
@@ -69,6 +70,7 @@ def test_controller_switches_propagate_to_the_player():
     assert "--anticipate" in cmd
     assert "--smooth-landings" in cmd
     assert "--linked-fingers" in cmd
+    assert "--timing-history" in cmd
     assert cmd[cmd.index("--drag-confidence") + 1] == "0.77"
     assert "--details" in cmd and "--confirm-holds" in cmd
 

@@ -71,6 +71,7 @@ def verify_player(cfg, play):
         ("anticipate", False),
         ("smooth_landings", False),
         ("linked_fingers", False),
+        ("timing_history", False),
         ("width_mm", 210.0),
         ("drag_confidence", 0),
         ("merge_flicks", False),

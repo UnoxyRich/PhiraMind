@@ -185,6 +185,7 @@ def run(a):
             anticipate=a.anticipate,
             smooth_landings=a.smooth_landings,
             linked_fingers=a.linked_fingers,
+            timing_history=a.timing_history,
             width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
             merge_flicks=a.merge_flicks,
@@ -477,6 +478,12 @@ def add_policy_options(p):
         action=argparse.BooleanOptionalAction,
         default=Tuning().smooth_landings,
         help="Limit the last approach step using fingertip speed, heading and pad radius",
+    )
+    p.add_argument(
+        "--timing-history",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().timing_history,
+        help="Use motion history for cue timing and overlapping holds and flicks",
     )
     p.add_argument(
         "--linked-fingers",

@@ -33,6 +33,7 @@ class Tuning:
     anticipate: bool = False
     smooth_landings: bool = False
     linked_fingers: bool = False
+    timing_history: bool = False
     width_mm: float = TABLET_MM
 
 
@@ -228,7 +229,7 @@ class Controller:
                 used.add(j)
                 linked.add(i)
         self.tracks.extend(Track(o, now) for j, o in enumerate(intents) if j not in used)
-        if self.hands and self.cfg.anticipate:
+        if self.cfg.timing_history or (self.hands and self.cfg.anticipate):
             for tr in self.tracks:
                 o = tr.last
                 if (
@@ -291,6 +292,44 @@ class Controller:
         holds = [c for c in self.active.values() if c.kind == HOLD]
         return len(holds) < 2 and not any(distance(c.x, c.y, o.x, o.y) < 0.12 for c in holds)
 
+    def _early_stroke(self, tr, now, lead):
+        """Allow extra approach time only with evidence from a moving track."""
+        o = tr.last
+        if not self.cfg.timing_history or tr.same_kind < 5 or o.eta > lead + 0.036:
+            return False
+        if o.kind == TAP:
+            # A line turn can push ETA a frame back across the threshold.
+            return (
+                o.eta <= lead + 0.017
+                and o.ready >= 0.53
+                and tr.score_mean >= 0.56
+                and sum(0.024 <= now - seen <= 0.17 and -0.025 < due - now < lead for seen, due in tr.beats)
+                >= 2
+            )
+        if not -2.25 < tr.eta_rate < -0.35:
+            return False
+        if o.kind == DRAG:
+            # The head can leave the viewport before the next usable frame.
+            outside = not (0.065 <= o.x <= 0.935 and 0.12 <= o.y <= 0.88)
+            return outside and math.hypot(tr.vx, tr.vy / ASPECT) >= 0.25
+        if o.kind != FLICK or tr.same_kind < 6 or tr.score_mean < 0.72:
+            return False
+        # A sweep needs several moves after DOWN. Begin a confident, isolated
+        # flick sooner. Preserve the common timing of a chord or a hold head.
+        if any(
+            now - seen < 0.12 and distance(x, y, o.landing_x, o.landing_y) < 0.08
+            for seen, _, x, y in self.approaches
+        ):
+            return False
+        return not any(
+            r is not tr
+            and r.t == now
+            and r.last.kind != SUSTAIN
+            and -0.06 < r.last.eta < 0.20
+            and r.last.score > 0.51
+            for r in self.tracks
+        )
+
     def _select(self, now):
         partners = []
         for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
@@ -318,7 +357,11 @@ class Controller:
                 if o.kind == SUSTAIN and self.cfg.confirm_holds and not self._recover(tr, now):
                     continue
                 lead = self.cfg.lead + (0.027 if o.kind == FLICK else 0.018 if o.kind == DRAG else 0)
-                if o.eta > lead and not (o.ready > 0.76 and o.eta < lead + 0.03):
+                if (
+                    o.eta > lead
+                    and not (o.ready > 0.76 and o.eta < lead + 0.03)
+                    and not self._early_stroke(tr, now, lead)
+                ):
                     continue
                 if o.eta > 0.02 and o.ready < self.cfg.readiness and o.kind not in (DRAG, FLICK):
                     continue
@@ -464,7 +507,18 @@ class Controller:
             for seen, when, u, v in self.approaches
             if abs(now + o.eta - when) <= 0.062 and distance(x, y, u, v) < 0.068
         }
-        return len(support) >= 5
+        if len(support) >= 5:
+            return True
+        # Strong evidence on the way in can survive a timing correction on
+        # the last frame. Nearby notes still need at least three close votes.
+        if self.cfg.timing_history and o.kind in (HOLD, FLICK) and len(support) >= 3:
+            wider = {
+                seen
+                for seen, when, u, v in self.approaches
+                if abs(now + o.eta - when) < 0.092 and distance(x, y, u, v) < 0.068
+            }
+            return len(wider) >= 7
+        return False
 
     @staticmethod
     def _flick_endpoint(x, y, angle, length):

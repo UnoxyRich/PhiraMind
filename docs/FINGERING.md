@@ -21,7 +21,7 @@ For a smaller field, select **Phone · 148 mm** and **4 fingers**. This still as
 2. Favor index and middle fingers, short travel and relaxed positions. An occupied finger is unavailable. Reserve space on the inside of an outer hold. A quick repeated tap favors a neighbor or the opposite hand.
 3. Search near the intended center, favoring offsets perpendicular to the judgment line. A small displacement can make room for another pad without changing the intended lane. Check the distance since the previous lift, the ordering and span of active fingers, and the time available for the wrist to move. If no finger can land, reconsider while the cue remains visible. This can cost a hit.
 4. Send a new DOWN for a tap. Continue a moving hold with the same pointer. Keep a drag chain under one contact where practical, including a handoff when the original hand needs to return. A drag passing under an existing hold can use that pad. Curve a flick across the line over several frames.
-5. For a combined hold and flick, a separate classifier checks aligned 48 × 48 color crops. Five distinct frames within 215 ms must agree on the overlap near the same predicted time and location. The fingertip presses, sweeps and returns to follow the hold without lifting. This avoids stacking two pointers on the same spot.
+5. For a combined hold and flick, a separate classifier checks aligned 48 × 48 color crops. The usual rule requires five distinct frames within 215 ms to agree on the overlap near the same predicted time and location. The fingertip presses, sweeps and returns to follow the hold without lifting. This avoids stacking two pointers on the same spot.
 
 ## Distance and time
 
@@ -142,6 +142,16 @@ The [paired rehearsal](../experiments/validation/landings.json) uses the same 22
 The limited settings left 284 phone and 607 tablet presses without a preceding visible forecast. These are counted separately. Quick-repeat alternation fell from 91.0% to 87.4% on the phone and from 97.3% to 96.6% on the tablet. The tighter landing area can leave fewer fingers able to take a nearby strike. No human recordings were used to choose these limits.
 
 To compare two settings, supply the same validation folders and choose `--smooth-landings` for one rehearsal and `--no-smooth-landings` for the other. Keep the same width, finger count and `--anticipate` setting.
+
+## Reading the approach over several frames
+
+With `--timing-history`, the fixed-timing controller uses recent observations to adjust the lead for three kinds of cue.
+
+- **Tap**. Two earlier predictions must place the beat near the present. A stable track with a visible, ready head can then start up to 17 ms earlier than the usual prediction allows. This helps when a line turn changes the most recent estimate.
+- **Flick**. A high-confidence, isolated approach with at least six consistent observations can start its sweep up to 36 ms sooner. Another approaching head or evidence of a shared hold keeps the usual timing.
+- **Drag**. An approaching head at the display edge can leave view between frames. A track with five consecutive observations of the same type, a decreasing time estimate and visible motion can start up to 36 ms sooner.
+
+The learned timing mode uses its own wait-or-touch values for these actions. Both timing modes can use a second check for a combined hold and flick. If the final time estimate shifts, a hold or flick still qualifies with seven matching frames within 92 ms of the predicted beat, including three within the usual 62 ms. A high-confidence patch is required in each of those frames.
 
 ## Keeping the rest of the hand in reach
 
