@@ -1,0 +1,9 @@
+{
+  "id": 54890,
+  "split": "val",
+  "reason": "The first attempt lost gameplay evidence with a white meter on a pale inset field.",
+  "schedule": "One reference attempt and one candidate attempt in the same fresh offline guest. No replacement of the first result. Use the same settings as additional-plan.json, with a single shard and one chart.",
+  "change": "If full-frame playhead detection fails, check the established inner field for a left-aligned playhead. Require matching pause and score evidence in that field.",
+  "reference": "28a23cd809aabea7539fe9e32fde1aaa2dc55ec9f0f799da91aebcec1cafc461",
+  "candidate": "5a7167436fd8a4123e78e1395bdfa856f3de04dbd851b85ba8ed136cfcf1409e"
+}
