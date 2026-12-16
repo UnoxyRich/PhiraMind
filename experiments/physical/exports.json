@@ -1,0 +1,52 @@
+{
+  "glb": [
+    {
+      "file": "BenzenE.glb",
+      "sha256": "380db810f1a1ae3608fc13f229744709b83da0a0d71f1dae7cd4ddf76356a4b3",
+      "samples": 38797,
+      "midpoints": true,
+      "peak_contacts": 2,
+      "max_marker_error_mm": 0.014645,
+      "min_skin_z_mm": -0.006076,
+      "max_planted_skin_distance_mm": 0.041655,
+      "intersections": 0,
+      "examples": []
+    },
+    {
+      "file": "Eight-finger-study.glb",
+      "sha256": "dc216ccb75396f00da998763383ccc6b17b32e57f133f8f71de3194e6ad6128a",
+      "samples": 2309,
+      "midpoints": true,
+      "peak_contacts": 8,
+      "max_marker_error_mm": 0.013985,
+      "min_skin_z_mm": -0.004644,
+      "max_planted_skin_distance_mm": 0.041324,
+      "intersections": 0,
+      "examples": []
+    }
+  ],
+  "blender": [
+    {
+      "scene": "BenzenE.blend",
+      "frames": 6638,
+      "bones": 44,
+      "relative_movie": true,
+      "peak_contacts": 2,
+      "intersections": 0,
+      "min_skin_z_mm": -0.005017,
+      "max_bone_error_mm": 0.0022952,
+      "max_rotation_matrix_error": 7.018e-05
+    },
+    {
+      "scene": "Eight-finger-study.blend",
+      "frames": 360,
+      "bones": 44,
+      "relative_movie": true,
+      "peak_contacts": 8,
+      "intersections": 0,
+      "min_skin_z_mm": 0.00224,
+      "max_bone_error_mm": 4.5e-05,
+      "max_rotation_matrix_error": 7.9e-07
+    }
+  ]
+}

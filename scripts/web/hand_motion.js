@@ -79,8 +79,9 @@ globalThis.HandMotion = (() => {
     for (let k = 1; k < hz * duration; k++) grid.add(k / hz);
     for (const list of lists)
       for (const g of list) {
-        grid.add(g.time);
-        grid.add(g.end);
+        // A drag can reverse between two display frames. Preserve its
+        // intermediate Android timestamps, including very short strokes.
+        for (const [t] of g.mm) grid.add(t);
       }
     const times = Float64Array.from(grid).sort(),
       poses = new Float64Array(times.length * 32);
@@ -103,14 +104,16 @@ globalThis.HandMotion = (() => {
         }
         const g = down || next;
         if (!g || g.time - t > 0.268) continue;
-        const [x, y] = stroke(g, t);
+        // The archived path is known. Aim five milliseconds into a slide
+        // to compensate for braking, only once a pad is on the screen.
+        const [x, y] = stroke(g, t + (plantedAt[f] ? 0.005 : 0));
         const dx = x * s - pose[h],
           dy = y - pose[h + 1];
         const planted = plantedAt[f] && plantedAt[f] === down;
         commands[j] = planted ? (dx * dx + dy * dy < 0.001 ? 2 : 3) : 1;
         commands[j + 1] = x * s;
         commands[j + 2] = y;
-        commands[j + 3] = Math.max(0, g.time - t + 0.043);
+        commands[j + 3] = Math.max(0, g.time - t + 0.048);
         commands[j + 4] = 1;
         if (down && !planted) offered.push([f, down]);
       }
