@@ -18,6 +18,8 @@ The [protocol](../experiments/holdout/protocol.json) was committed at [752bfbd](
 
 Counting every incomplete chart as zero gives **94.47%** across all 93 attempts. This sensitivity calculation assigns a penalty. Phira did not provide scores for those three attempts.
 
+We decoded 914,360 silent video frames from all 90 completed runs. With the [recorded schedule](../experiments/holdout/contacts/index.json), 844,659 frames went through the controller. The [second inference pass](../experiments/holdout/pixels.json) reproduced all 271,697 touch events, 71,737 presses, their integer coordinates and the saved approach estimates. This checks deterministic decisions under the same frame selection and visual gate boundaries. It does not rerun Android or reconstruct the host's real-time dispatch delays. CI checks the scorecard, replay ledger and compact movement files. The full video check runs locally.
+
 Each completed result was also transcribed from [blind image crops](../experiments/holdout/readings.json) with the automated predictions hidden. The [two manual reviews](../experiments/holdout/reviewed.json) preserve the original screenshot hashes. The four million-point runs were **Lay Down** (24135, 745 notes), **熱帯夜の祭り (feat. Pica)** (40870, 779), **圣诞星** (50300, 777) and **I Can t Wait** (50338, 473). The lowest completed accuracy was 80.80% on **Pure Imagination** (44592, 125 notes).
 
 | [Chart grouping](../experiments/holdout/patterns.json) | Completed | Mean accuracy |
