@@ -61,3 +61,33 @@ def test_rebuild_the_physical_audit_from_exact_packets_only():
     rows[2]["sent_us"] = rows[1]["sent_us"] = rows[0]["sent_us"]
     with pytest.raises(ValueError, match="zero elapsed"):
         presses(1, raw, encode_sent(rows), 210, 3.8)
+
+
+def test_approach_matches_only_the_prior_frame_and_uses_video_time():
+    from scripts.contact_log import AIR, CLEAR, encode_air
+    from scripts.presses import approach_metrics, attach_approaches
+
+    rows = session()
+    hits = presses(1, encode(rows, 100), encode_sent(rows), 210, 3.8)
+    hints = encode_air(
+        [
+            dict(pts=100.000, hover=[[0, 0.25, 0.72]]),
+            dict(pts=100.017, hover=[[2, 0.29, 0.72]]),
+            dict(pts=100.020),
+            dict(pts=100.240, hover=[[0, 0.1, 0.72]]),
+        ],
+        100,
+    )
+    attach_approaches(hits, hints, 210)
+    a, b, c, d = hits
+    assert (a.planned_step_ms, c.planned_step_ms) == (None, None)
+    assert b.planned_step_ms == 17
+    assert b.planned_step_mm == pytest.approx(210 * (297 / 959 - 0.25), abs=0.01)
+    assert d.planned_step_ms == 20
+    assert d.planned_step_mm_s > 1150
+    report = approach_metrics(hits)
+    assert report["above_speed_limit"] == 1 and report["with_prior_plan"] == 2
+    assert report["without_prior_plan"] == 2
+    for invalid in [hints[:-1], hints + AIR.pack(1, CLEAR), AIR.pack(1, 12 << 28), AIR.pack(1, 0) * 2]:
+        with pytest.raises(ValueError):
+            attach_approaches(hits, invalid, 210)

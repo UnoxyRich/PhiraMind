@@ -70,12 +70,14 @@ The audit counts short flights, infeasible hand switches, crowded pads, excessiv
 The archive preserves frame actions (`.bin`), host send times and integer coordinates (`.sent`), and optional hover estimates (`.air`). To reproduce the six contact checks, fingertip counts, travel, speed and timing distributions from the first two files, run the following command in a checkout that includes the test results.
 
 ```bash
-python -m scripts.presses experiments/holdout --csv presses.csv
+python -m scripts.presses experiments/holdout --csv presses.csv --approaches approaches.json
 ```
 
 The command verifies the hashes and repeats the movement audit before writing a spreadsheet-friendly CSV with one row per DOWN. Filter by `chart_id` and `finger`. Coordinates start at the top left. The first contact of each finger has empty reach and flight fields. Compare `flight_ms` with `minimum_flight_ms` for the available time and the modeled requirement. The `video_us` column locates the contact within that recording. The `sent_us` and `lift_us` columns use a separate host clock. Subtract times only within one clock and one chart.
 
 The `chord` flag marks presses within 35 ms. A populated `roll_from` names the previous finger on a quick repeated tap. The `anchored_by` column identifies a hold already active for more than 55 ms at that press. Continued visual drag targets that need no new packet are present only in the original detailed logs.
+
+The three `planned_step_` fields describe a separate check. Compare the final visible forecast for an approaching digit to its rounded DOWN pixel one frame later. Compute the interval using the video clock. If there was no forecast for this finger on the preceding frame, leave the fields empty. The JSON file counts those missing observations and reports speed and distance distributions for the rest. These estimates describe only the last step of the proposed approach. A lift-to-press distance measures travel between two real contact points.
 
 ## Anticipating the next beat
 

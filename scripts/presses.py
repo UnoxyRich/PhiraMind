@@ -8,12 +8,13 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from phiramind.android import Phase
-from phiramind.hands import flight_time, label, separation
+from phiramind.hands import MAX_SPEED, flight_time, label, separation
 from phiramind.screen import Viewport
 from phiramind.spec import ASPECT, NAMES, TAP
 
-from .contact_log import ACTION, SEND, check_sent, event_counts
-from .hand_audit import Audit
+from .benchmark import save_json
+from .contact_log import ACTION, AIR, CLEAR, SEND, check_sent, event_counts
+from .hand_audit import Audit, stats
 from .results import digest, load
 
 
@@ -43,6 +44,56 @@ class Press:
     slide_mm: float = 0
     peak_slide_mm_s: float = 0
     moves: int = 0
+    planned_step_ms: float | None = None
+    planned_step_mm: float | None = None
+    planned_step_mm_s: float | None = None
+
+
+def attach_approaches(hits, air, width):
+    """Match a forecast from the preceding frame to the recorded DOWN pixel.
+
+    The forecast clock is the video clock. Fingers without a visible approach
+    keep empty fields, even if an older forecast exists for the same digit.
+    """
+    if len(air) % AIR.size:
+        raise ValueError("Truncated approach data")
+    entries = iter(AIR.iter_unpack(air))
+    item = next(entries, None)
+    last = -1
+    seen = {}
+    for hit in [*hits, None]:
+        while item is not None and (hit is None or item[0] < hit.video_us):
+            at, bits = item
+            if at < last:
+                raise ValueError("Approach clock moved backwards")
+            if at != last or bits == CLEAR:
+                seen.clear()
+            if bits != CLEAR:
+                finger = bits >> 28
+                if finger >= 10 or label(finger) in seen:
+                    raise ValueError("Invalid predicted finger")
+                seen[label(finger)] = ((bits >> 14 & 16383) / 16383, (bits & 16383) / 16383)
+            last = at
+            item = next(entries, None)
+        if hit is None or hit.finger not in seen:
+            continue
+        x, y = seen[hit.finger]
+        hit.planned_step_mm = separation(x, y, hit.down_x_px / 959, hit.down_y_px / 539, width)
+        hit.planned_step_ms = (hit.video_us - last) / 1000
+        hit.planned_step_mm_s = 1000 * hit.planned_step_mm / hit.planned_step_ms
+
+
+def approach_metrics(hits):
+    planned = [x for x in hits if x.planned_step_mm_s is not None]
+    return dict(
+        presses=len(hits),
+        with_prior_plan=len(planned),
+        without_prior_plan=len(hits) - len(planned),
+        above_speed_limit=sum(x.planned_step_mm_s > MAX_SPEED for x in planned),
+        step_ms=stats([x.planned_step_ms for x in planned]),
+        step_mm=stats([x.planned_step_mm for x in planned]),
+        step_mm_s=stats([x.planned_step_mm_s for x in planned]),
+    )
 
 
 def packets(raw, sent):
@@ -149,7 +200,7 @@ def physical_metrics(report):
     return metrics
 
 
-def inspect(directory, csv_path=None):
+def inspect(directory, csv_path=None, approaches=None):
     archive = directory / "contacts"
     index = load(archive / "index.json")
     if index["version"] != 1 or digest(directory / "results.json") != index["report_sha256"]:
@@ -169,6 +220,7 @@ def inspect(directory, csv_path=None):
     width = cfg["width_mm"]
     display = Viewport(960, 540)
     rows = []
+    per_chart = []
     for item in sorted(index["charts"], key=lambda r: r["id"]):
         key = int(item["id"])
         action, sent = archive / f"{key}.bin", archive / f"{key}.sent"
@@ -190,11 +242,29 @@ def inspect(directory, csv_path=None):
         combined.add(as_trace(blob, stamps), width, dispatch=display)
         if combined.counts["presses"] - before != original[key]["counts"]["presses"]:
             raise ValueError(f"Press counts differ for chart {key}")
-        if csv_path:
-            rows.extend(presses(key, blob, stamps, width, cfg["reach_limit"]))
+        if csv_path or approaches:
+            hits = presses(key, blob, stamps, width, cfg["reach_limit"])
+            air = archive / f"{key}.air"
+            if digest(air) != item["hover_sha256"]:
+                raise ValueError(f"Approach evidence differs for chart {key}")
+            attach_approaches(hits, air.read_bytes(), width)
+            per_chart.append(dict(id=key, **approach_metrics(hits)))
+            rows.extend(hits)
     result = combined.result()
     if physical_metrics(result) != physical_metrics(hands["summary"]):
         raise ValueError("Host metrics differ from the compact contact evidence")
+    if approaches:
+        save_json(
+            approaches,
+            dict(
+                clock="frame-pts",
+                description="Estimated last airborne step to the rounded DOWN position. Covers only digits with a preceding forecast.",
+                speed_limit_mm_s=MAX_SPEED,
+                index_sha256=digest(archive / "index.json"),
+                summary=approach_metrics(rows),
+                charts=per_chart,
+            ),
+        )
     if csv_path:
         with csv_path.open("w", newline="") as sink:
             writer = csv.DictWriter(sink, fieldnames=[f.name for f in fields(Press)])
@@ -210,7 +280,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--csv", type=Path)
+    parser.add_argument(
+        "--approaches", type=Path, help="Check free fingertip estimates separately on the frame clock"
+    )
     opts = parser.parse_args()
-    audit = inspect(opts.directory, opts.csv)
+    audit = inspect(opts.directory, opts.csv, opts.approaches)
     print(audit["counts"]["presses"], "presses across", audit["counts"]["songs"], "charts")
     print(audit["checks"])
