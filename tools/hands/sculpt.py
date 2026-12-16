@@ -214,6 +214,9 @@ def weights(points):
     w[:, 0] = (1 - w.sum(axis=1)).clip(0, 1)
     pick = w.argsort(axis=1)[:, -4:][:, ::-1]
     amount = np.take_along_axis(w, pick, axis=1)
+    # Truncate the Gaussian tails before encoding joint IDs. Tiny doubles
+    # underflow to zero in float32 and must point at the zero joint in glTF.
+    amount[amount < 1e-7] = 0
     return pick.astype("u1"), amount / amount.sum(axis=1)[:, None]
 
 

@@ -2,24 +2,27 @@
   "sessions": 95,
   "presses": 73191,
   "down_and_move_packets": 203472,
-  "max_error_mm": 0.000317,
+  "poses_at_contacts": 167626,
+  "max_error_mm": 0.000099,
   "max_bone_error_mm": 0,
   "runs": [
     {
       "key": "six",
       "presses": 736,
       "anchors": 1317,
+      "poses_at_contacts": 1138,
       "peak": 3,
-      "max_error_mm": 0.000271,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9694
+      "min_contact_distance_mm": 9.9695
     },
     {
       "key": "phone",
       "presses": 222,
       "anchors": 611,
+      "poses_at_contacts": 511,
       "peak": 4,
-      "max_error_mm": 0.000242,
+      "max_error_mm": 0.00008,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.1609
     },
@@ -27,8 +30,9 @@
       "key": "two",
       "presses": 137,
       "anchors": 497,
+      "poses_at_contacts": 472,
       "peak": 2,
-      "max_error_mm": 0.000208,
+      "max_error_mm": 0.00007,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 41.5144
     },
@@ -36,8 +40,9 @@
       "key": "relay",
       "presses": 222,
       "anchors": 600,
+      "poses_at_contacts": 499,
       "peak": 4,
-      "max_error_mm": 0.000259,
+      "max_error_mm": 0.000082,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.4372
     },
@@ -45,8 +50,9 @@
       "key": "wide",
       "presses": 137,
       "anchors": 487,
+      "poses_at_contacts": 462,
       "peak": 2,
-      "max_error_mm": 0.000238,
+      "max_error_mm": 0.000083,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 33.6376
     },
@@ -54,53 +60,59 @@
       "key": "24135",
       "presses": 707,
       "anchors": 1064,
+      "poses_at_contacts": 899,
       "peak": 2,
-      "max_error_mm": 0.000292,
+      "max_error_mm": 0.00009,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 37.8846
+      "min_contact_distance_mm": 37.8847
     },
     {
       "key": "44539",
       "presses": 1802,
       "anchors": 6343,
+      "poses_at_contacts": 3060,
       "peak": 8,
-      "max_error_mm": 0.000315,
+      "max_error_mm": 0.000099,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.1882
+      "min_contact_distance_mm": 4.1883
     },
     {
       "key": "69963",
       "presses": 627,
       "anchors": 1084,
+      "poses_at_contacts": 969,
       "peak": 5,
-      "max_error_mm": 0.000278,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.8262
+      "min_contact_distance_mm": 10.826
     },
     {
       "key": "16605",
       "presses": 346,
       "anchors": 1054,
+      "poses_at_contacts": 970,
       "peak": 3,
-      "max_error_mm": 0.000275,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9225
+      "min_contact_distance_mm": 9.9226
     },
     {
       "key": "9385",
       "presses": 963,
       "anchors": 2480,
+      "poses_at_contacts": 2010,
       "peak": 4,
-      "max_error_mm": 0.000265,
+      "max_error_mm": 0.000088,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9037
+      "min_contact_distance_mm": 9.9039
     },
     {
       "key": "35582",
       "presses": 995,
       "anchors": 2475,
+      "poses_at_contacts": 1975,
       "peak": 4,
-      "max_error_mm": 0.000295,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.1355
     },
@@ -108,17 +120,19 @@
       "key": "10580",
       "presses": 559,
       "anchors": 1129,
+      "poses_at_contacts": 951,
       "peak": 4,
-      "max_error_mm": 0.000272,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 11.7896
+      "min_contact_distance_mm": 11.7899
     },
     {
       "key": "52450",
       "presses": 1339,
       "anchors": 3388,
+      "poses_at_contacts": 2432,
       "peak": 6,
-      "max_error_mm": 0.000315,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 8.3055
     },
@@ -126,8 +140,9 @@
       "key": "15315",
       "presses": 679,
       "anchors": 1779,
+      "poses_at_contacts": 1403,
       "peak": 4,
-      "max_error_mm": 0.00031,
+      "max_error_mm": 0.000091,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 8.2709
     },
@@ -135,53 +150,59 @@
       "key": "29684",
       "presses": 318,
       "anchors": 974,
+      "poses_at_contacts": 827,
       "peak": 4,
-      "max_error_mm": 0.000272,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.1724
+      "min_contact_distance_mm": 4.1725
     },
     {
       "key": "31078",
       "presses": 255,
       "anchors": 1393,
+      "poses_at_contacts": 1375,
       "peak": 3,
-      "max_error_mm": 0.000248,
+      "max_error_mm": 0.000086,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.5216
+      "min_contact_distance_mm": 10.5217
     },
     {
       "key": "46699",
       "presses": 593,
       "anchors": 1269,
+      "poses_at_contacts": 1020,
       "peak": 3,
-      "max_error_mm": 0.00027,
+      "max_error_mm": 0.000085,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.311
+      "min_contact_distance_mm": 10.3111
     },
     {
       "key": "10819",
       "presses": 577,
       "anchors": 1629,
+      "poses_at_contacts": 1532,
       "peak": 3,
-      "max_error_mm": 0.000297,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 11.2334
+      "min_contact_distance_mm": 11.2333
     },
     {
       "key": "46544",
       "presses": 610,
       "anchors": 2722,
+      "poses_at_contacts": 2185,
       "peak": 5,
-      "max_error_mm": 0.000298,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.7887
+      "min_contact_distance_mm": 4.7888
     },
     {
       "key": "53092",
       "presses": 978,
       "anchors": 3187,
+      "poses_at_contacts": 2579,
       "peak": 5,
-      "max_error_mm": 0.000303,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 9.3657
     },
@@ -189,26 +210,29 @@
       "key": "72828",
       "presses": 1128,
       "anchors": 2014,
+      "poses_at_contacts": 1632,
       "peak": 4,
-      "max_error_mm": 0.000263,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 7.168
+      "min_contact_distance_mm": 7.1677
     },
     {
       "key": "49814",
       "presses": 1567,
       "anchors": 5383,
+      "poses_at_contacts": 4336,
       "peak": 4,
-      "max_error_mm": 0.000298,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.4058
+      "min_contact_distance_mm": 9.406
     },
     {
       "key": "15728",
       "presses": 886,
       "anchors": 2458,
+      "poses_at_contacts": 2053,
       "peak": 5,
-      "max_error_mm": 0.000286,
+      "max_error_mm": 0.000089,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.075
     },
@@ -216,8 +240,9 @@
       "key": "4273",
       "presses": 559,
       "anchors": 1983,
+      "poses_at_contacts": 1787,
       "peak": 3,
-      "max_error_mm": 0.000301,
+      "max_error_mm": 0.000088,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 6.4105
     },
@@ -225,8 +250,9 @@
       "key": "27557",
       "presses": 1348,
       "anchors": 4072,
+      "poses_at_contacts": 3389,
       "peak": 4,
-      "max_error_mm": 0.000281,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 4.0669
     },
@@ -234,17 +260,19 @@
       "key": "50347",
       "presses": 2379,
       "anchors": 2695,
+      "poses_at_contacts": 2059,
       "peak": 5,
-      "max_error_mm": 0.000275,
+      "max_error_mm": 0.000089,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 23.6509
+      "min_contact_distance_mm": 23.651
     },
     {
       "key": "46799",
       "presses": 1283,
       "anchors": 3882,
+      "poses_at_contacts": 3205,
       "peak": 4,
-      "max_error_mm": 0.00028,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 8.509
     },
@@ -252,26 +280,29 @@
       "key": "50338",
       "presses": 473,
       "anchors": 1005,
+      "poses_at_contacts": 864,
       "peak": 4,
-      "max_error_mm": 0.000247,
+      "max_error_mm": 0.000082,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 11.2629
+      "min_contact_distance_mm": 11.2628
     },
     {
       "key": "38076",
       "presses": 1250,
       "anchors": 3926,
+      "poses_at_contacts": 3443,
       "peak": 4,
-      "max_error_mm": 0.000302,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 8.5387
+      "min_contact_distance_mm": 8.5385
     },
     {
       "key": "11404",
       "presses": 824,
       "anchors": 1504,
+      "poses_at_contacts": 1308,
       "peak": 2,
-      "max_error_mm": 0.000291,
+      "max_error_mm": 0.000085,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 40.3734
     },
@@ -279,35 +310,39 @@
       "key": "11352",
       "presses": 580,
       "anchors": 1277,
+      "poses_at_contacts": 1179,
       "peak": 4,
-      "max_error_mm": 0.000305,
+      "max_error_mm": 0.000091,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 8.4754
+      "min_contact_distance_mm": 8.4755
     },
     {
       "key": "84894",
       "presses": 300,
       "anchors": 3479,
+      "poses_at_contacts": 3017,
       "peak": 4,
-      "max_error_mm": 0.000307,
+      "max_error_mm": 0.000099,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 7.2757
+      "min_contact_distance_mm": 7.2758
     },
     {
       "key": "24681",
       "presses": 408,
       "anchors": 853,
+      "poses_at_contacts": 791,
       "peak": 4,
-      "max_error_mm": 0.000287,
+      "max_error_mm": 0.000085,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.112
+      "min_contact_distance_mm": 9.1121
     },
     {
       "key": "40008",
       "presses": 366,
       "anchors": 1225,
+      "poses_at_contacts": 1061,
       "peak": 3,
-      "max_error_mm": 0.000294,
+      "max_error_mm": 0.00009,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.7529
     },
@@ -315,8 +350,9 @@
       "key": "23812",
       "presses": 493,
       "anchors": 1178,
+      "poses_at_contacts": 1056,
       "peak": 3,
-      "max_error_mm": 0.000284,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 11.0368
     },
@@ -324,26 +360,29 @@
       "key": "36090",
       "presses": 851,
       "anchors": 2127,
+      "poses_at_contacts": 1601,
       "peak": 6,
-      "max_error_mm": 0.000313,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 2.9873
+      "min_contact_distance_mm": 2.9874
     },
     {
       "key": "6910",
       "presses": 449,
       "anchors": 1187,
+      "poses_at_contacts": 1002,
       "peak": 3,
-      "max_error_mm": 0.000283,
+      "max_error_mm": 0.000086,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9897
+      "min_contact_distance_mm": 9.9898
     },
     {
       "key": "213",
       "presses": 488,
       "anchors": 1252,
+      "poses_at_contacts": 1093,
       "peak": 4,
-      "max_error_mm": 0.000296,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 13.5675
     },
@@ -351,17 +390,19 @@
       "key": "59292",
       "presses": 1512,
       "anchors": 3897,
+      "poses_at_contacts": 2518,
       "peak": 7,
-      "max_error_mm": 0.000315,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 5.0394
+      "min_contact_distance_mm": 5.0395
     },
     {
       "key": "18324",
       "presses": 590,
       "anchors": 3305,
+      "poses_at_contacts": 3012,
       "peak": 4,
-      "max_error_mm": 0.000298,
+      "max_error_mm": 0.000087,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 9.6707
     },
@@ -369,17 +410,19 @@
       "key": "3119",
       "presses": 374,
       "anchors": 700,
+      "poses_at_contacts": 622,
       "peak": 3,
-      "max_error_mm": 0.000275,
+      "max_error_mm": 0.000084,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.1972
+      "min_contact_distance_mm": 10.1969
     },
     {
       "key": "44592",
       "presses": 102,
       "anchors": 586,
+      "poses_at_contacts": 551,
       "peak": 3,
-      "max_error_mm": 0.000248,
+      "max_error_mm": 0.000081,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 6.1906
     },
@@ -387,8 +430,9 @@
       "key": "51396",
       "presses": 1620,
       "anchors": 4039,
+      "poses_at_contacts": 2826,
       "peak": 7,
-      "max_error_mm": 0.000303,
+      "max_error_mm": 0.000099,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 3.4147
     },
@@ -396,44 +440,49 @@
       "key": "17357",
       "presses": 635,
       "anchors": 1837,
+      "poses_at_contacts": 1596,
       "peak": 4,
-      "max_error_mm": 0.000288,
+      "max_error_mm": 0.000091,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 2.9802
+      "min_contact_distance_mm": 2.9803
     },
     {
       "key": "53559",
       "presses": 146,
       "anchors": 280,
+      "poses_at_contacts": 237,
       "peak": 2,
-      "max_error_mm": 0.000268,
+      "max_error_mm": 0.000089,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 41.021
+      "min_contact_distance_mm": 41.0211
     },
     {
       "key": "35366",
       "presses": 1325,
       "anchors": 4816,
+      "poses_at_contacts": 3425,
       "peak": 6,
-      "max_error_mm": 0.000302,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 5.2081
+      "min_contact_distance_mm": 5.208
     },
     {
       "key": "40025",
       "presses": 750,
       "anchors": 2092,
+      "poses_at_contacts": 1929,
       "peak": 4,
-      "max_error_mm": 0.000294,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9293
+      "min_contact_distance_mm": 9.9292
     },
     {
       "key": "24472",
       "presses": 1016,
       "anchors": 2637,
+      "poses_at_contacts": 2057,
       "peak": 5,
-      "max_error_mm": 0.000287,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 7.9671
     },
@@ -441,8 +490,9 @@
       "key": "74362",
       "presses": 1181,
       "anchors": 1511,
+      "poses_at_contacts": 1271,
       "peak": 4,
-      "max_error_mm": 0.000288,
+      "max_error_mm": 0.000089,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 3.48
     },
@@ -450,26 +500,29 @@
       "key": "36495",
       "presses": 1033,
       "anchors": 2455,
+      "poses_at_contacts": 2090,
       "peak": 4,
-      "max_error_mm": 0.000286,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.066
+      "min_contact_distance_mm": 10.0659
     },
     {
       "key": "29068",
       "presses": 1254,
       "anchors": 4035,
+      "poses_at_contacts": 3493,
       "peak": 4,
-      "max_error_mm": 0.000289,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 3.7584
+      "min_contact_distance_mm": 3.7586
     },
     {
       "key": "33702",
       "presses": 931,
       "anchors": 2796,
+      "poses_at_contacts": 2387,
       "peak": 4,
-      "max_error_mm": 0.000279,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 9.5331
     },
@@ -477,35 +530,39 @@
       "key": "46797",
       "presses": 282,
       "anchors": 1759,
+      "poses_at_contacts": 1493,
       "peak": 3,
-      "max_error_mm": 0.000294,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.1658
+      "min_contact_distance_mm": 10.166
     },
     {
       "key": "57343",
       "presses": 533,
       "anchors": 2018,
+      "poses_at_contacts": 1637,
       "peak": 5,
-      "max_error_mm": 0.000286,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 5.0336
+      "min_contact_distance_mm": 5.0337
     },
     {
       "key": "73910",
       "presses": 1824,
       "anchors": 2886,
+      "poses_at_contacts": 2296,
       "peak": 4,
-      "max_error_mm": 0.000307,
+      "max_error_mm": 0.000099,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 7.1869
+      "min_contact_distance_mm": 7.1868
     },
     {
       "key": "16540",
       "presses": 1444,
       "anchors": 3452,
+      "poses_at_contacts": 2990,
       "peak": 4,
-      "max_error_mm": 0.000296,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 6.8135
     },
@@ -513,8 +570,9 @@
       "key": "23879",
       "presses": 1069,
       "anchors": 3566,
+      "poses_at_contacts": 2700,
       "peak": 4,
-      "max_error_mm": 0.000291,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 3.747
     },
@@ -522,35 +580,39 @@
       "key": "13796",
       "presses": 897,
       "anchors": 2101,
+      "poses_at_contacts": 1799,
       "peak": 3,
-      "max_error_mm": 0.000295,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.2594
+      "min_contact_distance_mm": 4.2593
     },
     {
       "key": "49556",
       "presses": 48,
       "anchors": 132,
+      "poses_at_contacts": 125,
       "peak": 2,
-      "max_error_mm": 0.000274,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.3573
+      "min_contact_distance_mm": 10.3575
     },
     {
       "key": "32931",
       "presses": 734,
       "anchors": 3225,
+      "poses_at_contacts": 2727,
       "peak": 4,
-      "max_error_mm": 0.000295,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 2.8809
+      "min_contact_distance_mm": 2.881
     },
     {
       "key": "12934",
       "presses": 334,
       "anchors": 1669,
+      "poses_at_contacts": 1315,
       "peak": 5,
-      "max_error_mm": 0.000268,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 2.4068
     },
@@ -558,26 +620,29 @@
       "key": "26551",
       "presses": 830,
       "anchors": 2105,
+      "poses_at_contacts": 1679,
       "peak": 5,
-      "max_error_mm": 0.000305,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.93
+      "min_contact_distance_mm": 9.9299
     },
     {
       "key": "18600",
       "presses": 950,
       "anchors": 2183,
+      "poses_at_contacts": 1821,
       "peak": 6,
-      "max_error_mm": 0.000296,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 1.5436
+      "min_contact_distance_mm": 1.5435
     },
     {
       "key": "39007",
       "presses": 532,
       "anchors": 1224,
+      "poses_at_contacts": 1083,
       "peak": 3,
-      "max_error_mm": 0.000265,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 13.279
     },
@@ -585,8 +650,9 @@
       "key": "67570",
       "presses": 711,
       "anchors": 1564,
+      "poses_at_contacts": 1231,
       "peak": 6,
-      "max_error_mm": 0.000274,
+      "max_error_mm": 0.000088,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 7.4305
     },
@@ -594,53 +660,59 @@
       "key": "30601",
       "presses": 795,
       "anchors": 2333,
+      "poses_at_contacts": 2026,
       "peak": 4,
-      "max_error_mm": 0.000298,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 5.6426
+      "min_contact_distance_mm": 5.6427
     },
     {
       "key": "27997",
       "presses": 768,
       "anchors": 1658,
+      "poses_at_contacts": 1427,
       "peak": 4,
-      "max_error_mm": 0.0003,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9383
+      "min_contact_distance_mm": 9.938
     },
     {
       "key": "54420",
       "presses": 1195,
       "anchors": 3082,
+      "poses_at_contacts": 2765,
       "peak": 4,
-      "max_error_mm": 0.000288,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.8513
+      "min_contact_distance_mm": 9.8514
     },
     {
       "key": "5135",
       "presses": 616,
       "anchors": 1746,
+      "poses_at_contacts": 1616,
       "peak": 4,
-      "max_error_mm": 0.000296,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.2941
+      "min_contact_distance_mm": 10.2942
     },
     {
       "key": "46843",
       "presses": 542,
       "anchors": 1634,
+      "poses_at_contacts": 1475,
       "peak": 3,
-      "max_error_mm": 0.000258,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9049
+      "min_contact_distance_mm": 9.905
     },
     {
       "key": "34420",
       "presses": 443,
       "anchors": 997,
+      "poses_at_contacts": 859,
       "peak": 4,
-      "max_error_mm": 0.000258,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.057
     },
@@ -648,8 +720,9 @@
       "key": "49358",
       "presses": 1013,
       "anchors": 1234,
+      "poses_at_contacts": 803,
       "peak": 4,
-      "max_error_mm": 0.000289,
+      "max_error_mm": 0.000086,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 15.2129
     },
@@ -657,8 +730,9 @@
       "key": "25307",
       "presses": 1188,
       "anchors": 4173,
+      "poses_at_contacts": 3492,
       "peak": 5,
-      "max_error_mm": 0.000282,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 2.2519
     },
@@ -666,8 +740,9 @@
       "key": "993",
       "presses": 1110,
       "anchors": 2064,
+      "poses_at_contacts": 1739,
       "peak": 4,
-      "max_error_mm": 0.000289,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 7.7843
     },
@@ -675,26 +750,29 @@
       "key": "17068",
       "presses": 876,
       "anchors": 3762,
+      "poses_at_contacts": 3233,
       "peak": 5,
-      "max_error_mm": 0.000283,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 6.9086
+      "min_contact_distance_mm": 6.9084
     },
     {
       "key": "35700",
       "presses": 768,
       "anchors": 2765,
+      "poses_at_contacts": 2627,
       "peak": 4,
-      "max_error_mm": 0.00029,
+      "max_error_mm": 0.000097,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.2169
+      "min_contact_distance_mm": 10.217
     },
     {
       "key": "50300",
       "presses": 778,
       "anchors": 974,
+      "poses_at_contacts": 783,
       "peak": 4,
-      "max_error_mm": 0.000259,
+      "max_error_mm": 0.000086,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 12.2673
     },
@@ -702,8 +780,9 @@
       "key": "40194",
       "presses": 1043,
       "anchors": 3115,
+      "poses_at_contacts": 2463,
       "peak": 5,
-      "max_error_mm": 0.000316,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 8.4476
     },
@@ -711,17 +790,19 @@
       "key": "46231",
       "presses": 435,
       "anchors": 2027,
+      "poses_at_contacts": 1747,
       "peak": 4,
-      "max_error_mm": 0.000278,
+      "max_error_mm": 0.000094,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 6.6188
+      "min_contact_distance_mm": 6.6186
     },
     {
       "key": "28005",
       "presses": 478,
       "anchors": 2431,
+      "poses_at_contacts": 2126,
       "peak": 4,
-      "max_error_mm": 0.000317,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 8.9206
     },
@@ -729,17 +810,19 @@
       "key": "11483",
       "presses": 338,
       "anchors": 1258,
+      "poses_at_contacts": 1086,
       "peak": 4,
-      "max_error_mm": 0.0003,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.0011
+      "min_contact_distance_mm": 10.001
     },
     {
       "key": "54372",
       "presses": 242,
       "anchors": 980,
+      "poses_at_contacts": 867,
       "peak": 4,
-      "max_error_mm": 0.000259,
+      "max_error_mm": 0.00009,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 9.4736
     },
@@ -747,8 +830,9 @@
       "key": "56611",
       "presses": 337,
       "anchors": 1802,
+      "poses_at_contacts": 1605,
       "peak": 4,
-      "max_error_mm": 0.000259,
+      "max_error_mm": 0.000085,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.0835
     },
@@ -756,8 +840,9 @@
       "key": "12300",
       "presses": 379,
       "anchors": 1212,
+      "poses_at_contacts": 1060,
       "peak": 4,
-      "max_error_mm": 0.000275,
+      "max_error_mm": 0.000091,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 9.5105
     },
@@ -765,17 +850,19 @@
       "key": "19024",
       "presses": 692,
       "anchors": 1853,
+      "poses_at_contacts": 1628,
       "peak": 4,
-      "max_error_mm": 0.000269,
+      "max_error_mm": 0.000098,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.9049
+      "min_contact_distance_mm": 9.905
     },
     {
       "key": "205",
       "presses": 890,
       "anchors": 2403,
+      "poses_at_contacts": 1995,
       "peak": 4,
-      "max_error_mm": 0.000287,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 7.9796
     },
@@ -783,17 +870,19 @@
       "key": "38939",
       "presses": 946,
       "anchors": 2910,
+      "poses_at_contacts": 2418,
       "peak": 5,
-      "max_error_mm": 0.000307,
+      "max_error_mm": 0.000095,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.0937
+      "min_contact_distance_mm": 10.0936
     },
     {
       "key": "40870",
       "presses": 701,
       "anchors": 1931,
+      "poses_at_contacts": 1761,
       "peak": 3,
-      "max_error_mm": 0.000295,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.0866
     },
@@ -801,8 +890,9 @@
       "key": "57709",
       "presses": 948,
       "anchors": 1748,
+      "poses_at_contacts": 1416,
       "peak": 4,
-      "max_error_mm": 0.000265,
+      "max_error_mm": 0.000087,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 10.1615
     },
@@ -810,26 +900,29 @@
       "key": "52484",
       "presses": 1055,
       "anchors": 2197,
+      "poses_at_contacts": 1880,
       "peak": 3,
-      "max_error_mm": 0.000271,
+      "max_error_mm": 0.000092,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 10.0329
+      "min_contact_distance_mm": 10.033
     },
     {
       "key": "30432",
       "presses": 1188,
       "anchors": 3503,
+      "poses_at_contacts": 3002,
       "peak": 4,
-      "max_error_mm": 0.000302,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.1488
+      "min_contact_distance_mm": 4.1487
     },
     {
       "key": "32208",
       "presses": 345,
       "anchors": 2134,
+      "poses_at_contacts": 1912,
       "peak": 3,
-      "max_error_mm": 0.000298,
+      "max_error_mm": 0.00009,
       "bone_error_mm": 0,
       "min_contact_distance_mm": 11.1881
     },
@@ -837,28 +930,31 @@
       "key": "52211",
       "presses": 893,
       "anchors": 2657,
+      "poses_at_contacts": 2113,
       "peak": 5,
-      "max_error_mm": 0.00029,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 4.8253
+      "min_contact_distance_mm": 4.8251
     },
     {
       "key": "64323",
       "presses": 346,
       "anchors": 978,
+      "poses_at_contacts": 804,
       "peak": 6,
-      "max_error_mm": 0.000284,
+      "max_error_mm": 0.000093,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 9.137
+      "min_contact_distance_mm": 9.1371
     },
     {
       "key": "37975",
       "presses": 752,
       "anchors": 2059,
+      "poses_at_contacts": 1843,
       "peak": 4,
-      "max_error_mm": 0.000306,
+      "max_error_mm": 0.000096,
       "bone_error_mm": 0,
-      "min_contact_distance_mm": 6.2998
+      "min_contact_distance_mm": 6.3
     }
   ]
 }

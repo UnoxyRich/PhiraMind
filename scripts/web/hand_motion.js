@@ -175,6 +175,21 @@ globalThis.HandMotion = (() => {
   // Translate the palm toward the intersection of reachable volumes.
   function fit(p, locks, digits, margin) {
     const q = palmAxes(p);
+    // Retreat toward the player before a close note. Without this constraint
+    // a pad can reach the target by folding its last joint under the glass.
+    const sin = Math.sin(p[2]),
+      cos = Math.cos(p[2]);
+    let retreat = 0;
+    for (const [j, x, y, w] of locks) {
+      const digit = digits[j],
+        root = v(digit.base).applyQuaternion(q);
+      const depth = (y - p[1] - root.y) * cos - (x - p[0] - root.x) * sin;
+      retreat = Math.max(retreat, w * (digit.total * 0.395 - depth));
+    }
+    if (margin > 1) {
+      p[0] += sin * retreat;
+      p[1] -= cos * retreat;
+    }
     for (const [j, x, y, w] of locks) {
       const digit = digits[j],
         root = v(digit.base).applyQuaternion(q);
@@ -352,7 +367,9 @@ globalThis.HandMotion = (() => {
     const bow = up.clone().addScaledVector(fwd, 0.43);
     bow.addScaledVector(u, -u.dot(bow)).normalize();
     const lateral = new V().crossVectors(u, bow).normalize();
-    const ratio = 0.64;
+    // Under deep flexion let the distal joint relax. A constant coupling
+    // can make a tightly folded pad point back up through the tablet.
+    const ratio = 0.64 * ease((dist / digit.total - 0.39) / 0.24);
     function length2(beta) {
       return (
         a * a +
@@ -362,10 +379,10 @@ globalThis.HandMotion = (() => {
       );
     }
     let lo = 0,
-      hi = 111 * deg;
+      hi = 148 * deg;
     const closest = Math.sqrt(length2(hi));
     const len = clamp(dist, closest, far);
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 19; i++) {
       const mid = (lo + hi) * 0.5;
       if (length2(mid) > len * len) lo = mid;
       else hi = mid;
@@ -409,7 +426,7 @@ globalThis.HandMotion = (() => {
     const links = lists.map((list) => neighbor(list, t));
     const locked = [];
     for (let j = 0; j < 4; j++) if (links[j].down) locked.push([j, ...stroke(links[j].down, t), 1]);
-    for (let i = 0; i < 5; i++) fit(p, locked, digits, 0.18);
+    for (let i = 0; i < 9; i++) fit(p, locked, digits, 0.18);
     const q = palmAxes(p),
       base = new V(p[0], p[1], p[3]);
     const state = { pos: [], rot: [], pads: [], sign };
@@ -572,6 +589,28 @@ globalThis.HandMotion = (() => {
         }
       }
       if (!changed) break;
+    }
+    // In a wide cross the separation swivel can lower an inner joint.
+    // Its height is A + B cos(theta) + C sin(theta) on the same circle.
+    // Pick the nearest angle clearing the glass without sliding either end.
+    for (const { s, k, axis, base } of chain) {
+      for (const [offset, floor] of [
+        [1, 8.0],
+        [2, 7.0],
+      ]) {
+        if (s.pos[k + offset].z >= floor) continue;
+        const delta = s.pos[k + offset].clone().sub(base);
+        const axial = axis.z * axis.dot(delta);
+        const b = delta.z - axial,
+          c = axis.x * delta.y - axis.y * delta.x;
+        const phase = Math.atan2(c, b);
+        const limit = Math.acos(clamp((floor - base.z - axial) / Math.max(1e-8, Math.hypot(b, c)), -1, 1));
+        const turn = new Q().setFromAxisAngle(axis, phase - Math.sign(phase) * limit);
+        for (let i = k; i < k + 3; i++) {
+          if (i !== k) s.pos[i].sub(base).applyQuaternion(turn).add(base);
+          s.rot[i].premultiply(turn);
+        }
+      }
     }
     return hands;
   }

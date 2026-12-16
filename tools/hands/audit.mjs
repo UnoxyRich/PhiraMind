@@ -17,6 +17,11 @@ export function audit(record) {
     const down = [];
     for (const s of states) {
       assert.equal(s.pos.length, 22);
+      for (let digit = 0; digit < 4; digit++) {
+        const pip = s.pos[3 + digit * 4],
+          dip = s.pos[4 + digit * 4];
+        assert.ok(pip.z >= 7.2 && dip.z >= 6, `Joint crossed the glass at ${record.key} ${t}s`);
+      }
       for (const [i, p] of s.pos.entries()) {
         assert.ok(Number.isFinite(p.lengthSq()));
         assert.ok(Math.abs(s.rot[i].length() - 1) < 0.00001);
@@ -69,6 +74,7 @@ export function audit(record) {
     key: record.key,
     presses: motion.gestures.length,
     anchors,
+    poses_at_contacts: times.size,
     peak,
     max_error_mm: +maxError.toFixed(6),
     bone_error_mm: +maxLengthError.toFixed(8),
@@ -82,6 +88,7 @@ const summary = {
   sessions: runs.length,
   presses: runs.reduce((n, x) => n + x.presses, 0),
   down_and_move_packets: runs.reduce((n, x) => n + x.anchors, 0),
+  poses_at_contacts: runs.reduce((n, x) => n + x.poses_at_contacts, 0),
   max_error_mm: Math.max(...runs.map((x) => x.max_error_mm)),
   max_bone_error_mm: Math.max(...runs.map((x) => x.bone_error_mm)),
   runs,
