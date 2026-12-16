@@ -1,0 +1,85 @@
+{
+  "split": "val",
+  "manifest_sha256": "86804bfda69fcaa75762c2e82dc8e64207739e8a072a9c53e347cea66e0b4d64",
+  "checks": [
+    {
+      "id": 2613,
+      "usable": true,
+      "votes": 3535,
+      "agreement": 0.92455,
+      "rough_s": -0.23,
+      "shift_s": -0.2338338,
+      "mad_ms": 0.4648,
+      "trace_sha256": "7228c11ddd24afdf1a574dc50b5975b6fb7a8f6265d6986e59474bc6a257bb47",
+      "video_sha256": "beceef46dc7bba32d36f9933403ea6ab32bc0e586e7b6eceb15fd64940f8e683"
+    },
+    {
+      "id": 10176,
+      "usable": true,
+      "votes": 3658,
+      "agreement": 0.91498,
+      "rough_s": -0.25,
+      "shift_s": -0.2497364,
+      "mad_ms": 0.4583,
+      "trace_sha256": "ff9d0987e4f176d308fc342896c371b9b46c3e1d783ad8d4c9e8e54f4972632b",
+      "video_sha256": "e3d67aec7e5df7765e8d46792a4a6697f63361ecb52df0302c561f2bf6029fe1"
+    },
+    {
+      "id": 13160,
+      "usable": true,
+      "votes": 581,
+      "agreement": 0.9588,
+      "rough_s": -0.35,
+      "shift_s": -0.3453517,
+      "mad_ms": 0.4083,
+      "trace_sha256": "338b761f95e10aff3636115fe4365a9a510582becbaa83efa4ef305e10017cb8",
+      "video_sha256": "90a3647667d3ea5bc7e73edf0d5b8bb4b51bfd047be28e62784243974d34985f"
+    },
+    {
+      "id": 20400,
+      "usable": true,
+      "votes": 2485,
+      "agreement": 0.96324,
+      "rough_s": -0.25,
+      "shift_s": -0.250357,
+      "mad_ms": 0.4215,
+      "trace_sha256": "2207fcd40437baf92617347bbc74a5efb1ad0612c1aac98798fa509e855b1439",
+      "video_sha256": "c76a81052dfdebc50fec19726dd8066b3f8970fd497d854e46c649e18e1436bc"
+    }
+  ],
+  "samples": [
+    {
+      "id": 2613,
+      "positive": 1891,
+      "ambiguous": 154,
+      "sequence_sha256": "0541c849549c0cb9c721b8084f885ed8f84d2eb7132bfe03c854ac935ceb54d2"
+    },
+    {
+      "id": 10176,
+      "positive": 2136,
+      "ambiguous": 134,
+      "sequence_sha256": "65afe9c4dda47f815ac5eb2c1c0918f14fd7a870dc2ff158e7108ed0ecd541df"
+    },
+    {
+      "id": 13160,
+      "positive": 974,
+      "ambiguous": 79,
+      "sequence_sha256": "7456205298117cce93061c29d241c1105a5583f5c5660e9b9c5519c40c32ea3a"
+    },
+    {
+      "id": 20400,
+      "positive": 1107,
+      "ambiguous": 55,
+      "sequence_sha256": "ff75d5a9946e1acad2ee40ecccd67c711d69034a74a3fd521cc4e762667902d8"
+    }
+  ],
+  "charts": 4,
+  "examples": 1536,
+  "count_per_chart": 384,
+  "seed": 16019,
+  "visible_labels": 6108,
+  "ambiguous": 422,
+  "labels_sha256": "69e01917f3894e773a24c83e5b5fa052110949ae209632cef5ad0383c467d1dc",
+  "sources_sha256": "36ddffd5c6ce7c8467bf43054e9318e10b8b9e7bf755d540eb1390053948a330",
+  "images_sha256": "3cf090d92bd29a317b3b37bbb9babe9b2449a4de6a34a69da27bf8b346665047"
+}

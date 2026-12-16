@@ -1,5 +1,7 @@
 # PhiraMind
 
+**Level 16 and above.** Double-click **[Play Hard 16.command](Play%20Hard%2016.command)** to run the new player on *Crystallize* in offline Android. The local replay and scores are in `data/Hard16/`. See the [hard-chart training and evaluation notes](docs/HARD16.md) for other songs, hand checks and limitations.
+
 **Watch the hands play.** Open `data/Hands in 3D.html` or select **Hands in 3D** in Studio. Choose **京剧猫** at 1:18.926 to inspect eight fingers on the glass. Drag to orbit, press **X** for the skeleton and select a finger to track its lift, bend and speed. The [3D guide](docs/HANDS_3D.md) covers the 30-second film, Blender scenes, glTF files and motion checks.
 
 PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by watching an Android screen and sending multitouch events. It runs on the host computer. The player gets pixels and frame timestamps. The song file, audio, note schedule and game memory stay outside the live decision loop.

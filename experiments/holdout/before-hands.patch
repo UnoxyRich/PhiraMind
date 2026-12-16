@@ -208,7 +208,7 @@ index bdb5cc7..8f2e442 100644
                  self.active[f] = down, after, x, y
          return stamps
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 93e125c..47b6da8 100644
+index 82a4e31..47b6da8 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
 @@ -16,9 +16,8 @@ from . import frame_log
@@ -273,8 +273,23 @@ index 93e125c..47b6da8 100644
      meter_frames = 0
      blocked = False
      motion_only_frames = 0
-@@ -284,8 +271,6 @@ def run(a):
-                 sent["sent_us"] = dispatch.send(link, events, cleanup=True)
+@@ -275,21 +262,15 @@ def run(a):
+         Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
+     ):
+
+-        def release(f, *, emergency=True):
++        def release(f):
+             steps.mark(f.seq, frame_log.RELEASE)
+             events = controller.reset(f.pts)
+             events = [viewport.contact(e) for e in events]
+             sent = {}
+             if dispatch:
+-                # A short gap in the HUD is still part of the performance.
+-                # Only a real pause, menu transition or shutdown needs an
+-                # immediate safety lift that bypasses ordinary dwell pacing.
+-                body = controller.hands.body if controller.cfg.anatomical else None
+-                sent["sent_us"] = dispatch.send(link, events, cleanup=emergency, body=body)
++                sent["sent_us"] = dispatch.send(link, events, cleanup=True)
              elif a.touch:
                  link.release_all()
 -            if a.details and controller.cfg.anatomical:
@@ -282,7 +297,16 @@ index 93e125c..47b6da8 100644
              # Resetting even an empty hand clears visual tracks and changes
              # the next movement step. Keep the boundary for exact playback.
              if events or a.details:
-@@ -419,8 +404,7 @@ def run(a):
+@@ -407,7 +388,7 @@ def run(a):
+                     last_play = f.pts
+             if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
+                 if active:
+-                    release(f, emergency=blocked)
++                    release(f)
+                     active = False
+                 if f.pts - last_play > 5.7 and (
+                     results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_play > 20
+@@ -423,8 +404,7 @@ def run(a):
              events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
              sent = {}
              if dispatch and events:
@@ -292,7 +316,7 @@ index 93e125c..47b6da8 100644
              elif a.touch:
                  for e in events:
                      link.send(e)
-@@ -440,8 +424,6 @@ def run(a):
+@@ -444,8 +424,6 @@ def run(a):
              }
              if a.details:
                  row["intents"] = [astuple(o) for o in intents]
@@ -301,7 +325,7 @@ index 93e125c..47b6da8 100644
                  if controller.hands:
                      hovering = controller.hands.hovering(f.pts, controller.active)
                      if hovering:
-@@ -480,8 +462,6 @@ def run(a):
+@@ -484,8 +462,6 @@ def run(a):
              summary["content_inset_px"] = meter_motion.inset
          if dispatch:
              summary["dispatch"] = dispatch.stats()
@@ -310,7 +334,7 @@ index 93e125c..47b6da8 100644
          print(json.dumps(summary), flush=True)
          (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
          if a.record:
-@@ -545,12 +525,6 @@ def add_policy_options(p):
+@@ -549,12 +525,6 @@ def add_policy_options(p):
          default=DEFAULTS.linked_fingers,
          help="Keep airborne fingers on the same hand within reach of one another",
      )
@@ -323,7 +347,7 @@ index 93e125c..47b6da8 100644
      p.add_argument(
          "--hands",
          action=argparse.BooleanOptionalAction,
-@@ -593,9 +567,6 @@ def add_policy_options(p):
+@@ -597,9 +567,6 @@ def add_policy_options(p):
 
  def policy_args(parser, argv=None):
      args = parser.parse_args(argv)
@@ -333,7 +357,7 @@ index 93e125c..47b6da8 100644
      profile = LEARNED if args.timing else FIXED
      if args.threshold is None:
          args.threshold = profile.threshold
-@@ -639,11 +610,6 @@ def main():
+@@ -643,11 +610,6 @@ def main():
          default=True,
          help="Normalize bright, low-contrast fields before estimating contacts",
      )

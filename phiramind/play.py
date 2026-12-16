@@ -275,13 +275,17 @@ def run(a):
         Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
     ):
 
-        def release(f):
+        def release(f, *, emergency=True):
             steps.mark(f.seq, frame_log.RELEASE)
             events = controller.reset(f.pts)
             events = [viewport.contact(e) for e in events]
             sent = {}
             if dispatch:
-                sent["sent_us"] = dispatch.send(link, events, cleanup=True)
+                # A short gap in the HUD is still part of the performance.
+                # Only a real pause, menu transition or shutdown needs an
+                # immediate safety lift that bypasses ordinary dwell pacing.
+                body = controller.hands.body if controller.cfg.anatomical else None
+                sent["sent_us"] = dispatch.send(link, events, cleanup=emergency, body=body)
             elif a.touch:
                 link.release_all()
             if a.details and controller.cfg.anatomical:
@@ -403,7 +407,7 @@ def run(a):
                     last_play = f.pts
             if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
                 if active:
-                    release(f)
+                    release(f, emergency=blocked)
                     active = False
                 if f.pts - last_play > 5.7 and (
                     results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_play > 20

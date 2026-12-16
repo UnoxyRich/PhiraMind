@@ -1,5 +1,5 @@
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 93e125c..1a40c81 100644
+index 82a4e31..1a40c81 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
 @@ -255,12 +255,7 @@ def run(a):
@@ -16,7 +16,36 @@ index 93e125c..1a40c81 100644
      meter_frames = 0
      blocked = False
      motion_only_frames = 0
-@@ -639,11 +634,6 @@ def main():
+@@ -275,17 +270,13 @@ def run(a):
+         Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
+     ):
+
+-        def release(f, *, emergency=True):
++        def release(f):
+             steps.mark(f.seq, frame_log.RELEASE)
+             events = controller.reset(f.pts)
+             events = [viewport.contact(e) for e in events]
+             sent = {}
+             if dispatch:
+-                # A short gap in the HUD is still part of the performance.
+-                # Only a real pause, menu transition or shutdown needs an
+-                # immediate safety lift that bypasses ordinary dwell pacing.
+-                body = controller.hands.body if controller.cfg.anatomical else None
+-                sent["sent_us"] = dispatch.send(link, events, cleanup=emergency, body=body)
++                sent["sent_us"] = dispatch.send(link, events, cleanup=True)
+             elif a.touch:
+                 link.release_all()
+             if a.details and controller.cfg.anatomical:
+@@ -407,7 +398,7 @@ def run(a):
+                     last_play = f.pts
+             if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
+                 if active:
+-                    release(f, emergency=blocked)
++                    release(f)
+                     active = False
+                 if f.pts - last_play > 5.7 and (
+                     results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_play > 20
+@@ -643,11 +634,6 @@ def main():
          default=True,
          help="Normalize bright, low-contrast fields before estimating contacts",
      )

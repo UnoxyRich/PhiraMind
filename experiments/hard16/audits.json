@@ -1,0 +1,547 @@
+{
+  "summary": {
+    "verified": 8,
+    "poses": 63716,
+    "packets": 29855,
+    "presses": 10651,
+    "mesh_samples": 133257,
+    "intersections": 0,
+    "min_clearance_mm": 0.09001,
+    "min_dwell_ms": 34.027,
+    "min_lift_mm": 2.48618,
+    "peak_contacts": 7,
+    "peak_tip_mm_s": 911.77995,
+    "peak_wrist_mm_s": 595.0784
+  },
+  "runs": {
+    "26551": {
+      "movement": {
+        "poses": 5451,
+        "packets": 2589,
+        "presses": 849,
+        "per_finger": {
+          "L1": 147,
+          "L2": 108,
+          "L3": 117,
+          "L4": 60,
+          "R1": 140,
+          "R2": 105,
+          "R3": 110,
+          "R4": 62
+        },
+        "peak_contacts": 4,
+        "minimum_clearance_mm": 0.09002,
+        "closest_pair": [
+          "L3",
+          "L2"
+        ],
+        "max_rounding_mm": 0.15048,
+        "peak_tip_mm_s": 808.67546,
+        "peak_wrist_mm_s": 486.57395,
+        "minimum_cycle_ms": 130.169,
+        "minimum_dwell_ms": 34.104,
+        "minimum_repeat_lift_mm": 3.07133
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 11322,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-26551",
+            "recorded": true,
+            "frames": 11322,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00513,
+            "max_planted_skin_distance_mm": 0.041857,
+            "min_capsule_gap_mm": 0.09,
+            "adjusted_interpolations": 2
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 6131,
+        "controller_frames": 5449,
+        "events": 2589,
+        "presses": 849,
+        "actions_sha256": "d7c059f089cc87a03e2c79c11a626a93aad00f391a694e7e8289acab7bc91c4e",
+        "hover_sha256": "e04dad3e931aadefd6fbcff89f60ebae5eb6ed2945ce50cd8d867353463f9f2c",
+        "movie_sha256": "68b38e64cbc70e81a6202f1995d944f27b2f1114d92f99afb95c0e9557e06f98",
+        "steps_sha256": "0f34586f0d24b96b8dd4bf5f94fecc931752ba8553f36228a846940dd9ba8162",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "e6e38c7c4ec7c6628f2040480073f71244e3581dda3cdfcdf8604546037f77c6"
+    },
+    "33702": {
+      "movement": {
+        "poses": 6502,
+        "packets": 3129,
+        "presses": 939,
+        "per_finger": {
+          "L1": 172,
+          "L2": 132,
+          "L3": 123,
+          "L4": 53,
+          "R1": 173,
+          "R2": 124,
+          "R3": 110,
+          "R4": 52
+        },
+        "peak_contacts": 4,
+        "minimum_clearance_mm": 0.09002,
+        "closest_pair": [
+          "R3",
+          "R2"
+        ],
+        "max_rounding_mm": 0.15159,
+        "peak_tip_mm_s": 821.42444,
+        "peak_wrist_mm_s": 562.99566,
+        "minimum_cycle_ms": 130.11,
+        "minimum_dwell_ms": 34.297,
+        "minimum_repeat_lift_mm": 3.29544
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 14080,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-33702",
+            "recorded": true,
+            "frames": 14080,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00366,
+            "max_planted_skin_distance_mm": 0.041861,
+            "min_capsule_gap_mm": 0.09002,
+            "adjusted_interpolations": 0
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 7208,
+        "controller_frames": 6500,
+        "events": 3129,
+        "presses": 939,
+        "actions_sha256": "67fbffb1c99167bf1cce825c01dae4a04c86227c3b27b9c68311c2ebb97c25c3",
+        "hover_sha256": "dafd841fbec7a24828248d6bd3cd19f6510bae9b06115e11c7dabaa4407dbaf9",
+        "movie_sha256": "c034896e60f8bb9624a759ce7fb94ee44249fbf2e5aadb3f43816c54bf3a4bcf",
+        "steps_sha256": "a382e6002d0792e418553c8f9d92b0f9fa0909e0dc00a8df3579a44f6d1e526c",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "cd24dea426bfe365678a29e884245c9ad4cb30d148accc42598c88e7c0462744"
+    },
+    "35366": {
+      "movement": {
+        "poses": 8903,
+        "packets": 5487,
+        "presses": 1378,
+        "per_finger": {
+          "L1": 224,
+          "L2": 185,
+          "L3": 184,
+          "L4": 97,
+          "R1": 237,
+          "R2": 187,
+          "R3": 172,
+          "R4": 92
+        },
+        "peak_contacts": 6,
+        "minimum_clearance_mm": 0.09001,
+        "closest_pair": [
+          "L3",
+          "L2"
+        ],
+        "max_rounding_mm": 0.15237,
+        "peak_tip_mm_s": 911.77995,
+        "peak_wrist_mm_s": 595.0784,
+        "minimum_cycle_ms": 130.44,
+        "minimum_dwell_ms": 34.027,
+        "minimum_repeat_lift_mm": 2.48618
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 18710,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-35366",
+            "recorded": true,
+            "frames": 18710,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00505,
+            "max_planted_skin_distance_mm": 0.04166,
+            "min_capsule_gap_mm": 0.09,
+            "adjusted_interpolations": 2
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 9658,
+        "controller_frames": 8901,
+        "events": 5487,
+        "presses": 1378,
+        "actions_sha256": "fdf9ebc9295c152363349e726ac3a4e593dfcd6a31d50701036b93250425a6db",
+        "hover_sha256": "4ac635bbfd3ace9d3230dfa70271a71f5bb89203b49b5c8ce40a20cfe4e231bb",
+        "movie_sha256": "15f4ebbfd056f2284df48b878fe89343828ab69aa4cec278f29e792bfe420c0f",
+        "steps_sha256": "30d8f7527a7611e88dfba7791917f2dc2506a050baa524a425a5a55d97d714eb",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "395f49e762c3690abcc5458d5c2cdd9df8c7562b358248d49e9d8070e42e22bb"
+    },
+    "50347": {
+      "movement": {
+        "poses": 9690,
+        "packets": 4805,
+        "presses": 2376,
+        "per_finger": {
+          "L1": 407,
+          "L2": 289,
+          "L3": 286,
+          "L4": 205,
+          "R1": 412,
+          "R2": 275,
+          "R3": 319,
+          "R4": 183
+        },
+        "peak_contacts": 5,
+        "minimum_clearance_mm": 0.09032,
+        "closest_pair": [
+          "L2",
+          "L1"
+        ],
+        "max_rounding_mm": 0.15144,
+        "peak_tip_mm_s": 776.38601,
+        "peak_wrist_mm_s": 484.86038,
+        "minimum_cycle_ms": 130.092,
+        "minimum_dwell_ms": 34.067,
+        "minimum_repeat_lift_mm": 3.68924
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 19896,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-50347",
+            "recorded": true,
+            "frames": 19896,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00156,
+            "max_planted_skin_distance_mm": 0.04094,
+            "min_capsule_gap_mm": 0.09032,
+            "adjusted_interpolations": 0
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 10414,
+        "controller_frames": 9688,
+        "events": 4805,
+        "presses": 2376,
+        "actions_sha256": "54044fbeb27cd14c584626e1fd9effc88c724063ba551b9fc826278b6d307eca",
+        "hover_sha256": "5569d722a37c83b92c6a5fb47e28d8cf33b5f84f79a1cdfe6e65b671915ee91b",
+        "movie_sha256": "356baa449af398d1a136a97f881a99e1efcfed4bb2165963d092aa37b2d77271",
+        "steps_sha256": "93fb2d14d40774859774bb2f4feb1e6f59721645640c70e5a01c173ae64012e7",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "34d558da7467883cd3db47e558abba653b47050d5428fa5ca82f5235a2f968db"
+    },
+    "52450": {
+      "movement": {
+        "poses": 8199,
+        "packets": 4107,
+        "presses": 1328,
+        "per_finger": {
+          "L1": 233,
+          "L2": 210,
+          "L3": 152,
+          "L4": 80,
+          "R1": 225,
+          "R2": 200,
+          "R3": 155,
+          "R4": 73
+        },
+        "peak_contacts": 6,
+        "minimum_clearance_mm": 0.09001,
+        "closest_pair": [
+          "R2",
+          "R1"
+        ],
+        "max_rounding_mm": 0.15339,
+        "peak_tip_mm_s": 887.60514,
+        "peak_wrist_mm_s": 585.40672,
+        "minimum_cycle_ms": 130.163,
+        "minimum_dwell_ms": 34.039,
+        "minimum_repeat_lift_mm": 2.56167
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 17546,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-52450",
+            "recorded": true,
+            "frames": 17546,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00498,
+            "max_planted_skin_distance_mm": 0.040826,
+            "min_capsule_gap_mm": 0.09001,
+            "adjusted_interpolations": 0
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 9073,
+        "controller_frames": 8197,
+        "events": 4107,
+        "presses": 1328,
+        "actions_sha256": "69ba8141aab61add27dc293be8e69c97910346802a4c6bcda6b2f322c708da41",
+        "hover_sha256": "a0dae73bac23a04c1ea7ff607235521f7ef4bfd580a09a8a7259c910fc3281c7",
+        "movie_sha256": "a9e53f162cbf0fe0f7d7261adbf793395780726a0c32e106494da75b89c7ff7f",
+        "steps_sha256": "b891bab0ddfafc60c6a537306680782a77d0e8df53b2de20c8cea0a8ed73914e",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "264a29c6f5ae883cae4033269ba2853e6c26d7fb6ca1167e846f127aa0bc8129"
+    },
+    "59292": {
+      "movement": {
+        "poses": 8529,
+        "packets": 4324,
+        "presses": 1490,
+        "per_finger": {
+          "L1": 283,
+          "L2": 184,
+          "L3": 182,
+          "L4": 100,
+          "R1": 273,
+          "R2": 178,
+          "R3": 192,
+          "R4": 98
+        },
+        "peak_contacts": 7,
+        "minimum_clearance_mm": 0.09001,
+        "closest_pair": [
+          "R2",
+          "R1"
+        ],
+        "max_rounding_mm": 0.15432,
+        "peak_tip_mm_s": 847.91438,
+        "peak_wrist_mm_s": 540.4177,
+        "minimum_cycle_ms": 130.139,
+        "minimum_dwell_ms": 34.118,
+        "minimum_repeat_lift_mm": 2.88779
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 17552,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-59292",
+            "recorded": true,
+            "frames": 17552,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00507,
+            "max_planted_skin_distance_mm": 0.041345,
+            "min_capsule_gap_mm": 0.09001,
+            "adjusted_interpolations": 0
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 9251,
+        "controller_frames": 8527,
+        "events": 4324,
+        "presses": 1490,
+        "actions_sha256": "b23e465a625d511fc2061ee72686cccd3bfdd0b6806da072afc73f10fb17cf25",
+        "hover_sha256": "e4ea6be0a8253abe72879d7a578f441310c904850b68abef44c640a94061e909",
+        "movie_sha256": "9c2bd0299f5ca407da8b127072deb63ba8fbc73be9328c9afc6f4c0f8f5e8e14",
+        "steps_sha256": "0fac757ab345d5e0f8280a328a39b362109a65542289fbceeb7a289f529bc283",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "9fa7427f8b846d93c9017c76ccba51eb39437341b6d08bc1bc1a19d05c92fc3e"
+    },
+    "72828": {
+      "movement": {
+        "poses": 7737,
+        "packets": 2861,
+        "presses": 1135,
+        "per_finger": {
+          "L1": 196,
+          "L2": 137,
+          "L3": 177,
+          "L4": 55,
+          "R1": 199,
+          "R2": 134,
+          "R3": 180,
+          "R4": 57
+        },
+        "peak_contacts": 4,
+        "minimum_clearance_mm": 0.09011,
+        "closest_pair": [
+          "R3",
+          "R2"
+        ],
+        "max_rounding_mm": 0.15146,
+        "peak_tip_mm_s": 832.18579,
+        "peak_wrist_mm_s": 470.89627,
+        "minimum_cycle_ms": 150.269,
+        "minimum_dwell_ms": 34.117,
+        "minimum_repeat_lift_mm": 2.73846
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 16136,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-72828",
+            "recorded": true,
+            "frames": 16136,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00295,
+            "max_planted_skin_distance_mm": 0.040436,
+            "min_capsule_gap_mm": 0.09,
+            "adjusted_interpolations": 2
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 8459,
+        "controller_frames": 7735,
+        "events": 2861,
+        "presses": 1135,
+        "actions_sha256": "651c4153074b8c327668fa973805f234786a0bbb3a9a3145d46821c9c4a2c6da",
+        "hover_sha256": "f9d68ac3d88d45fb56ae2d0ae331d28ea0ca7d75e8cdedd63d0bf770ad4b4e0b",
+        "movie_sha256": "0138611568f54c33234b23406da81ce47c6cfad944a38e5f924b84012b6ae2d3",
+        "steps_sha256": "d7b9bcd7de83c9c85cdd8e6959d6d8d5bb0eafbea95868afe9d6b317847b0751",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "465b3301d28f8505d6846e9bcac0c39bea6ba86faa8b02d5a9c68fb8592cf31b"
+    },
+    "74362": {
+      "movement": {
+        "poses": 8705,
+        "packets": 2553,
+        "presses": 1156,
+        "per_finger": {
+          "L1": 232,
+          "L2": 184,
+          "L3": 158,
+          "L4": 5,
+          "R1": 222,
+          "R2": 209,
+          "R3": 138,
+          "R4": 8
+        },
+        "peak_contacts": 3,
+        "minimum_clearance_mm": 0.09074,
+        "closest_pair": [
+          "R3",
+          "R2"
+        ],
+        "max_rounding_mm": 0.15376,
+        "peak_tip_mm_s": 790.17301,
+        "peak_wrist_mm_s": 552.88382,
+        "minimum_cycle_ms": 130.582,
+        "minimum_dwell_ms": 34.067,
+        "minimum_repeat_lift_mm": 2.57825
+      },
+      "skin": {
+        "sampling": {
+          "fps": 60,
+          "start": null,
+          "seconds": null
+        },
+        "mesh_sha256": "deae6b70d3b336956168bcfeddc46a893f7804eb014dc9bfb03afa1d1a9a39f9",
+        "kernel_sha256": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c",
+        "triangles_per_hand": 70210,
+        "frames": 18015,
+        "intersections": 0,
+        "runs": [
+          {
+            "key": "hard-74362",
+            "recorded": true,
+            "frames": 18015,
+            "intersections": 0,
+            "examples": [],
+            "min_skin_z_mm": -0.00153,
+            "max_planted_skin_distance_mm": 0.041128,
+            "min_capsule_gap_mm": 0.09074,
+            "adjusted_interpolations": 0
+          }
+        ]
+      },
+      "pixels": {
+        "frames": 9540,
+        "controller_frames": 8703,
+        "events": 2553,
+        "presses": 1156,
+        "actions_sha256": "5d50cedf6c7c33eb1599fe5e65c0170bb133a3000051d727e8fd2738d7afb28a",
+        "hover_sha256": "aa083c289e6e2545faaccf4aa894a65ffce603b9ffcc35b87812b7c165d6b218",
+        "movie_sha256": "cfad4af5d3c53250cf6cb9ce92691c0f795183909ad826686f1000576468e5f5",
+        "steps_sha256": "15a2e938ed5b3ff2fcb1ec4e986a0cbad7917b42ce9b525467a7fa3181dc6e46",
+        "packet_pixels_match": true
+      },
+      "screenshot_sha256": "f1bd91932cb8dbf7f0dc758907c58e7fc7581d30b874a2955c6c8be8031d2049"
+    }
+  },
+  "results_sha256": "90503296ea220c40dc6bf5d7f4a4cfcf829118972a8855d85e5571907f4ab8f8"
+}
