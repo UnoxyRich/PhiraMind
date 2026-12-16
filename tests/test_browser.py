@@ -516,3 +516,78 @@ def test_landing_map_steps_between_chord_members_and_cycles_repeated_locations(b
         assert errors == []
     finally:
         p.close()
+
+
+def test_density_map_filters_and_opens_nearest_member_of_a_chord(browser, tmp_path):
+    import base64
+
+    from scripts.contact_log import encode, encode_sent
+    from scripts.report import merge
+    from scripts.results import load
+
+    # Use two songs with similar presses, including two at a shared video time.
+    data = merge(load(ROOT / "experiments/validation/transfer-linked.json"), folder=tmp_path)
+    data["charts"] = data["charts"][:2]
+    data.pop("patterns")
+    for row, label, y in zip(data["charts"], ["Near", "Distant"], [0.5, 0.85], strict=True):
+        frames = [
+            dict(pts=0.5, events=[[0, 1, 0.8, y]], sent_us=[500000]),
+            dict(pts=0.56, events=[[1, 1, 0.8, y]], sent_us=[560000]),
+            dict(pts=1.5, events=[[0, 0, 0.4, y], [0, 1, 0.5, y]], sent_us=[1500000, 1500140]),
+            dict(pts=1.56, events=[[1, 0, 0.4, y], [1, 1, 0.5, y]], sent_us=[1560000, 1560140]),
+        ]
+        row["name"] = label
+        row["replay"] = dict(
+            events=base64.b64encode(encode(frames, 0)).decode(),
+            sent=base64.b64encode(encode_sent(frames)).decode(),
+            width_mm=210,
+            fingers=8,
+            reach_limit=3.8,
+            duration=3,
+            video=False,
+        )
+        row["techniques"] = dict(chords=2, reaches=1)
+        row["proof"] = True
+    page = browser.new_page(viewport=dict(width=370, height=815))
+    page.set_default_timeout(6000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.set_content('<main class="bench"></main>')
+        page.add_style_tag(path=str(ROOT / "scripts/web/benchmark.css"))
+        for script in ("contacts", "benchmark"):
+            page.add_script_tag(path=str(ROOT / f"scripts/web/{script}.js"))
+        page.evaluate('data=>renderBenchmark(document.querySelector("main"),data,"","")', data)
+        panel = page.locator(".placement-panel")
+        panel.locator("summary").click()
+        counts = panel.locator("dd")
+        pw.expect(counts).to_have_text(["2", "4", "62.8 mm", "62.8 mm"])
+        picker = panel.locator("select")
+        picker.select_option("L1")
+        pw.expect(counts).to_have_text(["2", "0", "—", "—"])
+        picker.select_option("all")
+        page.locator(".technique-panel summary").click()
+        page.locator(".technique-grid button").nth(1).click()
+        assert panel.locator("strong").inner_text() == "4 presses in 2 songs"
+        canvas = panel.locator("canvas")
+        canvas.click()
+        assert panel.locator("strong").inner_text().startswith("1 press in 1 song")
+        assert panel.locator(".nearby").inner_text().startswith("R1 · Near · 1.50 s")
+        canvas.press("Enter")
+        assert not errors
+        assert page.locator("dialog").is_visible()
+        assert page.get_by_label("Step through technique").input_value() == "2"
+        assert page.locator(".trace-map").is_visible()
+        selected = page.locator(".map-selected")
+        page.get_by_text("Explore landing positions").click()
+        pw.expect(selected).to_contain_text("R1 · 2 of 2")
+        page.keyboard.press("Escape")
+        canvas.press("ArrowLeft")
+        page.get_by_label("Find a result").fill("Distant")
+        assert panel.locator(".open-area").is_disabled()
+        canvas.press("Escape")
+        assert panel.locator("strong").inner_text() == "2 presses in 1 song"
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert errors == []
+    finally:
+        page.close()

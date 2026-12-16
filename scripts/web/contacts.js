@@ -1,27 +1,8 @@
 "use strict";
 
 // Playback runs entirely in the browser, after a session has ended.
-window.renderContacts = function(root, info, clip) {
-  const palette = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
+function readPresses(info, compare) {
   const data = new DataView(Uint8Array.from(atob(info.events), c=>c.charCodeAt(0)).buffer);
-  const air = new DataView(Uint8Array.from(atob(info.air || ""), c=>c.charCodeAt(0)).buffer);
-  function plansAt(limit) {
-    let lo=0,hi=air.byteLength/8;
-    while (lo<hi) {
-      const mid=(lo+hi)>>>1;
-      if (air.getUint32(mid*8,true)<=limit) lo=mid+1;
-      else hi=mid;
-    }
-    if (!lo) return {points:[]};
-    const pts=air.getUint32((lo-1)*8,true), points=[];
-    if (limit-pts>70000) return {points};
-    for (let i=(lo-1)*8; i>=0 && air.getUint32(i,true)===pts; i-=8) {
-      const value=air.getUint32(i+4,true);
-      if (value>>>28===15) break;
-      points.push([value>>>28,((value>>>14)&16383)/16383,(value&16383)/16383]);
-    }
-    return {pts,points};
-  }
   const sent = new DataView(Uint8Array.from(atob(info.sent || ""), c=>c.charCodeAt(0)).buffer);
   const width = info.width_mm || 210;
   // Packets and the raw film cover the whole display. Millimeters start
@@ -31,22 +12,7 @@ window.renderContacts = function(root, info, clip) {
   const spanX = columns-1-2*left, spanY = rows-1;
   const hand = f=>(f%2 ? "R" : "L") + String(1 + Math.floor(f/2));
   const length = (p,q)=>width*Math.hypot((p[1]-q[1])/spanX,(p[2]-q[2])*9/(16*spanY));
-  // Follow consecutive estimates for this digit backwards, starting strictly
-  // before DOWN. Never connect a gap, a cleared plan, or a different finger.
-  function approach(g) {
-    const end=Math.round(g.time*1e6), trail=[];
-    let before=end;
-    while (end-before<175000) {
-      const {pts,points}=plansAt(before-1);
-      const point=points.find(([f])=>f===g.finger);
-      if (!point || end-pts>175000 || before-pts>70000) break;
-      trail.push([pts/1e6,point[1]*(columns-1),point[2]*spanY]);
-      before=pts;
-    }
-    return trail;
-  }
   const gestures=[], current=new Map(), prior=new Map();
-  let selected=[], lastGesture, pinned=null;
   for (let b=0;b<data.byteLength;b+=9) {
     const time = data.getUint32(b,true)/1e6, bits=data.getUint8(b+4);
     const packet=(b/9)*8, us=sent.byteLength ? sent.getUint32(packet,true) : Math.round(1e6*time);
@@ -58,7 +24,7 @@ window.renderContacts = function(root, info, clip) {
       // A snapshot of the packet order just before DOWN. A chord can contain
       // several DOWNs at the same timestamp, so comparing times alone can
       // mistake an occupied finger for one that has already lifted.
-      if (info.fingers && sent.byteLength) {
+      if (compare && info.fingers && sent.byteLength) {
         gesture.before=Array.from({length:info.fingers},(_,f)=>current.has(f) ? "down" : prior.get(f));
       }
       const old=prior.get(finger);
@@ -90,6 +56,76 @@ window.renderContacts = function(root, info, clip) {
         current.delete(finger);
       }
     }
+  }
+  return {gestures,hand,length,width,columns,rows,left,spanX,spanY,sent};
+}
+
+function pressCategories(hand) {
+  const categories = [
+    ["All presses", () => true],
+    ["Finger rolls", g=>g.roll],
+    ["Chords", g=>g.chord],
+    ["During a hold", g=>g.anchor],
+    ["Hold + flick", g=>g.dual],
+    ["Long slides", g=>g.kind===3 && g.path>=24],
+    ["Wide reaches", g=>g.reach>=50],
+    ["Approaches", g=>g.approaching],
+  ];
+  const digits=["index","middle","ring","little","thumb"];
+  for (const f of [0,2,4,6,8,1,3,5,7,9]) {
+    categories.push([hand(f)+" · "+(f%2?"Right ":"Left ")+digits[f>>1],g=>g.finger===f]);
+  }
+  return categories;
+}
+
+// Flatten each press without retaining its trail, chord partners or movie.
+// Positions are relative to the central playfield in landscape.
+window.pressPositions = function(info) {
+  const {gestures,hand,spanX,spanY,left}=readPresses(info,false);
+  const tests=pressCategories(hand).slice(1,7);
+  return gestures.map((g,index)=>({
+    index, finger:g.finger, label:hand(g.finger), reach:g.reach, time:g.time,
+    x:(g.points[0][1]-left)/spanX, y:g.points[0][2]/spanY,
+    dwell:(g.lift-g.us)/1000, path:g.path,
+    mask:tests.reduce((mask,[,test],bit)=>test(g) ? mask|(1<<bit) : mask,0)
+  }));
+};
+
+window.renderContacts = function(root, info, clip, start={}) {
+  const {gestures,hand,length,width,columns,rows,left,spanX,spanY,sent}=readPresses(info,true);
+  let selected=[], lastGesture, pinned=null;
+  const palette = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
+  const air = new DataView(Uint8Array.from(atob(info.air || ""), c=>c.charCodeAt(0)).buffer);
+  function plansAt(limit) {
+    let lo=0,hi=air.byteLength/8;
+    while (lo<hi) {
+      const mid=(lo+hi)>>>1;
+      if (air.getUint32(mid*8,true)<=limit) lo=mid+1;
+      else hi=mid;
+    }
+    if (!lo) return {points:[]};
+    const pts=air.getUint32((lo-1)*8,true), points=[];
+    if (limit-pts>70000) return {points};
+    for (let i=(lo-1)*8; i>=0 && air.getUint32(i,true)===pts; i-=8) {
+      const value=air.getUint32(i+4,true);
+      if (value>>>28===15) break;
+      points.push([value>>>28,((value>>>14)&16383)/16383,(value&16383)/16383]);
+    }
+    return {pts,points};
+  }
+  // Follow consecutive estimates for this digit backwards, starting strictly
+  // before DOWN. Never connect a gap, a cleared plan, or a different finger.
+  function approach(g) {
+    const end=Math.round(g.time*1e6), trail=[];
+    let before=end;
+    while (end-before<175000) {
+      const {pts,points}=plansAt(before-1);
+      const point=points.find(([f])=>f===g.finger);
+      if (!point || end-pts>175000 || before-pts>70000) break;
+      trail.push([pts/1e6,point[1]*(columns-1),point[2]*spanY]);
+      before=pts;
+    }
+    return trail;
   }
   root.innerHTML = '<div class="touch-view">' +
     '<div class="trace-surface"><video muted playsinline preload="metadata" hidden></video>' +
@@ -170,20 +206,7 @@ window.renderContacts = function(root, info, clip) {
       g.approaching=approach(g).some(q=>length(q,g.points[0])>=24);
     }
   }
-  const categories = [
-    ["All presses", () => true],
-    ["Finger rolls", g=>g.roll],
-    ["Chords", g=>g.chord],
-    ["During a hold", g=>g.anchor],
-    ["Hold + flick", g=>g.dual],
-    ["Long slides", g=>g.kind===3 && g.path>=24],
-    ["Wide reaches", g=>g.reach>=50],
-    ["Approaches", g=>g.approaching],
-  ];
-  const digits=["index","middle","ring","little","thumb"];
-  for (const f of [0,2,4,6,8,1,3,5,7,9]) {
-    categories.push([hand(f)+" · "+(f%2?"Right ":"Left ")+digits[f>>1],g=>g.finger===f]);
-  }
+  const categories = pressCategories(hand);
   const bands=find(".trace-slider canvas").getContext("2d");
   seek.max=String(duration);
   const lanes=1+gestures.reduce((n,g)=>Math.max(n,g.finger),1);
@@ -235,8 +258,12 @@ window.renderContacts = function(root, info, clip) {
     panel.querySelectorAll("strong").forEach((s,k)=>s.textContent=values[k]);
     panel.querySelector(".stroke strong").style.color=g?palette[g.kind]:"white";
   }
+  if (start.category && filter.querySelector('option[value="'+start.category+'"]')) {
+    filter.value=String(start.category);
+  }
   chooseCategory();
-  pinned=selected[0]||null;
+  const target=gestures[start.index];
+  pinned=target && selected.includes(target) ? target : selected[0]||null;
   position=Math.min(duration,pinned ? pinned.time+.006 : 0);
   filter.onchange=()=>{
     pause();

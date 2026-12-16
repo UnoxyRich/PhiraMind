@@ -42,6 +42,14 @@ Open **Benchmark → Find finger techniques**. Choose a movement to rank songs b
 
 A quick repeat in the aggregate audit includes same-finger taps. The roll filter shows only the ones that switched fingers. The audit counts any press during a hold. The replay's 55 ms threshold distinguishes an established hold from a simultaneous chord. These categories describe what the controller attempted. The game supplies no individual judgment labels in this log.
 
+### Examine the same part of the screen across songs
+
+Open **Benchmark → Where fingers landed**. Purple cells contain left-hand presses and green cells contain right-hand presses. The map uses the first transmitted pixel of each press. The grid spacing is 20 mm. Counts use a logarithmic brightness scale relative to the most populated cell in the current selection. Use the numeric counts to compare selections.
+
+Select **Wide reaches** under **Find finger techniques** and choose a hand or finger on the map. The map follows the song filters, including the search box. Selecting a location on the map narrows the statistics to presses within 10 mm of that point. Coordinates start in the top left of the active playfield. The median and 95th percentile use the distance from each finger's own last lift. A finger's first press in a song is counted without adding a distance.
+
+Use **Replay nearest press** to inspect the white dot in the original song. Two fingers can land in the same frame. Replay uses the individual packet order to select the right one. Arrow keys move the area by 5 mm. Enter opens the replay and Escape clears the selection when focused on the map.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.

@@ -41,6 +41,15 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     '<div class="group-grid pattern-grid"></div><p></p></details>' +
     '<details class="group-panel technique-panel" hidden><summary>Find finger techniques</summary>' +
     '<div class="group-grid technique-grid"></div><p aria-live="polite"></p></details>' +
+    '<details class="group-panel placement-panel" hidden><summary>Where fingers landed</summary>' +
+    '<div class="placement-view"><div class="placement-plot">' +
+    '<canvas width="960" height="540" tabindex="0" aria-label="Press density across the playfield" aria-describedby="area-help"></canvas>' +
+    '<div class="placement-key"><span>Left hand</span><span>Right hand</span><small></small></div></div>' +
+    '<div class="placement-info"><div><select aria-label="Map by hand or finger"></select>' +
+    '<button type="button" class="reset-area">Clear area</button></div>' +
+    '<strong aria-live="polite"></strong><dl></dl><small class="nearby"></small>' +
+    '<button type="button" class="open-area">Replay nearest press</button></div></div>' +
+    '<p id="area-help">Brighter cells contain more presses. The map follows the song and technique filters. Select an area or use the arrow keys to inspect a 10 mm radius. Press Enter to replay the nearest press and Escape to clear the area.</p></details>' +
     '<section class="logbook"><div class="ledger-head"><h2>Song results</h2><span class="found"></span>' +
     '<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>' +
     '<input type="search" aria-label="Find a result" placeholder="Title, artist or ID"></label>' +
@@ -79,7 +88,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     disposeTrace = null;
   }
   dialog.addEventListener("close", clearTrace);
-  function inspect(row) {
+  function inspect(row, index) {
     clearTrace();
     const tr = row.trial, game = result(row);
     details.replaceChildren();
@@ -107,14 +116,8 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       function replay() {
         clearTrace();
         const clip = !row.replay.video ? null : imageSuffix ? imagePrefix+row.id+".mp4" : "movie/"+row.id;
-        disposeTrace = window.renderContacts(visual, row.replay, clip);
-        if (matches(row)) {
-          const selector=visual.querySelector(".technique select");
-          if (selector?.querySelector('option[value="'+technique.category+'"]')) {
-            selector.value=String(technique.category);
-            selector.dispatchEvent(new Event("change"));
-          }
-        }
+        const category = matches(row) ? technique.category : 0;
+        disposeTrace = window.renderContacts(visual, row.replay, clip, {index, category});
       }
       if (row.replay && row.proof) {
         const tabs=name("div",undefined,"view-switch");
@@ -128,7 +131,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         touches.onclick=()=>change(true);
         tabs.append(score,touches);
         details.append(tabs);
-        change(Boolean(matches(row)));
+        change(index!=null || Boolean(matches(row)));
       } else if (row.replay) replay();
       else screenshot();
       details.append(visual);
@@ -272,6 +275,11 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       if (!picker.open && technique) buttons.querySelector('[aria-pressed="true"]').click();
     };
   }
+  const mapPanel = $(".placement-panel");
+  const mapEnabled = data.settings.hands && data.settings.width_mm>=110 && data.settings.width_mm<=360 &&
+    done.every(row => row.replay?.sent && row.replay.width_mm===data.settings.width_mm);
+  const landingView = mapEnabled && placementView(mapPanel, data.settings, inspect, bt);
+  mapPanel.hidden = !mapEnabled;
   function draw() {
     const q=search.value.trim().toLocaleLowerCase();
     const include=row=>(selectedGroup===null || row.category===selectedGroup) && (!technique || matches(row)>0);
@@ -296,6 +304,7 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       return (x.accuracy_pct-y.accuracy_pct)*(sort.value==="lowest"?1:-1);
     });
     $(".found").textContent=fmt(view.length)+" of "+fmt(rows.length);
+    if (landingView) landingView(view.filter(result),technique?.category);
     $(".no-matches").hidden=Boolean(view.length);
     const table=$(".logbook tbody");
     table.replaceChildren();
@@ -359,3 +368,138 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   if(settings.timing)check.append(name("p","Timing"),name("code",settings.timing));
   note.append(check);
 };
+
+// Decode once, only on demand. The density map and single-song player share
+// the packet order, finger IDs, technique definitions and host send clock.
+function placementView(panel, settings, inspect, metric) {
+  const find=s=>panel.querySelector(s), canvas=find("canvas");
+  const ctx=canvas.getContext("2d"), scale=canvas.width/settings.width_mm;
+  const cache=new Map(), picker=find("select"), clear=find(".reset-area"), replay=find(".open-area");
+  const pretty=n=>n.toLocaleString("en-US"), hand=f=>(f%2?"R":"L")+(1+(f>>1));
+  const digits=["index","middle","ring","little","thumb"];
+  picker.add(new Option("Both hands","all"));
+  for (const [side,word] of ["Left","Right"].entries()) {
+    picker.add(new Option(word+" hand",side?"R":"L"));
+    for (let f=side;f<settings.fingers;f+=2) {
+      picker.add(new Option(hand(f)+" · "+word+" "+digits[f>>1],hand(f)));
+    }
+  }
+  find(".placement-key small").textContent=settings.width_mm+" mm wide";
+  let songs=[], category=null, series=[], center=null, nearest=null;
+  const heat=document.createElement("canvas");
+  heat.width=canvas.width; heat.height=canvas.height;
+  const bg=heat.getContext("2d");
+  function density() {
+    if (!panel.open) return;
+    const mask=category ? 1<<(category-1) : 0;
+    const filter=picker.value;
+    series=[];
+    // One pair of counts for each 8 × 8 pixel cell. Blend the hand colors
+    // before drawing, so swapping song order cannot obscure one hand.
+    const nx=120, ny=68, cells=new Uint32Array(nx*ny*2);
+    let peak=1;
+    for (const row of songs) {
+      if (!cache.has(row.id)) cache.set(row.id,window.pressPositions(row.replay));
+      for (const p of cache.get(row.id)) {
+        if (mask && !(p.mask&mask)) continue;
+        if (filter!=="all" && !p.label.startsWith(filter)) continue;
+        p.row=row;
+        series.push(p);
+        const x=Math.max(0,Math.min(nx-1,Math.floor(nx*p.x)));
+        const y=Math.max(0,Math.min(ny-1,Math.floor(ny*p.y)));
+        const i=2*(y*nx+x);
+        cells[i+p.finger%2]++;
+        peak=Math.max(peak,cells[i]+cells[i+1]);
+      }
+    }
+    bg.fillStyle="#14213b";
+    bg.fillRect(0,0,960,540);
+    bg.fillStyle="#324059";
+    for (let x=480;x<960;x+=20*scale) {
+      bg.fillRect(x,0,1,540); bg.fillRect(960-x,0,1,540);
+    }
+    for (let y=270;y<540;y+=20*scale) {
+      bg.fillRect(0,y,960,1); bg.fillRect(0,540-y,960,1);
+    }
+    const unit=Math.log1p(peak);
+    for (let i=0;i<cells.length;i+=2) {
+      const n=cells[i]+cells[i+1];
+      if (!n) continue;
+      const right=cells[i+1]/n;
+      bg.fillStyle="rgb("+Math.round(184-98*right)+","+Math.round(161+73*right)+","+Math.round(255-56*right)+")";
+      bg.globalAlpha=.30+.70*Math.log1p(n)/unit;
+      bg.fillRect((i/2%nx)*8,Math.floor(i/2/nx)*540/ny,8,540/ny+.1);
+    }
+    bg.globalAlpha=1;
+    update();
+  }
+  function update() {
+    ctx.drawImage(heat,0,0);
+    nearest=null;
+    let best=Infinity;
+    const hits=center ? series.filter(p=>{
+      const gap=Math.hypot(960*p.x-center.x,540*p.y-center.y);
+      if (gap>10*scale) return false;
+      if (gap<best) { best=gap; nearest=p; }
+      return true;
+    }) : series;
+    if (center) {
+      ctx.beginPath();
+      ctx.arc(center.x,center.y,scale*10,0,Math.PI*2);
+      ctx.strokeStyle="#fff";
+      ctx.lineWidth=3;
+      ctx.stroke();
+      if (nearest) {
+        ctx.beginPath();
+        ctx.arc(960*nearest.x,540*nearest.y,6,0,Math.PI*2);
+        ctx.fillStyle="#fff"; ctx.fill();
+        ctx.strokeStyle="#152744"; ctx.lineWidth=2; ctx.stroke();
+      }
+    }
+    const distance=hits.map(p=>p.reach).filter(Number.isFinite).sort((a,b)=>a-b);
+    const quantile=q=>{
+      if (!distance.length) return "—";
+      const t=q*(distance.length-1), a=Math.floor(t), b=Math.ceil(t);
+      return (distance[a]+(t-a)*(distance[b]-distance[a])).toFixed(1)+" mm";
+    };
+    const left=hits.reduce((n,p)=>n+Number(p.finger%2===0),0);
+    const tracks=new Set(hits.map(p=>p.row.id)).size;
+    const title=pretty(hits.length)+(hits.length===1?" press":" presses")+" in "+pretty(tracks)+(tracks===1?" song":" songs");
+    const area=center ? " · ("+Math.round(center.x/scale)+", "+Math.round(center.y/scale)+") mm" : "";
+    find(".placement-info strong").textContent=title+area;
+    find("dl").replaceChildren(metric("Left hand",pretty(left)),metric("Right hand",pretty(hits.length-left)),
+      metric("Median reach",quantile(.5)),metric("95th percentile",quantile(.95)));
+    clear.disabled=!center;
+    replay.disabled=!nearest;
+    const note=find(".nearby");
+    if (nearest) {
+      note.textContent=nearest.label+" · "+nearest.row.name+" · "+nearest.time.toFixed(2)+" s · "+
+        (Number.isFinite(nearest.reach) ? nearest.reach.toFixed(1)+" mm reach · " : "")+
+        Math.round(nearest.dwell)+" ms down · "+nearest.path.toFixed(1)+" mm on glass";
+    } else {
+      note.textContent=center ? "No presses within 10 mm. Try another position." :
+        "Reach is the straight distance from a finger’s previous lift. First presses have no reach measurement.";
+    }
+  }
+  function point(x,y) {
+    center={x:Math.max(0,Math.min(x,960)),y:Math.max(0,Math.min(y,540))};
+    update();
+  }
+  canvas.onclick=e=>{
+    const b=canvas.getBoundingClientRect();
+    point((e.clientX-b.left)*960/b.width,(e.clientY-b.top)*540/b.height);
+  };
+  canvas.onkeydown=e=>{
+    if (e.key==="Escape") { e.preventDefault(); clear.click();return; }
+    if (e.key==="Enter") { e.preventDefault(); replay.click();return; }
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const step=5*scale;
+    point((center?.x??480)+dir[0]*step,(center?.y??270)+dir[1]*step);
+  };
+  clear.onclick=()=>{center=null;update();};
+  replay.onclick=()=>{if (nearest) inspect(nearest.row,nearest.index);};
+  picker.onchange=panel.ontoggle=density;
+  return (view,selected)=>{songs=view;category=selected;density();};
+}
