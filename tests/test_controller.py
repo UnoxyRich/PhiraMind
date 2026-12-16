@@ -238,3 +238,30 @@ def test_continuity_requires_a_confident_moving_track_in_time():
         assert evidence.update(when, [next_obs]) == (when == 1.04 and next_obs == good)
         assert not evidence.update(2.0, [])
         assert evidence.recent == [(2.0, [])]
+
+
+def test_lift_velocity_is_limited_across_hidden_hud_and_stream_stalls():
+    c = Controller()
+    a = c.update(0, [obs(0.78)])[0]
+    c.reset(0.02)
+    b = c.update(0.052, [obs(0.50)])[0]
+    assert b.finger != a.finger
+    events = c.update(0.34, [obs(0.50)])
+    assert events[0].phase == Phase.UP and events[1].phase == Phase.DOWN
+    assert events[0].finger != events[1].finger
+    c.reset()
+    assert c.lifted == {}
+
+
+def test_motion_grace_expires_and_does_not_survive_pause():
+    from phiramind.play import MotionEvidence
+
+    gate = MotionEvidence()
+    assert not gate.supported(0)
+    gate.update(0, [obs(0.31, eta=0.15)])
+    assert gate.update(0.05, [obs(0.32, eta=0.10)])
+    assert gate.supported(0.32)
+    assert not gate.supported(0.51)
+    assert not gate.supported(0.01)
+    gate.clear()
+    assert not gate.supported(0.32) and not gate.recent

@@ -82,6 +82,16 @@ class MotionEvidence:
 
     def __init__(self):
         self.recent = []
+        self.last_match = None
+
+    def clear(self):
+        self.recent.clear()
+        self.last_match = None
+
+    def supported(self, now):
+        # Allow a short rest between moving notes or a stationary hold. This
+        # grace interval never overrides a detected menu or a paused game.
+        return self.last_match is not None and 0 <= now - self.last_match <= 0.45
 
     def update(self, now, intents):
         self.recent = [(t, items) for t, items in self.recent if 0 < now - t <= 0.096]
@@ -106,6 +116,8 @@ class MotionEvidence:
             if found:
                 break
         self.recent.append((now, current))
+        if found:
+            self.last_match = now
         return found
 
 
@@ -162,7 +174,7 @@ def run(a):
     ):
 
         def release(f):
-            events = controller.reset()
+            events = controller.reset(f.pts)
             if a.touch:
                 link.release_all()
             if events:
@@ -198,7 +210,8 @@ def run(a):
                 continue
             field = viewport.crop(f.bgr)
             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
-            if valid:
+            paused = paused_visible(field)
+            if valid and not paused:
                 last_hud = last_play = f.pts
                 blocked = False
             if last_hud is None:
@@ -207,7 +220,10 @@ def run(a):
                         "No gameplay HUD detected. Open a local song and check the aspect ratio."
                     )
                 continue
-            if not valid and (paused_visible(field) or results_visible(f.bgr) or song_visible(f.bgr)):
+            if paused or (not valid and (results_visible(f.bgr) or song_visible(f.bgr))):
+                if not blocked:
+                    vision.reset()
+                    evidence.clear()
                 blocked = True
             now = time.monotonic()
             intents = []
@@ -215,13 +231,10 @@ def run(a):
                 intents = vision.observe(field, f.pts)
                 if evidence.update(f.pts, intents):
                     last_play = f.pts
-            if blocked or f.pts - last_play > 0.12:
+            if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
                 if active:
                     release(f)
                     active = False
-                    if blocked:
-                        vision.reset()
-                        evidence.recent.clear()
                 if f.pts - last_play > 5.7 and (
                     results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_play > 20
                 ):

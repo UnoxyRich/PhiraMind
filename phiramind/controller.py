@@ -138,10 +138,15 @@ class Controller:
         self.last_time = None
         self.debug = []
 
-    def reset(self):
+    def reset(self, released_at=None):
+        """End every contact. Within a session keep the last lift for each finger."""
         events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
+        if released_at is None:
+            self.lifted.clear()
+        else:
+            for contact in self.active.values():
+                self.lifted[contact.finger] = released_at, contact.x, contact.y
         self.active.clear()
-        self.lifted.clear()
         self.tracks.clear()
         self.recent.clear()
         self.last_time = None
@@ -351,7 +356,7 @@ class Controller:
     def update(self, ts: float, intents: list[Intent]) -> list[Touch]:
         events = []
         if self.last_time is not None and (ts - self.last_time > 0.22 or ts < self.last_time):
-            events = self.reset()
+            events = self.reset(ts if ts >= self.last_time else None)
         if self.last_time == ts:
             return events
         self.debug.clear()
