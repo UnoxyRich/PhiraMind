@@ -1,0 +1,156 @@
+{
+  "reason": "The last player process in shard 4 inherited timing history from a new CLI default before the older launcher had an explicit switch for that setting. The run is retained here and excluded from the earlier profile. Only chart 51450 was repeated with timing history off. This affected neither candidate used for release selection.",
+  "settings": {
+    "split": "val",
+    "shards": 4,
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "timing": "a50fdf5dde82e8a47c359ba130a59fd6ce56e720584cbf1ac7315d612b6a8c1f",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "threshold": 0.3,
+    "lead_ms": 45.0,
+    "repeat_ms": 65.0,
+    "q_margin": -0.025,
+    "confirm_holds": true,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "linked_fingers": false,
+    "width_mm": 210.0,
+    "drag_confidence": 0.77,
+    "merge_flicks": true,
+    "timing_history": true
+  },
+  "shard_sha256": "6fa74868776b637a7fb5a9e084fb3a56e6c9dd3002827f962969555282609ba4",
+  "trace_sha256": "7f780a51759bcab90d6a40a2dedaca9fc28a3b7404609fa6996fb9196710f549",
+  "charts": [
+    {
+      "id": 51450,
+      "group": "e7dc19e478e71bee",
+      "expected": 1898,
+      "status": "recorded",
+      "started": "2026-12-16T04:15:46+00:00",
+      "finished": "2026-12-16T04:19:58+00:00",
+      "screenshot_sha256": "391b29896e2b8d2974a34033b878ffcccbdaedae7a56ff53054f6d34d65b4721",
+      "performance": {
+        "stream_size": [
+          960,
+          540
+        ],
+        "playfield_left_px": 0,
+        "interruptions": 13,
+        "motion_only_frames": 6515,
+        "meter_frames": 0,
+        "frames": 9632,
+        "decisions": 1255,
+        "downs": 717,
+        "peak_contacts": 6,
+        "latency_ms": [
+          3.222,
+          4.234,
+          4.958
+        ],
+        "elapsed_s": 236.264,
+        "touch": true,
+        "dispatch": {
+          "paced_events": 55,
+          "total_wait_us": 229795,
+          "max_wait_us": 25150
+        }
+      },
+      "movement": {
+        "events": {
+          "DOWN": 717,
+          "MOVE": 2050,
+          "UP": 717
+        },
+        "touches_by_finger": {
+          "1": 157,
+          "2": 136,
+          "3": 159,
+          "0": 162,
+          "5": 60,
+          "4": 29,
+          "7": 9,
+          "6": 5
+        },
+        "peak_contacts": 6,
+        "duration_ms": {
+          "p50": 67.125,
+          "p95": 607.434,
+          "p99": 2926.234
+        },
+        "motion_widths_per_s": {
+          "p50": 0.378,
+          "p95": 2.306,
+          "p99": 3.6
+        },
+        "between_contacts_widths": 69.392,
+        "between_contacts_widths_per_s": {
+          "p50": 0.114,
+          "p95": 0.685,
+          "p99": 1.15
+        },
+        "reaches_over_4_widths_per_s": 0
+      },
+      "source": "manual",
+      "game": {
+        "score": 844226,
+        "accuracy_pct": 91.81243,
+        "perfect": 1740,
+        "good": 4,
+        "bad": 1,
+        "miss": 153,
+        "notes": 1898,
+        "max_combo": 340
+      },
+      "display_error_ms": 72
+    }
+  ],
+  "summary": {
+    "scheduled": 1,
+    "completed": 1,
+    "status_counts": {
+      "recorded": 1
+    },
+    "perfect": 1740,
+    "good": 4,
+    "bad": 1,
+    "miss": 153,
+    "notes": 1898,
+    "groups": 1,
+    "mean_accuracy_pct": 91.81243,
+    "median_accuracy_pct": 91.81243,
+    "mean_accuracy_bootstrap_95_pct": [
+      91.81243,
+      91.81243
+    ],
+    "pooled_accuracy_pct": 91.81243,
+    "perfect_pct": 91.67545,
+    "mean_score": 844226.0,
+    "min_score": 844226,
+    "max_score": 844226,
+    "all_perfect": 0,
+    "full_combo": 0,
+    "accuracy_at_least_95": 0,
+    "accuracy_at_least_99": 0,
+    "frames": 9632,
+    "controller_seconds": 236.264,
+    "median_chart_latency_ms": [
+      3.222,
+      4.234,
+      4.958
+    ],
+    "interruptions": 13,
+    "peak_contacts": 6,
+    "events": {
+      "DOWN": 717,
+      "MOVE": 2050,
+      "UP": 717
+    },
+    "reaches_over_4_widths_per_s": 0,
+    "visually_checked": 1,
+    "median_display_error_ms": 72.0
+  }
+}

@@ -160,6 +160,10 @@ python -m scripts.review runs/val-timing runs/val-timing.json runs/review
 
 Inspect each screenshot before accepting a score. The automatic reader checks total judgments and the score formula. Ambiguous rows are marked for review. The trace audit replays each contact's lifecycle and counts large jumps. All results are local. Time spent on decoding, Android input dispatch and game presentation falls outside the reported model and controller processing time.
 
+### Earlier timing comparison
+
+Before enabling linked finger positions and timing history, the [fixed profile](../experiments/validation/transfer-smooth.json) averaged 97.41% on 22 validation charts. The [fitted policy](../experiments/validation/transfer-mixed.json) averaged 97.05%. Both used smooth landings. During this earlier comparison, the last process inherited a new default for timing history. The [original trial record](../experiments/validation/transfer-mixed-deviation.json) preserves chart 51450 with the incorrect setting and its result of 91.81%. The comparison uses a single replacement with timing history explicitly disabled, scoring 92.53%. This correction did not affect the two subsequent selection runs or the reserved test split. The earlier launcher's missing `timing_history` field means false.
+
 ### Choosing the release configuration
 
 The last comparison uses the same 22 validation charts, the Transfer network, the overlap classifier, eight linked fingers, a 210 mm playfield and motion history. It compares two profiles as a whole. Their confidence and repeat thresholds differ along with the timing policy.

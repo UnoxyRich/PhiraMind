@@ -1,0 +1,2609 @@
+{
+  "clock": "host-send",
+  "summary": {
+    "checks": {
+      "short_flights": 0,
+      "unreachable_hand_switches": 0,
+      "crowded_pairs": 0,
+      "overspan_pairs": 0,
+      "inverted_pairs": 0,
+      "crossed_pairs": 0
+    },
+    "counts": {
+      "alternated_repeats": 919,
+      "combined_flick_holds": 146,
+      "contact_pairs": 12364,
+      "continued_drag_targets": 3050,
+      "drag_targets": 5895,
+      "drags_under_holds": 731,
+      "flicks_during_hold": 330,
+      "index_middle": 16059,
+      "left": 9720,
+      "lift_under_38ms": 0,
+      "opposite_half": 291,
+      "opposite_hand_repeats": 168,
+      "other_presses_during_hold": 4685,
+      "presses": 19537,
+      "quick_repeats": 976,
+      "short_flights": 0,
+      "songs": 22,
+      "unreachable_hand_switches": 0
+    },
+    "fingers": {
+      "L1": 4354,
+      "L2": 3636,
+      "L3": 1482,
+      "L4": 248,
+      "R1": 4360,
+      "R2": 3709,
+      "R3": 1505,
+      "R4": 243
+    },
+    "index_middle_pct": 82.198,
+    "repeat_alternation_pct": 94.16,
+    "tap_ms": {
+      "min": 34.039,
+      "p05": 47.121,
+      "median": 63.676,
+      "p95": 82.97,
+      "max": 212.894
+    },
+    "flight_ms": {
+      "min": 38.239,
+      "p05": 117.107,
+      "median": 426.796,
+      "p95": 3118.103,
+      "max": 142852.061
+    },
+    "flight_distance_mm": {
+      "min": 0.0,
+      "p05": 0.438,
+      "median": 13.803,
+      "p95": 52.558,
+      "max": 144.792
+    },
+    "estimated_peak_flight_mm_s": {
+      "min": 0.0,
+      "p05": 1.355,
+      "median": 45.905,
+      "p95": 329.169,
+      "max": 994.553
+    },
+    "contact_speed_mm_s": {
+      "min": 0.223,
+      "p05": 7.764,
+      "median": 71.266,
+      "p95": 516.717,
+      "max": 755.123
+    },
+    "straight_line_reach_total_mm": 349989.059,
+    "on_glass_total_mm": 108202.735,
+    "stroke_clearance": {
+      "move_pairs": 25922,
+      "below_pad_spacing": 0,
+      "center_distance_mm": {
+        "min": 9.856,
+        "p05": 20.659,
+        "median": 81.567,
+        "p95": 148.252,
+        "max": 182.847
+      }
+    },
+    "pair_distance_at_press_mm": {
+      "min": 9.902,
+      "p05": 15.352,
+      "median": 71.763,
+      "p95": 136.862,
+      "max": 182.857
+    },
+    "same_hand_span_at_press_mm": {
+      "min": 9.902,
+      "p05": 10.629,
+      "median": 39.442,
+      "p95": 66.455,
+      "max": 96.592
+    },
+    "cross_at_press_mm": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 13.139
+    }
+  },
+  "charts": [
+    {
+      "id": 26,
+      "width_mm": 210.0,
+      "sha256": "796146ef5aaf144025c41b1b9d6906078ed9d9f828aa09d121958e5a17eefa63",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 40,
+        "combined_flick_holds": 0,
+        "contact_pairs": 1103,
+        "continued_drag_targets": 97,
+        "drag_targets": 489,
+        "drags_under_holds": 321,
+        "flicks_during_hold": 0,
+        "index_middle": 1030,
+        "left": 678,
+        "lift_under_38ms": 0,
+        "opposite_half": 3,
+        "opposite_hand_repeats": 4,
+        "other_presses_during_hold": 425,
+        "presses": 1362,
+        "quick_repeats": 41,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 275,
+        "L2": 243,
+        "L3": 124,
+        "L4": 36,
+        "R1": 265,
+        "R2": 247,
+        "R3": 124,
+        "R4": 48
+      },
+      "index_middle_pct": 75.624,
+      "repeat_alternation_pct": 97.561,
+      "tap_ms": {
+        "min": 34.24,
+        "p05": 47.869,
+        "median": 50.699,
+        "p95": 75.547,
+        "max": 102.424
+      },
+      "flight_ms": {
+        "min": 48.304,
+        "p05": 100.786,
+        "median": 317.181,
+        "p95": 1888.238,
+        "max": 15294.947
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.219,
+        "median": 3.51,
+        "p95": 36.162,
+        "max": 74.016
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 0.582,
+        "median": 23.52,
+        "p95": 401.984,
+        "max": 675.456
+      },
+      "contact_speed_mm_s": {
+        "min": 1.032,
+        "p05": 7.828,
+        "median": 53.399,
+        "p95": 490.985,
+        "max": 754.393
+      },
+      "straight_line_reach_total_mm": 18817.474,
+      "on_glass_total_mm": 2526.871,
+      "stroke_clearance": {
+        "move_pairs": 889,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.864,
+          "p05": 25.85,
+          "median": 82.555,
+          "p95": 137.744,
+          "max": 166.663
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.091,
+        "p05": 13.585,
+        "median": 81.679,
+        "p95": 137.108,
+        "max": 166.864
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.091,
+        "p05": 10.435,
+        "median": 27.599,
+        "p95": 62.461,
+        "max": 91.073
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 2613,
+      "width_mm": 210.0,
+      "sha256": "8780f5275e5cd5da2000003e2c951fbc2443050530ef1345c48df2aaf992b443",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 22,
+        "combined_flick_holds": 30,
+        "contact_pairs": 573,
+        "continued_drag_targets": 13,
+        "drag_targets": 51,
+        "drags_under_holds": 5,
+        "flicks_during_hold": 52,
+        "index_middle": 1036,
+        "left": 603,
+        "lift_under_38ms": 0,
+        "opposite_half": 15,
+        "opposite_hand_repeats": 1,
+        "other_presses_during_hold": 339,
+        "presses": 1203,
+        "quick_repeats": 22,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 291,
+        "L2": 230,
+        "L3": 77,
+        "L4": 5,
+        "R1": 293,
+        "R2": 222,
+        "R3": 77,
+        "R4": 8
+      },
+      "index_middle_pct": 86.118,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.193,
+        "p05": 47.362,
+        "median": 51.081,
+        "p95": 74.765,
+        "max": 126.772
+      },
+      "flight_ms": {
+        "min": 38.636,
+        "p05": 133.202,
+        "median": 369.996,
+        "p95": 3032.796,
+        "max": 28234.26
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.49,
+        "median": 15.35,
+        "p95": 43.13,
+        "max": 104.923
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 2.041,
+        "median": 50.567,
+        "p95": 273.591,
+        "max": 862.437
+      },
+      "contact_speed_mm_s": {
+        "min": 0.411,
+        "p05": 7.893,
+        "median": 65.715,
+        "p95": 470.109,
+        "max": 749.109
+      },
+      "straight_line_reach_total_mm": 19727.452,
+      "on_glass_total_mm": 7968.991,
+      "stroke_clearance": {
+        "move_pairs": 3306,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.901,
+          "p05": 35.862,
+          "median": 81.036,
+          "p95": 155.694,
+          "max": 158.702
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.035,
+        "p05": 11.037,
+        "median": 84.237,
+        "p95": 126.929,
+        "max": 161.038
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.035,
+        "p05": 10.161,
+        "median": 35.177,
+        "p95": 64.869,
+        "max": 85.726
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 1.095
+      }
+    },
+    {
+      "id": 3591,
+      "width_mm": 210.0,
+      "sha256": "a408602d5782442d7361eefc0c9b440f08f9c712add60d668e3998861dd44b0a",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 34,
+        "combined_flick_holds": 0,
+        "contact_pairs": 186,
+        "continued_drag_targets": 22,
+        "drag_targets": 38,
+        "drags_under_holds": 0,
+        "flicks_during_hold": 1,
+        "index_middle": 448,
+        "left": 239,
+        "lift_under_38ms": 0,
+        "opposite_half": 15,
+        "opposite_hand_repeats": 8,
+        "other_presses_during_hold": 59,
+        "presses": 508,
+        "quick_repeats": 34,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 116,
+        "L2": 94,
+        "L3": 28,
+        "L4": 1,
+        "R1": 141,
+        "R2": 97,
+        "R3": 30,
+        "R4": 1
+      },
+      "index_middle_pct": 88.189,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.138,
+        "p05": 47.788,
+        "median": 64.839,
+        "p95": 82.96,
+        "max": 101.12
+      },
+      "flight_ms": {
+        "min": 66.931,
+        "p05": 117.412,
+        "median": 401.016,
+        "p95": 2316.699,
+        "max": 9899.945
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.49,
+        "median": 14.048,
+        "p95": 42.263,
+        "max": 81.976
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 2.368,
+        "median": 64.242,
+        "p95": 324.548,
+        "max": 595.858
+      },
+      "contact_speed_mm_s": {
+        "min": 2.674,
+        "p05": 10.267,
+        "median": 52.499,
+        "p95": 470.287,
+        "max": 748.296
+      },
+      "straight_line_reach_total_mm": 8919.662,
+      "on_glass_total_mm": 1453.768,
+      "stroke_clearance": {
+        "move_pairs": 334,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.049,
+          "p05": 21.616,
+          "median": 63.104,
+          "p95": 115.41,
+          "max": 140.445
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.411,
+        "p05": 25.805,
+        "median": 63.45,
+        "p95": 105.561,
+        "max": 140.032
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.411,
+        "p05": 11.01,
+        "median": 47.532,
+        "p95": 63.802,
+        "max": 73.859
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 7543,
+      "width_mm": 210.0,
+      "sha256": "1c363053f8cdcc05be0e302f12a6229eb54b80b351e99b76ae871f17fa034809",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 22,
+        "combined_flick_holds": 30,
+        "contact_pairs": 259,
+        "continued_drag_targets": 4,
+        "drag_targets": 26,
+        "drags_under_holds": 6,
+        "flicks_during_hold": 20,
+        "index_middle": 515,
+        "left": 277,
+        "lift_under_38ms": 0,
+        "opposite_half": 6,
+        "opposite_hand_repeats": 2,
+        "other_presses_during_hold": 191,
+        "presses": 568,
+        "quick_repeats": 22,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 132,
+        "L2": 117,
+        "L3": 28,
+        "R1": 143,
+        "R2": 123,
+        "R3": 24,
+        "R4": 1
+      },
+      "index_middle_pct": 90.669,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.123,
+        "p05": 48.499,
+        "median": 66.075,
+        "p95": 83.366,
+        "max": 115.509
+      },
+      "flight_ms": {
+        "min": 61.707,
+        "p05": 200.671,
+        "median": 718.666,
+        "p95": 3666.094,
+        "max": 26000.125
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.693,
+        "median": 20.412,
+        "p95": 60.041,
+        "max": 104.415
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.456,
+        "median": 34.288,
+        "p95": 200.111,
+        "max": 762.726
+      },
+      "contact_speed_mm_s": {
+        "min": 1.154,
+        "p05": 4.166,
+        "median": 49.262,
+        "p95": 411.304,
+        "max": 755.123
+      },
+      "straight_line_reach_total_mm": 11238.025,
+      "on_glass_total_mm": 2496.363,
+      "stroke_clearance": {
+        "move_pairs": 618,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.902,
+          "p05": 17.019,
+          "median": 95.415,
+          "p95": 158.012,
+          "max": 164.657
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.188,
+        "p05": 20.247,
+        "median": 84.021,
+        "p95": 152.968,
+        "max": 167.098
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.188,
+        "p05": 10.337,
+        "median": 41.493,
+        "p95": 63.536,
+        "max": 73.858
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 10991,
+      "width_mm": 210.0,
+      "sha256": "d2094fa645733629abe4e1b337de0852f192f301eff6bd2d065eb27ed0136c65",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "combined_flick_holds": 1,
+        "contact_pairs": 237,
+        "continued_drag_targets": 9,
+        "drag_targets": 163,
+        "drags_under_holds": 3,
+        "flicks_during_hold": 28,
+        "index_middle": 316,
+        "left": 211,
+        "lift_under_38ms": 0,
+        "opposite_half": 9,
+        "other_presses_during_hold": 172,
+        "presses": 432,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 90,
+        "L2": 62,
+        "L3": 56,
+        "L4": 3,
+        "R1": 106,
+        "R2": 58,
+        "R3": 56,
+        "R4": 1
+      },
+      "index_middle_pct": 73.148,
+      "repeat_alternation_pct": 0.0,
+      "tap_ms": {
+        "min": 34.765,
+        "p05": 50.176,
+        "median": 66.636,
+        "p95": 86.049,
+        "max": 105.121
+      },
+      "flight_ms": {
+        "min": 130.616,
+        "p05": 274.767,
+        "median": 715.579,
+        "p95": 3400.731,
+        "max": 48016.441
+      },
+      "flight_distance_mm": {
+        "min": 0.219,
+        "p05": 1.669,
+        "median": 11.432,
+        "p95": 68.386,
+        "max": 90.393
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.239,
+        "p05": 2.658,
+        "median": 21.528,
+        "p95": 256.223,
+        "max": 804.717
+      },
+      "contact_speed_mm_s": {
+        "min": 2.062,
+        "p05": 20.463,
+        "median": 88.367,
+        "p95": 454.873,
+        "max": 746.759
+      },
+      "straight_line_reach_total_mm": 8934.059,
+      "on_glass_total_mm": 4125.478,
+      "stroke_clearance": {
+        "move_pairs": 508,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.016,
+          "p05": 23.753,
+          "median": 93.564,
+          "p95": 134.452,
+          "max": 152.51
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.126,
+        "p05": 23.454,
+        "median": 78.056,
+        "p95": 127.614,
+        "max": 151.216
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.126,
+        "p05": 16.388,
+        "median": 42.187,
+        "p95": 71.034,
+        "max": 95.822
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 5.693
+      }
+    },
+    {
+      "id": 11286,
+      "width_mm": 210.0,
+      "sha256": "df0efd3ccbdd732d3e8707315d014bf65686d0bb32557196f2f976a198d49e96",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 3,
+        "combined_flick_holds": 4,
+        "contact_pairs": 180,
+        "continued_drag_targets": 41,
+        "drag_targets": 58,
+        "drags_under_holds": 0,
+        "flicks_during_hold": 1,
+        "index_middle": 431,
+        "left": 236,
+        "lift_under_38ms": 0,
+        "opposite_half": 3,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 87,
+        "presses": 475,
+        "quick_repeats": 3,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 131,
+        "L2": 90,
+        "L3": 15,
+        "R1": 130,
+        "R2": 80,
+        "R3": 29
+      },
+      "index_middle_pct": 90.737,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.099,
+        "p05": 48.643,
+        "median": 65.516,
+        "p95": 81.913,
+        "max": 103.07
+      },
+      "flight_ms": {
+        "min": 83.572,
+        "p05": 182.849,
+        "median": 534.151,
+        "p95": 2519.932,
+        "max": 18501.456
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.219,
+        "median": 13.155,
+        "p95": 40.941,
+        "max": 89.869
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 0.754,
+        "median": 31.635,
+        "p95": 197.515,
+        "max": 504.951
+      },
+      "contact_speed_mm_s": {
+        "min": 1.584,
+        "p05": 7.606,
+        "median": 88.387,
+        "p95": 458.903,
+        "max": 748.99
+      },
+      "straight_line_reach_total_mm": 7535.969,
+      "on_glass_total_mm": 2188.803,
+      "stroke_clearance": {
+        "move_pairs": 403,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 17.253,
+          "p05": 52.557,
+          "median": 79.007,
+          "p95": 127.445,
+          "max": 134.277
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.33,
+        "p05": 16.155,
+        "median": 78.834,
+        "p95": 131.387,
+        "max": 157.445
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.33,
+        "p05": 10.397,
+        "median": 26.31,
+        "p95": 65.57,
+        "max": 65.918
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 13235,
+      "width_mm": 210.0,
+      "sha256": "441f7b79a0e2380b98c62604ce03ff8e15abaa16269b6aa2d96512e54a8eb4ff",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 3,
+        "combined_flick_holds": 0,
+        "contact_pairs": 435,
+        "continued_drag_targets": 17,
+        "drag_targets": 47,
+        "drags_under_holds": 18,
+        "flicks_during_hold": 5,
+        "index_middle": 625,
+        "left": 369,
+        "lift_under_38ms": 0,
+        "opposite_half": 3,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 152,
+        "presses": 720,
+        "quick_repeats": 4,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 150,
+        "L2": 162,
+        "L3": 56,
+        "L4": 1,
+        "R1": 160,
+        "R2": 153,
+        "R3": 35,
+        "R4": 3
+      },
+      "index_middle_pct": 86.806,
+      "repeat_alternation_pct": 75.0,
+      "tap_ms": {
+        "min": 34.257,
+        "p05": 47.3,
+        "median": 65.568,
+        "p95": 83.684,
+        "max": 117.666
+      },
+      "flight_ms": {
+        "min": 49.531,
+        "p05": 115.898,
+        "median": 351.102,
+        "p95": 1933.997,
+        "max": 75633.909
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.31,
+        "median": 5.448,
+        "p95": 42.782,
+        "max": 114.32
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.04,
+        "median": 22.164,
+        "p95": 287.497,
+        "max": 493.993
+      },
+      "contact_speed_mm_s": {
+        "min": 1.561,
+        "p05": 10.271,
+        "median": 65.735,
+        "p95": 432.626,
+        "max": 742.58
+      },
+      "straight_line_reach_total_mm": 8823.754,
+      "on_glass_total_mm": 2493.912,
+      "stroke_clearance": {
+        "move_pairs": 949,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 12.454,
+          "p05": 33.024,
+          "median": 69.194,
+          "p95": 105.82,
+          "max": 120.054
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 12.454,
+        "p05": 41.622,
+        "median": 63.286,
+        "p95": 125.913,
+        "max": 136.664
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 12.454,
+        "p05": 26.88,
+        "median": 47.966,
+        "p95": 69.84,
+        "max": 74.078
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 13526,
+      "width_mm": 210.0,
+      "sha256": "dee2583e38cc9a28c62f9749ee7cb8baf1060a5c21de06b017525ebe91c9c628",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "combined_flick_holds": 0,
+        "contact_pairs": 176,
+        "continued_drag_targets": 102,
+        "drag_targets": 207,
+        "drags_under_holds": 10,
+        "flicks_during_hold": 0,
+        "index_middle": 261,
+        "left": 161,
+        "lift_under_38ms": 0,
+        "opposite_half": 3,
+        "other_presses_during_hold": 90,
+        "presses": 319,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 67,
+        "L2": 67,
+        "L3": 22,
+        "L4": 5,
+        "R1": 66,
+        "R2": 61,
+        "R3": 24,
+        "R4": 7
+      },
+      "index_middle_pct": 81.818,
+      "repeat_alternation_pct": 0.0,
+      "tap_ms": {
+        "min": 34.685,
+        "p05": 49.073,
+        "median": 66.226,
+        "p95": 83.129,
+        "max": 89.037
+      },
+      "flight_ms": {
+        "min": 49.427,
+        "p05": 165.723,
+        "median": 800.73,
+        "p95": 13733.538,
+        "max": 142852.061
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 16.004,
+        "p95": 54.815,
+        "max": 120.229
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 15.145,
+        "p95": 165.919,
+        "max": 578.646
+      },
+      "contact_speed_mm_s": {
+        "min": 0.739,
+        "p05": 5.18,
+        "median": 90.017,
+        "p95": 489.792,
+        "max": 745.965
+      },
+      "straight_line_reach_total_mm": 6090.733,
+      "on_glass_total_mm": 2733.862,
+      "stroke_clearance": {
+        "move_pairs": 201,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.998,
+          "p05": 10.389,
+          "median": 35.485,
+          "p95": 105.328,
+          "max": 105.34
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 9.902,
+        "p05": 10.575,
+        "median": 71.127,
+        "p95": 136.701,
+        "max": 168.394
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 9.902,
+        "p05": 10.439,
+        "median": 42.044,
+        "p95": 83.978,
+        "max": 84.745
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 4.818
+      }
+    },
+    {
+      "id": 14143,
+      "width_mm": 210.0,
+      "sha256": "b528578e43b9897bd413113aab90a22636a556a99faf8826544269caf74f576c",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 7,
+        "combined_flick_holds": 0,
+        "contact_pairs": 437,
+        "continued_drag_targets": 24,
+        "drag_targets": 117,
+        "drags_under_holds": 8,
+        "flicks_during_hold": 34,
+        "index_middle": 772,
+        "left": 446,
+        "lift_under_38ms": 0,
+        "opposite_half": 5,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 210,
+        "presses": 869,
+        "quick_repeats": 8,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 209,
+        "L2": 190,
+        "L3": 42,
+        "L4": 5,
+        "R1": 190,
+        "R2": 183,
+        "R3": 46,
+        "R4": 4
+      },
+      "index_middle_pct": 88.838,
+      "repeat_alternation_pct": 87.5,
+      "tap_ms": {
+        "min": 34.509,
+        "p05": 47.746,
+        "median": 65.602,
+        "p95": 84.425,
+        "max": 163.419
+      },
+      "flight_ms": {
+        "min": 48.621,
+        "p05": 180.587,
+        "median": 550.774,
+        "p95": 2851.208,
+        "max": 79033.763
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.62,
+        "median": 20.813,
+        "p95": 48.874,
+        "max": 100.339
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.419,
+        "median": 51.446,
+        "p95": 272.614,
+        "max": 610.019
+      },
+      "contact_speed_mm_s": {
+        "min": 0.428,
+        "p05": 7.037,
+        "median": 67.666,
+        "p95": 489.512,
+        "max": 722.027
+      },
+      "straight_line_reach_total_mm": 16638.42,
+      "on_glass_total_mm": 4882.241,
+      "stroke_clearance": {
+        "move_pairs": 808,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.556,
+          "p05": 19.74,
+          "median": 99.543,
+          "p95": 153.777,
+          "max": 170.291
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.556,
+        "p05": 16.242,
+        "median": 84.745,
+        "p95": 147.496,
+        "max": 170.079
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.556,
+        "p05": 11.16,
+        "median": 23.059,
+        "p95": 51.748,
+        "max": 70.14
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 12.263
+      }
+    },
+    {
+      "id": 15089,
+      "width_mm": 210.0,
+      "sha256": "668c6b7a77a1b46bcf947c26531e56aee5009463952904ec034576480dac842d",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "combined_flick_holds": 0,
+        "contact_pairs": 96,
+        "continued_drag_targets": 9,
+        "drag_targets": 166,
+        "drags_under_holds": 13,
+        "flicks_during_hold": 7,
+        "index_middle": 337,
+        "left": 183,
+        "lift_under_38ms": 0,
+        "opposite_half": 1,
+        "other_presses_during_hold": 59,
+        "presses": 379,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 94,
+        "L2": 65,
+        "L3": 22,
+        "L4": 2,
+        "R1": 90,
+        "R2": 88,
+        "R3": 16,
+        "R4": 2
+      },
+      "index_middle_pct": 88.918,
+      "repeat_alternation_pct": 0.0,
+      "tap_ms": {
+        "min": 34.246,
+        "p05": 48.689,
+        "median": 66.089,
+        "p95": 85.817,
+        "max": 165.936
+      },
+      "flight_ms": {
+        "min": 49.967,
+        "p05": 208.27,
+        "median": 1149.04,
+        "p95": 8382.336,
+        "max": 110484.307
+      },
+      "flight_distance_mm": {
+        "min": 0.219,
+        "p05": 0.49,
+        "median": 11.359,
+        "p95": 42.03,
+        "max": 84.414
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.07,
+        "p05": 0.716,
+        "median": 15.32,
+        "p95": 179.855,
+        "max": 582.596
+      },
+      "contact_speed_mm_s": {
+        "min": 0.223,
+        "p05": 3.215,
+        "median": 39.124,
+        "p95": 308.742,
+        "max": 751.901
+      },
+      "straight_line_reach_total_mm": 5881.068,
+      "on_glass_total_mm": 1204.494,
+      "stroke_clearance": {
+        "move_pairs": 573,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.511,
+          "p05": 33.811,
+          "median": 84.409,
+          "p95": 105.192,
+          "max": 115.265
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 11.193,
+        "p05": 42.154,
+        "median": 84.536,
+        "p95": 115.029,
+        "max": 127.461
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 11.193,
+        "p05": 20.383,
+        "median": 45.771,
+        "p95": 68.118,
+        "max": 70.92
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 15545,
+      "width_mm": 210.0,
+      "sha256": "19c58d125efaaf2c28f634f9aa0341389eb468ee8617485af141a839dca467d4",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 9,
+        "combined_flick_holds": 0,
+        "contact_pairs": 97,
+        "continued_drag_targets": 4,
+        "drag_targets": 36,
+        "drags_under_holds": 8,
+        "flicks_during_hold": 2,
+        "index_middle": 391,
+        "left": 211,
+        "lift_under_38ms": 0,
+        "opposite_half": 0,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 23,
+        "presses": 426,
+        "quick_repeats": 9,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 97,
+        "L2": 96,
+        "L3": 17,
+        "L4": 1,
+        "R1": 87,
+        "R2": 111,
+        "R3": 17
+      },
+      "index_middle_pct": 91.784,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.38,
+        "p05": 47.357,
+        "median": 64.866,
+        "p95": 78.442,
+        "max": 102.367
+      },
+      "flight_ms": {
+        "min": 65.044,
+        "p05": 184.415,
+        "median": 566.655,
+        "p95": 3048.911,
+        "max": 16281.473
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.49,
+        "median": 10.622,
+        "p95": 40.978,
+        "max": 63.097
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.417,
+        "median": 29.798,
+        "p95": 149.031,
+        "max": 487.841
+      },
+      "contact_speed_mm_s": {
+        "min": 3.971,
+        "p05": 7.923,
+        "median": 46.974,
+        "p95": 220.393,
+        "max": 515.849
+      },
+      "straight_line_reach_total_mm": 5584.912,
+      "on_glass_total_mm": 416.309,
+      "stroke_clearance": {
+        "move_pairs": 75,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.054,
+          "p05": 46.928,
+          "median": 102.488,
+          "p95": 126.479,
+          "max": 126.685
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.492,
+        "p05": 28.033,
+        "median": 105.267,
+        "p95": 126.313,
+        "max": 126.667
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.492,
+        "p05": 10.502,
+        "median": 12.48,
+        "p95": 50.972,
+        "max": 63.285
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 21700,
+      "width_mm": 210.0,
+      "sha256": "db33e580c731d43e24055728f4304b3dbcad0a3a4505cb8d94c4d94e5e8919db",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 110,
+        "combined_flick_holds": 6,
+        "contact_pairs": 1000,
+        "continued_drag_targets": 240,
+        "drag_targets": 354,
+        "drags_under_holds": 0,
+        "flicks_during_hold": 13,
+        "index_middle": 1146,
+        "left": 730,
+        "lift_under_38ms": 0,
+        "opposite_half": 33,
+        "opposite_hand_repeats": 33,
+        "other_presses_during_hold": 158,
+        "presses": 1491,
+        "quick_repeats": 127,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 321,
+        "L2": 244,
+        "L3": 135,
+        "L4": 30,
+        "R1": 340,
+        "R2": 241,
+        "R3": 153,
+        "R4": 27
+      },
+      "index_middle_pct": 76.861,
+      "repeat_alternation_pct": 86.614,
+      "tap_ms": {
+        "min": 34.141,
+        "p05": 46.501,
+        "median": 51.886,
+        "p95": 81.531,
+        "max": 118.412
+      },
+      "flight_ms": {
+        "min": 39.683,
+        "p05": 100.853,
+        "median": 347.902,
+        "p95": 2273.183,
+        "max": 30352.345
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.438,
+        "median": 14.016,
+        "p95": 56.215,
+        "max": 129.197
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.834,
+        "median": 50.395,
+        "p95": 391.304,
+        "max": 713.763
+      },
+      "contact_speed_mm_s": {
+        "min": 1.5,
+        "p05": 15.623,
+        "median": 150.659,
+        "p95": 713.072,
+        "max": 754.557
+      },
+      "straight_line_reach_total_mm": 26804.718,
+      "on_glass_total_mm": 9552.098,
+      "stroke_clearance": {
+        "move_pairs": 2068,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.963,
+          "p05": 20.787,
+          "median": 74.898,
+          "p95": 150.159,
+          "max": 163.577
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.084,
+        "p05": 24.516,
+        "median": 59.817,
+        "p95": 141.477,
+        "max": 172.427
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.084,
+        "p05": 17.598,
+        "median": 38.103,
+        "p95": 62.568,
+        "max": 95.868
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.876
+      }
+    },
+    {
+      "id": 30647,
+      "width_mm": 210.0,
+      "sha256": "99f7afeba3e248832dea55a912321b552692666ea6b917b71aaa2d9c1edac754",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 96,
+        "combined_flick_holds": 0,
+        "contact_pairs": 455,
+        "continued_drag_targets": 113,
+        "drag_targets": 276,
+        "drags_under_holds": 81,
+        "flicks_during_hold": 24,
+        "index_middle": 653,
+        "left": 382,
+        "lift_under_38ms": 0,
+        "opposite_half": 15,
+        "opposite_hand_repeats": 17,
+        "other_presses_during_hold": 150,
+        "presses": 791,
+        "quick_repeats": 98,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 173,
+        "L2": 144,
+        "L3": 57,
+        "L4": 8,
+        "R1": 182,
+        "R2": 154,
+        "R3": 61,
+        "R4": 12
+      },
+      "index_middle_pct": 82.554,
+      "repeat_alternation_pct": 97.959,
+      "tap_ms": {
+        "min": 34.039,
+        "p05": 45.082,
+        "median": 52.263,
+        "p95": 83.551,
+        "max": 118.446
+      },
+      "flight_ms": {
+        "min": 48.438,
+        "p05": 102.447,
+        "median": 367.204,
+        "p95": 2590.718,
+        "max": 30019.347
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.323,
+        "median": 12.853,
+        "p95": 56.528,
+        "max": 115.58
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.632,
+        "median": 52.645,
+        "p95": 337.912,
+        "max": 680.603
+      },
+      "contact_speed_mm_s": {
+        "min": 0.41,
+        "p05": 6.866,
+        "median": 74.416,
+        "p95": 489.238,
+        "max": 749.901
+      },
+      "straight_line_reach_total_mm": 14256.285,
+      "on_glass_total_mm": 3722.733,
+      "stroke_clearance": {
+        "move_pairs": 982,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.901,
+          "p05": 10.395,
+          "median": 58.295,
+          "p95": 150.273,
+          "max": 182.847
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 9.99,
+        "p05": 10.744,
+        "median": 57.174,
+        "p95": 152.601,
+        "max": 182.857
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 9.99,
+        "p05": 10.255,
+        "median": 39.2,
+        "p95": 57.19,
+        "max": 74.461
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 37436,
+      "width_mm": 210.0,
+      "sha256": "4d28b9de39a08289301ba0311bc1cb136fff1a2b25a2ffe3e137c661f27e79d1",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 258,
+        "combined_flick_holds": 51,
+        "contact_pairs": 2121,
+        "continued_drag_targets": 94,
+        "drag_targets": 198,
+        "drags_under_holds": 23,
+        "flicks_during_hold": 9,
+        "index_middle": 1602,
+        "left": 1106,
+        "lift_under_38ms": 0,
+        "opposite_half": 62,
+        "opposite_hand_repeats": 48,
+        "other_presses_during_hold": 895,
+        "presses": 2196,
+        "quick_repeats": 291,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 440,
+        "L2": 364,
+        "L3": 237,
+        "L4": 65,
+        "R1": 429,
+        "R2": 369,
+        "R3": 234,
+        "R4": 58
+      },
+      "index_middle_pct": 72.951,
+      "repeat_alternation_pct": 88.66,
+      "tap_ms": {
+        "min": 34.323,
+        "p05": 44.993,
+        "median": 50.957,
+        "p95": 81.202,
+        "max": 212.894
+      },
+      "flight_ms": {
+        "min": 46.452,
+        "p05": 99.42,
+        "median": 265.156,
+        "p95": 1627.33,
+        "max": 24332.588
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.438,
+        "median": 10.958,
+        "p95": 57.221,
+        "max": 115.382
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 2.31,
+        "median": 77.659,
+        "p95": 416.952,
+        "max": 994.553
+      },
+      "contact_speed_mm_s": {
+        "min": 0.924,
+        "p05": 6.504,
+        "median": 56.502,
+        "p95": 491.297,
+        "max": 754.94
+      },
+      "straight_line_reach_total_mm": 38923.447,
+      "on_glass_total_mm": 6994.037,
+      "stroke_clearance": {
+        "move_pairs": 3509,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.893,
+          "p05": 22.556,
+          "median": 83.664,
+          "p95": 157.598,
+          "max": 180.666
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 9.991,
+        "p05": 14.276,
+        "median": 56.75,
+        "p95": 146.52,
+        "max": 181.374
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 9.991,
+        "p05": 10.697,
+        "median": 41.825,
+        "p95": 63.077,
+        "max": 94.854
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 11.387
+      }
+    },
+    {
+      "id": 40410,
+      "width_mm": 210.0,
+      "sha256": "157985afe1fb1daf9f01308e3cb0b9de2c772a1af916d1518dc7c9853472e17f",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 71,
+        "combined_flick_holds": 1,
+        "contact_pairs": 825,
+        "continued_drag_targets": 256,
+        "drag_targets": 365,
+        "drags_under_holds": 3,
+        "flicks_during_hold": 51,
+        "index_middle": 825,
+        "left": 503,
+        "lift_under_38ms": 0,
+        "opposite_half": 14,
+        "opposite_hand_repeats": 8,
+        "other_presses_during_hold": 197,
+        "presses": 1018,
+        "quick_repeats": 73,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 210,
+        "L2": 199,
+        "L3": 74,
+        "L4": 20,
+        "R1": 212,
+        "R2": 204,
+        "R3": 85,
+        "R4": 14
+      },
+      "index_middle_pct": 81.041,
+      "repeat_alternation_pct": 97.26,
+      "tap_ms": {
+        "min": 34.227,
+        "p05": 44.289,
+        "median": 56.143,
+        "p95": 83.96,
+        "max": 123.928
+      },
+      "flight_ms": {
+        "min": 38.239,
+        "p05": 110.048,
+        "median": 368.188,
+        "p95": 2444.846,
+        "max": 32849.28
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 1.032,
+        "median": 15.412,
+        "p95": 51.813,
+        "max": 102.348
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 4.144,
+        "median": 68.011,
+        "p95": 386.719,
+        "max": 785.036
+      },
+      "contact_speed_mm_s": {
+        "min": 1.31,
+        "p05": 8.004,
+        "median": 121.731,
+        "p95": 649.562,
+        "max": 753.933
+      },
+      "straight_line_reach_total_mm": 20558.362,
+      "on_glass_total_mm": 8187.603,
+      "stroke_clearance": {
+        "move_pairs": 1533,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.958,
+          "p05": 12.227,
+          "median": 61.095,
+          "p95": 139.805,
+          "max": 146.534
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.013,
+        "p05": 11.223,
+        "median": 69.833,
+        "p95": 135.075,
+        "max": 150.441
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.013,
+        "p05": 10.481,
+        "median": 35.039,
+        "p95": 57.979,
+        "max": 81.033
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 1.314
+      }
+    },
+    {
+      "id": 41195,
+      "width_mm": 210.0,
+      "sha256": "2cefc000c94fd1e2ecc1191407963b27b6f0e465f2c54a516f1d1055573d4797",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 21,
+        "combined_flick_holds": 4,
+        "contact_pairs": 528,
+        "continued_drag_targets": 454,
+        "drag_targets": 546,
+        "drags_under_holds": 0,
+        "flicks_during_hold": 2,
+        "index_middle": 880,
+        "left": 517,
+        "lift_under_38ms": 0,
+        "opposite_half": 7,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 49,
+        "presses": 1014,
+        "quick_repeats": 21,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 232,
+        "L2": 212,
+        "L3": 60,
+        "L4": 13,
+        "R1": 225,
+        "R2": 211,
+        "R3": 55,
+        "R4": 6
+      },
+      "index_middle_pct": 86.785,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.133,
+        "p05": 47.613,
+        "median": 65.573,
+        "p95": 83.1,
+        "max": 128.405
+      },
+      "flight_ms": {
+        "min": 66.407,
+        "p05": 148.496,
+        "median": 466.745,
+        "p95": 3016.172,
+        "max": 83036.0
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.31,
+        "median": 17.518,
+        "p95": 52.558,
+        "max": 144.792
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 0.893,
+        "median": 52.117,
+        "p95": 274.696,
+        "max": 756.618
+      },
+      "contact_speed_mm_s": {
+        "min": 0.858,
+        "p05": 11.918,
+        "median": 119.18,
+        "p95": 737.309,
+        "max": 754.629
+      },
+      "straight_line_reach_total_mm": 18612.455,
+      "on_glass_total_mm": 9433.726,
+      "stroke_clearance": {
+        "move_pairs": 1068,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.856,
+          "p05": 34.507,
+          "median": 91.921,
+          "p95": 143.73,
+          "max": 157.43
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.164,
+        "p05": 16.919,
+        "median": 69.976,
+        "p95": 140.146,
+        "max": 145.918
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.164,
+        "p05": 10.774,
+        "median": 35.693,
+        "p95": 69.8,
+        "max": 71.102
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 13.139
+      }
+    },
+    {
+      "id": 42539,
+      "width_mm": 210.0,
+      "sha256": "887dadfc46f61443abbc364eec231113c2df5df19888afcdcfefd402cda82a09",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 41,
+        "combined_flick_holds": 0,
+        "contact_pairs": 321,
+        "continued_drag_targets": 123,
+        "drag_targets": 215,
+        "drags_under_holds": 1,
+        "flicks_during_hold": 14,
+        "index_middle": 567,
+        "left": 340,
+        "lift_under_38ms": 0,
+        "opposite_half": 11,
+        "opposite_hand_repeats": 25,
+        "other_presses_during_hold": 110,
+        "presses": 679,
+        "quick_repeats": 41,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 164,
+        "L2": 127,
+        "L3": 46,
+        "L4": 3,
+        "R1": 155,
+        "R2": 121,
+        "R3": 61,
+        "R4": 2
+      },
+      "index_middle_pct": 83.505,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.675,
+        "p05": 46.933,
+        "median": 56.296,
+        "p95": 82.555,
+        "max": 173.603
+      },
+      "flight_ms": {
+        "min": 64.49,
+        "p05": 102.393,
+        "median": 400.163,
+        "p95": 2918.662,
+        "max": 68863.979
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.675,
+        "median": 11.211,
+        "p95": 44.598,
+        "max": 107.339
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 2.156,
+        "median": 48.704,
+        "p95": 317.931,
+        "max": 608.012
+      },
+      "contact_speed_mm_s": {
+        "min": 1.121,
+        "p05": 8.7,
+        "median": 81.849,
+        "p95": 647.441,
+        "max": 753.665
+      },
+      "straight_line_reach_total_mm": 11007.374,
+      "on_glass_total_mm": 4562.459,
+      "stroke_clearance": {
+        "move_pairs": 429,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 10.38,
+          "p05": 36.211,
+          "median": 70.033,
+          "p95": 129.913,
+          "max": 140.871
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.38,
+        "p05": 22.859,
+        "median": 66.525,
+        "p95": 127.008,
+        "max": 141.146
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 20.544,
+        "p05": 21.277,
+        "median": 42.046,
+        "p95": 72.13,
+        "max": 89.566
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 12.92
+      }
+    },
+    {
+      "id": 47280,
+      "width_mm": 210.0,
+      "sha256": "2a183b1ed50d3cb19e047c72fcab749f9da7b406c67d3ad1be80263d9038b142",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 17,
+        "combined_flick_holds": 0,
+        "contact_pairs": 891,
+        "continued_drag_targets": 271,
+        "drag_targets": 450,
+        "drags_under_holds": 20,
+        "flicks_during_hold": 28,
+        "index_middle": 1060,
+        "left": 623,
+        "lift_under_38ms": 0,
+        "opposite_half": 18,
+        "opposite_hand_repeats": 4,
+        "other_presses_during_hold": 364,
+        "presses": 1238,
+        "quick_repeats": 17,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 283,
+        "L2": 248,
+        "L3": 86,
+        "L4": 6,
+        "R1": 279,
+        "R2": 250,
+        "R3": 80,
+        "R4": 6
+      },
+      "index_middle_pct": 85.622,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.37,
+        "p05": 47.495,
+        "median": 65.564,
+        "p95": 83.627,
+        "max": 131.847
+      },
+      "flight_ms": {
+        "min": 49.568,
+        "p05": 132.575,
+        "median": 465.227,
+        "p95": 3017.374,
+        "max": 20116.545
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 1.357,
+        "median": 16.205,
+        "p95": 54.924,
+        "max": 90.445
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 3.12,
+        "median": 51.537,
+        "p95": 330.501,
+        "max": 889.229
+      },
+      "contact_speed_mm_s": {
+        "min": 1.167,
+        "p05": 8.815,
+        "median": 70.787,
+        "p95": 497.199,
+        "max": 752.769
+      },
+      "straight_line_reach_total_mm": 24779.067,
+      "on_glass_total_mm": 9149.753,
+      "stroke_clearance": {
+        "move_pairs": 1781,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.973,
+          "p05": 18.223,
+          "median": 70.514,
+          "p95": 122.644,
+          "max": 157.664
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.079,
+        "p05": 16.655,
+        "median": 69.773,
+        "p95": 124.053,
+        "max": 163.633
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.079,
+        "p05": 10.79,
+        "median": 32.415,
+        "p95": 69.845,
+        "max": 96.592
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    {
+      "id": 49311,
+      "width_mm": 210.0,
+      "sha256": "95bec9bad1b75989823806e318caf5fef7527dfc17a12145149cf642a9f92f74",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 11,
+        "combined_flick_holds": 0,
+        "contact_pairs": 50,
+        "continued_drag_targets": 12,
+        "drag_targets": 70,
+        "drags_under_holds": 2,
+        "flicks_during_hold": 1,
+        "index_middle": 251,
+        "left": 127,
+        "lift_under_38ms": 0,
+        "opposite_half": 0,
+        "opposite_hand_repeats": 1,
+        "other_presses_during_hold": 19,
+        "presses": 254,
+        "quick_repeats": 11,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 69,
+        "L2": 56,
+        "L3": 2,
+        "R1": 71,
+        "R2": 55,
+        "R3": 1
+      },
+      "index_middle_pct": 98.819,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 35.425,
+        "p05": 48.693,
+        "median": 66.029,
+        "p95": 73.325,
+        "max": 102.234
+      },
+      "flight_ms": {
+        "min": 48.785,
+        "p05": 122.515,
+        "median": 583.747,
+        "p95": 1934.261,
+        "max": 8717.048
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.31,
+        "median": 9.636,
+        "p95": 71.656,
+        "max": 89.179
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.235,
+        "median": 27.484,
+        "p95": 197.573,
+        "max": 585.334
+      },
+      "contact_speed_mm_s": {
+        "min": 1.863,
+        "p05": 7.998,
+        "median": 67.856,
+        "p95": 469.712,
+        "max": 714.944
+      },
+      "straight_line_reach_total_mm": 4396.276,
+      "on_glass_total_mm": 611.114,
+      "stroke_clearance": {
+        "move_pairs": 92,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 25.041,
+          "p05": 45.538,
+          "median": 84.307,
+          "p95": 115.354,
+          "max": 129.806
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.664,
+        "p05": 19.134,
+        "median": 89.636,
+        "p95": 126.408,
+        "max": 130.112
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 13.141,
+        "p05": 14.331,
+        "median": 25.041,
+        "p95": 46.91,
+        "max": 49.34
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 3.723
+      }
+    },
+    {
+      "id": 51450,
+      "width_mm": 210.0,
+      "sha256": "3eac3c5a2d11f49eb06c9f84160dbb1a523b8d27ad7ef290718dad347985a2a5",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 3,
+        "combined_flick_holds": 3,
+        "contact_pairs": 509,
+        "continued_drag_targets": 350,
+        "drag_targets": 698,
+        "drags_under_holds": 185,
+        "flicks_during_hold": 3,
+        "index_middle": 607,
+        "left": 341,
+        "lift_under_38ms": 0,
+        "opposite_half": 21,
+        "opposite_hand_repeats": 0,
+        "other_presses_during_hold": 110,
+        "presses": 719,
+        "quick_repeats": 3,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 161,
+        "L2": 118,
+        "L3": 46,
+        "L4": 16,
+        "R1": 168,
+        "R2": 160,
+        "R3": 44,
+        "R4": 6
+      },
+      "index_middle_pct": 84.423,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.223,
+        "p05": 48.44,
+        "median": 65.992,
+        "p95": 83.663,
+        "max": 102.343
+      },
+      "flight_ms": {
+        "min": 38.885,
+        "p05": 149.5,
+        "median": 518.625,
+        "p95": 6317.576,
+        "max": 57619.992
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.675,
+        "median": 15.069,
+        "p95": 60.978,
+        "max": 99.738
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 1.79,
+        "median": 44.349,
+        "p95": 277.432,
+        "max": 710.582
+      },
+      "contact_speed_mm_s": {
+        "min": 0.341,
+        "p05": 7.354,
+        "median": 81.901,
+        "p95": 513.8,
+        "max": 752.989
+      },
+      "straight_line_reach_total_mm": 14739.673,
+      "on_glass_total_mm": 6745.849,
+      "stroke_clearance": {
+        "move_pairs": 1829,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.923,
+          "p05": 17.993,
+          "median": 83.097,
+          "p95": 126.336,
+          "max": 155.913
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 9.957,
+        "p05": 12.872,
+        "median": 67.664,
+        "p95": 124.366,
+        "max": 167.765
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 9.957,
+        "p05": 10.804,
+        "median": 38.771,
+        "p95": 70.642,
+        "max": 82.234
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 1.971
+      }
+    },
+    {
+      "id": 67571,
+      "width_mm": 210.0,
+      "sha256": "17d1768d180c51de082a63444ecc166178465ad63c1c78d00ff601dd9d1b130d",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 104,
+        "combined_flick_holds": 16,
+        "contact_pairs": 379,
+        "continued_drag_targets": 399,
+        "drag_targets": 453,
+        "drags_under_holds": 4,
+        "flicks_during_hold": 6,
+        "index_middle": 782,
+        "left": 445,
+        "lift_under_38ms": 0,
+        "opposite_half": 3,
+        "opposite_hand_repeats": 14,
+        "other_presses_during_hold": 109,
+        "presses": 871,
+        "quick_repeats": 104,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 229,
+        "L2": 173,
+        "L3": 39,
+        "L4": 4,
+        "R1": 202,
+        "R2": 178,
+        "R3": 38,
+        "R4": 8
+      },
+      "index_middle_pct": 89.782,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.498,
+        "p05": 47.63,
+        "median": 64.129,
+        "p95": 83.064,
+        "max": 140.355
+      },
+      "flight_ms": {
+        "min": 116.002,
+        "p05": 182.369,
+        "median": 566.914,
+        "p95": 4306.998,
+        "max": 97233.694
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 0.219,
+        "median": 20.804,
+        "p95": 46.598,
+        "max": 125.915
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 0.44,
+        "median": 30.379,
+        "p95": 261.525,
+        "max": 647.077
+      },
+      "contact_speed_mm_s": {
+        "min": 0.621,
+        "p05": 3.218,
+        "median": 41.798,
+        "p95": 476.159,
+        "max": 742.153
+      },
+      "straight_line_reach_total_mm": 16539.191,
+      "on_glass_total_mm": 2787.613,
+      "stroke_clearance": {
+        "move_pairs": 982,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 11.177,
+          "p05": 43.311,
+          "median": 85.465,
+          "p95": 167.956,
+          "max": 171.68
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.054,
+        "p05": 41.608,
+        "median": 83.869,
+        "p95": 167.737,
+        "max": 182.847
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.054,
+        "p05": 10.372,
+        "median": 42.268,
+        "p95": 74.722,
+        "max": 84.106
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.438
+      }
+    },
+    {
+      "id": 69226,
+      "width_mm": 210.0,
+      "sha256": "2b22c6d5138a9cd5271e627aa8178029816cb1c1fca53cdff456a17dbda711df",
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "counts": {
+        "alternated_repeats": 47,
+        "combined_flick_holds": 0,
+        "contact_pairs": 1506,
+        "continued_drag_targets": 396,
+        "drag_targets": 872,
+        "drags_under_holds": 20,
+        "flicks_during_hold": 29,
+        "index_middle": 1524,
+        "left": 992,
+        "lift_under_38ms": 0,
+        "opposite_half": 44,
+        "opposite_hand_repeats": 3,
+        "other_presses_during_hold": 717,
+        "presses": 2005,
+        "quick_repeats": 47,
+        "short_flights": 0,
+        "songs": 1,
+        "unreachable_hand_switches": 0
+      },
+      "fingers": {
+        "L1": 420,
+        "L2": 335,
+        "L3": 213,
+        "L4": 24,
+        "R1": 426,
+        "R2": 343,
+        "R3": 215,
+        "R4": 29
+      },
+      "index_middle_pct": 76.01,
+      "repeat_alternation_pct": 100.0,
+      "tap_ms": {
+        "min": 34.117,
+        "p05": 47.233,
+        "median": 64.476,
+        "p95": 83.229,
+        "max": 133.154
+      },
+      "flight_ms": {
+        "min": 49.092,
+        "p05": 116.158,
+        "median": 498.494,
+        "p95": 3360.869,
+        "max": 75349.687
+      },
+      "flight_distance_mm": {
+        "min": 0.0,
+        "p05": 1.113,
+        "median": 14.235,
+        "p95": 56.622,
+        "max": 133.664
+      },
+      "estimated_peak_flight_mm_s": {
+        "min": 0.0,
+        "p05": 2.607,
+        "median": 49.978,
+        "p95": 338.251,
+        "max": 906.705
+      },
+      "contact_speed_mm_s": {
+        "min": 0.86,
+        "p05": 9.01,
+        "median": 63.435,
+        "p95": 539.19,
+        "max": 753.745
+      },
+      "straight_line_reach_total_mm": 41180.684,
+      "on_glass_total_mm": 13964.656,
+      "stroke_clearance": {
+        "move_pairs": 2985,
+        "below_pad_spacing": 0,
+        "center_distance_mm": {
+          "min": 9.973,
+          "p05": 22.953,
+          "median": 84.303,
+          "p95": 144.12,
+          "max": 161.132
+        }
+      },
+      "pair_distance_at_press_mm": {
+        "min": 10.081,
+        "p05": 21.117,
+        "median": 66.158,
+        "p95": 137.513,
+        "max": 172.826
+      },
+      "same_hand_span_at_press_mm": {
+        "min": 10.081,
+        "p05": 12.853,
+        "median": 39.636,
+        "p95": 66.433,
+        "max": 96.45
+      },
+      "cross_at_press_mm": {
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 10.292
+      }
+    }
+  ]
+}
