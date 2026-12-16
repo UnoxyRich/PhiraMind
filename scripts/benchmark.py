@@ -19,14 +19,19 @@ from PIL import Image
 
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.collect import verify_package
-from phiramind.controller import Tuning
 from phiramind.kinematics import measure
 from phiramind.motion import manifest
-from phiramind.play import DEFAULT_DURATION, add_policy_options, policy_args
+from phiramind.play import (
+    DEFAULT_DURATION,
+    DEFAULT_TIMING,
+    DEFAULTS,
+    FIXED,
+    LEARNED,
+    add_policy_options,
+    policy_args,
+)
 
 from .menus import Menus, verify_device
-
-DEFAULTS = Tuning()
 
 
 def stamp():
@@ -61,11 +66,11 @@ def play_command(
     out,
     model,
     *,
-    timing=None,
-    threshold=0.48,
-    lead=45.0,
-    repeat=1000 * DEFAULTS.refractory,
-    margin=0.0,
+    timing=DEFAULT_TIMING,
+    threshold=None,
+    lead=1000 * DEFAULTS.lead,
+    repeat=None,
+    margin=None,
     details=False,
     start="play",
     confirm_holds=DEFAULTS.confirm_holds,
@@ -80,6 +85,7 @@ def play_command(
     drag_confidence=DEFAULTS.drag_confidence,
     merge_flicks=DEFAULTS.merge_flicks,
 ):
+    profile = LEARNED if timing else FIXED
     cmd = [
         sys.executable,
         "-u",
@@ -98,11 +104,13 @@ def play_command(
         "--duration",
         str(DEFAULT_DURATION),
         "--threshold",
-        str(threshold),
+        str(profile.threshold if threshold is None else threshold),
         "--lead-ms",
         str(lead),
         "--repeat-ms",
-        str(repeat),
+        str(1000 * profile.refractory if repeat is None else repeat),
+        "--q-margin",
+        str(profile.q_margin if margin is None else margin),
         "--fingers",
         str(fingers),
         "--reach-limit",
@@ -119,7 +127,7 @@ def play_command(
         "--merge-flicks" if merge_flicks else "--no-merge-flicks",
     ]
     if timing:
-        cmd += ["--timing", str(timing), "--q-margin", str(margin)]
+        cmd += ["--timing", str(timing)]
     else:
         cmd.append("--fixed")
     if details:

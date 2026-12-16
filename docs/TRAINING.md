@@ -101,6 +101,7 @@ done
 python -m scripts.benchmark data runs/val-screen --serial emulator-5580 --split val --details \
   --model experiments/experience/optics.onnx --timing experiments/experience/optics.npz \
   --threshold 0.22 --lead-ms 45 --repeat-ms 79 --q-margin -0.025 --confirm-holds \
+  --no-anticipate --no-smooth-landings --no-linked-fingers --no-timing-history \
   --no-merge-flicks --no-hands --drag-confidence 0 --fingers 8 --reach-limit 3.8 \
   --ids 3591 11286 15545 30647 37436 40410 42539 49311 26 7543 10991 13526 51450 \
   2613 13235 14143 15089 21700 41195 47280 67571 69226

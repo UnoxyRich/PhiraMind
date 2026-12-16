@@ -1,28 +1,28 @@
 {
-  "vision": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2",
+  "vision": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
   "train_charts": 1087,
   "validation_charts": 116,
-  "train_states": 642519,
-  "val_states": 72479,
+  "train_states": 941355,
+  "val_states": 190292,
   "batch": 2048,
   "epochs": 28,
   "seed": 128,
   "baseline_threshold": 0.48,
   "baseline_lead_ms": 45,
-  "train_tracks": 60533,
+  "train_tracks": 88472,
   "baseline": {
-    "tracks": 7001,
-    "positive": 4362,
-    "nonpositive": 279,
-    "mean_return": 0.367041
+    "tracks": 19604,
+    "positive": 11686,
+    "nonpositive": 792,
+    "mean_return": 0.348195
   },
   "best": {
-    "epoch": 24,
-    "validation_mse": 0.060269,
-    "tracks": 7001,
-    "positive": 4444,
-    "nonpositive": 217,
-    "mean_return": 0.384391
+    "epoch": 20,
+    "validation_mse": 0.050008,
+    "tracks": 19604,
+    "positive": 11714,
+    "nonpositive": 365,
+    "mean_return": 0.36601
   },
-  "elapsed_s": 11.33
+  "elapsed_s": 56.28
 }

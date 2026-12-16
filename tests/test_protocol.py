@@ -10,7 +10,7 @@ def test_frozen_design_uses_every_held_out_chart_once():
     assert plan["expected_charts"] == 93 and plan["expected_notes"] == 91122
     ids = [i for part in plan["shards"] for i in part["ids"]]
     assert len(ids) == len(set(ids)) == 93
-    assert plan["settings"]["timing"] is None
+    assert protocol.design(learned=False)["settings"]["timing"] is None
     assert protocol.design(learned=True)["settings"]["timing"]
     with pytest.raises(ValueError):
         protocol.design(0)
@@ -33,7 +33,29 @@ def test_launcher_supplies_selected_controller_to_benchmark(monkeypatch, tmp_pat
     (args,) = calls
     assert isinstance(args, argparse.Namespace) and args.shard == 2 and args.shards == 2
     assert args.timing.name == "timing.npz" and args.split == "test"
-    assert args.ids is None and args.details and args.threshold == 0.22
+    assert args.ids is None and args.details and args.threshold == 0.30
+    assert args.repeat_ms == 65 and args.q_margin == -0.025
+
+
+@pytest.mark.parametrize("mode", [[], ["--timing"], ["--fixed"]])
+def test_release_options_match_locked_benchmark_and_launcher(mode):
+    from phiramind.play import DEFAULT_MODEL, add_policy_options, policy_args
+    from scripts.benchmark import play_command
+
+    parser = argparse.ArgumentParser()
+    add_policy_options(parser)
+    cfg = policy_args(parser, mode)
+    plan = protocol.design(learned=bool(cfg.timing)) if mode else protocol.design()
+    settings = plan["settings"]
+    assert bool(settings["timing"]) == bool(cfg.timing)
+    assert settings["chords"] and settings["hands"] and settings["linked_fingers"]
+    for key in vars(cfg).keys() - {"model", "timing"}:
+        assert getattr(cfg, key) == settings[key], key
+    command = play_command("emulator-5580", "out", DEFAULT_MODEL, timing=cfg.timing)
+    for key in ("threshold", "q_margin", "repeat_ms"):
+        arg = "--" + key.replace("_", "-")
+        assert float(command[command.index(arg) + 1]) == settings[key]
+    assert "--hands" in command and "--linked-fingers" in command
 
 
 def test_scorecard_can_never_silently_drop_or_switch_trials():

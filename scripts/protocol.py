@@ -5,14 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from phiramind.android import APP, VERSION, adb, find_server
 from phiramind.chords import MODEL as CHORD_MODEL
-from phiramind.controller import Tuning
 from phiramind.motion import manifest
-from phiramind.play import DEFAULT_MODEL
+from phiramind.play import DEFAULT_MODEL, DEFAULT_TIMING, FIXED, LEARNED
 
 from .benchmark import benchmark, save_json, tasks
 from .demo import SERVER_SHA
@@ -39,12 +38,13 @@ RUNTIME = (
 )
 
 
-def design(shards=2, learned=False, threshold=None):
+def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
     rows = manifest(LOCK, "test")
     if not 1 <= shards <= len(rows):
         raise ValueError("Invalid number of shards")
-    confidence = threshold if threshold is not None else (0.22 if learned else Tuning().threshold)
-    tuning = Tuning(threshold=confidence)
+    tuning = LEARNED if learned else FIXED
+    if threshold is not None:
+        tuning = replace(tuning, threshold=threshold)
     q = DEFAULT_MODEL.with_name("timing.npz")
     settings = dict(
         split="test",
@@ -52,7 +52,7 @@ def design(shards=2, learned=False, threshold=None):
         model=digest(DEFAULT_MODEL),
         timing=digest(q) if learned else None,
         chords=digest(CHORD_MODEL) if tuning.merge_flicks else None,
-        threshold=confidence,
+        threshold=tuning.threshold,
         lead_ms=round(1000 * tuning.lead, 6),
         repeat_ms=round(1000 * tuning.refractory, 6),
         q_margin=tuning.q_margin,
@@ -147,7 +147,9 @@ def main():
     commands = parser.add_subparsers(required=True, dest="command")
     freeze = commands.add_parser("freeze")
     freeze.add_argument("--shards", type=int, default=2)
-    freeze.add_argument("--learned", action="store_true")
+    freeze.add_argument(
+        "--learned", action=argparse.BooleanOptionalAction, default=DEFAULT_TIMING is not None
+    )
     freeze.add_argument("--threshold", type=float)
     play = commands.add_parser("run")
     play.add_argument("data", type=Path)

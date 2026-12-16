@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import json
 import time
-from dataclasses import asdict, astuple
+from dataclasses import asdict, astuple, replace
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +36,20 @@ from .vision import Perception
 DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "policy.onnx"
 FITTED_TIMING = DEFAULT_MODEL.with_name("timing.npz")
 DEFAULT_TIMING = None
+# Keep the original Tuning defaults for old trace files and controlled ablations.
+# All user-facing launchers use this pair of validated two-hand configurations.
+FIXED = Tuning(
+    hands=True,
+    anticipate=True,
+    smooth_landings=True,
+    linked_fingers=True,
+    timing_history=True,
+    merge_flicks=True,
+    drag_confidence=0.77,
+)
+LEARNED = replace(FIXED, threshold=0.30, q_margin=-0.025, refractory=0.065)
+DEFAULTS = LEARNED if DEFAULT_TIMING else FIXED
+
 # One wall-clock limit for every chart, including extended arrangements.
 DEFAULT_DURATION = 900
 
@@ -452,90 +466,93 @@ def add_policy_options(p):
     p.add_argument(
         "--q-margin",
         type=float,
-        default=Tuning().q_margin,
         help="Increase for more conservative learned timing",
     )
     p.add_argument(
         "--confirm-holds",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().confirm_holds,
+        default=DEFAULTS.confirm_holds,
         help="Confirm a hold head before starting a sustained contact",
     )
     p.add_argument(
         "--reach-limit",
         type=float,
-        default=Tuning().reach_limit,
+        default=DEFAULTS.reach_limit,
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
     )
     p.add_argument(
         "--anticipate",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().anticipate,
+        default=DEFAULTS.anticipate,
         help="Keep a finger available for the next visible notes when planning two hands",
     )
     p.add_argument(
         "--smooth-landings",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().smooth_landings,
+        default=DEFAULTS.smooth_landings,
         help="Limit the last approach step using fingertip speed, heading and pad radius",
     )
     p.add_argument(
         "--timing-history",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().timing_history,
+        default=DEFAULTS.timing_history,
         help="Use motion history for cue timing and overlapping holds and flicks",
     )
     p.add_argument(
         "--linked-fingers",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().linked_fingers,
+        default=DEFAULTS.linked_fingers,
         help="Keep airborne fingers on the same hand within reach of one another",
     )
     p.add_argument(
         "--hands",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().hands,
+        default=DEFAULTS.hands,
         help="Plan two hands with travel, lift, ordering and span constraints",
     )
     p.add_argument(
         "--width-mm",
         type=float,
-        default=Tuning().width_mm,
+        default=DEFAULTS.width_mm,
         help="Physical width of the active landscape playfield in mm, for two-hand planning",
     )
     p.add_argument(
         "--merge-flicks",
         action=argparse.BooleanOptionalAction,
-        default=Tuning().merge_flicks,
+        default=DEFAULTS.merge_flicks,
         help="Use one continuous stroke for overlapping flick and press cues",
     )
     p.add_argument(
         "--drag-confidence",
         type=float,
-        default=Tuning().drag_confidence,
+        default=DEFAULTS.drag_confidence,
         help="Require motion evidence or a nearby drag below this peak confidence",
     )
     p.add_argument(
         "--repeat-ms",
         type=float,
-        default=1000 * Tuning().refractory,
         help="Minimum gap between gestures at the same location in milliseconds",
     )
-    p.add_argument("--fingers", type=int, choices=range(1, 11), default=Tuning().fingers)
+    p.add_argument("--fingers", type=int, choices=range(1, 11), default=DEFAULTS.fingers)
     p.add_argument(
-        "--lead-ms", type=float, default=1000 * Tuning().lead, help="Lead for fixed timing, in ms"
+        "--lead-ms", type=float, default=1000 * DEFAULTS.lead, help="Lead for fixed timing, in ms"
     )
     p.add_argument(
         "--threshold",
         type=float,
-        help="Minimum vision confidence, defaults to 0.48 for fixed or 0.22 for learned timing",
+        help="Minimum vision confidence, defaults to 0.48 for fixed or 0.30 for learned timing",
     )
 
 
 def policy_args(parser, argv=None):
     args = parser.parse_args(argv)
+    profile = LEARNED if args.timing else FIXED
     if args.threshold is None:
-        args.threshold = 0.22 if args.timing else Tuning().threshold
+        args.threshold = profile.threshold
+    if args.q_margin is None:
+        args.q_margin = profile.q_margin
+    if args.repeat_ms is None:
+        args.repeat_ms = 1000 * profile.refractory
     if not 0 < args.threshold < 1 or not 0 <= args.lead_ms <= 150:
         parser.error("Use a confidence between zero and one, and a lead from 0 to 150 ms")
     if not 110 <= args.width_mm <= 360:

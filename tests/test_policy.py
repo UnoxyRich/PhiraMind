@@ -79,10 +79,15 @@ def test_player_and_demo_share_motion_controls_and_learned_threshold():
     parser = argparse.ArgumentParser()
     add_policy_options(parser)
     learned = policy_args(parser, ["--timing"])
-    assert learned.timing == FITTED_TIMING and learned.threshold == 0.22
+    assert learned.timing == FITTED_TIMING and learned.threshold == 0.30
+    assert learned.q_margin == -0.025 and learned.repeat_ms == 65
     fixed = policy_args(parser, ["--fixed"])
     assert fixed.timing is None and fixed.threshold == 0.48
+    assert fixed.q_margin == 0.0 and fixed.repeat_ms == 79
     assert fixed.confirm_holds and fixed.fingers == 8 and fixed.reach_limit == 3.8
+    for cfg in (learned, fixed, policy_args(parser, [])):
+        assert cfg.hands and cfg.anticipate and cfg.smooth_landings and cfg.linked_fingers
+        assert cfg.timing_history and cfg.merge_flicks and cfg.drag_confidence == 0.77
     explicit = policy_args(
         parser, ["--timing", "--threshold", ".31", "--no-confirm-holds", "--reach-limit", "0"]
     )
