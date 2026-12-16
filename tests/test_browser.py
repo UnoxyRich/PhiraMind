@@ -1,0 +1,85 @@
+"""Exercise the actual local web assets without starting Android or contacting external sites."""
+
+import os
+import threading
+from pathlib import Path
+
+import pytest
+
+from scripts.catalog import Catalog
+from scripts.report import build
+from scripts.studio import Server, Studio
+
+pw = pytest.importorskip("playwright.sync_api")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with pw.sync_playwright() as runtime:
+        try:
+            chrome = runtime.chromium.launch(channel="chrome", headless=True)
+        except pw.Error as exc:
+            if os.getenv("STUDIO_BROWSER_TESTS"):
+                raise
+            pytest.skip(str(exc))
+        yield chrome
+        chrome.close()
+
+
+def test_browser_local_song_search_and_shutdown(browser, tmp_path):
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page.goto(server.url)
+            page.locator("#action:enabled").wait_for(timeout=5000)
+            assert page.locator("#libraryTotal").inner_text() == "1 chart"
+            assert page.locator("#statsLabel").inner_text() == "168 notes"
+            assert page.evaluate("document.body.scrollWidth === innerWidth")
+            page.keyboard.press("/")
+            assert page.evaluate("document.activeElement.id") == "find"
+            page.locator("#find").fill("missing song")
+            assert page.locator(".song").count() == 0
+            page.locator("#find").fill("slip")
+            page.locator(".song").click()
+            assert page.locator("#headline").text_content() == "Slipstream"
+            assert not page.locator("#stopIcon").is_visible()
+            page.locator("#quit").click()
+            page.locator("#closed").wait_for(timeout=5000)
+            assert studio.worker is None and not errors
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            page.close()
+
+
+def test_standalone_export_sort_filter_and_inspect(browser, tmp_path):
+    build(ROOT / "experiments/validation/texture-learned.json", tmp_path)
+    page = browser.new_page()
+    page.set_default_timeout(6500)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto((tmp_path / "Results.html").as_uri())
+        assert page.locator("tbody tr").count() == 8
+        page.locator(".filter-outcomes").select_option("ap")
+        assert page.locator("tbody tr").count() == 1
+        page.locator(".filter-outcomes").select_option("all")
+        page.locator(".sort-results").select_option("highest")
+        page.locator("tbody tr button").first.click()
+        assert page.locator("dialog").is_visible()
+        assert "1,000,000" in page.locator("dialog").inner_text()
+        page.keyboard.press("Escape")
+        page.locator(".bar-field button").first.focus()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("Enter")
+        assert page.locator("dialog").is_visible()
+        page.locator(".close-proof").click()
+        assert not errors
+    finally:
+        page.close()

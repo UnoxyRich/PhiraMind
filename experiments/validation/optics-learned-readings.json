@@ -1,0 +1,90 @@
+[
+  {
+    "id": 3591,
+    "score": 1000000,
+    "perfect": 531,
+    "good": 0,
+    "bad": 0,
+    "miss": 0,
+    "max_combo": 531,
+    "error_ms": 13,
+    "screenshot_sha256": "ac0e2e82f3c8ca29b081b7055afac264ff095c4c25dc70319db09fadf954c30c"
+  },
+  {
+    "id": 11286,
+    "score": 1000000,
+    "perfect": 521,
+    "good": 0,
+    "bad": 0,
+    "miss": 0,
+    "max_combo": 521,
+    "error_ms": 14,
+    "screenshot_sha256": "4ba7e828282bd5702a88c0a6ae593e852547c99a626e7025063735c9b488415a"
+  },
+  {
+    "id": 15545,
+    "score": 940044,
+    "perfect": 451,
+    "good": 4,
+    "bad": 2,
+    "miss": 1,
+    "max_combo": 223,
+    "error_ms": 23,
+    "screenshot_sha256": "ebe5f81ef82285c7154343f1f2eea774a8d40b755b3aa7a57f11c079a37d7100"
+  },
+  {
+    "id": 30647,
+    "score": 922537,
+    "perfect": 1079,
+    "good": 3,
+    "bad": 3,
+    "miss": 9,
+    "max_combo": 364,
+    "error_ms": 29,
+    "screenshot_sha256": "a31eb22a7f6b0f4759bf841d79038cac32ae86a15a152127f3dc959bcbd28679"
+  },
+  {
+    "id": 37436,
+    "score": 889686,
+    "perfect": 2505,
+    "good": 9,
+    "bad": 2,
+    "miss": 76,
+    "max_combo": 463,
+    "error_ms": 46,
+    "screenshot_sha256": "5f6ad278ed9b2533ca68fbc33d1ae951e49cd806b5b6f236ef7da66b8c298d35"
+  },
+  {
+    "id": 40410,
+    "score": 878465,
+    "perfect": 1402,
+    "good": 9,
+    "bad": 13,
+    "miss": 45,
+    "max_combo": 234,
+    "error_ms": 52,
+    "screenshot_sha256": "f39d30a06d85e4a2252e758efd7be169bf7ec4ffcaea8d46251819bda564675f"
+  },
+  {
+    "id": 42539,
+    "score": 925853,
+    "perfect": 810,
+    "good": 5,
+    "bad": 0,
+    "miss": 6,
+    "max_combo": 282,
+    "error_ms": 34,
+    "screenshot_sha256": "fee58c25f06000e0bd5b28e0c1cb453fbb45b85871059f4610a4f4d8076d4695"
+  },
+  {
+    "id": 49311,
+    "score": 915615,
+    "perfect": 293,
+    "good": 0,
+    "bad": 0,
+    "miss": 8,
+    "max_combo": 119,
+    "error_ms": 43,
+    "screenshot_sha256": "05c78fedb5963286f676c3f248f18daac0583026a68977fa6fd6cd919df0fc91"
+  }
+]

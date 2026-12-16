@@ -22,8 +22,14 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e '.[dev]'
+      - name: Install the browser test client
+        if: matrix.python-version == '3.11'
+        run: python -m pip install 'playwright>=1.49,<2'
       - run: ruff check . && ruff format --check .
+      - run: node --check scripts/web/studio.js && node --check scripts/web/benchmark.js
       - run: python -m pytest -q
+        env:
+          STUDIO_BROWSER_TESTS: '1'
 
   training-smoke:
     runs-on: ubuntu-latest
