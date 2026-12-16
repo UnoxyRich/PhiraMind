@@ -36,6 +36,7 @@ RUNTIME = (
     "timing",
     "vision",
 )
+LAUNCHER = ("benchmark", "menus", "protocol", "offline_device")
 
 
 def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
@@ -92,6 +93,7 @@ def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
         manifest_sha256=digest(LOCK),
         reader_sha256=digest(ROOT / "experiments/reader.npz"),
         runtime_sha256={f"{name}.py": digest(ROOT / "phiramind" / (name + ".py")) for name in RUNTIME},
+        launcher_sha256={f"{name}.py": digest(ROOT / "scripts" / (name + ".py")) for name in LAUNCHER},
         settings=settings,
         tuning=asdict(tuning),
         shards=schedule,
@@ -128,16 +130,23 @@ def verify_report(plan, report, *, complete=True):
         raise ValueError("Unresolved result or outstanding chart")
 
 
-def run(plan, serial, shard, data, out):
+def check_lock(plan):
+    """Each song uses a fresh Python process, which might load changed files."""
     cfg = plan["settings"]
     if plan != design(cfg["shards"], cfg["timing"] is not None, cfg["threshold"]):
         raise ValueError("Protocol and current model, code or data do not agree")
+
+
+def run(plan, serial, shard, data, out):
+    cfg = plan["settings"]
+    check_lock(plan)
     if not 1 <= shard <= cfg["shards"]:
         raise ValueError("Invalid shard")
     check_device(serial)
     opts = dict(cfg, root=data, out=out, serial=serial, manifest=LOCK, ids=None, shard=shard, details=True)
     opts["model"] = DEFAULT_MODEL
     opts["timing"] = DEFAULT_MODEL.with_name("timing.npz") if cfg["timing"] else None
+    opts["before_trial"] = lambda: check_lock(plan)
     benchmark(argparse.Namespace(**opts))
 
 

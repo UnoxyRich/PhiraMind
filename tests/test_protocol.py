@@ -35,6 +35,42 @@ def test_launcher_supplies_selected_controller_to_benchmark(monkeypatch, tmp_pat
     assert args.timing.name == "timing.npz" and args.split == "test"
     assert args.ids is None and args.details and args.threshold == 0.30
     assert args.repeat_ms == 65 and args.q_margin == -0.025
+    args.before_trial()
+    plan["launcher_sha256"]["benchmark.py"] = "different"
+    with pytest.raises(ValueError, match="do not agree"):
+        args.before_trial()
+
+
+def test_schedule_stops_before_next_song_if_a_player_inherited_a_different_default(monkeypatch, tmp_path):
+    from scripts import benchmark
+
+    plan = protocol.design()
+    played = []
+
+    def changed_default(device, row, args, first):
+        played.append(row["id"])
+        play = args.out / str(row["id"]) / "play"
+        play.mkdir(parents=True)
+        cfg = plan["settings"]
+        wrong = dict(
+            cfg,
+            touch=True,
+            record=True,
+            start="play",
+            model_sha256=cfg["model"],
+            timing_sha256=cfg["timing"],
+            chords_sha256=cfg["chords"],
+            timing_history=False,
+        )
+        benchmark.save_json(play / "config.json", wrong)
+        return dict(status="recorded")
+
+    monkeypatch.setattr(protocol, "check_device", lambda serial: None)
+    monkeypatch.setattr(benchmark, "Menus", lambda serial: None)
+    monkeypatch.setattr(benchmark, "trial", changed_default)
+    with pytest.raises(ValueError, match="timing_history"):
+        protocol.run(plan, "emulator-5582", 1, tmp_path, tmp_path)
+    assert played == plan["shards"][0]["ids"][:1]
 
 
 @pytest.mark.parametrize("mode", [[], ["--timing"], ["--fixed"]])

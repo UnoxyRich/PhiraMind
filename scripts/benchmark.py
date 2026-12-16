@@ -61,6 +61,36 @@ def tasks(rows, ids, shard, shards):
     return sorted(groups[shard - 1], key=lambda r: r["id"])
 
 
+def verify_player(cfg, play):
+    if not play["touch"] or not play["record"] or play["start"] != "play":
+        raise ValueError("Expected recorded touch play")
+    if cfg["model"] != play["model_sha256"] or cfg["timing"] != play.get("timing_sha256"):
+        raise ValueError("Player weights differ from the schedule")
+    if cfg.get("chords") != play.get("chords_sha256") or bool(cfg.get("chords")) != cfg.get(
+        "merge_flicks", False
+    ):
+        raise ValueError("Overlap classifier differs from the schedule")
+    for key, default in (
+        ("confirm_holds", False),
+        ("reach_limit", 0),
+        ("hands", False),
+        ("anticipate", False),
+        ("smooth_landings", False),
+        ("linked_fingers", False),
+        ("timing_history", False),
+        ("width_mm", 210.0),
+        ("drag_confidence", 0),
+        ("merge_flicks", False),
+        ("fingers", 6),
+        ("threshold", 0.48),
+        ("lead_ms", 45),
+        ("repeat_ms", 79),
+        ("q_margin", 0),
+    ):
+        if cfg.get(key, default) != play.get(key, default):
+            raise ValueError(f"Player setting does not match schedule: {key}")
+
+
 def play_command(
     serial,
     out,
@@ -239,7 +269,11 @@ def benchmark(args):
             break
         print(stamp(), index, "/", len(entries), row["id"], row["name"][:60], flush=True)
         previous = (args.out / str(row["id"]) / "trial.json").exists()
+        if not previous and getattr(args, "before_trial", None):
+            args.before_trial()
         outcome = trial(device, row, args, first)
+        if outcome["status"] == "recorded":
+            verify_player(config, json.loads((args.out / str(row["id"]) / "play/config.json").read_text()))
         if previous:
             continue
         print(stamp(), row["id"], outcome["status"], outcome.get("reason", ""), flush=True)
