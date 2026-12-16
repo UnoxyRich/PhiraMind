@@ -7,7 +7,9 @@ PhiraMind plays local songs in [Phira](https://github.com/TeamFlos/phira) by wat
 Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.
 
 - Press **/** to search by song, artist, author or chart ID. Select a song to inspect the note mix. The library looks in `data/packages/` and the adjacent `../Charts/packages/`.
-- **Touches on** toggles the overlay. Numbers identify fingertips. The history below the video shows the last six seconds of contact. These graphics are drawn after inference.
+- Choose **Relay** for a 270-note exercise with repeated taps, chords, anchored holds and flicks. Pick a simulated playfield width and the number of fingers available across both hands. A change takes effect on the next song.
+- **Touches on** toggles the contact overlay. **Approach** adds dashed rings for planned fingertips above the glass. The history shows the last six seconds of contact. These graphics are drawn after inference.
+- Open **Finger study** after play. Select a technique or fingertip and step through its presses. Inspect the distance from the previous lift, the time in the air and the path while touching the glass. See [how the hand planner works](docs/FINGERING.md).
 - **Stop** ends a session and closes its emulator. After a completed song you can open the result screen, watch the annotated replay or download the touch log. The power button quits Studio.
 - **Benchmark** opens the evaluation results when installed. No network service is needed to view them.
 
@@ -23,6 +25,7 @@ sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;arm
 
 ```bash
 ./"Play PhiraMind.command"
+./"Play PhiraMind.command" --relay --hands --fingers 4 --width-mm 148
 ./"Play PhiraMind.command" --chart-id 3591
 ./"Play PhiraMind.command" --chart /path/to/your.pez --headless
 ```
@@ -44,18 +47,18 @@ phiramind --serial YOUR_SERIAL
 Replace `YOUR_SERIAL` with the chosen device. The command above observes only. Start the song manually within 45 seconds. Press Ctrl+C to stop. To enable touch injection and press Play once on the open song, use
 
 ```bash
-phiramind --serial YOUR_SERIAL --touch --start play --record --out runs/first
+phiramind --serial YOUR_SERIAL --touch --start play --record --hands --fingers 4 --width-mm 148 --out runs/first
 python -m phiramind.kinematics runs/first/trace.jsonl
 python -m phiramind.replay runs/first runs/first/replay.mp4 --title "Local session"
 ```
 
-Use `--server /path/to/scrcpy-server-v4.1` if the binary is elsewhere. For manual starts with touch control, omit `--start play`. Keep Phira in the foreground. The player releases contacts on a pause or loss of visual evidence. Recordings can contain anything shown on the device. Keep them private.
+Set `--width-mm` to the physical width of the active playfield in landscape. The example assumes 148 mm. Use `--server /path/to/scrcpy-server-v4.1` if the binary is elsewhere. For manual starts with touch control, omit `--start play`. Keep Phira in the foreground. The player releases contacts on a pause or loss of visual evidence. Recordings can contain anything shown on the device. Keep them private.
 
 ## How it works
 
 1. A [431,479-parameter network](phiramind/models/policy.onnx) observes three BGR images spanning 100 ms. It estimates note type, location, landing time, destination, orientation and readiness.
 2. A [controller](phiramind/controller.py) tracks notes across frames. Use `--timing` for the [learned wait-or-touch policy](phiramind/models/timing.npz) or `--fixed` for fixed lead times. Both modes use the same visual model.
-3. The controller selects a reachable finger, keeps holds attached to moving targets, joins drag chains and eases flicks over several frames. [The Android bridge](phiramind/android.py) sends independent DOWN, MOVE and UP events through the scrcpy control channel.
+3. A [second network](phiramind/chords.py) checks for superimposed holds and flicks. The [hand planner](phiramind/hands.py) assigns reachable fingers, tracks moving holds, joins drag chains and curves flicks. [The Android bridge](phiramind/android.py) sends independent DOWN, MOVE and UP events through the scrcpy control channel.
 4. The launcher reads the result screen after play. Game judgments and visual detection metrics are reported separately.
 
 The local collection contains 1,300 distinct downloads. The [locked manifest](experiments/manifest.jsonl) covers 1,087 training, 116 validation and 93 test charts. Chart packages, music, screenshots and upstream assets remain outside Git. The [reproduction guide](docs/TRAINING.md) covers data preparation, training, controller selection and evaluation. Full settings and weight hashes are in [training.json](experiments/training.json).

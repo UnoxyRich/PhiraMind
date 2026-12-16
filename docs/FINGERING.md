@@ -1,0 +1,66 @@
+# From a screen cue to a fingertip
+
+The controller models two hands resting over a landscape screen on a table. The learned policy estimates what is approaching. A geometry and timing model chooses which finger can play it. Its limits are engineering assumptions. We have no human motion capture, pressure measurements or demonstration logs from players. A passing audit shows internal consistency with the model and cannot establish that a movement looks or feels natural to everyone.
+
+## Try it
+
+In **PhiraMind Studio**, choose **Relay**, **Tablet · 210 mm** and **8 fingers**. Enable **Approach** during play. Solid rings mark contacts. Dashed rings show where the planner estimates a free fingertip is moving. Android receives only contacts. Open **Finger study** after play and select **Hold + flick**. Step through the examples at quarter speed, then choose a specific finger in the chart. The available shortcuts reflect gestures actually played in that run.
+
+For a smaller field, select **Phone · 148 mm** and **4 fingers**. This still assumes two hands over a tabletop phone. The two-finger preset uses the index fingers. The presets do not model holding the phone with two thumbs. The available finger count is a ceiling. A simple passage may use fewer.
+
+| Label | Left / right pointer IDs | Typical role |
+| --- | --- | --- |
+| L1 / R1 | 0 / 1 | Index fingers for inside notes and quick leads |
+| L2 / R2 | 2 / 3 | Middle fingers for alternation and chords |
+| L3 / R3 | 4 / 5 | Ring fingers for outer anchors and wide chords |
+| L4 / R4 | 6 / 7 | Little fingers for added span or occupied neighbors |
+
+## Where to press
+
+1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.
+2. Favor index and middle fingers, short travel and relaxed positions. An occupied finger is unavailable. Reserve space on the inside of an outer hold. A quick repeated tap favors a neighbor or the opposite hand.
+3. Search near the intended center, favoring offsets perpendicular to the judgment line. A small displacement can make room for another pad without changing the intended lane. Check the distance since the previous lift, the ordering and span of active fingers, and the time available for the wrist to move. If no finger can land, reconsider while the cue remains visible. This can cost a hit.
+4. Send a new DOWN for a tap. Continue a moving hold with the same pointer. Keep a drag chain under one contact where practical, including a handoff when the original hand needs to return. A drag passing under an existing hold can use that pad. Curve a flick across the line over several frames.
+5. For a combined hold and flick, a separate classifier checks aligned 48 × 48 color crops. Five distinct frames within 215 ms must agree on the overlap near the same predicted time and location. The fingertip presses, sweeps and returns to follow the hold without lifting. This avoids stacking two pointers on the same spot.
+
+## Distance and time
+
+The reference playfield is 16:9. For width W in millimeters and normalized coordinates, travel is W × hypot(Δx, 9Δy / 16). For example, a horizontal jump across half of the 210 mm field requires 105 mm of travel. The same gesture on the 148 mm field covers 74 mm. Width affects assignment and time budgets even with identical video resolution.
+
+The [flight budget](../phiramind/hands.py) uses the peak speed and acceleration of a minimum-jerk trajectory, with zero velocity and acceleration at its endpoints. For straight-line distance d in mm the controller allows at least the largest of these durations in seconds.
+
+- 0.038 for lifting and landing.
+- 1.875 × d / 1,150 for peak speed.
+- √(10 × d / (√3 × 19,000)) for acceleration.
+- d / (3.8 × W) with the default additional reach limit.
+
+The 105 mm jump therefore needs at least 179 ms. The 74 mm jump needs at least 150 ms. The next beat can come sooner, which makes alternating digits useful. These calculations bound a feasible trip. The dashed approach is a separate online prediction that can be redirected. The touchscreen provides no observations during flight.
+
+| Constraint | Model setting |
+| --- | --- |
+| Minimum center-to-center contact spacing | 9.5 mm, with a 0.56 mm guard before pixel rounding |
+| Maximum span of fingers on one hand | 51, 76 or 98 mm for one, two or three finger positions apart |
+| Horizontal overlap against natural ordering | Up to 10 mm within a hand and 14 mm across hands |
+| Allowance for moving a wrist between neighboring presses | 700 mm/s |
+| Maximum on-glass speed | Smaller of 850 mm/s and 3.6 field widths/s |
+| Ordinary contact duration | At least 34 ms, with immediate release for cleanup |
+
+The controller shortens tap dwell during rolls and allows a longer touch after a pause. It clips strokes against neighboring contacts and reserves a margin at the screen edges. Small changes come from the musical pattern, visual estimates and available fingers. The planner does not add artificial random misses.
+
+## How to read the evidence
+
+The trace contains two clocks. The video presentation timestamp identifies which screen led to each choice. The [dispatcher](../phiramind/dispatch.py) separately paces packets on a monotonic clock to handle frames arriving in bursts. Its microsecond timestamps are taken just before the host sends the event. Android delivery and display latency are unmeasured. Simultaneous touches are independent pointers in the same stream.
+
+- **Reach** measures the straight line from this finger's last lift to its next press. A first contact has no prior lift.
+- **Lift to press** measures time off the glass, including any rest. **On glass** adds the lengths of consecutive moves while down.
+- **Rolls** count nearby taps less than 13 mm apart and 50–157 ms apart that change finger. **Chords** group near-simultaneous presses. **Anchored holds** keep a finger down while another plays.
+- **Long slides** travel at least 24 mm in one drag. **Wide reaches** travel at least 50 mm after lifting.
+
+For a trial folder created by the benchmark, compare the two clocks directly.
+
+```bash
+python -m scripts.hand_audit runs/val --out runs/frame-hands.json
+python -m scripts.hand_audit runs/val --dispatch --out runs/sent-hands.json
+```
+
+The audit counts short flights, infeasible hand switches, crowded pads, excessive same-hand spans, reversed fingers and crossed hands. It checks every MOVE as well as each press. A separate gesture count describes the choices made by the policy. Only Phira's result screen measures the game outcome. A continued drag can collect multiple notes with one DOWN.
