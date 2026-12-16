@@ -1,0 +1,9 @@
+# Protocol and evaluation metadata are hashed byte for byte.
+* text=auto eol=lf
+*.air binary
+*.bin binary
+*.npz binary
+*.onnx binary
+*.pt binary
+*.sent binary
+*.steps binary

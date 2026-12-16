@@ -110,3 +110,13 @@ def test_scorecard_can_never_silently_drop_or_switch_trials():
     report["reader_sha256"] = "changed"
     with pytest.raises(ValueError, match="reader"):
         protocol.verify_report(plan, report)
+
+
+def test_published_schedule_uses_the_selected_defaults_and_exact_runtime():
+    plan = protocol.load(protocol.PROTOCOL)
+    assert plan == protocol.design(shards=len(plan["shards"]))
+    protocol.check_lock(plan)
+    ids = {key for shard in plan["shards"] for key in shard["ids"]}
+    assert len(ids) == plan["expected_charts"]
+    for split in ("train", "val"):
+        assert ids.isdisjoint(row["id"] for row in protocol.manifest(protocol.LOCK, split))
