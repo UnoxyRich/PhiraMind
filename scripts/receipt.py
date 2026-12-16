@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 from collections import Counter
 from pathlib import Path
 
 from phiramind.android import Phase
+from phiramind.hands import label
 
 from .benchmark import save_json
 from .catalog import ROOT
@@ -60,7 +62,7 @@ def in_order(moves, received, tolerance):
     return all(any(math.dist(p, q) <= tolerance for q in rest) for p in moves)
 
 
-def measure(schedule, times, samples):
+def measure(schedule, times, samples, *, records=None):
     expected = strokes(schedule, times)
     active, completed, counts = {}, [], Counter()
     i = peak = 0
@@ -99,6 +101,9 @@ def measure(schedule, times, samples):
                 if action != (POINTER_DOWN if active else DOWN) or native in active:
                     raise ValueError("Expected an independent Android press")
                 item["start"] = t
+                item["finger"] = finger
+                item["native"] = native
+                item["overlap"] = len(active) + 1
                 active[native] = (finger, item)
                 counts["secondary"] += int(action == POINTER_DOWN)
             elif action != (POINTER_UP if len(active) > 1 else UP) or active.get(native) != (finger, item):
@@ -119,6 +124,11 @@ def measure(schedule, times, samples):
             completed.append(released)
     if active or i != len(expected):
         raise ValueError("Incomplete Android contact stream")
+    if records is not None:
+        # UP order can differ from DOWN order, especially in anchored chords.
+        for phase, _, stroke in expected:
+            if phase == Phase.DOWN:
+                records.append(contact_record(stroke))
     starts, ends, host, original, deviations = [], [], [], [], []
     moving = observed = exact = within = 0
     for stroke in completed:
@@ -163,7 +173,35 @@ def measure(schedule, times, samples):
     return result
 
 
-def validate(directory, profile):
+def contact_record(stroke):
+    planned, observed = stroke["planned"], stroke["received"]
+    return dict(
+        finger=label(stroke["finger"]),
+        android_pointer_id=stroke["native"],
+        contacts_at_press=stroke["overlap"],
+        original_press_us=stroke["source"],
+        host_press_us=stroke["sent"],
+        android_press_ms=stroke["start"],
+        original_dwell_ms=stroke["source_ms"],
+        host_dwell_ms=stroke["host_ms"],
+        android_dwell_ms=stroke["duration"],
+        dwell_error_ms=round(stroke["duration"] - stroke["host_ms"], 3),
+        target_x=planned[0][0],
+        target_y=planned[0][1],
+        android_x=observed[0][0],
+        android_y=observed[0][1],
+        landing_error_px=round(math.dist(planned[0], observed[0]), 4),
+        target_lift_x=planned[-1][0],
+        target_lift_y=planned[-1][1],
+        android_lift_x=observed[-1][0],
+        android_lift_y=observed[-1][1],
+        lift_error_px=round(math.dist(planned[-1], observed[-1]), 4),
+        planned_moves=len(stroke["moves"]),
+        exact_in_order=in_order(stroke["moves"], observed, 0) if stroke["moves"] else None,
+    )
+
+
+def validate(directory, profile, *, records=None):
     schedule, item = inputs(profile)
     path = directory / (profile + ".jsonl")
     host = directory / (profile + "-host.json")
@@ -178,7 +216,9 @@ def validate(directory, profile):
         or meta["server_sha256"] != SERVER_SHA
     ):
         raise ValueError("Unexpected replay fixture")
-    checks = measure(schedule, meta["sent_us"], map(json.loads, path.read_text().splitlines()))
+    checks = measure(
+        schedule, meta["sent_us"], map(json.loads, path.read_text().splitlines()), records=records
+    )
     return dict(
         scheduler=meta.get("scheduler", "single"),
         native_sha256=digest(path),
@@ -187,13 +227,29 @@ def validate(directory, profile):
     )
 
 
+def report_for(directory, chart=None, csv_path=None):
+    report, rows = {}, []
+    for profile in profiles(chart):
+        records = [] if csv_path else None
+        report[profile] = validate(directory, profile, records=records)
+        if records:
+            rows.extend(dict(profile=profile, press=i, **row) for i, row in enumerate(records, 1))
+    if csv_path:
+        with csv_path.open("w", newline="", encoding="utf-8") as sink:
+            writer = csv.DictWriter(sink, fieldnames=rows[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+    return report
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path, nargs="?", default=ROOT / "experiments/calibration/native")
     p.add_argument("--out", type=Path)
+    p.add_argument("--csv", type=Path, help="Match each host press to its native pointer lifetime")
     p.add_argument("--chart", type=int, help="Verify the native delivery log of a complete test chart")
     args = p.parse_args()
-    report = {profile: validate(args.folder, profile) for profile in profiles(args.chart)}
+    report = report_for(args.folder, args.chart, args.csv)
     if args.out:
         save_json(args.out, report)
     print(json.dumps(report, indent=2))

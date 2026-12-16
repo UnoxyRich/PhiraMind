@@ -75,6 +75,30 @@ def test_dense_android_delivery_with_timestamp_annotations():
     assert item["repeated_move_timestamp_regressions_ms"] == [1, 6, 1, 4, 8, 2]
 
 
+def test_quiet_eight_finger_delivery_and_csv_pointer_lifetimes(tmp_path):
+    import csv
+
+    from scripts.receipt import report_for
+
+    directory = ROOT / "experiments/calibration/native/quiet"
+    target = tmp_path / "presses.csv"
+    report = report_for(directory, 44539, target)
+    assert report == load(directory / "summary.json")
+    item = report["chart-44539"]
+    assert item["peak_contacts"] == 8 and item["presses"] == item["releases"] == 1802
+    assert item["all_moves_in_order_exact"] == item["moving_strokes"] == 872
+    assert item["within_one_px"] == item["distinct_move_steps"] == 4541
+    assert item["absolute_dwell_error_ms"]["p95"] == 1.287
+    with target.open() as source:
+        rows = list(csv.DictReader(source))
+    assert [int(r["press"]) for r in rows] == list(range(1, 1803))
+    assert (rows[46]["finger"], rows[46]["contacts_at_press"]) == ("L4", "8")
+    assert all(float(r["landing_error_px"]) == 0 for r in rows)
+    assert sum(float(r["lift_error_px"]) == 0 for r in rows) == 1790
+    assert sum(r["exact_in_order"] == "True" for r in rows) == 872
+    assert sum(int(r["planned_moves"]) for r in rows) == 4541
+
+
 def test_native_timestamp_regressions_must_be_repeated_move_samples_only():
     schedule = [
         (0, Touch(Phase.DOWN, 2, 0, 0)),

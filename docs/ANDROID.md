@@ -28,7 +28,26 @@ Some motion and timing fidelity was lost under load. Of 4,541 distinct movement 
 
 Six consecutive pairs of identical MOVE samples had a backward timestamp step of 1 to 8 ms. The raw log preserves callback order. The verifier reports the six steps and rejects a clock regression if the pointer list, motion, or edge changes. The time of a press or lift is never adjusted.
 
-To check the saved measurements without Android, run `python -m scripts.receipt experiments/calibration/native/dense --chart 44539`. To collect a new sample, pass `--chart 44539` to the receiver and verifier commands below using a fresh directory.
+### The same schedule with one guest
+
+We repeated the entire schedule with all other Android guests closed. The [single-guest record](../experiments/calibration/native/quiet/summary.json) independently confirms 1,802 exact landings, 1,802 matched releases, 1,301 presses overlapping another contact and up to eight fingers down at once. All 4,541 distinct movement steps across 872 moving strokes arrived at their exact pixels in order. Android sometimes reported slightly different coordinates at lift.
+
+| Measured at the Android activity | Multiple guests | One guest |
+| --- | ---: | ---: |
+| Exact lifts | 1,784 / 1,802 | 1,790 / 1,802 |
+| Maximum lift deviation | 10.92 px | 6.21 px |
+| Median absolute duration error against the new host sends | 2.22 ms | 0.391 ms |
+| 95th percentile duration error against the new host sends | 145.93 ms | 1.287 ms |
+
+Press 47 in **Start here.html → Play with eight fingers** is the left little finger. Seven other pointers are down. In the single-guest measurement Android assigned it pointer ID 7, received the landing at (238, 351), all four planned moves and the lift at (238, 244). Host duration was 115.728 ms and the device reported 116 ms. The player models finger positions and timing. The transport uses a fixed binary contact pressure and cannot measure or reproduce a person's touch force.
+
+The prepared folder includes `Evidence/Android-quiet.csv` and `Evidence/Android-dense.csv`. Rows follow the original press order, so press numbers match the game replay. The three start times describe separate recordings and clock origins. Compare durations within each stroke. The signed `dwell_error_ms` is Android duration minus host duration during the diagnostic replay. To regenerate one file without Android, run
+
+```bash
+python -m scripts.receipt experiments/calibration/native/quiet --chart 44539 --csv Android-quiet.csv
+```
+
+To collect a new sample, pass `--chart 44539` to the receiver and verifier commands below using a fresh directory.
 
 ## How to read the records
 
