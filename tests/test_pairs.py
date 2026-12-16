@@ -73,3 +73,24 @@ def test_two_profile_evidence_can_rebuild_the_song_comparison(tmp_path):
     assert (summary["aligned_songs"], summary["matched"], summary["changed"]) == (21, 15094, 5885)
     assert [r["id"] for r in summary["charts"] if not r["usable"]] == [51450]
     assert all(s["phone"]["movie"] is s["tablet"]["movie"] is None for s in result["songs"])
+
+
+def test_only_known_checked_recordings_can_be_served(tmp_path):
+    import json
+
+    from scripts.results import digest
+    from scripts.song_pairs import movie
+
+    folder = tmp_path / "tablet"
+    folder.mkdir()
+    path = folder / "26.mp4"
+    path.write_bytes(b"recorded-media")
+    (folder / "index.json").write_text(json.dumps({"charts": [dict(id=26, movie_sha256=digest(path))]}))
+    assert movie("tablet", 26, tmp_path, tmp_path) == path
+    assert movie("../tablet", 26, tmp_path, tmp_path) is None
+    assert movie("tablet", 27, tmp_path, tmp_path) is None
+    path.write_bytes(b"modified")
+    assert movie("tablet", 26, tmp_path, tmp_path) is None
+    path.rename(tmp_path / "moved")
+    path.symlink_to(tmp_path / "moved")
+    assert movie("tablet", 26, tmp_path, tmp_path) is None

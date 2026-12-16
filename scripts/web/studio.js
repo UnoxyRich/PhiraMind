@@ -251,6 +251,7 @@
   function choose(song) {
     selected = song;
     $("archivedRun").href = "#replay-" + song.id;
+    $("compareHands").href = song.split==="val" ? "compare#song-"+song.id : "compare";
     const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");
     const next = new Image();

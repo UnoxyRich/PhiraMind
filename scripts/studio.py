@@ -31,6 +31,7 @@ FILES = {
     "benchmark.js",
     "contacts.js",
     "study.js",
+    "pairs.js",
     "benchmark.css",
     "brand.svg",
 }
@@ -372,6 +373,23 @@ class Handler(BaseHTTPRequestHandler):
             from .report import dataset
 
             return self.respond(dataset())
+        if key == "compare":
+            from .pairs import page
+
+            return self.respond(page().encode(), "text/html;charset=utf-8")
+        if key == "comparison-data":
+            from .song_pairs import studio_data
+
+            try:
+                return self.respond(studio_data(), "application/json")
+            except (OSError, ValueError, KeyError):
+                return self.send_error(500)
+        if match := re.fullmatch(r"paired/(phone|tablet)/([0-9]{1,9})\.mp4", key):
+            from .song_pairs import movie as paired_movie
+
+            path = paired_movie(match[1], int(match[2]))
+            if path:
+                return self.send_file(path)
         if match := re.fullmatch(r"movie/([0-9]{1,9})", key):
             from .report import movie
 

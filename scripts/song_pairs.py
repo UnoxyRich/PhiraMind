@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from bisect import bisect_left, bisect_right
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 
@@ -19,6 +21,7 @@ from .results import digest, load
 
 MATCHED = VAL / "matched"
 NAMES = {"tablet": "transfer-linked", "phone": "phone-panel"}
+MOVIES = VAL.parents[2] / "Evidence/matched"
 
 
 def align(tablet, phone):
@@ -88,7 +91,7 @@ def capture(profile, folder, output, item, cfg, trial):
     if len(hits) != trial["performance"]["downs"]:
         raise ValueError("Different number of presses")
     clip = Path("Evidence/matched") / profile / f"{key}.mp4"
-    video = (output / clip).is_file()
+    video = output is not None and (output / clip).is_file()
     if video and digest(output / clip) != item["movie_sha256"]:
         raise ValueError("Unexpected recording")
     info = dict(
@@ -172,6 +175,40 @@ def overview(output, folder=MATCHED, validation=VAL):
         charts=stats,
     )
     return dict(songs=songs, summary=summary)
+
+
+@lru_cache(maxsize=1)
+def studio_data():
+    """Cache JSON only. A request for a specific clip verifies the movie bytes."""
+    data = overview(None)
+    if data["summary"] != load(MATCHED / "summary.json"):
+        raise ValueError("Mismatched comparison summary")
+    for song in data["songs"]:
+        for profile in NAMES:
+            filename = f"{profile}/{song['id']}.mp4"
+            if (MOVIES / filename).is_file():
+                song[profile]["movie"] = "paired/" + filename
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+@lru_cache(maxsize=64)
+def _checked(path, stamp, expected):
+    return digest(path) == expected
+
+
+def movie(profile, key, media=MOVIES, archive=MATCHED):
+    if profile not in NAMES or type(key) is not int:
+        return None
+    path = media / profile / f"{key}.mp4"
+    if not path.is_file() or path.is_symlink() or path.parent.is_symlink():
+        return None
+    index = load(archive / profile / "index.json")
+    item = next((r for r in index["charts"] if r["id"] == key), None)
+    if item is None:
+        return None
+    info = path.stat()
+    stamp = (info.st_ino, info.st_mtime_ns, info.st_ctime_ns, info.st_size)
+    return path if _checked(path, stamp, item["movie_sha256"]) else None
 
 
 if __name__ == "__main__":

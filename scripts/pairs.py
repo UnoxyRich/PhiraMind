@@ -123,19 +123,42 @@ def compare(output):
     return dict(tablet=large, phone=small, rows=rows)
 
 
-def render(output, info):
-    if output.suffix.lower() != ".html":
-        raise ValueError("Choose an HTML destination")
-    output.parent.mkdir(exist_ok=True, parents=True)
-    page = (WEB / "pairs.html").read_text()
+def page(info=None):
+    """For Studio, use its origin policy and load the data in a separate request."""
+    doc = (WEB / "pairs.html").read_text()
     for key, filename in (
         ("__BASE__", "benchmark.css"),
         ("__STYLE__", "pairs.css"),
         ("__MARK__", "brand.svg"),
-        ("__SCRIPT__", "pairs.js"),
     ):
-        page = page.replace(key, (WEB / filename).read_text())
-    output.write_text(page.replace("__DATA__", json_for_html(info)))
+        doc = doc.replace(key, (WEB / filename).read_text())
+    if info is None:
+        return (
+            doc.replace("__POLICY__", '<link rel="icon" href="brand.svg" type="image/svg+xml">')
+            .replace("__ENTRY__", '<script src="pairs.js" data-source="comparison-data"></script>')
+            .replace(
+                '<main class="compare">',
+                '<p id="pending" role="status">Matching finger positions…</p><main class="compare" hidden>',
+            )
+        )
+    policy = "default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'"
+    entry = (
+        "<script>"
+        + (WEB / "pairs.js").read_text()
+        + "</script>\n<script>showPairs("
+        + json_for_html(info)
+        + ");</script>"
+    )
+    return doc.replace(
+        "__POLICY__", f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+    ).replace("__ENTRY__", entry)
+
+
+def render(output, info):
+    if output.suffix.lower() != ".html":
+        raise ValueError("Choose an HTML destination")
+    output.parent.mkdir(exist_ok=True, parents=True)
+    output.write_text(page(info))
     return info
 
 

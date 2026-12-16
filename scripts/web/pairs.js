@@ -13,6 +13,11 @@ function showPairs(input) {
   for (const [i,song] of songs.entries()) {
     menu.add(new Option(song.name+"  ·  #"+song.id,String(i)));
   }
+  const requested=/^#song-([1-9]\d*)$/.exec(location.hash);
+  if(requested) {
+    const i=songs.findIndex(song=>song.id===Number(requested[1]));
+    if (i>=0) menu.value=String(i);
+  }
   function choose() {
     const song=songs[Number(menu.value)];
     const cards=document.querySelector(".examples");
@@ -200,4 +205,21 @@ function showSong(data) {
     if (dir) {e.preventDefault();display(series.indexOf(focus)+dir);}
   };
   largest();
+}
+
+if (document.currentScript?.dataset.source) {
+  const pending = document.getElementById("pending");
+  fetch(document.currentScript.dataset.source)
+    .then(response => {
+      if (!response.ok) throw new Error("Unavailable");
+      return response.json();
+    })
+    .then(data => {
+      showPairs(data);
+      document.querySelector(".compare").hidden = false;
+      pending.remove();
+    })
+    .catch(() => {
+      pending.textContent = "The comparison archive could not be verified. Return to Studio and check the local data.";
+    });
 }

@@ -664,3 +664,35 @@ def test_switch_community_comparison_songs_and_handle_same_fingers_only(browser,
         assert not errors
     finally:
         page.close()
+
+
+def test_studio_compare_page_loads_without_gameplay_or_local_videos(browser, tmp_path, monkeypatch):
+    from scripts import song_pairs
+
+    monkeypatch.setattr(song_pairs, "MOVIES", tmp_path)
+    song_pairs.studio_data.cache_clear()
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache")
+    errors = []
+    with Server(studio) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        page = browser.new_page(viewport={"width": 365, "height": 870})
+        page.set_default_timeout(20000)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        try:
+            page.goto(server.url)
+            link = page.get_by_role("link", name="Compare hands")
+            assert link.is_visible() and link.get_attribute("target") == "_blank"
+            page.goto(server.url + "compare#song-3591")
+            page.locator("#song").wait_for()
+            assert page.locator("#song option").count() == 21
+            assert "3591" in page.locator("#song option:checked").inner_text()
+            assert page.locator(".glass small:visible").count() == 2
+            assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+            assert studio.state["phase"] == "ready"
+            assert not errors
+        finally:
+            page.close()
+            server.shutdown()
+            worker.join(timeout=3)
+            song_pairs.studio_data.cache_clear()
