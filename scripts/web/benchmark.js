@@ -37,6 +37,8 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     '<div class="chart"><div class="scale"></div><div class="bar-field"></div></div>' +
     '<div class="chart-key"><span class="top">99% and up</span><span class="high">95 to 99%</span><span class="low">Below 95%</span></div></div></div>' +
     '<dl class="result-stats"></dl>' +
+    '<details class="pattern-panel" hidden><summary>Compare note angles and density</summary>' +
+    '<div class="pattern-grid"></div><p></p></details>' +
     '<section class="logbook"><div class="ledger-head"><h2>Song results</h2><span class="found"></span>' +
     '<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>' +
     '<input type="search" aria-label="Find a result" placeholder="Title, artist or ID"></label>' +
@@ -135,6 +137,9 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       }
       details.append(name("p","Median processing took "+tr.performance.latency_ms[0].toFixed(2)+" ms. "+
         (tr.source==="manual"?"Manually reviewed result. ":"Automatic score readout. ")+(tr.reason || ""),"proof-note"));
+      if (Number.isFinite(row.rate)) {
+        details.append(name("p",row.rate.toFixed(2)+" notes per second · "+pct(100*row.flat)+" of notes near horizontal at contact.","proof-note"));
+      }
     } else {
       details.append(name("p","No verified result. The trial was recorded as "+tr.status.replaceAll("_"," ")+".","proof-note"));
     }
@@ -181,9 +186,41 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   });
 
   const search=$(".ledger-head input"), sort=$(".sort-results"), filter=$(".filter-outcomes");
+  const panel=$(".pattern-panel"), grid=$(".pattern-grid");
+  let selectedGroup=null;
+  if(data.patterns) {
+    const info=data.patterns;
+    panel.hidden=false;
+    panel.querySelector("p").textContent="Choose a group to filter the song list and highlight its bars. Choose it again to clear. Mostly horizontal means at least "+
+      fmt(100*info.flat_fraction)+"% of note heads land within about 2.9° of horizontal. Higher density means over "+
+      info.higher_rate_above+" notes per second. Accuracy weights each completed chart equally. These groups describe the songs and cannot isolate the effect of one feature.";
+    for(const group of info.groups) {
+      const s=group.summary;
+      const button=name("button");
+      button.type="button";
+      button.setAttribute("aria-pressed","false");
+      button.disabled=!s.scheduled;
+      const angle=group.category<2 ? "Mostly horizontal" : "More tilted";
+      const density=group.category%2 ? "Higher density" : "Lower density";
+      let sample=fmt(s.completed)+" of "+fmt(s.scheduled)+" completed";
+      if(s.visually_checked)sample+=" · ±"+s.median_display_error_ms+" ms median";
+      button.append(name("span",angle+" · "+density),name("strong",s.completed?pct(s.mean_accuracy_pct):"—"),name("small",sample));
+      button.onclick=()=>{
+        selectedGroup=selectedGroup===group.category ? null : group.category;
+        for(const other of grid.children)other.setAttribute("aria-pressed",String(other===button && selectedGroup!==null));
+        ordered.forEach((row,i)=>plot.children[i].classList.toggle("muted-bar",selectedGroup!==null && row.category!==selectedGroup));
+        draw();
+      };
+      grid.append(button);
+    }
+    panel.ontoggle=()=>{
+      if(!panel.open && selectedGroup!==null)grid.querySelector('[aria-pressed="true"]').click();
+    };
+  }
   function draw() {
     const q=search.value.trim().toLocaleLowerCase();
     const view=rows.filter(row=>{
+      if(selectedGroup!==null && row.category!==selectedGroup)return false;
       const g=result(row);
       if(filter.value==="ap" && badge(row)!=="All Perfect")return false;
       if(filter.value==="fc" && (!g||g.max_combo!==g.notes))return false;

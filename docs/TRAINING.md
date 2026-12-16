@@ -172,3 +172,9 @@ The last comparison uses the same 22 validation charts, the Transfer network, th
 The [selection rule](../scripts/selection.py) favors fewer violations of the six host contact constraints, then more completed songs, then greater mean game accuracy with equal weight per chart. Exact ties favor fixed lead times. The paired comparison resamples whole song groups 10,000 times. It describes this tuning panel and cannot establish a general advantage on new music.
 
 Use `python -m scripts.rehearse runs/val-fixed --exact --out runs/replayed.json` to reproduce actions, gestures, forecast positions and combined hold strokes from recorded detections. This requires a detailed trial and its original controller. To measure contact motion independently use `python -m scripts.hand_audit runs/val-fixed --dispatch`. A rehearsal holds the visual observations fixed. Only a live run can change the game's judgment.
+
+### Chart patterns
+
+The [pattern breakdown](../scripts/patterns.py) reuses the same four groups as the training capture plan. The first axis measures the share of note heads close to horizontal at contact, using `abs(sin(angle)) < 0.05` or approximately 2.9°. A share of 75% or more qualifies as mostly horizontal. The second axis divides note count by seconds from chart time zero through the last note end. Higher density means more than 5.4 notes per second. An angled note can be stationary, and a horizontal note can move. These are descriptive groups. Comparing them does not isolate the causal effect of angle, speed or difficulty.
+
+Only the offline report sees these measurements. In **Results**, expand **Compare note angles and density**. Select any group to show its songs, then open a result or replay. Group accuracy weights completed charts equally and the timing figure is the median of Phira's displayed errors.

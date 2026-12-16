@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .catalog import LOCK, ROOT, entries, public
 from .contact_log import AIR, check_sent, event_counts
+from .patterns import category, summarize
 from .results import digest, load, tally
 
 WEB = ROOT / "scripts/web"
@@ -120,8 +121,18 @@ def merge(report, lock=LOCK, folder=EVIDENCE):
             raise ValueError("Unexpected split")
         image = screen(key, folder)
         proof = bool(image and row.get("screenshot_sha256") == digest(image))
-        enriched.append(dict(**public(rows[key]), trial=row, proof=proof))
-    return {**report, "charts": enriched}
+        chart = rows[key]
+        enriched.append(
+            dict(
+                **public(chart),
+                flat=chart["flat"],
+                rate=round(chart["notes"] / chart["duration"], 5),
+                category=category(chart),
+                trial=row,
+                proof=proof,
+            )
+        )
+    return {**report, "charts": enriched, "patterns": summarize(report, rows)}
 
 
 @functools.lru_cache(maxsize=1)
@@ -164,6 +175,8 @@ def csv_table(data):
             "Reaches >4 widths/s",
             "Readout",
             "Result SHA-256",
+            "Notes per second",
+            "Near-horizontal notes (%)",
         ]
     )
     for row in data["charts"]:
@@ -185,6 +198,8 @@ def csv_table(data):
             movement.get("reaches_over_4_widths_per_s"),
             trial.get("source"),
             trial.get("screenshot_sha256"),
+            row["rate"],
+            round(row["flat"] * 100, 2),
         ]
         writer.writerow(
             [

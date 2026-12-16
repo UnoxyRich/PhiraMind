@@ -11,6 +11,8 @@ from phiramind import frame_log
 from phiramind.motion import manifest
 
 from . import presses, protocol
+from .catalog import entries
+from .patterns import summarize
 from .pixel_check import positions, verify
 from .results import digest, load, tally, verify_readings
 from .scores import FIELDS, values
@@ -82,6 +84,10 @@ def check(directory, media=None):
     protocol.check_lock(plan)
     report = load(directory / "results.json")
     check_games(plan, report, load(directory / "readings.json"))
+    patterns = load(directory / "patterns.json")
+    expected = dict(report_sha256=digest(directory / "results.json"), **summarize(report, entries()))
+    if patterns != expected:
+        raise ValueError("Chart pattern groups or metrics changed")
     contacts = directory / "contacts"
     index = load(contacts / "index.json")
     if index["tuning"] != plan["tuning"] or index["threads"] != 1:

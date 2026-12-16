@@ -10,6 +10,7 @@ from phiramind.motion import manifest
 
 from .benchmark import benchmark, save_json, tasks, trial
 from .menus import Menus
+from .patterns import category
 from .protocol import LOCK, check_device
 from .results import digest, load
 
@@ -27,8 +28,7 @@ def select(rows, per_bin=18):
             raise ValueError("Only training charts can contribute experience")
         if not 40 <= row["duration"] <= 135 or row["notes"] < 150:
             continue
-        index = 2 * (row["flat"] < 0.75) + (row["notes"] / row["duration"] > 5.4)
-        pools[index].append(row)
+        pools[category(row)].append(row)
 
     def key(row):
         return hashlib.sha256(f"capture-v1-{row['id']}".encode()).digest()

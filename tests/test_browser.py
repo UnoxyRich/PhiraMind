@@ -245,3 +245,27 @@ def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(brows
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
     finally:
         page.close()
+
+
+def test_angle_and_density_group_filter_is_reversible_on_small_screens(browser, tmp_path):
+    build(ROOT / "experiments/validation/transfer-smooth.json", tmp_path)
+    page = browser.new_page(viewport={"width": 320, "height": 818})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto((tmp_path / "Results.html").as_uri())
+        toggle = page.locator(".pattern-panel summary")
+        toggle.click()
+        groups = page.locator(".pattern-grid button")
+        assert groups.count() == 4
+        assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+        for index, n in enumerate((2, 9, 5, 6)):
+            groups.nth(index).click()
+            assert page.locator(".logbook tbody tr").count() == n
+            assert page.locator(".bar-field .muted-bar").count() == 22 - n
+            assert groups.nth(index).get_attribute("aria-pressed") == "true"
+        toggle.click()
+        pw.expect(page.locator(".logbook tbody tr")).to_have_count(22)
+        assert not errors
+    finally:
+        page.close()

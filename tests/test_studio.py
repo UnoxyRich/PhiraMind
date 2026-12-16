@@ -153,9 +153,21 @@ def test_report_verifies_numbers_and_treats_titles_as_data(tmp_path):
     assert raw["summary"] == tally(raw["charts"])
     data = merge(raw, folder=tmp_path)
     assert all(not r["proof"] for r in data["charts"])
+    groups = data["patterns"]["groups"]
+    assert sorted(k for group in groups for k in group["ids"]) == sorted(r["id"] for r in data["charts"])
+    assert sum(g["summary"]["completed"] for g in groups) == raw["summary"]["completed"]
     data["charts"][0]["name"] = "=2+2</script><script>alert(1)</script>"
     assert "</script>" not in json_for_html(data)
     assert "'=2+2" in csv_table(data)
     raw["summary"]["perfect"] += 1
     with pytest.raises(ValueError, match="totals"):
         merge(raw)
+
+
+def test_chart_angle_and_rate_boundaries_use_the_original_training_strata():
+    from scripts.patterns import category
+
+    assert category(dict(notes=540, duration=100, flat=0.75)) == 0
+    assert category(dict(notes=541, duration=100, flat=0.75)) == 1
+    assert category(dict(notes=540, duration=100, flat=0.7499)) == 2
+    assert category(dict(notes=541, duration=100, flat=0.7499)) == 3
