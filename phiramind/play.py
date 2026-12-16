@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import frame_log
 from .android import Bridge, Phase, Touch, in_game_app
 from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
@@ -217,12 +218,14 @@ def run(a):
     last_check = 0.0
     seq = 0
     active = False
+    steps = frame_log.FrameLog(a.record and a.details)
     with (
         (a.out / "trace.jsonl").open("w", buffering=1) as trace,
         Bridge(a.serial, server=a.server, control=a.touch, record=recording, size=a.size) as link,
     ):
 
         def release(f):
+            steps.mark(f.seq, frame_log.RELEASE)
             events = controller.reset(f.pts)
             events = [viewport.contact(e) for e in events]
             sent = {}
@@ -230,7 +233,9 @@ def run(a):
                 sent["sent_us"] = dispatch.send(link, events, cleanup=True)
             elif a.touch:
                 link.release_all()
-            if events:
+            # Resetting even an empty hand clears visual tracks and changes
+            # the next movement step. Keep the boundary for exact playback.
+            if events or a.details:
                 print(
                     json.dumps(
                         {
@@ -293,6 +298,7 @@ def run(a):
                 and not results_visible(f.bgr)
             ):
                 if not meter_motion.active:
+                    steps.mark(f.seq, frame_log.OBSERVE)
                     preview = vision.observe(field, f.pts)
                     if evidence.update(f.pts, preview):
                         meter_motion.confirm()
@@ -319,12 +325,14 @@ def run(a):
             )
             if paused or exiting or (not valid and (results_visible(f.bgr) or song_visible(f.bgr))):
                 if not blocked:
+                    steps.mark(f.seq, frame_log.CLEAR)
                     vision.reset()
                     evidence.clear()
                 blocked = True
             now = time.monotonic() if preview is None else preview_start_time
             intents = []
             if not blocked and f.pts - last_play <= 20:
+                steps.mark(f.seq, frame_log.OBSERVE)
                 intents = preview if preview is not None else vision.observe(field, f.pts)
                 if (
                     preview is not None
@@ -346,6 +354,7 @@ def run(a):
             active = True
             motion_only_frames += int(f.pts - last_hud > 0.12)
             marks = chords.scores(vision.frames[-1][1], intents) if chords and intents else ()
+            steps.mark(f.seq, frame_log.ACT)
             events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
             sent = {}
             if dispatch and events:
@@ -388,6 +397,7 @@ def run(a):
                     flush=True,
                 )
         release(link.latest)
+        steps.save(a.out)
         summary = {
             "stream_size": list(link.shape),
             "playfield_left_px": viewport.left,

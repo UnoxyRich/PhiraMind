@@ -1,0 +1,99 @@
+from dataclasses import asdict
+
+import av
+import numpy as np
+import pytest
+
+from phiramind import frame_log
+from phiramind.controller import Tuning
+from phiramind.frame_log import ACT, CLEAR, OBSERVE, RELEASE, FrameLog
+from phiramind.spec import TAP
+from phiramind.vision import Intent
+from scripts.contact_log import SEND, encode, event_counts
+from scripts.pixel_check import hash_bytes, reproduce, verify
+from scripts.results import digest
+
+
+def test_frame_schedule_preserves_skips_and_empty_release(tmp_path):
+    log = FrameLog(True)
+    log.mark(2, OBSERVE)
+    log.mark(4, OBSERVE)
+    log.mark(4, ACT)
+    log.mark(6, CLEAR)
+    log.mark(6, RELEASE)
+    log.mark(7, RELEASE)
+    log.save(tmp_path)
+    raw = (tmp_path / "screen.steps").read_bytes()
+    assert raw == bytes([0, 1, 0, 5, 0, 10, 8])
+    frame_log.check(raw, 8, 1)
+    for data, frames, actions in [(raw, 6, 1), (raw, 7, 0), (b"", 7, 0), (bytes([1]), 1, 0)]:
+        with pytest.raises(ValueError):
+            frame_log.check(data, frames, actions)
+    for step in (ACT, OBSERVE | ACT | CLEAR, 16):
+        with pytest.raises(ValueError):
+            frame_log.check(bytes([step, RELEASE]), 2, 1)
+    for index, op in ((0, OBSERVE), (6, ACT), (7, 32)):
+        with pytest.raises(ValueError):
+            log.mark(index, op)
+    muted = FrameLog(False)
+    muted.mark(400, OBSERVE)
+    muted.save(tmp_path)
+    assert not muted.data and raw == (tmp_path / "screen.steps").read_bytes()
+
+
+class BrightPixel:
+    """Test double to exercise real MP4 decoding, the controller and both clocks."""
+
+    def __init__(self):
+        self.ticks = []
+        self.resets = 0
+
+    def reset(self):
+        self.resets += 1
+
+    def observe(self, frame, ts):
+        self.ticks.append(ts)
+        if frame[300, 400, 0] < 150:
+            return []
+        return [Intent(0.25, 0.75, TAP, 0.03, 0.4, 0.25, 0.75, 0, 0.95, 0.9, 1.0)]
+
+
+def test_movie_schedule_and_packet_reproduction(tmp_path):
+    movie = tmp_path / "standin.mp4"
+    with av.open(str(movie), "w") as container:
+        stream = container.add_stream("mpeg4", rate=50)
+        stream.width, stream.height = 960, 540
+        stream.pix_fmt = "yuv420p"
+        for i, pixel in enumerate([10, 255, 230, 0, 80, 255]):
+            frame = av.VideoFrame.from_ndarray(np.full((540, 960, 3), pixel, np.uint8), format="bgr24")
+            frame.pts = i
+            container.mux(stream.encode(frame))
+        container.mux(stream.encode())
+    sched = tmp_path / "standin.steps"
+    sched.write_bytes(bytes([OBSERVE, 0, OBSERVE | ACT, 0, RELEASE | CLEAR]))
+    item = dict(
+        movie_sha256=digest(movie),
+        steps_sha256=digest(sched),
+        first_frame_us=1451709,
+        frames=6,
+        controller_frames=1,
+    )
+    vision = BrightPixel()
+    cfg = dict(tuning=asdict(Tuning()))
+    raw, air, xy = reproduce(movie, sched, item, cfg, (vision, None, None))
+    assert vision.ticks == [1.451709, 1.491709]
+    assert vision.resets == 2
+    assert raw == encode(
+        [dict(pts=0.04, events=[[0, 0, 0.25, 0.75]]), dict(pts=0.08, events=[[1, 0, 0.25, 0.75]])], 0
+    )
+    assert xy == [(240, 404)] * 2 and not air
+    assert event_counts(raw) == {"DOWN": 1, "UP": 1}
+    sent = b"".join(SEND.pack(t, 240, 404) for t in (48000, 90000))
+    item.update(sha256=hash_bytes(raw), hover_sha256=hash_bytes(air), send_sha256=hash_bytes(sent))
+    assert verify(raw, air, xy, item, sent)["presses"] == 1
+    for args in ((raw[:-9], air, xy), (raw, b"x", xy), (raw, air, [(241, 404), xy[1]])):
+        with pytest.raises(ValueError):
+            verify(*args, item, sent)
+    sched.write_bytes(sched.read_bytes() + bytes([0]))
+    with pytest.raises(ValueError, match="changed"):
+        reproduce(movie, sched, item, cfg, (vision, None, None))

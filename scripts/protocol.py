@@ -29,6 +29,7 @@ RUNTIME = (
     "chords",
     "controller",
     "dispatch",
+    "frame_log",
     "hands",
     "play",
     "screen",

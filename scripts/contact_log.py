@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from phiramind import frame_log
 from phiramind.android import Phase
 from phiramind.kinematics import measure
 from phiramind.spec import HOLD, TAP
@@ -201,6 +202,7 @@ def export(captures, report, folder, movies=None):
     if movies:
         movies.mkdir(exist_ok=True, parents=True)
     items = []
+    runtime = {}
     for row in source["charts"]:
         if row["status"] != "recorded":
             continue
@@ -225,6 +227,21 @@ def export(captures, report, folder, movies=None):
             trace_sha256=digest(trace),
             screenshot_sha256=row["screenshot_sha256"],
         )
+        if (play / "screen.steps").exists():
+            log = (play / "screen.steps").read_bytes()
+            frame_log.check(log, len(ticks), row["performance"]["frames"])
+            cfg = load(play / "config.json")
+            parameters = {"tuning": cfg["tuning"], "threads": cfg["threads"]}
+            if runtime and runtime != parameters:
+                raise ValueError("Trial controllers differ")
+            runtime = parameters
+            (folder / f"{key}.steps").write_bytes(log)
+            item.update(
+                first_frame_us=round(origin * 1e6),
+                steps_sha256=hashlib.sha256(log).hexdigest(),
+                controller_frames=row["performance"]["frames"],
+                observed_frames=sum(bool(step & frame_log.OBSERVE) for step in log),
+            )
         if source["settings"].get("hands"):
             with trace.open() as log:
                 air = encode_air(map(json.loads, log), origin)
@@ -247,7 +264,7 @@ def export(captures, report, folder, movies=None):
             item.update(movie_bytes=movie.stat().st_size, movie_sha256=digest(movie))
         items.append(item)
         print(key, item["events"], "events", item["frames"], "frames", flush=True)
-    save_json(folder / "index.json", dict(version=1, report_sha256=digest(report), charts=items))
+    save_json(folder / "index.json", dict(version=1, report_sha256=digest(report), charts=items, **runtime))
 
 
 if __name__ == "__main__":
