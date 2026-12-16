@@ -60,7 +60,7 @@ Set `--width-mm` to the physical width of the active playfield in landscape. The
 ## How it works
 
 1. A [431,479-parameter network](phiramind/models/policy.onnx) observes three BGR images spanning 100 ms. It estimates note type, location, landing time, destination, orientation and readiness.
-2. A [controller](phiramind/controller.py) tracks notes across frames. Use `--timing` for the [learned wait-or-touch policy](phiramind/models/timing.npz) or `--fixed` for fixed lead times. Both modes use the same visual model.
+2. A [controller](phiramind/controller.py) tracks notes across frames. The [22-chart comparison](experiments/validation/selection.json) selected `--fixed` for the default gesture lead times. Use `--timing` for the [learned wait-or-touch policy](phiramind/models/timing.npz). Both modes use the same visual model.
 3. A [second network](phiramind/chords.py) checks for superimposed holds and flicks. The [hand planner](phiramind/hands.py) assigns reachable fingers, tracks moving holds, joins drag chains and curves flicks. [The Android bridge](phiramind/android.py) sends independent DOWN, MOVE and UP events through the scrcpy control channel.
 4. The launcher reads the result screen after play. Game judgments and visual detection metrics are reported separately.
 

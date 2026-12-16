@@ -46,5 +46,8 @@
   ],
   "transferMixed": [
     "transfer-mixed"
+  ],
+  "mixedLinked": [
+    "mixed-linked"
   ]
 }

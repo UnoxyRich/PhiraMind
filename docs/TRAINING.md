@@ -175,6 +175,10 @@ The last comparison uses the same 22 validation charts, the Transfer network, th
 
 The [selection rule](../scripts/selection.py) favors fewer violations of the six host contact constraints, then more completed songs, then greater mean game accuracy with equal weight per chart. Exact ties favor fixed lead times. The paired comparison resamples whole song groups 10,000 times. It describes this tuning panel and cannot establish a general advantage on new music.
 
+On the [final paired panel](../experiments/validation/selection.json), both profiles completed 22 of 22 charts and passed all six contact checks. The fixed profile averaged **97.76%** and the fitted profile averaged **97.12%**. Fixed timing scored higher on 15 charts, the learned profile scored higher on six and one tied. The mean advantage for fixed timing was 0.64 percentage points with a paired song-group bootstrap interval of +0.15 to +1.22. The median of the displayed error magnitudes was 26.5 ms for fixed timing and 28.0 ms for learned timing. This comparison includes the differing confidence and repeat thresholds. The return improvement during offline Q training did not carry over to a higher game accuracy on this panel.
+
+The release therefore defaults to `--fixed`. Both modes use the same learned visual predictions, including the estimated time remaining to contact. Recompute the decision with `python -m scripts.selection`. The tests check both modes against the recorded model hashes and settings.
+
 Use `python -m scripts.rehearse runs/val-fixed --exact --out runs/replayed.json` to reproduce actions, gestures, forecast positions and combined hold strokes from recorded detections. This requires a detailed trial and its original controller. To measure contact motion independently use `python -m scripts.hand_audit runs/val-fixed --dispatch`. A rehearsal holds the visual observations fixed. Only a live run can change the game's judgment.
 
 ### Chart patterns

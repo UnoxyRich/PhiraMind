@@ -1278,6 +1278,114 @@
         "67571": 98.80359,
         "69226": 98.494
       }
+    },
+    "mixedLinked": {
+      "settings": {
+        "repeat_ms": 65.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": true,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+        "timing": "a50fdf5dde82e8a47c359ba130a59fd6ce56e720584cbf1ac7315d612b6a8c1f",
+        "threshold": 0.3,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8,
+        "anticipate": true,
+        "smooth_landings": true,
+        "linked_fingers": true,
+        "timing_history": true
+      },
+      "sources": {
+        "mixed-linked.json": "773bd1e23610495a852e315a49729445104828ab0fdbee04da838383706e4a3f"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24101,
+        "good": 40,
+        "bad": 18,
+        "miss": 732,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.12033,
+        "median_accuracy_pct": 98.95903,
+        "mean_accuracy_bootstrap_95_pct": [
+          95.56907,
+          98.48236
+        ],
+        "pooled_accuracy_pct": 96.93062,
+        "perfect_pct": 96.82616,
+        "mean_score": 921930.59,
+        "min_score": 782727,
+        "max_score": 1000000,
+        "all_perfect": 2,
+        "full_combo": 2,
+        "accuracy_at_least_95": 17,
+        "accuracy_at_least_99": 11,
+        "frames": 200082,
+        "controller_seconds": 3917.774,
+        "median_chart_latency_ms": [
+          3.254,
+          3.996,
+          4.808
+        ],
+        "interruptions": 104,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 19550,
+          "MOVE": 36388,
+          "UP": 19550
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 28.0
+      },
+      "gestures_per_100_notes": 93.817,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": -0.2606,
+        "bootstrap_95_pp": [
+          -1.16593,
+          0.47082
+        ],
+        "higher": 11,
+        "tied": 3,
+        "lower": 8
+      },
+      "accuracy_by_chart": {
+        "26": 99.77587,
+        "2613": 93.5,
+        "3591": 100.0,
+        "7543": 99.50413,
+        "10991": 99.08719,
+        "11286": 100.0,
+        "13235": 99.87406,
+        "13526": 85.45455,
+        "14143": 99.73772,
+        "15089": 99.49367,
+        "15545": 99.11572,
+        "21700": 91.34026,
+        "30647": 98.28611,
+        "37436": 96.07639,
+        "40410": 95.23145,
+        "41195": 99.53177,
+        "42539": 99.59196,
+        "47280": 97.08333,
+        "49311": 94.01993,
+        "51450": 92.74236,
+        "67571": 98.83087,
+        "69226": 98.36988
+      }
     }
   }
 }

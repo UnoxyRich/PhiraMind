@@ -1,0 +1,140 @@
+{
+  "rule": "Use the same 22 validation charts and the linked two-hand controller. Prefer fewer host contact violations, then more completed songs, then higher mean game accuracy with equal chart weights. A tie keeps fixed lead times.",
+  "candidates": {
+    "transfer-linked": {
+      "sources": {
+        "transfer-linked.json": "a2433a2ffa659ac30e8bc4f047bf27809d3e82ec244356c1e89a63bd41f1af80",
+        "transfer-linked-host.json": "39f06a69dcbe30232134e33593bed161f239330bb5c307687196d7a6bbb9e55b",
+        "transfer-linked-replayed.json": "f6b5cc6aea23996f7fd7be08a84107435a37d004dae1f2912386a65b583ac3f4"
+      },
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": true,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+        "timing": null,
+        "threshold": 0.48,
+        "lead_ms": 45.0,
+        "q_margin": 0.0,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8,
+        "anticipate": true,
+        "smooth_landings": true,
+        "linked_fingers": true,
+        "timing_history": true
+      },
+      "completed": 22,
+      "mean_accuracy_pct": 97.75681,
+      "pooled_accuracy_pct": 97.53726,
+      "perfect_pct": 97.38058,
+      "mean_score": 926686.73,
+      "median_error_ms": 26.5,
+      "presses": 20149,
+      "quick_repeats": 987,
+      "alternated_repeats": 943,
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "poses": {
+        "forecasts": 369964,
+        "steps": 338293,
+        "fast_steps": 0,
+        "same_hand_pairs": 309603,
+        "opposite_hand_pairs": 438105,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 51
+      },
+      "approaches": {
+        "with_prior_plan": 19632,
+        "without_prior_plan": 517,
+        "above_speed_limit": 0
+      }
+    },
+    "mixed-linked": {
+      "sources": {
+        "mixed-linked.json": "773bd1e23610495a852e315a49729445104828ab0fdbee04da838383706e4a3f",
+        "mixed-linked-host.json": "0ca69837e668da32b135a528d8325a4073ad97b9c4a414b8f3c5761196b01718",
+        "mixed-linked-replayed.json": "ba24dfd6286c6703925beffad42f148235ceb4e566d0e04a784aea1381b69959"
+      },
+      "settings": {
+        "repeat_ms": 65.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": true,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+        "timing": "a50fdf5dde82e8a47c359ba130a59fd6ce56e720584cbf1ac7315d612b6a8c1f",
+        "threshold": 0.3,
+        "lead_ms": 45.0,
+        "q_margin": -0.025,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8,
+        "anticipate": true,
+        "smooth_landings": true,
+        "linked_fingers": true,
+        "timing_history": true
+      },
+      "completed": 22,
+      "mean_accuracy_pct": 97.12033,
+      "pooled_accuracy_pct": 96.93062,
+      "perfect_pct": 96.82616,
+      "mean_score": 921930.59,
+      "median_error_ms": 28.0,
+      "presses": 19550,
+      "quick_repeats": 984,
+      "alternated_repeats": 940,
+      "checks": {
+        "short_flights": 0,
+        "unreachable_hand_switches": 0,
+        "crowded_pairs": 0,
+        "overspan_pairs": 0,
+        "inverted_pairs": 0,
+        "crossed_pairs": 0
+      },
+      "poses": {
+        "forecasts": 370918,
+        "steps": 339453,
+        "fast_steps": 0,
+        "same_hand_pairs": 303481,
+        "opposite_hand_pairs": 432962,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 50
+      },
+      "approaches": {
+        "with_prior_plan": 19067,
+        "without_prior_plan": 483,
+        "above_speed_limit": 0
+      }
+    }
+  },
+  "learned_minus_fixed": {
+    "pairs": 22,
+    "unavailable_ids": [],
+    "mean_change_pp": -0.63649,
+    "bootstrap_95_pp": [
+      -1.22263,
+      -0.14878
+    ],
+    "higher": 6,
+    "tied": 1,
+    "lower": 15
+  },
+  "selected": "transfer-linked"
+}
