@@ -18,7 +18,6 @@ import numpy as np
 
 from . import motion as m
 from .controller import Controller, distance
-from .episodes import read
 from .spec import DRAG, FLICK, SUSTAIN
 from .timing import FEATURES, features
 
@@ -45,7 +44,14 @@ def commit_reward(note, point, now, targets):
 
 
 def transitions(data, clip_path):
+    from .episodes import read
+
     motion = np.load(data / "motion" / f"{clip_path.stem}.npy", mmap_mode="r")
+    return from_observations(motion, read(clip_path))
+
+
+def from_observations(motion, observations):
+    """The time coordinate is in teacher ticks and may be fractional on Android."""
     hits = motion[m.label_frame(motion)]
     times = hits[:, m.FRAME].astype(float) / m.FPS + hits[:, m.ETA]
     targets = [
@@ -55,7 +61,7 @@ def transitions(data, clip_path):
     tracks = Controller()
     states, rewards, next_id, discount = [], [], [], []
     last = {}
-    for tick, obs in read(clip_path):
+    for tick, obs in observations:
         now = tick / m.FPS
         tracks._associate(now, obs)
         lo, hi = np.searchsorted(times, (now - 0.21, now + 0.30))
