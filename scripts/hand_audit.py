@@ -10,8 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-from phiramind.android import Phase
+from phiramind.android import Phase, Touch
+from phiramind.dispatch import field_position
 from phiramind.hands import PAD, TABLET_MM, flight_time, inversion, label, separation, span, switch_excess
+from phiramind.screen import Viewport
 from phiramind.spec import DRAG, FLICK, HOLD, TAP
 
 from .benchmark import save_json
@@ -43,13 +45,14 @@ class Audit:
     speed: list = field(default_factory=list)
     spans: list = field(default_factory=list)
 
-    def add(self, rows, width=TABLET_MM):
+    def add(self, rows, width=TABLET_MM, *, dispatch=None):
         active, lifts = {}, {}
         first_bad = set()
         recent = []
         c = self.counts
         c["songs"] += 1
         last = -float("inf")
+        sent = -1
         for row in rows:
             t = row["pts"]
             if t < last:
@@ -62,7 +65,17 @@ class Audit:
                     c["continued_drag_targets"] += int(f in active and active[f][4] == DRAG)
                     c["drags_under_holds"] += int(f in active and active[f][4] == HOLD)
             c["combined_flick_holds"] += len(row.get("hold_flicks", []))
-            for phase, f, x, y in row["events"]:
+            stamps = row.get("sent_us", [])
+            if dispatch and len(stamps) != len(row["events"]):
+                raise ValueError("Missing send time or duplicate host stamp")
+            for index, (phase, f, x, y) in enumerate(row["events"]):
+                if dispatch:
+                    at = stamps[index]
+                    if not isinstance(at, int) or at < 0 or at < sent:
+                        raise ValueError("Expected ordered host times in microseconds")
+                    sent = at
+                    t = at / 1e6
+                    x, y = field_position(Touch(phase, f, x, y), dispatch)
                 if phase == Phase.DOWN:
                     if f in active:
                         raise ValueError("Press without lift")
@@ -166,7 +179,7 @@ class Audit:
         )
 
 
-def audit(folders):
+def audit(folders, *, dispatch=False):
     agg = Audit()
     records = []
     for root in folders:
@@ -183,7 +196,7 @@ def audit(folders):
             width = load(play / "config.json")["tuning"].get("width_mm", TABLET_MM)
             one = Audit()
             with trace.open() as source:
-                one.add(map(json.loads, source), width)
+                one.add(map(json.loads, source), width, dispatch=Viewport(960, 540) if dispatch else None)
             if one.counts["presses"] != row["performance"]["downs"]:
                 raise ValueError("Press count differs")
             for key in vars(agg):
@@ -195,15 +208,22 @@ def audit(folders):
             records.append(dict(id=ident, width_mm=width, sha256=digest(trace), **one.result()))
     if not records or len(set(r["id"] for r in records)) != len(records):
         raise ValueError("No recorded trials or duplicate chart")
-    return dict(summary=agg.result(), charts=sorted(records, key=lambda r: r["id"]))
+    return dict(
+        clock="host-send" if dispatch else "frame-pts",
+        summary=agg.result(),
+        charts=sorted(records, key=lambda r: r["id"]),
+    )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("sources", type=Path, nargs="+")
     p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--dispatch", action="store_true", help="Use rounded packet positions and host send times"
+    )
     args = p.parse_args()
-    result = audit(args.sources)
+    result = audit(args.sources, dispatch=args.dispatch)
     if args.out:
         save_json(args.out, result)
     print(json.dumps(result["summary"], indent=2))

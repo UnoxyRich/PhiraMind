@@ -28,6 +28,7 @@ RUNTIME = (
     "android",
     "chords",
     "controller",
+    "dispatch",
     "hands",
     "play",
     "screen",

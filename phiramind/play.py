@@ -16,6 +16,7 @@ from .android import Bridge, Phase, Touch, in_game_app
 from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
 from .controller import Controller, Tuning, distance
+from .dispatch import Dispatch
 from .screen import (
     ProgressGate,
     Viewport,
@@ -220,7 +221,11 @@ def run(a):
 
         def release(f):
             events = controller.reset(f.pts)
-            if a.touch:
+            events = [viewport.contact(e) for e in events]
+            sent = {}
+            if dispatch:
+                sent["sent_us"] = dispatch.send(link, events, cleanup=True)
+            elif a.touch:
                 link.release_all()
             if events:
                 print(
@@ -229,7 +234,8 @@ def run(a):
                             "seq": f.seq,
                             "pts": f.pts,
                             "ms": 0.0,
-                            "events": [astuple(viewport.contact(e)) for e in events],
+                            "events": [astuple(e) for e in events],
+                            **sent,
                             "gestures": [],
                             "cleanup": True,
                         }
@@ -239,6 +245,7 @@ def run(a):
 
         first = link.next(timeout=10.0)
         viewport = Viewport(*link.shape)
+        dispatch = Dispatch(viewport, controller.cfg) if a.touch and controller.hands else None
         if a.start:
             if hud_visible(first.bgr):
                 raise ValueError("Already in gameplay. Omit --start")
@@ -315,7 +322,10 @@ def run(a):
             motion_only_frames += int(f.pts - last_hud > 0.12)
             marks = chords.scores(vision.frames[-1][1], intents) if chords and intents else ()
             events = [viewport.contact(e) for e in controller.update(f.pts, intents, overlaps=marks)]
-            if a.touch:
+            sent = {}
+            if dispatch and events:
+                sent["sent_us"] = dispatch.send(link, events)
+            elif a.touch:
                 for e in events:
                     link.send(e)
             elapsed = 1000 * (time.monotonic() - now)
@@ -329,6 +339,7 @@ def run(a):
                 "pts": f.pts,
                 "ms": round(elapsed, 3),
                 "gestures": controller.debug,
+                **sent,
                 "events": [astuple(e) for e in events],
             }
             if a.details:
@@ -366,6 +377,8 @@ def run(a):
             "elapsed_s": round(time.monotonic() - start, 3),
             "touch": a.touch,
         }
+        if dispatch:
+            summary["dispatch"] = dispatch.stats()
         print(json.dumps(summary), flush=True)
         (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
         if a.record:

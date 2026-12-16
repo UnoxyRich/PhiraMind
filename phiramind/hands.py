@@ -13,6 +13,9 @@ MIN_LIFT = 0.038
 MAX_SPEED = 1150.0  # mm/s at the fastest part of an unsupported movement
 MAX_ACCEL = 19000.0  # mm/s²
 PAD = 9.5
+# Two independent nearest-pixel roundings can reduce the separation by
+# sqrt(2) pixels. Reserve that margin even at 360 mm per 960-pixel field.
+PIXEL_MARGIN = 0.56
 WRIST_SPEED = 700.0
 # Index, middle, ring, little, optional thumb. Each pair is left then right.
 NAMES = ("index", "middle", "ring", "little", "thumb")
@@ -67,14 +70,14 @@ def home(f, width):
 def posture(f, x, y, g, u, v, width):
     """Hard contact limits and a soft cost for a strained hand."""
     d = separation(x, y, u, v, width)
-    if d < PAD:
+    if d < PAD + PIXEL_MARGIN:
         return math.inf
     rev = inversion(f, x, g, u, width)
     if f % 2 != g % 2:
-        if rev > 14:
+        if rev > 14 - PIXEL_MARGIN:
             return math.inf
         return 1.4 * max(0, rev + 6)
-    if rev > 10 or d > span(f, g):
+    if rev > 10 - PIXEL_MARGIN or d > span(f, g) - PIXEL_MARGIN:
         return math.inf
     natural = (21 if max(f, g) < 8 else 27) * abs(order(f) - order(g))
     return 0.37 * abs(d - natural) + 1.2 * max(0, rev + 4) + 0.35 * max(0, abs(y - v) * width / ASPECT - 22)
@@ -109,15 +112,15 @@ def limit_move(f, x, y, tx, ty, others, width):
         squared = dx * dx + dy * dy
         dot = dx * u + dy * v
         if dot < 0:
-            a = min(a, (squared - PAD * math.sqrt(squared)) / -dot)
+            a = min(a, (squared - (PAD + PIXEL_MARGIN) * math.sqrt(squared)) / -dot)
         same = f % 2 == g % 2
         if same:
-            delta = span(f, g) ** 2 - squared
+            delta = (span(f, g) - PIXEL_MARGIN) ** 2 - squared
             if step_sq + 2 * dot > delta:
                 a = min(a, (math.sqrt(max(0, dot * dot + step_sq * delta)) - dot) / step_sq)
         rev = inversion(f, x, g, other.x, width)
         end = inversion(f, tx, g, other.x, width)
-        bound = 10 if same else 14
+        bound = (10 if same else 14) - PIXEL_MARGIN
         if end > bound and end > rev:
             a = min(a, (bound - rev) / (end - rev))
     a = 1 if a >= 1 else max(0, a - 0.00001)
