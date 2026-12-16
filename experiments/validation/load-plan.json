@@ -1,0 +1,8 @@
+{
+  "selection": "Every completed original validation trial below 40 controller frames per elapsed second in the two listed panels. Use all selected trials regardless of the original outcome or repeat result.",
+  "panels": ["phone-panel", "additional"],
+  "threshold_hz": 40,
+  "repeat": "One separate attempt per qualifying chart with the original weights, screen, hand geometry, timing and version. Run the video verifier at background priority. Keep original scores unchanged.",
+  "measurement": "Use performance.frames divided by performance.elapsed_s. This rate includes interruptions. It is neither game FPS nor a direct input latency measurement.",
+  "receiver": "Repeat the dense native Android delivery trial once with fewer running guests. Preserve both reports."
+}
