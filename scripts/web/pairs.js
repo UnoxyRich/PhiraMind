@@ -1,8 +1,41 @@
 "use strict";
-function showPairs(data) {
+function showPairs(input) {
+  const byId=id=>document.getElementById(id);
+  if (!input.songs) return showSong(input);
+  const songs=input.songs, summary=input.summary, menu=byId("song");
+  const fmt=n=>n.toLocaleString("en-US");
+  document.querySelector(".connection").textContent="Validation · Offline guest";
+  document.querySelector(".intro h1").textContent="Finger choices across songs";
+  byId("relay-method").hidden=byId("full-study-hint").hidden=true;
+  byId("song-method").hidden=byId("song-selector").hidden=false;
+  byId("takeaway").textContent="The profiles chose different fingers on "+fmt(summary.changed)+" of "+
+    fmt(summary.matched)+" matched presses across "+songs.length+" songs.";
+  for (const [i,song] of songs.entries()) {
+    menu.add(new Option(song.name+"  ·  #"+song.id,String(i)));
+  }
+  function choose() {
+    const song=songs[Number(menu.value)];
+    const cards=document.querySelector(".examples");
+    for (const movie of cards.querySelectorAll("video")) {
+      movie.onloadedmetadata=movie.onseeked=movie.onerror=null;
+      movie.removeAttribute("src");
+      movie.load();
+    }
+    cards.replaceChildren();
+    byId("song-detail").textContent=fmt(song.changed)+" of "+fmt(song.matched)+" changed  ·  "+
+      "Tablet "+song.tablet.accuracy.toFixed(2)+"% / Phone "+song.phone.accuracy.toFixed(2)+"%";
+    showSong(song);
+  }
+  menu.onchange=choose;
+  choose();
+}
+
+function showSong(data) {
   const $=id=>document.getElementById(id), rows=data.rows;
   const changed=rows.filter(r=>r.changed).length;
-  $("takeaway").textContent="Both runs earned 270 Perfect judgments. The finger changed on "+changed+" of "+rows.length+" matched presses.";
+  if (!data.id) $("takeaway").textContent="Both runs earned 270 Perfect judgments. The finger changed on "+changed+" of "+rows.length+" matched presses.";
+  $("scope").querySelector('[value="changed"]').disabled=!changed;
+  $("scope").querySelector('[value="same"]').disabled=changed===rows.length;
   const type={tap:"Tap",flick:"Flick",hold:"Hold","hold+flick":"Hold + flick"};
   const ms=v=>v==null?"—":Math.round(v)+" ms";
   const mm=v=>v==null?"First press":v.toFixed(1)+" mm";
@@ -129,7 +162,8 @@ function showPairs(data) {
     $("position").value=String(i+1);
     $("current").textContent=(i+1)+" / "+series.length;
     const extra=groups.slice(5).filter(([,test])=>test(row)).map(([name])=>name);
-    const when=(row.tablet.time-rows[0].tablet.time).toFixed(2)+" s after first press";
+    const when=data.id ? "Tablet "+row.tablet.time.toFixed(2)+" s / Phone "+row.phone.time.toFixed(2)+" s" :
+      (row.tablet.time-rows[0].tablet.time).toFixed(2)+" s after first press";
     $("context").textContent=[type[row.kind],...extra,when,row.tablet.finger+" → "+row.phone.finger].join(" · ");
     for (const draw of panels) draw(row);
   }
@@ -150,8 +184,8 @@ function showPairs(data) {
   }
   function largest() {
     const distance=r=>Math.abs(r.tablet.reach-r.phone.reach);
-    const valid=rows.filter(r=>r.changed && r.tablet.reach!=null && r.phone.reach!=null);
-    $("scope").value="changed";
+    const valid=rows.filter(r=>(!changed || r.changed) && r.tablet.reach!=null && r.phone.reach!=null);
+    $("scope").value=changed?"changed":"every";
     $("tech").value="0";
     apply(valid.sort((a,b)=>distance(b)-distance(a))[0]);
   }
@@ -160,10 +194,10 @@ function showPairs(data) {
   $("prev").onclick=()=>display(series.indexOf(focus)-1);
   $("next").onclick=()=>display(series.indexOf(focus)+1);
   $("big").onclick=largest;
-  document.addEventListener("keydown",e=>{
+  document.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,select")) return;
     const dir={ArrowLeft:-1,ArrowRight:1}[e.key];
     if (dir) {e.preventDefault();display(series.indexOf(focus)+dir);}
-  });
+  };
   largest();
 }

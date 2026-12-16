@@ -236,6 +236,7 @@
     return (kind ? kind[0] + " " : "Lv. ") + value;
   }
   function controls() {
+    show("archivedRun", Boolean(selected?.benchmark && !busy && !pending));
     $("action").disabled = !selected || (!busy && !!selected.issue) || pending || phase === "stopping" || phase === "save";
     $("action").classList.toggle("stop", busy);
     $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
@@ -249,6 +250,7 @@
   }
   function choose(song) {
     selected = song;
+    $("archivedRun").href = "#replay-" + song.id;
     const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");
     const next = new Image();
@@ -457,7 +459,7 @@
   });
   async function page(){
     if(quit) return;
-    const results = location.hash==="#results";
+    const results = location.hash==="#results" || /^#replay-[1-9]\d*(?:-[1-9]\d*)?$/.test(location.hash);
     show("playPage",!results); show("resultsPage",results);
     $(results?"navPlay":"navResults").removeAttribute("aria-current");
     $(results?"navResults":"navPlay").setAttribute("aria-current","page");

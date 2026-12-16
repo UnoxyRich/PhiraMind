@@ -44,14 +44,7 @@ def match(tablet, phone):
     return pairs
 
 
-def captured(profile, output, stem):
-    folder = CALIBRATION / profile
-    data = read_bundle(folder)
-    t = data["tuning"]
-    if data["game"]["perfect"] != data["game"]["notes"] or data["game"]["notes"] != 270:
-        raise ValueError("Expected a perfect Relay calibration")
-    raw, sent = (folder / "touch.bin").read_bytes(), (folder / "touch.sent").read_bytes()
-    hits = presses(None, raw, sent, t["width_mm"], t["reach_limit"])
+def trajectories(raw, sent):
     paths, active, prior = [], {}, {}
     for _, _, f, _, action, x, y in packets(raw, sent):
         if action in (Phase.DOWN, 3):
@@ -68,6 +61,18 @@ def captured(profile, output, stem):
         if action == Phase.UP:
             prior[f] = points[-1]
             del active[f]
+    return paths
+
+
+def captured(profile, output, stem):
+    folder = CALIBRATION / profile
+    data = read_bundle(folder)
+    t = data["tuning"]
+    if data["game"]["perfect"] != data["game"]["notes"] or data["game"]["notes"] != 270:
+        raise ValueError("Expected a perfect Relay calibration")
+    raw, sent = (folder / "touch.bin").read_bytes(), (folder / "touch.sent").read_bytes()
+    hits = presses(None, raw, sent, t["width_mm"], t["reach_limit"])
+    paths = trajectories(raw, sent)
     clip = Path("Evidence") / (stem + ".mp4")
     if (output / clip).exists() and digest(output / clip) != data["item"]["movie_sha256"]:
         raise ValueError(f"The local {stem} footage is from a different recording")
@@ -118,11 +123,10 @@ def compare(output):
     return dict(tablet=large, phone=small, rows=rows)
 
 
-def build(output):
+def render(output, info):
     if output.suffix.lower() != ".html":
         raise ValueError("Choose an HTML destination")
     output.parent.mkdir(exist_ok=True, parents=True)
-    info = compare(output.parent)
     page = (WEB / "pairs.html").read_text()
     for key, filename in (
         ("__BASE__", "benchmark.css"),
@@ -133,6 +137,10 @@ def build(output):
         page = page.replace(key, (WEB / filename).read_text())
     output.write_text(page.replace("__DATA__", json_for_html(info)))
     return info
+
+
+def build(output):
+    return render(output, compare(output.parent))
 
 
 if __name__ == "__main__":

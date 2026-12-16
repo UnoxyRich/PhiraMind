@@ -447,6 +447,13 @@ def test_technique_search_jumps_into_matching_contacts_and_restores_order(browse
         toggle.click()
         pw.expect(page.locator(".logbook tbody tr")).to_have_count(len(data["charts"]))
         assert order.input_value() == "id"
+        chart = data["charts"][0]["id"]
+        page.evaluate("hash=>location.hash=hash", f"#replay-{chart}-27")
+        pw.expect(page.locator("dialog[open] .proof-heading")).to_contain_text(f"Chart {chart}")
+        assert page.get_by_role("button", name="Touch replay").get_attribute("aria-pressed") == "true"
+        pw.expect(page.locator("dialog[open] .trace-clock")).to_be_visible()
+        page.get_by_label("Close details").click()
+        pw.expect(page.locator("dialog[open]")).to_have_count(0)
         assert errors == []
     finally:
         page.close()
@@ -619,6 +626,40 @@ def test_side_by_side_pair_navigation_without_recordings(browser, tmp_path):
         assert page.locator("#tech").input_value() == "0"
         page.locator("#big").click()
         assert page.locator(".digit b").all_inner_texts() == ["R2", "R1"]
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_switch_community_comparison_songs_and_handle_same_fingers_only(browser, tmp_path):
+    from copy import deepcopy
+
+    from scripts.pairs import compare, render
+
+    sample = compare(tmp_path)
+    for p in ("tablet", "phone"):
+        sample[p]["accuracy"] = 97.3
+    sample.update(id=12, name="<Trial>", changed=38, matched=214)
+    second = deepcopy(sample)
+    second.update(id=13, name="Other", changed=0)
+    second["rows"] = [r for r in second["rows"] if not r["changed"]]
+    second["matched"] = len(second["rows"])
+    output = tmp_path / "Two.html"
+    render(output, dict(songs=[sample, second], summary=dict(changed=38, matched=390)))
+    page = browser.new_page(viewport=dict(width=345, height=780))
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(output.as_uri())
+        assert page.locator("#song option").first.text_content().startswith("<Trial>")
+        assert page.locator("#current").inner_text().endswith("/ 38")
+        page.locator("#song").select_option("1")
+        assert page.locator("#scope").input_value() == "every"
+        assert page.locator("#current").inner_text().endswith("/ 176")
+        assert page.locator("canvas").count() == 2
+        page.locator("#song").select_option("0")
+        assert page.locator("#scope").input_value() == "changed"
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors
     finally:

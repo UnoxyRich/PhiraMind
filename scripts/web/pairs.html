@@ -20,6 +20,11 @@
       <div><h1>Finger choices on Relay</h1><p id="takeaway"></p></div>
       <button id="big">Largest change in reach</button>
     </section>
+    <section class="song-selector" id="song-selector" hidden>
+      <label for="song">Song</label>
+      <select id="song"></select>
+      <span id="song-detail" aria-live="polite"></span>
+    </section>
     <section class="selector" aria-label="Browse matching presses">
       <div class="options">
         <select id="scope" aria-label="Compare assignments">
@@ -44,11 +49,18 @@
     </div>
     <details>
       <summary>How these moments were paired</summary>
+      <div id="relay-method">
       <p>Both games used the same model and original Relay exercise. Each ran at 960 × 540 on Android 15. The tablet setting allowed up to eight fingers over 210 mm. The phone setting allowed four fingers over 148 mm. These are simulated widths. The screenshots are shown at equal scale for comparison.</p>
       <p>Each game produced 222 presses. The comparison excludes eight drag presses per run because a handoff can split a single drag chain at different positions. A combined hold and flick counts as one press. A finger can cover more than one note.</p>
       <p>After aligning the first presses, we required a unique partner of the same gesture type within 50 ms on the video clock and 38.4 pixels of the landing. The game provides aggregate judgments. Pairing is an estimate from touch logs. Both field width and finger count changed, so a change in finger choice cannot be attributed to either setting alone.</p>
+      </div>
+      <div id="song-method" hidden>
+        <p>These are two separate plays of each validation song at 960 × 540 on Android 15. Both runs use the same weights and timing rule. The simulated field width and number of available fingers both change, so the comparison cannot isolate either effect.</p>
+        <p>We estimated a time offset for each song using the densest 50 ms interval of nearby same-gesture pairs. We kept only matches unique in both directions within 50 ms of that offset and 38.4 pixels of one another. Finger identity and reach were excluded from the matching rule.</p>
+        <p>The matches are estimates. A finger can cover more than one note. Unmatched presses and drag handoffs stay out of the comparison. Game accuracy covers every judged note on the song. The two images show the respective frames that led to a press.</p>
+      </div>
       <p>The ring marks the actual landing pixel. Its diameter represents a 9.5 mm pad. The dashed line connects the same digit’s previous lift to this press. The full stroke on the glass appears in gold. Other contacts show their positions just before the press, including earlier members of a chord.</p>
-      <p>Time available runs from the finger’s previous lift to the next press on the host clock. Minimum time comes from the planner’s lift, speed and acceleration limits. A first press has no earlier lift to compare. Open a full study to play a moment in context.</p>
+      <p>Time available runs from the finger’s previous lift to the next press on the host clock. Minimum time comes from the planner’s lift, speed and acceleration limits. A first press has no earlier lift to compare.<span id="full-study-hint"> Open a full study to play a moment in context.</span></p>
     </details>
   </main>
   <template id="card">

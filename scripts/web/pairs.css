@@ -67,3 +67,16 @@ details p { max-width:88ch; line-height:1.6; margin:12px 0 }
   .key { justify-content:flex-start; gap:8px 18px }
   #context { font-size:14px }
 }
+.song-selector {
+  display:flex; gap:12px; align-items:center; margin-top:23px; padding:10px 17px;
+  background:#e9edfa; border-radius:13px; color:#3b4866; font-size:14px;
+}
+.song-selector label { font-weight:600 }
+.song-selector select { max-width:56%; min-width:0; color:var(--ink); font-size:16px; font-weight:560 }
+.song-selector span { margin-left:auto; font-variant-numeric:tabular-nums }
+.song-selector:not([hidden]) + .selector { margin-top:10px }
+@media(max-width:1000px) {
+  .song-selector { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 12px }
+  .song-selector select { width:100%; max-width:100% }
+  .song-selector span { grid-column:1/-1; margin:0; font-size:13px }
+}

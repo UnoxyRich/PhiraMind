@@ -348,7 +348,14 @@ class Handler(BaseHTTPRequestHandler):
             if path.is_file():
                 return self.send_file(path)
         if key == "library":
-            return self.respond(list(app.catalog.rows.values()))
+            from .report import RESULTS
+
+            archived = set()
+            if RESULTS.is_file():
+                archived = {row["id"] for row in json.loads(RESULTS.read_text())["charts"]}
+            return self.respond(
+                [dict(row, benchmark=row["id"] in archived) for row in app.catalog.rows.values()]
+            )
         if key == "state":
             query = urlsplit(self.path).query
             after = int(query) if re.fullmatch(r"[0-9]{1,10}", query) else 0

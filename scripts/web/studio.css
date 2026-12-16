@@ -71,6 +71,9 @@
 .title-block { min-width: 0 }
 .title-block h1 { overflow-wrap: anywhere; font-size: clamp(21px, 1.75vw, 28px); letter-spacing: -.038em }
 .title-block p { margin-top: 6px; color: var(--muted); font-size: 15px }
+#archivedRun { display: inline-block; margin-top: 7px; color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none }
+#archivedRun[hidden] { display: none }
+#archivedRun:hover { text-decoration: underline }
 .action {
   display: inline-flex; justify-content: center; align-items: center; gap: 12px;
   background: var(--action); color: #fff; border-radius: 13px;

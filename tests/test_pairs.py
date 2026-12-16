@@ -37,3 +37,26 @@ def test_pairing_preserves_host_distances_and_works_without_video(tmp_path):
     (tmp_path / "Evidence/Finger-study.mp4").write_bytes(b"other recording")
     with pytest.raises(ValueError, match="different recording"):
         build(dest)
+
+
+def test_community_alignment_ignores_first_press_and_requires_mutual_uniqueness(tmp_path):
+    from scripts.song_pairs import align, pair_song
+
+    big, tablet, series = captured("relay", tmp_path, "Finger-study")
+    small, phone, other = captured("phone", tmp_path, "Phone-study")
+    keep = [replace(p, video_us=p.video_us + 240_000) for p in phone[1:]]
+    shift, paired = align(tablet, keep)
+    assert abs(shift - (phone[0].video_us + 240_000 - tablet[0].video_us)) < 30_000
+    assert len(paired) > 200 and all(p.kind != "drag" for p, q in paired)
+    first, second = paired[0]
+    for side, extra in ((tablet, first), (keep, second)):
+        duplicate = replace(extra, number=9999)
+        side.insert(side.index(extra), duplicate)
+        _, filtered = align(tablet, keep)
+        assert all(p != first and q != second for p, q in filtered)
+        side.remove(duplicate)
+    with pytest.raises(ValueError, match="order"):
+        align(tablet, list(reversed(keep)))
+    assert align([], keep) == (None, [])
+    song, stat = pair_song(dict(id=123, name="One"), (big, tablet[:3], series), (small, phone[:3], other))
+    assert not stat["usable"] and not song["rows"]

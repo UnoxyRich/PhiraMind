@@ -16,6 +16,9 @@ Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finde
 - **Stop** ends a session and closes its emulator. After a completed song you can open the result screen, watch the annotated replay or download the touch log. The power button quits Studio.
 - **Benchmark** opens the evaluation results when installed. Expand **Find finger techniques** to jump to quick alternations, anchored holds, long slides and wide reaches. Use **Compare note angles and density** to compare chart types. The [evaluation guide](docs/EVALUATION.md) explains the metrics and how to check a run.
 - In **Where fingers landed**, select a finger and a region of the screen. The map shows travel distances for presses in that area across the filtered songs. Choose **Replay nearest press** to watch the exact moment.
+- For a quick example, search for **24135** and select **View benchmark run**. This opens the archived Lay Down performance without starting a guest. The standalone **Results.html** also accepts links to individual presses. Append `#replay-24135-112` for the left index tapping during a right middle hold, or `#replay-24135-538` for a rapid switch from right to left.
+
+Studio shows how many frames per second reach the controller. If it drops below 40, close other emulators and CPU-heavy jobs. The median processing time for one frame can stay low even when gaps between frames are long.
 
 The prepared Mac has the runtime installed. A fresh checkout on Apple silicon needs Python 3.11+ or uv, Android SDK Platform Tools, the Android emulator and the Android 15 Google APIs ARM64 image. Set `ANDROID_HOME` if the SDK is outside `~/Library/Android/sdk`. Install FFmpeg for MP4 export. The launchers set up a local virtual environment and check the official Phira 0.8.3 ARM64 APK and scrcpy 4.1 server by SHA-256. First launch may need internet access for dependencies. The guest runs in airplane mode. Keep emulator port 5584 free.
 

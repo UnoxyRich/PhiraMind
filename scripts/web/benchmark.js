@@ -393,6 +393,29 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
   if(settings.chords)check.append(name("p","Overlap classifier"),name("code",settings.chords));
   if(settings.timing)check.append(name("p","Timing"),name("code",settings.timing));
   note.append(check);
+
+  // Local links may identify an archived chart and a 1-based press.
+  // They cannot supply a file path or initiate a game on the device.
+  function openArchived() {
+    const target=/^#replay-([1-9]\d*)(?:-([1-9]\d*))?$/.exec(location.hash);
+    if (!target) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const row=rows.find(item=>item.id===Number(target[1]));
+    if (!row) return;
+    const press=Number(target[2] || 1);
+    if (press>1 && !(press<=row.trial.movement?.events?.DOWN)) return;
+    if (technique) $('.technique-panel button[aria-pressed="true"]').click();
+    inspect(row,press-1);
+  }
+  dialog.addEventListener("close",()=>{
+    if (location.hash.startsWith("#replay-")) {
+      history.replaceState(null,"",imageSuffix ? "#benchmark" : "#results");
+    }
+  });
+  window.addEventListener("hashchange",openArchived);
+  openArchived();
 };
 
 // Decode once, only on demand. The density map and single-song player share
