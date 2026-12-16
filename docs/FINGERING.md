@@ -86,6 +86,29 @@ Use `python -m scripts.song_pairs ../Compare-songs.html` in a prepared checkout.
 
 We reran inference from the 44 silent recordings, including the song that could not be paired. The [phone ledger](../experiments/validation/matched/phone-verified.json) matched 73,687 events across 188,805 controller frames. The [tablet ledger](../experiments/validation/matched/tablet-verified.json) matched 77,995 events across 199,955 controller frames. Both checks reproduced each event's screen pixel and the saved free-finger positions from the original frame schedule.
 
+### Change one hand setting at a time
+
+We replayed one set of visual predictions from 22 validation recordings through [four layouts](../experiments/validation/geometry.json). With eight fingers available, reducing the field from 210 to 148 mm changed the assigned finger on **5,632 of 18,858** matched presses (29.87%). In 729 cases it changed the hand as well. Keeping the width at 210 mm and reducing the available fingers to four changed **5,615 of 17,161** assignments (32.72%).
+
+| Field width | Available fingers | Presses | Median reach | 95th percentile reach | Alternating rapid taps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 210 mm | 8 | 20,149 | 14.2 mm | 53.3 mm | 95.6% |
+| 148 mm | 8 | 20,220 | 12.5 mm | 40.6 mm | 96.9% |
+| 210 mm | 4 | 19,184 | 20.4 mm | 64.8 mm | 81.9% |
+| 148 mm | 4 | 19,678 | 14.7 mm | 46.6 mm | 85.9% |
+
+The reference layout reproduced all 22 contact and approach hashes. All four layouts passed the six contact checks on the video clock. The table measures planned coordinates and times, so its figures differ slightly from the rounded pixels and host send times above. It contains no new game scores. Different finger limits can cause a note to be skipped, delayed or played as part of a drag.
+
+We matched simultaneous landings only if they came from the same visual frame, shared a gesture type and were within 4% of the field width. Each partner had to be unique in both directions. The two layouts share the same inputs even when a different choice would have changed the next screen in a live game.
+
+The local folder `../Evidence/Observations` holds compressed model predictions, without chart data, screen images or the original actions. To rebuild this analysis from the prepared checkout, run
+
+```bash
+mkdir -p runs
+python -m scripts.geometry ../Evidence/Observations --workers 2 --out runs/layouts.json
+cmp experiments/validation/geometry.json runs/layouts.json
+```
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.
