@@ -21,7 +21,8 @@ from phiramind.android import Phase, Touch
 from phiramind.body import MODEL as HAND_MODEL
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.chords import Chords
-from phiramind.controller import Controller, Tuning
+from phiramind.controller import Tuning
+from phiramind.expert import controller_for
 from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
 from phiramind.timing import Timing
 from phiramind.vision import Perception
@@ -124,7 +125,7 @@ def reproduce(movie, log, item, runtime, agent):
     first = item["first_frame_us"]
     vision, chords, timing = agent
     vision.reset()
-    controller = Controller(Tuning(**runtime["tuning"]), timing=timing)
+    controller = controller_for(vision, Tuning(**runtime["tuning"]), timing=timing)
     display = viewport(item)
     n, rows = infer(movie, steps, first, vision, chords, controller, display)
     if n != item["frames"]:

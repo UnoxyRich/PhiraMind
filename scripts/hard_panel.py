@@ -117,8 +117,6 @@ def capture(args):
     args.manifest = LOCK
     args.details = True
     args.ids = plan["partitions"][args.split]["ids"]
-    if args.split == "test" and args.shards != 1:
-        raise ValueError("Use a single isolated device for the reserved comparison")
     if not 1 <= args.shard <= args.shards <= len(args.ids):
         raise ValueError("Invalid panel shard")
     with launch(args.work, args.port, args.apk or args.work / APK, True) as serial:

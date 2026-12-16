@@ -110,6 +110,16 @@ def write(task):
 
 def prepare(root, directories, out, split, count, workers, seed):
     schedules = inputs(directories, split)
+    prepare_windows(root, schedules, out, split, count, workers, seed)
+
+
+def prepare_windows(root, schedules, out, split, count, workers, seed):
+    """Build causal windows from an already verified training or development schedule."""
+    if split not in ("train", "val") or not schedules or count < 1:
+        raise ValueError("Only nonempty training and validation data can supply examples")
+    allowed = {r["id"] for r in m.manifest(LOCK, split)}
+    if not set(schedules) <= allowed or any(cfg["split"] != split for _, cfg in schedules.values()):
+        raise ValueError("Recording outside the requested split")
     dest = out / split
     if dest.exists():
         raise FileExistsError("Choose a fresh destination for this split")

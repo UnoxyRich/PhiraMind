@@ -16,8 +16,9 @@ from . import frame_log
 from .android import Bridge, Phase, Touch, in_game_app
 from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
-from .controller import Controller, Tuning, distance
+from .controller import Tuning, distance
 from .dispatch import Dispatch
+from .expert import controller_for
 from .screen import (
     ExitProgress,
     MotionGate,
@@ -207,7 +208,8 @@ def run(a):
         a.model, threads=a.threads, threshold=min(0.22, a.threshold), adapt_light=a.adapt_light
     )
     chords = Chords() if a.merge_flicks else None
-    controller = Controller(
+    controller = controller_for(
+        vision,
         Tuning(
             lead=a.lead_ms / 1000.0,
             refractory=a.repeat_ms / 1000.0,
