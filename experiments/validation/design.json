@@ -28,5 +28,8 @@
     "paired-fixed",
     "stress-paired-fixed",
     "effects-paired-fixed"
+  ],
+  "hands": [
+    "hand-val"
   ]
 }

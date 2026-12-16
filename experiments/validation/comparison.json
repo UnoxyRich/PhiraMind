@@ -640,6 +640,110 @@
         "67571": 99.3219,
         "69226": 98.59123
       }
+    },
+    "hands": {
+      "settings": {
+        "repeat_ms": 79.0,
+        "drag_confidence": 0.77,
+        "merge_flicks": true,
+        "hands": true,
+        "width_mm": 210.0,
+        "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+        "split": "val",
+        "model": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2",
+        "timing": null,
+        "threshold": 0.48,
+        "lead_ms": 45.0,
+        "q_margin": 0.0,
+        "confirm_holds": true,
+        "fingers": 8,
+        "reach_limit": 3.8
+      },
+      "sources": {
+        "hand-val.json": "3229aaaefa27721ffb8a4c0626763be6d4c7fbe09fe4d52393cad81c56453d5f"
+      },
+      "summary": {
+        "scheduled": 22,
+        "completed": 22,
+        "status_counts": {
+          "recorded": 22
+        },
+        "perfect": 24221,
+        "good": 80,
+        "bad": 38,
+        "miss": 552,
+        "notes": 24891,
+        "groups": 21,
+        "mean_accuracy_pct": 97.61369,
+        "median_accuracy_pct": 98.69943,
+        "mean_accuracy_bootstrap_95_pct": [
+          96.40529,
+          98.63348
+        ],
+        "pooled_accuracy_pct": 97.51717,
+        "perfect_pct": 97.30826,
+        "mean_score": 921067.27,
+        "min_score": 812273,
+        "max_score": 979074,
+        "all_perfect": 0,
+        "full_combo": 0,
+        "accuracy_at_least_95": 19,
+        "accuracy_at_least_99": 9,
+        "frames": 201177,
+        "controller_seconds": 3912.339,
+        "median_chart_latency_ms": [
+          3.216,
+          4.065,
+          4.876
+        ],
+        "interruptions": 83,
+        "peak_contacts": 7,
+        "events": {
+          "DOWN": 20446,
+          "MOVE": 38392,
+          "UP": 20446
+        },
+        "reaches_over_4_widths_per_s": 0,
+        "visually_checked": 22,
+        "median_display_error_ms": 30.0
+      },
+      "gestures_per_100_notes": 97.188,
+      "versus_first": {
+        "pairs": 22,
+        "unavailable_ids": [],
+        "mean_change_pp": 0.23276,
+        "bootstrap_95_pp": [
+          -0.43108,
+          0.78715
+        ],
+        "higher": 12,
+        "tied": 1,
+        "lower": 9
+      },
+      "accuracy_by_chart": {
+        "26": 99.79524,
+        "2613": 94.33969,
+        "3591": 99.81168,
+        "7543": 99.50413,
+        "10991": 96.94823,
+        "11286": 99.80806,
+        "13235": 99.82997,
+        "13526": 87.72727,
+        "14143": 99.43638,
+        "15089": 99.49367,
+        "15545": 98.83188,
+        "21700": 96.07532,
+        "30647": 97.57313,
+        "37436": 96.39275,
+        "40410": 96.22873,
+        "41195": 99.2408,
+        "42539": 99.22655,
+        "47280": 97.75414,
+        "49311": 98.6711,
+        "51450": 93.46417,
+        "67571": 98.62042,
+        "69226": 98.72776
+      }
     }
   }
 }
