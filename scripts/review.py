@@ -18,13 +18,19 @@ INK = "#101821"
 MUTED = "#b8c5cd"
 
 
-def sheets(root, report, output, per_sheet=13):
+def sheets(root, report, output, per_sheet=13, *, blind=False, reviewed=()):
     """Show unscaled Android pixels next to independently computed numbers."""
-    entries = [r for r in report["charts"] if "screenshot_sha256" in r]
+    done = {r["id"]: r["screenshot_sha256"] for r in reviewed}
+    entries = [
+        r
+        for r in report["charts"]
+        if "screenshot_sha256" in r and done.get(r["id"]) != r["screenshot_sha256"]
+    ]
+    width = 904 if blind else WIDTH
     output.mkdir(exist_ok=True, parents=True)
     for page, idx in enumerate(range(0, len(entries), per_sheet), 1):
         group = entries[idx : idx + per_sheet]
-        sheet = Image.new("RGB", (WIDTH, 50 + ROW * len(group)), INK)
+        sheet = Image.new("RGB", (width, 50 + ROW * len(group)), INK)
         draw = ImageDraw.Draw(sheet)
         titles = [
             (16, "ID"),
@@ -34,8 +40,9 @@ def sheets(root, report, output, per_sheet=13):
             (530, "Bad"),
             (599, "Miss"),
             (674, "Max combo"),
-            (903, "Status"),
         ]
+        if not blind:
+            titles.append((903, "Status"))
         for x, title in titles:
             draw.text((x, 13), title, font=font(15, "medium"), fill=MUTED)
         for i, row in enumerate(group):
@@ -45,12 +52,14 @@ def sheets(root, report, output, per_sheet=13):
                 raise ValueError(f"Screenshot changed for {row['id']}")
             with Image.open(path) as source:
                 image = source.convert("RGB")
-            draw.line((12, top - 2, WIDTH - 10, top - 2), fill="#3c4852")
+            draw.line((12, top - 2, width - 10, top - 2), fill="#3c4852")
             draw.text((14, top + 25), str(row["id"]), font=font(16, "mono"), fill="white")
             sheet.paste(image.crop((395, 100, 690, 182)), (87, top))
             sheet.paste(image.crop((690, 271, 912, 298)), (669, top + 7))
             for j, box in enumerate(BOXES[1:]):
                 sheet.paste(image.crop(box), (392 + 68 * j, top + 9))
+            if blind:
+                continue
             if not row.get("game"):
                 draw.text((902, top + 23), "CHECK", font=font(16, "mono"), fill="#ff9d75")
                 continue
@@ -68,7 +77,9 @@ def sheets(root, report, output, per_sheet=13):
                 (903, top + 32), f"{score['accuracy_pct']:.2f}%", font=font(16, "mono"), fill="#81edd2"
             )
             draw.text((903, top + 55), row["source"], font=font(12, "mono"), fill=MUTED)
-        sheet.save(output / f"review-{page:02}.png")
+        name = "blind" if blind else "review"
+        sheet.save(output / f"{name}-{page:02}.png")
+    return len(entries)
 
 
 if __name__ == "__main__":
@@ -76,5 +87,10 @@ if __name__ == "__main__":
     p.add_argument("directory", type=Path)
     p.add_argument("report", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--blind", action="store_true", help="Show only the original pixels and chart ID")
+    p.add_argument("--omit", type=Path, help="Exclude previously transcribed, unchanged screenshots")
     a = p.parse_args()
-    sheets(a.directory, load(a.report), a.output)
+    total = sheets(
+        a.directory, load(a.report), a.output, blind=a.blind, reviewed=load(a.omit) if a.omit else []
+    )
+    print(total, "result screens")
