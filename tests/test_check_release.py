@@ -132,6 +132,29 @@ def test_stopped_attempt_remains_playable_without_receiving_a_grade(tmp_path):
         evidence(folder, trial, settings)
 
 
+def test_validation_lost_visual_evidence_records_only_the_last_active_interval(tmp_path):
+    from shutil import copytree
+
+    from phiramind import frame_log
+    from scripts.extra_validation import PANEL, PLAN
+    from scripts.interrupted import evidence
+
+    root = PANEL / "extended"
+    report = load(root / "results.json")
+    (trial,) = [row for row in report["charts"] if row["status"] == "failed_started"]
+    assert trial["id"] == 54890 and "game" not in trial
+    folder = copytree(root / "interrupted/54890", tmp_path / "lost")
+    status, doc = evidence(folder, trial, report["settings"], tuning=load(PLAN)["tuning"])
+    assert status["kind"] == "lost" and doc["verification"]["presses"] == 51
+    assert doc["settings"]["adapt_light"]
+    # A much earlier release also exists, but gameplay resumed after it.
+    flags = (folder / "screen.steps").read_bytes()
+    earlier = next(i for i, step in enumerate(flags) if step & frame_log.RELEASE)
+    save_json(folder / "status.json", dict(status, frame=earlier + 1))
+    with pytest.raises(ValueError, match="interruption point"):
+        evidence(folder, trial, report["settings"])
+
+
 def test_timeout_has_no_gestures_and_cannot_impersonate_a_played_song(tmp_path):
     from shutil import copytree
 

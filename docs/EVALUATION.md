@@ -54,6 +54,63 @@ python -m scripts.gate_drill inset runs/Inset-Relay.pez
 python -m scripts.pixel_check experiments/calibration/daylight-normalized --clip ../Evidence/calibration/daylight-normalized.mp4
 ```
 
+## Additional validation with the updated player
+
+We [scheduled](../experiments/validation/additional-plan.json) the 94 validation charts outside the original 22-song comparison and attempted each once. These use the updated HUD and contrast handling described above. The model weights and hand settings stayed fixed. This is a separate validation set. Its chart mix and host load differ from the reserved run.
+
+| [First attempts](../experiments/validation/extended/results.json) | Result |
+| --- | ---: |
+| Charts completed | 93 / 94 |
+| Mean completed accuracy | 93.07% |
+| 95% interval for that mean across 80 song groups | 90.38–95.29% |
+| Median chart accuracy | 96.97% |
+| Pooled accuracy | 93.76% |
+| Perfect / Good / Bad / Miss | 77,027 / 1,163 / 234 / 4,535 |
+| Median displayed timing error | ±48 ms |
+
+All 93 completed scores have [blind transcriptions](../experiments/validation/extended/results-readings.json). The [hand audit](../experiments/validation/extended/hands.json) counted 68,311 presses with no failures across the six contact checks. The [pixel replay](../experiments/validation/extended/pixels.json) matched 239,925 touch events on 752,256 controller frames. Open **Evidence/Additional/Results.html** beside the delivered benchmark to inspect the original scores and replays.
+
+### Low frame rates
+
+When several guests and video checks shared the Mac, the controller sometimes processed too few frames to react in time. We [specified a follow-up](../experiments/validation/load-plan.json) for every completed trial below 40 controller frames per elapsed second in the additional panel and the 22-song phone panel. The cutoff uses the whole interval, including interruptions. It measures neither game display FPS nor touch latency.
+
+All nine qualifying trials received one repeat each. Their mean accuracy rose from 60.67% to 94.99% as the median rate went from 26.9 to 47.3 Hz. The 85 original additional trials at or above the cutoff averaged 96.00%. Each of the [nine pairs](../experiments/validation/load-summary.json) used the original version, weights and device profile. Repeats stayed separate from the two source panels.
+
+| Chart | Controller Hz, first → repeat | Accuracy, first → repeat |
+| --- | ---: | ---: |
+| 51450 · phone | 12.7 → 35.9 | 50.16% → 90.50% |
+| 901 | 39.2 → 50.1 | 76.19% → 96.43% |
+| 4764 | 26.9 → 47.4 | 58.80% → 94.74% |
+| 4946 | 19.5 → 48.9 | 45.71% → 97.07% |
+| 10104 | 25.1 → 51.5 | 50.41% → 95.83% |
+| 16640 | 18.8 → 44.9 | 30.10% → 96.00% |
+| 20400 | 38.1 → 46.9 | 77.17% → 96.94% |
+| 26091 | 29.9 → 47.3 | 65.95% → 93.80% |
+| 28906 | 37.3 → 40.1 | 91.50% → 93.62% |
+
+We varied the number and scheduling priority of video workers as the emulators finished. This departed from the plan to keep all verification work at background priority throughout. Neither load nor the sequence of captured frames was controlled. These pairs show sensitivity to the test conditions and cannot identify the effect of any one scheduling change. For normal play, use a single guest and close heavy jobs.
+
+### Unresolved pale inset field
+
+On chart **54890**, the first attempt lost gameplay evidence after 51 presses. The [partial trace](../experiments/validation/extended/interrupted/54890/status.json) shows the controller releasing at 83.77 s and watching for another 19.59 s without resuming. No score was captured. This remains the one incomplete additional trial.
+
+We [compared](../experiments/validation/bright/plan.json) the released controller to a [candidate patch](../experiments/validation/bright/candidate.patch) that also searched for the progress bar inside an already detected narrow field. The [reference](../experiments/validation/bright/reference.json) processed 2,586 controller frames and scored 2.32%. The [candidate](../experiments/validation/bright/candidate.json) processed 4,165 and scored 1.95%. Both missed 180 of 185 notes. Better continuity alone did not yield a usable performance on this chart. We rejected the patch. These diagnostics are excluded from all first-attempt statistics.
+
+To check the extra results in a checkout, run
+
+```bash
+python -m pytest -q tests/test_protocol.py tests/test_load_study.py tests/test_check_release.py
+python -m scripts.load_study compare --out load-comparison.json
+cmp experiments/validation/load-summary.json load-comparison.json
+```
+
+To rerun inference using the additional local recordings, use
+
+```bash
+python -m scripts.pixel_check experiments/validation/extended --movies ../Evidence/Additional/Evidence/test --out validation-replay.json
+cmp experiments/validation/extended/pixels.json validation-replay.json
+```
+
 ## Three questions
 
 1. **What did Phira award?** The reference is the result screen in an unmodified Phira 0.8.3 Android guest. The launcher stores the score, judgments, maximum combo and displayed timing error. The agent sees none of this while choosing touches.

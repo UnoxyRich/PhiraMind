@@ -1,0 +1,13 @@
+{
+  "id": 54890,
+  "status": "failed_started",
+  "started": "2026-12-16T07:22:20+00:00",
+  "kind": "lost",
+  "frame": 3104,
+  "at_us": 83766184,
+  "duration_us": 103351446,
+  "session_sha256": "ef7e2c270f963f3b1971434266731435fb56e782513971fb1cca6627a1f7f9ce",
+  "movie_bytes": 48022785,
+  "interruption_sha256": "e86791375885e9e571d23c086b1f0d4966db261eb114a5949520a4a981239050",
+  "reason": "The pale inset playfield remained visible. The controller released its fingers, kept watching for about 20 seconds and never resumed. No result was captured."
+}

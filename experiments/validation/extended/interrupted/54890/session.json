@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "timing": null,
+    "adapt_light": true
+  },
+  "tuning": {
+    "lead": 0.045,
+    "threshold": 0.48,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "readiness": 0.42,
+    "refractory": 0.079,
+    "tap_duration": 0.043,
+    "hold_grace": 0.134,
+    "merge_flicks": true,
+    "drag_confidence": 0.77,
+    "drag_gap": 0.156,
+    "drag_range": 0.195,
+    "flick_duration": 0.071,
+    "flick_distance": 0.113,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "linked_fingers": true,
+    "timing_history": true,
+    "width_mm": 210.0
+  },
+  "threads": 1,
+  "item": {
+    "stream_size": [
+      960,
+      540
+    ],
+    "playfield_left_px": 0,
+    "movie_sha256": "2ef40384096adff16dec950ed8391d641b487f6a3f019921ed9db2111bb28167",
+    "steps_sha256": "7e6b373f45ced453db0c08f2c69f679c981665b2544a30f03f817cd6902b0866",
+    "first_frame_us": 58771455882,
+    "frames": 3947,
+    "controller_frames": 2396,
+    "sha256": "67a873e8a7501d51dc9c48f999e1cb2500b682ce4de181dcd0a38c1311a4dbb4",
+    "hover_sha256": "d9ba6a9d06eebc59d93aa2fab2124f272d11fa58f66e0c2d7af6def48981e87e",
+    "send_sha256": "ef69ac49d637beff0990e633def5dc0608ae96b4e69ee0df99b0ed349c0e15c2"
+  },
+  "game": null,
+  "screenshot_sha256": null,
+  "trace_sha256": "6ea170b46718665f9ec2a05d4934ec80406e8cd06a0376f29c7b75a6961018a8",
+  "verification": {
+    "frames": 3947,
+    "controller_frames": 2396,
+    "events": 181,
+    "presses": 51,
+    "actions_sha256": "67a873e8a7501d51dc9c48f999e1cb2500b682ce4de181dcd0a38c1311a4dbb4",
+    "hover_sha256": "d9ba6a9d06eebc59d93aa2fab2124f272d11fa58f66e0c2d7af6def48981e87e",
+    "movie_sha256": "2ef40384096adff16dec950ed8391d641b487f6a3f019921ed9db2111bb28167",
+    "steps_sha256": "7e6b373f45ced453db0c08f2c69f679c981665b2544a30f03f817cd6902b0866",
+    "packet_pixels_match": true
+  }
+}

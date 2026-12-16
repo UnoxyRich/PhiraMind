@@ -6,6 +6,8 @@ The [one-attempt evaluation](docs/EVALUATION.md#reserved-android-results) comple
 
 **Start with the hands.** Open **Start here.html** in the prepared folder. Choose one of six techniques and press **Replay the move**. Playback starts 750 ms before contact at half speed and returns to that finger's landing. Solid rings are dispatched contacts. Dashed rings show estimated positions before a press. To build a standalone tour from the committed touch logs, run `python -m scripts.tour "Start here.html"` after installing the package. It works without the local recordings or Android.
 
+The updated player also completed **93 of 94** separate [validation songs](docs/EVALUATION.md#additional-validation-with-the-updated-player), averaging **93.07%** across completed runs. One bright, narrow playfield remained a failure. Heavy host load can severely degrade timing. Open **Evidence/Additional/Results.html** for this second panel.
+
 ## Play on a Mac
 
 Double-click **[PhiraMind Studio.command](PhiraMind%20Studio.command)** in Finder. Select **Slipstream** and click **Play with AI**. This original 55-second calibration chart has 168 notes and all four gesture types. Studio opens a local browser tab, starts its own offline Android emulator and shows the agent's touches over live gameplay.

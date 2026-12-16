@@ -66,12 +66,21 @@ def stopped(folder, status, settings, tuning):
         raise ValueError("Interrupted session hand audit mismatch")
     log = (folder / "screen.steps").read_bytes()
     stop = status["frame"] - 1
-    if (
-        not 0 <= stop < len(log)
-        or not log[stop] & frame_log.CLEAR
-        or any(step & frame_log.ACT for step in log[stop:])
-        or not 0 < status["at_us"] < status["duration_us"]
-    ):
+    if not 0 <= stop < len(log) or not 0 < status["at_us"] < status["duration_us"]:
+        raise ValueError("Unverified interruption point")
+    if status.get("kind") == "lost":
+        # Losing all gameplay evidence releases contacts, but the player
+        # continues watching the screen for a possible return of the HUD.
+        if not (
+            stop > 0
+            and log[stop - 1] & frame_log.ACT
+            and log[stop] & frame_log.RELEASE
+            and any(step & frame_log.OBSERVE for step in log[stop + 1 :])
+        ):
+            raise ValueError("Expected a release followed by passive observation")
+    elif status.get("kind") is not None or not log[stop] & frame_log.CLEAR:
+        raise ValueError("Unverified interruption point")
+    if any(step & frame_log.ACT for step in log[stop:]):
         raise ValueError("Unverified interruption point")
     return doc
 

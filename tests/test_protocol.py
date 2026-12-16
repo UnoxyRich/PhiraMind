@@ -155,3 +155,50 @@ def test_extra_validation_plan_is_the_remaining_validation_split():
     assert set(plan["ids"]) == all_ids - selected
     assert sorted(i for row in plan["shards"] for i in row["ids"]) == plan["ids"]
     assert len(plan["ids"]) == 94
+
+
+def test_extended_validation_includes_every_original_result_and_exact_pixel_replays():
+    from scripts import extra_validation
+    from scripts.check_release import check_games, check_pixels
+    from scripts.results import load
+
+    root = extra_validation.PANEL / "extended"
+    plan = load(extra_validation.PLAN)
+    data = load(root / "results.json")
+    extra_validation.verify(plan, data)
+    check_games(plan, data, load(root / "results-readings.json"))
+    assert data["summary"]["completed"] == 93
+    index = load(root / "contacts/index.json")
+    assert index["report_sha256"] == protocol.digest(root / "results.json")
+    assert index["adapt_light"] and index["tuning"] == plan["tuning"]
+    assert [row["id"] for row in index["charts"]] == [
+        row["id"] for row in data["charts"] if row["status"] == "recorded"
+    ]
+    totals = check_pixels(root / "contacts", index, load(root / "pixels.json"))
+    assert totals["controller_frames"] == data["summary"]["frames"] == 752256
+    assert totals["events"] == sum(data["summary"]["events"].values()) == 239925
+    assert totals["presses"] == load(root / "hands.json")["summary"]["counts"]["presses"] == 68311
+
+
+def test_rejected_inset_candidate_and_original_have_one_paired_trial_each(tmp_path):
+    import shutil
+    import subprocess
+
+    from scripts.compare import combine
+    from scripts.inset_comparison import PANEL, PLAN, check_source, load
+
+    root = PANEL / "bright"
+    plan = load(root / "plan.json")
+    cfg = load(PLAN)
+    check_source(protocol.ROOT, cfg, plan["reference"])
+    for package in ("phiramind", "scripts"):
+        (tmp_path / package).mkdir()
+        for name in (protocol.ROOT / package).glob("*.py"):
+            shutil.copyfile(name, tmp_path / package / name.name)
+    subprocess.run(["git", "apply", "--no-index", str(root / "candidate.patch")], cwd=tmp_path, check=True)
+    check_source(tmp_path, cfg, plan["candidate"])
+    for variant in ("reference", "candidate"):
+        opts, _, records = combine([root / f"{variant}.json"])
+        assert dict(opts, shards=cfg["settings"]["shards"]) == cfg["settings"]
+        assert list(records) == [plan["id"]]
+        assert records[plan["id"]]["game"]["miss"] == 180

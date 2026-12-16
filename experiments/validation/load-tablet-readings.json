@@ -1,0 +1,90 @@
+[
+  {
+    "id": 901,
+    "score": 893240,
+    "perfect": 2238,
+    "good": 18,
+    "bad": 3,
+    "miss": 74,
+    "max_combo": 592,
+    "error_ms": 52,
+    "screenshot_sha256": "4cc6adc8b27b6644f370ad5a1490e0351d4415d60b7a5463ba27fff33d93d4c0"
+  },
+  {
+    "id": 4764,
+    "score": 871972,
+    "perfect": 745,
+    "good": 14,
+    "bad": 2,
+    "miss": 35,
+    "max_combo": 154,
+    "error_ms": 65,
+    "screenshot_sha256": "4b805d32815213f559d83b3107e317bde3212b4e7d9044a04f770cf79708cfe7"
+  },
+  {
+    "id": 4946,
+    "score": 902236,
+    "perfect": 826,
+    "good": 18,
+    "bad": 12,
+    "miss": 7,
+    "max_combo": 247,
+    "error_ms": 47,
+    "screenshot_sha256": "29078525ae6d4f97eda5cf84fddca96055438626053906a71bbe3d29d9f62b86"
+  },
+  {
+    "id": 10104,
+    "score": 886717,
+    "perfect": 825,
+    "good": 6,
+    "bad": 2,
+    "miss": 32,
+    "max_combo": 210,
+    "error_ms": 55,
+    "screenshot_sha256": "ca6ed5fd5ace4343c682a4418276b776d6e56e1502761ac42ad9fdeaa59c88d0"
+  },
+  {
+    "id": 16640,
+    "score": 878382,
+    "perfect": 422,
+    "good": 8,
+    "bad": 0,
+    "miss": 15,
+    "max_combo": 64,
+    "error_ms": 62,
+    "screenshot_sha256": "3e5da740f9445448f4f2ff90c3c45088cdb00d2b31b1660395c701b9559d6335"
+  },
+  {
+    "id": 20400,
+    "score": 932518,
+    "perfect": 399,
+    "good": 14,
+    "bad": 1,
+    "miss": 7,
+    "max_combo": 253,
+    "error_ms": 54,
+    "screenshot_sha256": "e5966e0fb5d43077e759d050318cd1f49b5e35efbd62d48ee8e117dc7c273c6e"
+  },
+  {
+    "id": 26091,
+    "score": 878134,
+    "perfect": 326,
+    "good": 5,
+    "bad": 1,
+    "miss": 19,
+    "max_combo": 119,
+    "error_ms": 65,
+    "screenshot_sha256": "e35db5c0464547f6625d50edd195fbfcc1a45d0d001e5412e07205c5b4bde001"
+  },
+  {
+    "id": 28906,
+    "score": 872516,
+    "perfect": 439,
+    "good": 3,
+    "bad": 0,
+    "miss": 29,
+    "max_combo": 141,
+    "error_ms": 66,
+    "screenshot_sha256": "5e4a4bf7f8c561a9b5b514a5e106ec11209e7b949ab27fd3c1f5f8fcab01a951"
+  }
+]

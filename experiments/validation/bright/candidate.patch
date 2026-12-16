@@ -1,0 +1,21 @@
+--- a/phiramind/play.py
++++ b/phiramind/play.py
+@@ -115,10 +115,16 @@
+     if not motion.active or not motion.inset:
+         return False
+     left = motion.inset
+-    if not hud_visible(field[:, left:-left]):
++    inset = field[:, left:-left]
++    if not hud_visible(inset):
+         return False
+     bar = bright_playhead(field)
+-    return bar is not None and abs(bar[0] - left) <= 1
++    if bar is not None:
++        return abs(bar[0] - left) <= 1
++    # On a pale background the low-contrast bar and seven-digit score
++    # must be measured inside the already established playfield.
++    inner = bright_playhead(inset)
++    return inner is not None and inner[0] == 0
+
+
+ class MotionEvidence:

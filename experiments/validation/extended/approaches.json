@@ -1,0 +1,4425 @@
+{
+  "clock": "frame-pts",
+  "description": "Estimated last airborne step to the rounded DOWN position. Covers only digits with a preceding forecast.",
+  "speed_limit_mm_s": 1150.0,
+  "index_sha256": "67de6265ae02c3d541bbc33049c096b49a646a2d828d96b98372555c57020010",
+  "summary": {
+    "presses": 68311,
+    "with_prior_plan": 65720,
+    "without_prior_plan": 2591,
+    "above_speed_limit": 0,
+    "step_ms": {
+      "min": 0.601,
+      "p05": 14.238,
+      "median": 17.032,
+      "p95": 36.735,
+      "max": 1310.163
+    },
+    "step_mm": {
+      "min": 0.012,
+      "p05": 0.388,
+      "median": 1.354,
+      "p95": 9.094,
+      "max": 36.217
+    },
+    "step_mm_s": {
+      "min": 0.577,
+      "p05": 16.581,
+      "median": 74.945,
+      "p95": 479.625,
+      "max": 1131.804
+    }
+  },
+  "techniques": {
+    "rolls": 2196,
+    "chords": 29868,
+    "anchors": 11774,
+    "sweeps": 319,
+    "slides": 1546,
+    "reaches": 3988
+  },
+  "poses": {
+    "forecasts": 1067565,
+    "steps": 965896,
+    "fast_steps": 0,
+    "same_hand_pairs": 680009,
+    "opposite_hand_pairs": 1012092,
+    "overspan": 0,
+    "inverted": 0,
+    "crossed": 0,
+    "projected_within_6mm": 144
+  },
+  "charts": [
+    {
+      "id": 488,
+      "poses": {
+        "forecasts": 13145,
+        "steps": 12055,
+        "fast_steps": 0,
+        "same_hand_pairs": 9696,
+        "opposite_hand_pairs": 13618,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 35,
+        "chords": 235,
+        "anchors": 101,
+        "sweeps": 0,
+        "slides": 14,
+        "reaches": 53
+      },
+      "presses": 581,
+      "with_prior_plan": 570,
+      "without_prior_plan": 11,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 12.429,
+        "p05": 15.476,
+        "median": 16.722,
+        "p95": 25.748,
+        "max": 144.236
+      },
+      "step_mm": {
+        "min": 0.072,
+        "p05": 0.515,
+        "median": 1.499,
+        "p95": 10.035,
+        "max": 20.584
+      },
+      "step_mm_s": {
+        "min": 4.452,
+        "p05": 27.185,
+        "median": 86.605,
+        "p95": 592.654,
+        "max": 1115.188
+      }
+    },
+    {
+      "id": 671,
+      "poses": {
+        "forecasts": 11599,
+        "steps": 10817,
+        "fast_steps": 0,
+        "same_hand_pairs": 4136,
+        "opposite_hand_pairs": 6559,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 10,
+        "chords": 206,
+        "anchors": 20,
+        "sweeps": 0,
+        "slides": 7,
+        "reaches": 72
+      },
+      "presses": 531,
+      "with_prior_plan": 499,
+      "without_prior_plan": 32,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 10.418,
+        "p05": 15.094,
+        "median": 16.841,
+        "p95": 33.06,
+        "max": 92.732
+      },
+      "step_mm": {
+        "min": 0.044,
+        "p05": 0.279,
+        "median": 1.491,
+        "p95": 10.361,
+        "max": 19.475
+      },
+      "step_mm_s": {
+        "min": 2.448,
+        "p05": 14.626,
+        "median": 83.011,
+        "p95": 615.316,
+        "max": 1094.986
+      }
+    },
+    {
+      "id": 901,
+      "poses": {
+        "forecasts": 13376,
+        "steps": 11667,
+        "fast_steps": 0,
+        "same_hand_pairs": 11230,
+        "opposite_hand_pairs": 16051,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 10
+      },
+      "techniques": {
+        "rolls": 107,
+        "chords": 758,
+        "anchors": 44,
+        "sweeps": 0,
+        "slides": 23,
+        "reaches": 57
+      },
+      "presses": 1111,
+      "with_prior_plan": 1040,
+      "without_prior_plan": 71,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.732,
+        "p05": 14.924,
+        "median": 17.384,
+        "p95": 38.83,
+        "max": 255.094
+      },
+      "step_mm": {
+        "min": 0.059,
+        "p05": 0.157,
+        "median": 1.284,
+        "p95": 12.132,
+        "max": 28.908
+      },
+      "step_mm_s": {
+        "min": 1.828,
+        "p05": 6.655,
+        "median": 66.413,
+        "p95": 615.122,
+        "max": 1098.349
+      }
+    },
+    {
+      "id": 4764,
+      "poses": {
+        "forecasts": 6574,
+        "steps": 5468,
+        "fast_steps": 0,
+        "same_hand_pairs": 4862,
+        "opposite_hand_pairs": 5455,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 25,
+        "chords": 218,
+        "anchors": 97,
+        "sweeps": 0,
+        "slides": 7,
+        "reaches": 60
+      },
+      "presses": 528,
+      "with_prior_plan": 430,
+      "without_prior_plan": 98,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.978,
+        "p05": 13.683,
+        "median": 23.754,
+        "p95": 70.718,
+        "max": 166.182
+      },
+      "step_mm": {
+        "min": 0.105,
+        "p05": 0.57,
+        "median": 1.917,
+        "p95": 15.966,
+        "max": 34.297
+      },
+      "step_mm_s": {
+        "min": 3.17,
+        "p05": 15.419,
+        "median": 86.649,
+        "p95": 574.085,
+        "max": 1121.383
+      }
+    },
+    {
+      "id": 4861,
+      "poses": {
+        "forecasts": 5446,
+        "steps": 4991,
+        "fast_steps": 0,
+        "same_hand_pairs": 2297,
+        "opposite_hand_pairs": 4000,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 115,
+        "anchors": 53,
+        "sweeps": 2,
+        "slides": 8,
+        "reaches": 28
+      },
+      "presses": 277,
+      "with_prior_plan": 272,
+      "without_prior_plan": 5,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 13.371,
+        "p05": 15.521,
+        "median": 16.842,
+        "p95": 32.605,
+        "max": 52.948
+      },
+      "step_mm": {
+        "min": 0.066,
+        "p05": 0.456,
+        "median": 1.298,
+        "p95": 11.595,
+        "max": 19.807
+      },
+      "step_mm_s": {
+        "min": 2.272,
+        "p05": 20.885,
+        "median": 74.018,
+        "p95": 640.346,
+        "max": 1067.482
+      }
+    },
+    {
+      "id": 4946,
+      "poses": {
+        "forecasts": 5674,
+        "steps": 4329,
+        "fast_steps": 0,
+        "same_hand_pairs": 4860,
+        "opposite_hand_pairs": 6950,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 16,
+        "chords": 318,
+        "anchors": 31,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 28
+      },
+      "presses": 604,
+      "with_prior_plan": 476,
+      "without_prior_plan": 128,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.463,
+        "p05": 12.354,
+        "median": 27.228,
+        "p95": 91.778,
+        "max": 1310.163
+      },
+      "step_mm": {
+        "min": 0.061,
+        "p05": 0.507,
+        "median": 3.017,
+        "p95": 17.727,
+        "max": 36.179
+      },
+      "step_mm_s": {
+        "min": 2.029,
+        "p05": 13.869,
+        "median": 115.315,
+        "p95": 690.044,
+        "max": 1123.769
+      }
+    },
+    {
+      "id": 4987,
+      "poses": {
+        "forecasts": 10099,
+        "steps": 8996,
+        "fast_steps": 0,
+        "same_hand_pairs": 5626,
+        "opposite_hand_pairs": 8549,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 5,
+        "chords": 110,
+        "anchors": 82,
+        "sweeps": 0,
+        "slides": 5,
+        "reaches": 31
+      },
+      "presses": 326,
+      "with_prior_plan": 306,
+      "without_prior_plan": 20,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 14.416,
+        "p05": 15.638,
+        "median": 16.86,
+        "p95": 32.385,
+        "max": 34.49
+      },
+      "step_mm": {
+        "min": 0.166,
+        "p05": 0.352,
+        "median": 1.721,
+        "p95": 14.798,
+        "max": 35.204
+      },
+      "step_mm_s": {
+        "min": 8.985,
+        "p05": 18.409,
+        "median": 92.993,
+        "p95": 811.949,
+        "max": 1129.449
+      }
+    },
+    {
+      "id": 5177,
+      "poses": {
+        "forecasts": 17269,
+        "steps": 15892,
+        "fast_steps": 0,
+        "same_hand_pairs": 4727,
+        "opposite_hand_pairs": 10047,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 44,
+        "chords": 579,
+        "anchors": 26,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 38
+      },
+      "presses": 1160,
+      "with_prior_plan": 1153,
+      "without_prior_plan": 7,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.834,
+        "p05": 15.616,
+        "median": 16.702,
+        "p95": 32.827,
+        "max": 36.418
+      },
+      "step_mm": {
+        "min": 0.052,
+        "p05": 0.357,
+        "median": 1.094,
+        "p95": 2.959,
+        "max": 14.49
+      },
+      "step_mm_s": {
+        "min": 3.05,
+        "p05": 17.784,
+        "median": 63.399,
+        "p95": 184.004,
+        "max": 871.286
+      }
+    },
+    {
+      "id": 6730,
+      "poses": {
+        "forecasts": 16991,
+        "steps": 15587,
+        "fast_steps": 0,
+        "same_hand_pairs": 6326,
+        "opposite_hand_pairs": 10978,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 3,
+        "chords": 466,
+        "anchors": 149,
+        "sweeps": 0,
+        "slides": 12,
+        "reaches": 35
+      },
+      "presses": 1127,
+      "with_prior_plan": 1118,
+      "without_prior_plan": 9,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.803,
+        "p05": 15.084,
+        "median": 16.866,
+        "p95": 32.796,
+        "max": 66.757
+      },
+      "step_mm": {
+        "min": 0.118,
+        "p05": 0.491,
+        "median": 1.265,
+        "p95": 6.844,
+        "max": 20.218
+      },
+      "step_mm_s": {
+        "min": 6.925,
+        "p05": 22.522,
+        "median": 72.898,
+        "p95": 406.959,
+        "max": 1111.273
+      }
+    },
+    {
+      "id": 6869,
+      "poses": {
+        "forecasts": 7231,
+        "steps": 6570,
+        "fast_steps": 0,
+        "same_hand_pairs": 5152,
+        "opposite_hand_pairs": 6551,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 4
+      },
+      "techniques": {
+        "rolls": 1,
+        "chords": 132,
+        "anchors": 75,
+        "sweeps": 0,
+        "slides": 16,
+        "reaches": 39
+      },
+      "presses": 306,
+      "with_prior_plan": 287,
+      "without_prior_plan": 19,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.271,
+        "p05": 15.133,
+        "median": 16.985,
+        "p95": 33.539,
+        "max": 92.554
+      },
+      "step_mm": {
+        "min": 0.09,
+        "p05": 0.596,
+        "median": 1.708,
+        "p95": 12.177,
+        "max": 21.688
+      },
+      "step_mm_s": {
+        "min": 5.49,
+        "p05": 22.84,
+        "median": 97.848,
+        "p95": 595.114,
+        "max": 1071.114
+      }
+    },
+    {
+      "id": 7204,
+      "poses": {
+        "forecasts": 12559,
+        "steps": 11491,
+        "fast_steps": 0,
+        "same_hand_pairs": 6952,
+        "opposite_hand_pairs": 10670,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 1,
+        "chords": 334,
+        "anchors": 27,
+        "sweeps": 0,
+        "slides": 2,
+        "reaches": 37
+      },
+      "presses": 710,
+      "with_prior_plan": 692,
+      "without_prior_plan": 18,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 10.928,
+        "p05": 15.729,
+        "median": 16.678,
+        "p95": 18.163,
+        "max": 37.939
+      },
+      "step_mm": {
+        "min": 0.065,
+        "p05": 0.387,
+        "median": 1.261,
+        "p95": 8.494,
+        "max": 18.998
+      },
+      "step_mm_s": {
+        "min": 1.918,
+        "p05": 21.391,
+        "median": 75.228,
+        "p95": 497.198,
+        "max": 1115.578
+      }
+    },
+    {
+      "id": 8155,
+      "poses": {
+        "forecasts": 17086,
+        "steps": 15643,
+        "fast_steps": 0,
+        "same_hand_pairs": 13865,
+        "opposite_hand_pairs": 19072,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 4
+      },
+      "techniques": {
+        "rolls": 12,
+        "chords": 307,
+        "anchors": 287,
+        "sweeps": 18,
+        "slides": 26,
+        "reaches": 87
+      },
+      "presses": 909,
+      "with_prior_plan": 883,
+      "without_prior_plan": 26,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.089,
+        "p05": 15.333,
+        "median": 16.797,
+        "p95": 32.937,
+        "max": 139.418
+      },
+      "step_mm": {
+        "min": 0.016,
+        "p05": 0.37,
+        "median": 1.267,
+        "p95": 11.546,
+        "max": 33.822
+      },
+      "step_mm_s": {
+        "min": 0.919,
+        "p05": 18.919,
+        "median": 72.162,
+        "p95": 682.496,
+        "max": 1117.712
+      }
+    },
+    {
+      "id": 8385,
+      "poses": {
+        "forecasts": 13478,
+        "steps": 12540,
+        "fast_steps": 0,
+        "same_hand_pairs": 6046,
+        "opposite_hand_pairs": 8742,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 240,
+        "anchors": 22,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 45
+      },
+      "presses": 606,
+      "with_prior_plan": 598,
+      "without_prior_plan": 8,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 10.43,
+        "p05": 15.845,
+        "median": 16.774,
+        "p95": 32.642,
+        "max": 86.843
+      },
+      "step_mm": {
+        "min": 0.144,
+        "p05": 0.446,
+        "median": 1.498,
+        "p95": 7.785,
+        "max": 19.039
+      },
+      "step_mm_s": {
+        "min": 3.036,
+        "p05": 22.334,
+        "median": 87.315,
+        "p95": 443.055,
+        "max": 1121.643
+      }
+    },
+    {
+      "id": 8671,
+      "poses": {
+        "forecasts": 13066,
+        "steps": 11949,
+        "fast_steps": 0,
+        "same_hand_pairs": 4554,
+        "opposite_hand_pairs": 10135,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 17,
+        "chords": 520,
+        "anchors": 196,
+        "sweeps": 19,
+        "slides": 0,
+        "reaches": 18
+      },
+      "presses": 1003,
+      "with_prior_plan": 982,
+      "without_prior_plan": 21,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 11.799,
+        "p05": 15.645,
+        "median": 16.932,
+        "p95": 33.371,
+        "max": 69.964
+      },
+      "step_mm": {
+        "min": 0.016,
+        "p05": 0.493,
+        "median": 1.25,
+        "p95": 6.699,
+        "max": 17.945
+      },
+      "step_mm_s": {
+        "min": 0.916,
+        "p05": 21.595,
+        "median": 70.496,
+        "p95": 351.935,
+        "max": 779.146
+      }
+    },
+    {
+      "id": 10104,
+      "poses": {
+        "forecasts": 7024,
+        "steps": 5969,
+        "fast_steps": 0,
+        "same_hand_pairs": 4644,
+        "opposite_hand_pairs": 6692,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 7,
+        "chords": 189,
+        "anchors": 72,
+        "sweeps": 0,
+        "slides": 2,
+        "reaches": 31
+      },
+      "presses": 412,
+      "with_prior_plan": 326,
+      "without_prior_plan": 86,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.284,
+        "p05": 12.13,
+        "median": 24.079,
+        "p95": 84.998,
+        "max": 162.024
+      },
+      "step_mm": {
+        "min": 0.156,
+        "p05": 0.625,
+        "median": 2.977,
+        "p95": 17.51,
+        "max": 34.744
+      },
+      "step_mm_s": {
+        "min": 5.232,
+        "p05": 17.594,
+        "median": 104.221,
+        "p95": 732.822,
+        "max": 1122.612
+      }
+    },
+    {
+      "id": 10176,
+      "poses": {
+        "forecasts": 19554,
+        "steps": 17574,
+        "fast_steps": 0,
+        "same_hand_pairs": 18881,
+        "opposite_hand_pairs": 26749,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 30,
+        "chords": 791,
+        "anchors": 358,
+        "sweeps": 2,
+        "slides": 2,
+        "reaches": 44
+      },
+      "presses": 1230,
+      "with_prior_plan": 1183,
+      "without_prior_plan": 47,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.305,
+        "p05": 15.215,
+        "median": 17.08,
+        "p95": 37.083,
+        "max": 87.942
+      },
+      "step_mm": {
+        "min": 0.048,
+        "p05": 0.446,
+        "median": 1.598,
+        "p95": 10.303,
+        "max": 30.154
+      },
+      "step_mm_s": {
+        "min": 2.061,
+        "p05": 20.285,
+        "median": 87.319,
+        "p95": 561.858,
+        "max": 1117.345
+      }
+    },
+    {
+      "id": 11944,
+      "poses": {
+        "forecasts": 9721,
+        "steps": 9008,
+        "fast_steps": 0,
+        "same_hand_pairs": 4286,
+        "opposite_hand_pairs": 7239,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 200,
+        "anchors": 84,
+        "sweeps": 1,
+        "slides": 23,
+        "reaches": 19
+      },
+      "presses": 560,
+      "with_prior_plan": 551,
+      "without_prior_plan": 9,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 14.137,
+        "p05": 15.062,
+        "median": 16.698,
+        "p95": 22.315,
+        "max": 48.777
+      },
+      "step_mm": {
+        "min": 0.085,
+        "p05": 0.363,
+        "median": 1.028,
+        "p95": 5.042,
+        "max": 18.978
+      },
+      "step_mm_s": {
+        "min": 5.145,
+        "p05": 19.68,
+        "median": 60.281,
+        "p95": 288.302,
+        "max": 1114.278
+      }
+    },
+    {
+      "id": 13160,
+      "poses": {
+        "forecasts": 1714,
+        "steps": 1571,
+        "fast_steps": 0,
+        "same_hand_pairs": 786,
+        "opposite_hand_pairs": 1339,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 43,
+        "anchors": 13,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 2
+      },
+      "presses": 87,
+      "with_prior_plan": 86,
+      "without_prior_plan": 1,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 13.309,
+        "p05": 14.675,
+        "median": 16.688,
+        "p95": 28.164,
+        "max": 33.898
+      },
+      "step_mm": {
+        "min": 0.487,
+        "p05": 0.659,
+        "median": 1.269,
+        "p95": 2.717,
+        "max": 3.985
+      },
+      "step_mm_s": {
+        "min": 21.518,
+        "p05": 34.588,
+        "median": 74.63,
+        "p95": 149.232,
+        "max": 233.56
+      }
+    },
+    {
+      "id": 14410,
+      "poses": {
+        "forecasts": 13388,
+        "steps": 12206,
+        "fast_steps": 0,
+        "same_hand_pairs": 6529,
+        "opposite_hand_pairs": 9748,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 7,
+        "chords": 308,
+        "anchors": 77,
+        "sweeps": 0,
+        "slides": 10,
+        "reaches": 42
+      },
+      "presses": 675,
+      "with_prior_plan": 662,
+      "without_prior_plan": 13,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 12.291,
+        "p05": 15.202,
+        "median": 16.85,
+        "p95": 33.432,
+        "max": 46.082
+      },
+      "step_mm": {
+        "min": 0.095,
+        "p05": 0.38,
+        "median": 1.169,
+        "p95": 9.207,
+        "max": 31.695
+      },
+      "step_mm_s": {
+        "min": 2.219,
+        "p05": 18.591,
+        "median": 65.05,
+        "p95": 468.123,
+        "max": 1118.968
+      }
+    },
+    {
+      "id": 15453,
+      "poses": {
+        "forecasts": 5834,
+        "steps": 5344,
+        "fast_steps": 0,
+        "same_hand_pairs": 2349,
+        "opposite_hand_pairs": 3852,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 194,
+        "anchors": 64,
+        "sweeps": 0,
+        "slides": 1,
+        "reaches": 24
+      },
+      "presses": 357,
+      "with_prior_plan": 354,
+      "without_prior_plan": 3,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 14.571,
+        "p05": 15.601,
+        "median": 16.69,
+        "p95": 20.002,
+        "max": 37.089
+      },
+      "step_mm": {
+        "min": 0.156,
+        "p05": 0.478,
+        "median": 1.212,
+        "p95": 3.591,
+        "max": 18.073
+      },
+      "step_mm_s": {
+        "min": 7.081,
+        "p05": 24.708,
+        "median": 71.845,
+        "p95": 225.282,
+        "max": 765.271
+      }
+    },
+    {
+      "id": 15777,
+      "poses": {
+        "forecasts": 10178,
+        "steps": 9360,
+        "fast_steps": 0,
+        "same_hand_pairs": 4891,
+        "opposite_hand_pairs": 8318,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 14,
+        "chords": 311,
+        "anchors": 35,
+        "sweeps": 0,
+        "slides": 2,
+        "reaches": 29
+      },
+      "presses": 606,
+      "with_prior_plan": 602,
+      "without_prior_plan": 4,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.032,
+        "p05": 15.073,
+        "median": 16.914,
+        "p95": 29.451,
+        "max": 62.276
+      },
+      "step_mm": {
+        "min": 0.05,
+        "p05": 0.396,
+        "median": 1.195,
+        "p95": 5.033,
+        "max": 19.216
+      },
+      "step_mm_s": {
+        "min": 2.555,
+        "p05": 22.138,
+        "median": 70.539,
+        "p95": 274.765,
+        "max": 1119.324
+      }
+    },
+    {
+      "id": 16147,
+      "poses": {
+        "forecasts": 13942,
+        "steps": 12742,
+        "fast_steps": 0,
+        "same_hand_pairs": 6010,
+        "opposite_hand_pairs": 11091,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 30,
+        "chords": 344,
+        "anchors": 112,
+        "sweeps": 3,
+        "slides": 7,
+        "reaches": 27
+      },
+      "presses": 918,
+      "with_prior_plan": 900,
+      "without_prior_plan": 18,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.959,
+        "p05": 14.764,
+        "median": 16.997,
+        "p95": 33.913,
+        "max": 111.392
+      },
+      "step_mm": {
+        "min": 0.09,
+        "p05": 0.397,
+        "median": 1.234,
+        "p95": 6.477,
+        "max": 23.706
+      },
+      "step_mm_s": {
+        "min": 3.46,
+        "p05": 16.87,
+        "median": 69.277,
+        "p95": 317.928,
+        "max": 1010.514
+      }
+    },
+    {
+      "id": 16237,
+      "poses": {
+        "forecasts": 19003,
+        "steps": 17354,
+        "fast_steps": 0,
+        "same_hand_pairs": 14118,
+        "opposite_hand_pairs": 18902,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 29,
+        "chords": 489,
+        "anchors": 386,
+        "sweeps": 17,
+        "slides": 28,
+        "reaches": 104
+      },
+      "presses": 1121,
+      "with_prior_plan": 1097,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 10.568,
+        "p05": 15.67,
+        "median": 16.689,
+        "p95": 31.866,
+        "max": 150.642
+      },
+      "step_mm": {
+        "min": 0.125,
+        "p05": 0.549,
+        "median": 1.401,
+        "p95": 8.504,
+        "max": 28.925
+      },
+      "step_mm_s": {
+        "min": 4.929,
+        "p05": 29.137,
+        "median": 82.649,
+        "p95": 510.085,
+        "max": 1123.987
+      }
+    },
+    {
+      "id": 16418,
+      "poses": {
+        "forecasts": 5476,
+        "steps": 5063,
+        "fast_steps": 0,
+        "same_hand_pairs": 1269,
+        "opposite_hand_pairs": 2468,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 20,
+        "anchors": 41,
+        "sweeps": 0,
+        "slides": 12,
+        "reaches": 39
+      },
+      "presses": 352,
+      "with_prior_plan": 349,
+      "without_prior_plan": 3,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 14.828,
+        "p05": 15.786,
+        "median": 16.741,
+        "p95": 23.561,
+        "max": 34.084
+      },
+      "step_mm": {
+        "min": 0.127,
+        "p05": 0.394,
+        "median": 1.07,
+        "p95": 2.909,
+        "max": 17.39
+      },
+      "step_mm_s": {
+        "min": 6.931,
+        "p05": 21.084,
+        "median": 63.916,
+        "p95": 167.931,
+        "max": 1090.721
+      }
+    },
+    {
+      "id": 16488,
+      "poses": {
+        "forecasts": 8848,
+        "steps": 8202,
+        "fast_steps": 0,
+        "same_hand_pairs": 4415,
+        "opposite_hand_pairs": 7233,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 132,
+        "anchors": 79,
+        "sweeps": 0,
+        "slides": 15,
+        "reaches": 17
+      },
+      "presses": 424,
+      "with_prior_plan": 414,
+      "without_prior_plan": 10,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 14.926,
+        "p05": 15.731,
+        "median": 16.703,
+        "p95": 26.226,
+        "max": 41.929
+      },
+      "step_mm": {
+        "min": 0.064,
+        "p05": 0.19,
+        "median": 1.048,
+        "p95": 6.999,
+        "max": 18.114
+      },
+      "step_mm_s": {
+        "min": 2.43,
+        "p05": 11.021,
+        "median": 62.047,
+        "p95": 414.47,
+        "max": 1082.513
+      }
+    },
+    {
+      "id": 16640,
+      "poses": {
+        "forecasts": 2209,
+        "steps": 1569,
+        "fast_steps": 0,
+        "same_hand_pairs": 876,
+        "opposite_hand_pairs": 1477,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 5,
+        "chords": 93,
+        "anchors": 38,
+        "sweeps": 0,
+        "slides": 2,
+        "reaches": 12
+      },
+      "presses": 324,
+      "with_prior_plan": 233,
+      "without_prior_plan": 91,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.595,
+        "p05": 12.095,
+        "median": 27.715,
+        "p95": 95.046,
+        "max": 275.938
+      },
+      "step_mm": {
+        "min": 0.114,
+        "p05": 0.329,
+        "median": 2.992,
+        "p95": 17.261,
+        "max": 24.347
+      },
+      "step_mm_s": {
+        "min": 4.413,
+        "p05": 10.918,
+        "median": 104.153,
+        "p95": 647.113,
+        "max": 800.959
+      }
+    },
+    {
+      "id": 17840,
+      "poses": {
+        "forecasts": 18841,
+        "steps": 17179,
+        "fast_steps": 0,
+        "same_hand_pairs": 8808,
+        "opposite_hand_pairs": 15218,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 4
+      },
+      "techniques": {
+        "rolls": 67,
+        "chords": 759,
+        "anchors": 111,
+        "sweeps": 0,
+        "slides": 19,
+        "reaches": 59
+      },
+      "presses": 1393,
+      "with_prior_plan": 1335,
+      "without_prior_plan": 58,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.633,
+        "p05": 13.612,
+        "median": 16.988,
+        "p95": 33.576,
+        "max": 87.207
+      },
+      "step_mm": {
+        "min": 0.063,
+        "p05": 0.413,
+        "median": 1.195,
+        "p95": 7.496,
+        "max": 36.217
+      },
+      "step_mm_s": {
+        "min": 2.105,
+        "p05": 17.025,
+        "median": 67.712,
+        "p95": 397.01,
+        "max": 1131.804
+      }
+    },
+    {
+      "id": 18251,
+      "poses": {
+        "forecasts": 7752,
+        "steps": 7047,
+        "fast_steps": 0,
+        "same_hand_pairs": 3106,
+        "opposite_hand_pairs": 5733,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 12,
+        "chords": 131,
+        "anchors": 158,
+        "sweeps": 31,
+        "slides": 5,
+        "reaches": 38
+      },
+      "presses": 565,
+      "with_prior_plan": 555,
+      "without_prior_plan": 10,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.204,
+        "p05": 14.775,
+        "median": 17.133,
+        "p95": 33.278,
+        "max": 65.902
+      },
+      "step_mm": {
+        "min": 0.107,
+        "p05": 0.425,
+        "median": 1.323,
+        "p95": 5.771,
+        "max": 18.891
+      },
+      "step_mm_s": {
+        "min": 2.419,
+        "p05": 17.878,
+        "median": 72.926,
+        "p95": 311.193,
+        "max": 993.379
+      }
+    },
+    {
+      "id": 20400,
+      "poses": {
+        "forecasts": 5521,
+        "steps": 4933,
+        "fast_steps": 0,
+        "same_hand_pairs": 1278,
+        "opposite_hand_pairs": 2942,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 160,
+        "anchors": 29,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 22
+      },
+      "presses": 389,
+      "with_prior_plan": 365,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.025,
+        "p05": 15.132,
+        "median": 17.042,
+        "p95": 42.06,
+        "max": 135.472
+      },
+      "step_mm": {
+        "min": 0.047,
+        "p05": 0.487,
+        "median": 1.444,
+        "p95": 9.266,
+        "max": 23.634
+      },
+      "step_mm_s": {
+        "min": 1.068,
+        "p05": 21.2,
+        "median": 81.238,
+        "p95": 460.043,
+        "max": 1047.466
+      }
+    },
+    {
+      "id": 22371,
+      "poses": {
+        "forecasts": 5778,
+        "steps": 5264,
+        "fast_steps": 0,
+        "same_hand_pairs": 2348,
+        "opposite_hand_pairs": 3769,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 178,
+        "anchors": 110,
+        "sweeps": 5,
+        "slides": 20,
+        "reaches": 28
+      },
+      "presses": 426,
+      "with_prior_plan": 421,
+      "without_prior_plan": 5,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.153,
+        "p05": 15.063,
+        "median": 16.762,
+        "p95": 33.487,
+        "max": 142.502
+      },
+      "step_mm": {
+        "min": 0.154,
+        "p05": 0.586,
+        "median": 1.27,
+        "p95": 2.99,
+        "max": 10.276
+      },
+      "step_mm_s": {
+        "min": 2.898,
+        "p05": 26.08,
+        "median": 73.264,
+        "p95": 183.548,
+        "max": 612.699
+      }
+    },
+    {
+      "id": 23077,
+      "poses": {
+        "forecasts": 14045,
+        "steps": 12834,
+        "fast_steps": 0,
+        "same_hand_pairs": 7528,
+        "opposite_hand_pairs": 12100,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 18,
+        "chords": 449,
+        "anchors": 176,
+        "sweeps": 0,
+        "slides": 9,
+        "reaches": 18
+      },
+      "presses": 1024,
+      "with_prior_plan": 997,
+      "without_prior_plan": 27,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.113,
+        "p05": 14.055,
+        "median": 17.271,
+        "p95": 36.024,
+        "max": 114.408
+      },
+      "step_mm": {
+        "min": 0.054,
+        "p05": 0.402,
+        "median": 1.28,
+        "p95": 7.069,
+        "max": 16.811
+      },
+      "step_mm_s": {
+        "min": 1.917,
+        "p05": 16.849,
+        "median": 70.544,
+        "p95": 380.706,
+        "max": 934.332
+      }
+    },
+    {
+      "id": 23781,
+      "poses": {
+        "forecasts": 7675,
+        "steps": 6909,
+        "fast_steps": 0,
+        "same_hand_pairs": 4100,
+        "opposite_hand_pairs": 6855,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 9,
+        "chords": 158,
+        "anchors": 134,
+        "sweeps": 0,
+        "slides": 35,
+        "reaches": 40
+      },
+      "presses": 578,
+      "with_prior_plan": 540,
+      "without_prior_plan": 38,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.071,
+        "p05": 13.976,
+        "median": 17.316,
+        "p95": 44.283,
+        "max": 172.695
+      },
+      "step_mm": {
+        "min": 0.029,
+        "p05": 0.502,
+        "median": 1.502,
+        "p95": 9.023,
+        "max": 27.016
+      },
+      "step_mm_s": {
+        "min": 1.147,
+        "p05": 20.224,
+        "median": 78.77,
+        "p95": 449.056,
+        "max": 1121.904
+      }
+    },
+    {
+      "id": 23790,
+      "poses": {
+        "forecasts": 5214,
+        "steps": 4774,
+        "fast_steps": 0,
+        "same_hand_pairs": 4549,
+        "opposite_hand_pairs": 6673,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 4
+      },
+      "techniques": {
+        "rolls": 3,
+        "chords": 200,
+        "anchors": 101,
+        "sweeps": 17,
+        "slides": 19,
+        "reaches": 20
+      },
+      "presses": 311,
+      "with_prior_plan": 292,
+      "without_prior_plan": 19,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.328,
+        "p05": 13.696,
+        "median": 16.819,
+        "p95": 33.134,
+        "max": 135.678
+      },
+      "step_mm": {
+        "min": 0.305,
+        "p05": 0.592,
+        "median": 1.412,
+        "p95": 7.464,
+        "max": 16.134
+      },
+      "step_mm_s": {
+        "min": 12.098,
+        "p05": 24.454,
+        "median": 84.923,
+        "p95": 428.562,
+        "max": 654.228
+      }
+    },
+    {
+      "id": 24199,
+      "poses": {
+        "forecasts": 13341,
+        "steps": 12206,
+        "fast_steps": 0,
+        "same_hand_pairs": 7986,
+        "opposite_hand_pairs": 10596,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 270,
+        "anchors": 128,
+        "sweeps": 29,
+        "slides": 1,
+        "reaches": 39
+      },
+      "presses": 575,
+      "with_prior_plan": 562,
+      "without_prior_plan": 13,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.102,
+        "p05": 13.725,
+        "median": 17.373,
+        "p95": 33.764,
+        "max": 106.349
+      },
+      "step_mm": {
+        "min": 0.059,
+        "p05": 0.359,
+        "median": 1.142,
+        "p95": 7.957,
+        "max": 20.966
+      },
+      "step_mm_s": {
+        "min": 1.7,
+        "p05": 14.595,
+        "median": 60.597,
+        "p95": 443.614,
+        "max": 1122.86
+      }
+    },
+    {
+      "id": 26091,
+      "poses": {
+        "forecasts": 4949,
+        "steps": 4183,
+        "fast_steps": 0,
+        "same_hand_pairs": 2654,
+        "opposite_hand_pairs": 4138,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 64,
+        "anchors": 53,
+        "sweeps": 1,
+        "slides": 11,
+        "reaches": 29
+      },
+      "presses": 261,
+      "with_prior_plan": 226,
+      "without_prior_plan": 35,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.319,
+        "p05": 10.454,
+        "median": 19.246,
+        "p95": 66.377,
+        "max": 147.398
+      },
+      "step_mm": {
+        "min": 0.081,
+        "p05": 0.422,
+        "median": 1.457,
+        "p95": 13.782,
+        "max": 34.875
+      },
+      "step_mm_s": {
+        "min": 3.074,
+        "p05": 12.946,
+        "median": 80.398,
+        "p95": 589.274,
+        "max": 1129.764
+      }
+    },
+    {
+      "id": 26119,
+      "poses": {
+        "forecasts": 14999,
+        "steps": 13634,
+        "fast_steps": 0,
+        "same_hand_pairs": 9914,
+        "opposite_hand_pairs": 14403,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 1,
+        "chords": 425,
+        "anchors": 67,
+        "sweeps": 10,
+        "slides": 56,
+        "reaches": 42
+      },
+      "presses": 925,
+      "with_prior_plan": 901,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.728,
+        "p05": 13.745,
+        "median": 17.362,
+        "p95": 33.804,
+        "max": 126.363
+      },
+      "step_mm": {
+        "min": 0.034,
+        "p05": 0.422,
+        "median": 1.331,
+        "p95": 7.516,
+        "max": 21.389
+      },
+      "step_mm_s": {
+        "min": 1.838,
+        "p05": 16.36,
+        "median": 70.515,
+        "p95": 401.278,
+        "max": 1114.611
+      }
+    },
+    {
+      "id": 26691,
+      "poses": {
+        "forecasts": 8983,
+        "steps": 7963,
+        "fast_steps": 0,
+        "same_hand_pairs": 3937,
+        "opposite_hand_pairs": 5329,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 12,
+        "chords": 204,
+        "anchors": 79,
+        "sweeps": 5,
+        "slides": 12,
+        "reaches": 102
+      },
+      "presses": 619,
+      "with_prior_plan": 589,
+      "without_prior_plan": 30,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.033,
+        "p05": 13.2,
+        "median": 17.718,
+        "p95": 37.224,
+        "max": 137.098
+      },
+      "step_mm": {
+        "min": 0.032,
+        "p05": 0.447,
+        "median": 1.307,
+        "p95": 9.047,
+        "max": 26.417
+      },
+      "step_mm_s": {
+        "min": 1.216,
+        "p05": 16.714,
+        "median": 72.005,
+        "p95": 446.447,
+        "max": 1121.767
+      }
+    },
+    {
+      "id": 26926,
+      "poses": {
+        "forecasts": 12023,
+        "steps": 10900,
+        "fast_steps": 0,
+        "same_hand_pairs": 7134,
+        "opposite_hand_pairs": 11616,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 41,
+        "chords": 222,
+        "anchors": 85,
+        "sweeps": 0,
+        "slides": 31,
+        "reaches": 100
+      },
+      "presses": 723,
+      "with_prior_plan": 698,
+      "without_prior_plan": 25,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.466,
+        "p05": 15.098,
+        "median": 16.744,
+        "p95": 29.576,
+        "max": 67.064
+      },
+      "step_mm": {
+        "min": 0.139,
+        "p05": 0.524,
+        "median": 1.541,
+        "p95": 8.458,
+        "max": 22.833
+      },
+      "step_mm_s": {
+        "min": 7.931,
+        "p05": 25.406,
+        "median": 90.807,
+        "p95": 506.116,
+        "max": 1121.637
+      }
+    },
+    {
+      "id": 28031,
+      "poses": {
+        "forecasts": 23649,
+        "steps": 21397,
+        "fast_steps": 0,
+        "same_hand_pairs": 25229,
+        "opposite_hand_pairs": 35932,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 18
+      },
+      "techniques": {
+        "rolls": 200,
+        "chords": 1094,
+        "anchors": 159,
+        "sweeps": 0,
+        "slides": 62,
+        "reaches": 118
+      },
+      "presses": 1610,
+      "with_prior_plan": 1542,
+      "without_prior_plan": 68,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.085,
+        "p05": 13.861,
+        "median": 16.926,
+        "p95": 34.011,
+        "max": 147.195
+      },
+      "step_mm": {
+        "min": 0.052,
+        "p05": 0.487,
+        "median": 1.779,
+        "p95": 12.048,
+        "max": 32.374
+      },
+      "step_mm_s": {
+        "min": 3.02,
+        "p05": 23.077,
+        "median": 97.379,
+        "p95": 638.437,
+        "max": 1124.039
+      }
+    },
+    {
+      "id": 28906,
+      "poses": {
+        "forecasts": 5086,
+        "steps": 4570,
+        "fast_steps": 0,
+        "same_hand_pairs": 1781,
+        "opposite_hand_pairs": 3160,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 6,
+        "chords": 141,
+        "anchors": 45,
+        "sweeps": 2,
+        "slides": 0,
+        "reaches": 27
+      },
+      "presses": 403,
+      "with_prior_plan": 391,
+      "without_prior_plan": 12,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.876,
+        "p05": 13.672,
+        "median": 17.562,
+        "p95": 35.587,
+        "max": 99.078
+      },
+      "step_mm": {
+        "min": 0.088,
+        "p05": 0.314,
+        "median": 1.194,
+        "p95": 5.796,
+        "max": 19.928
+      },
+      "step_mm_s": {
+        "min": 3.996,
+        "p05": 11.602,
+        "median": 62.804,
+        "p95": 296.297,
+        "max": 1050.538
+      }
+    },
+    {
+      "id": 29189,
+      "poses": {
+        "forecasts": 25371,
+        "steps": 23314,
+        "fast_steps": 0,
+        "same_hand_pairs": 19293,
+        "opposite_hand_pairs": 28394,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 6
+      },
+      "techniques": {
+        "rolls": 25,
+        "chords": 337,
+        "anchors": 240,
+        "sweeps": 7,
+        "slides": 13,
+        "reaches": 65
+      },
+      "presses": 1081,
+      "with_prior_plan": 1057,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.76,
+        "p05": 13.737,
+        "median": 17.015,
+        "p95": 35.222,
+        "max": 90.682
+      },
+      "step_mm": {
+        "min": 0.019,
+        "p05": 0.519,
+        "median": 1.402,
+        "p95": 9.143,
+        "max": 29.434
+      },
+      "step_mm_s": {
+        "min": 1.032,
+        "p05": 20.41,
+        "median": 79.313,
+        "p95": 507.875,
+        "max": 1121.95
+      }
+    },
+    {
+      "id": 29870,
+      "poses": {
+        "forecasts": 9633,
+        "steps": 8632,
+        "fast_steps": 0,
+        "same_hand_pairs": 6299,
+        "opposite_hand_pairs": 9895,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 50,
+        "chords": 263,
+        "anchors": 187,
+        "sweeps": 0,
+        "slides": 1,
+        "reaches": 30
+      },
+      "presses": 680,
+      "with_prior_plan": 660,
+      "without_prior_plan": 20,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.307,
+        "p05": 14.48,
+        "median": 17.46,
+        "p95": 38.854,
+        "max": 109.885
+      },
+      "step_mm": {
+        "min": 0.036,
+        "p05": 0.411,
+        "median": 1.456,
+        "p95": 7.092,
+        "max": 21.687
+      },
+      "step_mm_s": {
+        "min": 1.088,
+        "p05": 15.049,
+        "median": 76.011,
+        "p95": 352.169,
+        "max": 1114.749
+      }
+    },
+    {
+      "id": 31049,
+      "poses": {
+        "forecasts": 10349,
+        "steps": 9321,
+        "fast_steps": 0,
+        "same_hand_pairs": 8034,
+        "opposite_hand_pairs": 11611,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 8,
+        "chords": 226,
+        "anchors": 289,
+        "sweeps": 8,
+        "slides": 15,
+        "reaches": 73
+      },
+      "presses": 642,
+      "with_prior_plan": 591,
+      "without_prior_plan": 51,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.178,
+        "p05": 12.986,
+        "median": 17.656,
+        "p95": 50.112,
+        "max": 194.402
+      },
+      "step_mm": {
+        "min": 0.07,
+        "p05": 0.195,
+        "median": 1.289,
+        "p95": 10.182,
+        "max": 30.149
+      },
+      "step_mm_s": {
+        "min": 1.828,
+        "p05": 8.308,
+        "median": 68.107,
+        "p95": 568.346,
+        "max": 1125.997
+      }
+    },
+    {
+      "id": 31864,
+      "poses": {
+        "forecasts": 11029,
+        "steps": 9954,
+        "fast_steps": 0,
+        "same_hand_pairs": 4631,
+        "opposite_hand_pairs": 7430,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 58,
+        "chords": 220,
+        "anchors": 86,
+        "sweeps": 0,
+        "slides": 6,
+        "reaches": 29
+      },
+      "presses": 828,
+      "with_prior_plan": 795,
+      "without_prior_plan": 33,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.63,
+        "p05": 13.903,
+        "median": 17.195,
+        "p95": 39.37,
+        "max": 140.944
+      },
+      "step_mm": {
+        "min": 0.065,
+        "p05": 0.222,
+        "median": 1.082,
+        "p95": 5.645,
+        "max": 28.419
+      },
+      "step_mm_s": {
+        "min": 2.464,
+        "p05": 8.83,
+        "median": 58.574,
+        "p95": 279.33,
+        "max": 984.72
+      }
+    },
+    {
+      "id": 31872,
+      "poses": {
+        "forecasts": 9031,
+        "steps": 8246,
+        "fast_steps": 0,
+        "same_hand_pairs": 2664,
+        "opposite_hand_pairs": 5226,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 3,
+        "chords": 246,
+        "anchors": 82,
+        "sweeps": 0,
+        "slides": 4,
+        "reaches": 36
+      },
+      "presses": 628,
+      "with_prior_plan": 623,
+      "without_prior_plan": 5,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.861,
+        "p05": 12.867,
+        "median": 17.247,
+        "p95": 35.174,
+        "max": 109.052
+      },
+      "step_mm": {
+        "min": 0.055,
+        "p05": 0.424,
+        "median": 1.187,
+        "p95": 5.93,
+        "max": 26.644
+      },
+      "step_mm_s": {
+        "min": 2.64,
+        "p05": 19.813,
+        "median": 66.51,
+        "p95": 284.817,
+        "max": 1109.269
+      }
+    },
+    {
+      "id": 32702,
+      "poses": {
+        "forecasts": 19093,
+        "steps": 17331,
+        "fast_steps": 0,
+        "same_hand_pairs": 11689,
+        "opposite_hand_pairs": 18298,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 20,
+        "chords": 530,
+        "anchors": 150,
+        "sweeps": 0,
+        "slides": 32,
+        "reaches": 59
+      },
+      "presses": 1302,
+      "with_prior_plan": 1248,
+      "without_prior_plan": 54,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 2.356,
+        "p05": 13.909,
+        "median": 17.252,
+        "p95": 39.692,
+        "max": 159.456
+      },
+      "step_mm": {
+        "min": 0.024,
+        "p05": 0.406,
+        "median": 1.323,
+        "p95": 6.941,
+        "max": 22.155
+      },
+      "step_mm_s": {
+        "min": 1.425,
+        "p05": 14.906,
+        "median": 71.923,
+        "p95": 350.708,
+        "max": 964.38
+      }
+    },
+    {
+      "id": 32846,
+      "poses": {
+        "forecasts": 5392,
+        "steps": 4954,
+        "fast_steps": 0,
+        "same_hand_pairs": 1811,
+        "opposite_hand_pairs": 3167,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 172,
+        "anchors": 72,
+        "sweeps": 2,
+        "slides": 2,
+        "reaches": 17
+      },
+      "presses": 326,
+      "with_prior_plan": 312,
+      "without_prior_plan": 14,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.154,
+        "p05": 13.328,
+        "median": 17.201,
+        "p95": 40.257,
+        "max": 78.673
+      },
+      "step_mm": {
+        "min": 0.013,
+        "p05": 0.354,
+        "median": 1.128,
+        "p95": 9.378,
+        "max": 17.682
+      },
+      "step_mm_s": {
+        "min": 0.719,
+        "p05": 17.4,
+        "median": 63.758,
+        "p95": 484.515,
+        "max": 1093.411
+      }
+    },
+    {
+      "id": 34756,
+      "poses": {
+        "forecasts": 10232,
+        "steps": 9297,
+        "fast_steps": 0,
+        "same_hand_pairs": 6015,
+        "opposite_hand_pairs": 8204,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 293,
+        "anchors": 44,
+        "sweeps": 1,
+        "slides": 43,
+        "reaches": 33
+      },
+      "presses": 652,
+      "with_prior_plan": 628,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.251,
+        "p05": 13.653,
+        "median": 17.211,
+        "p95": 35.921,
+        "max": 102.747
+      },
+      "step_mm": {
+        "min": 0.046,
+        "p05": 0.41,
+        "median": 1.219,
+        "p95": 5.795,
+        "max": 28.064
+      },
+      "step_mm_s": {
+        "min": 1.477,
+        "p05": 16.429,
+        "median": 65.503,
+        "p95": 294.826,
+        "max": 1031.135
+      }
+    },
+    {
+      "id": 36268,
+      "poses": {
+        "forecasts": 12095,
+        "steps": 10841,
+        "fast_steps": 0,
+        "same_hand_pairs": 7666,
+        "opposite_hand_pairs": 11055,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 5,
+        "chords": 313,
+        "anchors": 196,
+        "sweeps": 0,
+        "slides": 28,
+        "reaches": 35
+      },
+      "presses": 783,
+      "with_prior_plan": 759,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.11,
+        "p05": 13.529,
+        "median": 17.337,
+        "p95": 46.49,
+        "max": 154.057
+      },
+      "step_mm": {
+        "min": 0.102,
+        "p05": 0.449,
+        "median": 1.389,
+        "p95": 7.366,
+        "max": 26.246
+      },
+      "step_mm_s": {
+        "min": 3.63,
+        "p05": 17.757,
+        "median": 75.441,
+        "p95": 315.387,
+        "max": 842.344
+      }
+    },
+    {
+      "id": 37329,
+      "poses": {
+        "forecasts": 5144,
+        "steps": 4695,
+        "fast_steps": 0,
+        "same_hand_pairs": 2408,
+        "opposite_hand_pairs": 3775,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 1,
+        "chords": 220,
+        "anchors": 0,
+        "sweeps": 0,
+        "slides": 9,
+        "reaches": 10
+      },
+      "presses": 348,
+      "with_prior_plan": 345,
+      "without_prior_plan": 3,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 11.758,
+        "p05": 14.739,
+        "median": 17.073,
+        "p95": 35.725,
+        "max": 77.028
+      },
+      "step_mm": {
+        "min": 0.133,
+        "p05": 0.628,
+        "median": 1.228,
+        "p95": 2.912,
+        "max": 14.535
+      },
+      "step_mm_s": {
+        "min": 4.795,
+        "p05": 22.707,
+        "median": 67.767,
+        "p95": 157.617,
+        "max": 750.378
+      }
+    },
+    {
+      "id": 37977,
+      "poses": {
+        "forecasts": 10946,
+        "steps": 9891,
+        "fast_steps": 0,
+        "same_hand_pairs": 9447,
+        "opposite_hand_pairs": 13805,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 5
+      },
+      "techniques": {
+        "rolls": 12,
+        "chords": 259,
+        "anchors": 108,
+        "sweeps": 0,
+        "slides": 103,
+        "reaches": 23
+      },
+      "presses": 590,
+      "with_prior_plan": 580,
+      "without_prior_plan": 10,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.89,
+        "p05": 14.261,
+        "median": 17.243,
+        "p95": 34.798,
+        "max": 120.338
+      },
+      "step_mm": {
+        "min": 0.027,
+        "p05": 0.388,
+        "median": 1.397,
+        "p95": 6.867,
+        "max": 16.231
+      },
+      "step_mm_s": {
+        "min": 1.587,
+        "p05": 18.909,
+        "median": 76.472,
+        "p95": 370.161,
+        "max": 908.096
+      }
+    },
+    {
+      "id": 38127,
+      "poses": {
+        "forecasts": 24058,
+        "steps": 21764,
+        "fast_steps": 0,
+        "same_hand_pairs": 19688,
+        "opposite_hand_pairs": 28639,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 60,
+        "chords": 667,
+        "anchors": 218,
+        "sweeps": 0,
+        "slides": 65,
+        "reaches": 108
+      },
+      "presses": 1583,
+      "with_prior_plan": 1533,
+      "without_prior_plan": 50,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.063,
+        "p05": 13.219,
+        "median": 16.865,
+        "p95": 35.611,
+        "max": 116.034
+      },
+      "step_mm": {
+        "min": 0.035,
+        "p05": 0.42,
+        "median": 1.459,
+        "p95": 10.048,
+        "max": 28.5
+      },
+      "step_mm_s": {
+        "min": 1.656,
+        "p05": 17.252,
+        "median": 83.223,
+        "p95": 563.861,
+        "max": 1121.41
+      }
+    },
+    {
+      "id": 38603,
+      "poses": {
+        "forecasts": 6323,
+        "steps": 5718,
+        "fast_steps": 0,
+        "same_hand_pairs": 2588,
+        "opposite_hand_pairs": 3974,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 101,
+        "anchors": 4,
+        "sweeps": 0,
+        "slides": 24,
+        "reaches": 9
+      },
+      "presses": 346,
+      "with_prior_plan": 321,
+      "without_prior_plan": 25,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.507,
+        "p05": 14.719,
+        "median": 16.836,
+        "p95": 33.321,
+        "max": 123.858
+      },
+      "step_mm": {
+        "min": 0.091,
+        "p05": 0.365,
+        "median": 1.246,
+        "p95": 8.847,
+        "max": 22.714
+      },
+      "step_mm_s": {
+        "min": 3.106,
+        "p05": 17.04,
+        "median": 68.363,
+        "p95": 450.663,
+        "max": 1115.216
+      }
+    },
+    {
+      "id": 38895,
+      "poses": {
+        "forecasts": 11336,
+        "steps": 10116,
+        "fast_steps": 0,
+        "same_hand_pairs": 6813,
+        "opposite_hand_pairs": 10461,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 18,
+        "chords": 271,
+        "anchors": 114,
+        "sweeps": 4,
+        "slides": 40,
+        "reaches": 62
+      },
+      "presses": 762,
+      "with_prior_plan": 712,
+      "without_prior_plan": 50,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 2.142,
+        "p05": 13.787,
+        "median": 17.077,
+        "p95": 51.016,
+        "max": 166.977
+      },
+      "step_mm": {
+        "min": 0.103,
+        "p05": 0.491,
+        "median": 1.396,
+        "p95": 9.391,
+        "max": 28.6
+      },
+      "step_mm_s": {
+        "min": 2.325,
+        "p05": 18.981,
+        "median": 74.27,
+        "p95": 446.753,
+        "max": 1114.334
+      }
+    },
+    {
+      "id": 40394,
+      "poses": {
+        "forecasts": 12751,
+        "steps": 11521,
+        "fast_steps": 0,
+        "same_hand_pairs": 8383,
+        "opposite_hand_pairs": 13010,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 17,
+        "chords": 559,
+        "anchors": 249,
+        "sweeps": 0,
+        "slides": 9,
+        "reaches": 15
+      },
+      "presses": 932,
+      "with_prior_plan": 902,
+      "without_prior_plan": 30,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.064,
+        "p05": 13.821,
+        "median": 17.292,
+        "p95": 36.627,
+        "max": 107.08
+      },
+      "step_mm": {
+        "min": 0.055,
+        "p05": 0.356,
+        "median": 1.19,
+        "p95": 5.914,
+        "max": 24.1
+      },
+      "step_mm_s": {
+        "min": 2.479,
+        "p05": 14.542,
+        "median": 64.983,
+        "p95": 320.685,
+        "max": 1062.68
+      }
+    },
+    {
+      "id": 41603,
+      "poses": {
+        "forecasts": 10152,
+        "steps": 9195,
+        "fast_steps": 0,
+        "same_hand_pairs": 3954,
+        "opposite_hand_pairs": 3676,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 82,
+        "chords": 136,
+        "anchors": 79,
+        "sweeps": 0,
+        "slides": 8,
+        "reaches": 13
+      },
+      "presses": 824,
+      "with_prior_plan": 806,
+      "without_prior_plan": 18,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.32,
+        "p05": 14.229,
+        "median": 17.27,
+        "p95": 34.337,
+        "max": 92.49
+      },
+      "step_mm": {
+        "min": 0.06,
+        "p05": 0.404,
+        "median": 1.345,
+        "p95": 6.176,
+        "max": 15.291
+      },
+      "step_mm_s": {
+        "min": 2.492,
+        "p05": 16.252,
+        "median": 71.699,
+        "p95": 322.604,
+        "max": 894.937
+      }
+    },
+    {
+      "id": 42722,
+      "poses": {
+        "forecasts": 38001,
+        "steps": 34048,
+        "fast_steps": 0,
+        "same_hand_pairs": 48126,
+        "opposite_hand_pairs": 63626,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 7
+      },
+      "techniques": {
+        "rolls": 81,
+        "chords": 1407,
+        "anchors": 1204,
+        "sweeps": 25,
+        "slides": 57,
+        "reaches": 194
+      },
+      "presses": 2584,
+      "with_prior_plan": 2506,
+      "without_prior_plan": 78,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.441,
+        "p05": 13.442,
+        "median": 17.215,
+        "p95": 40.735,
+        "max": 147.21
+      },
+      "step_mm": {
+        "min": 0.042,
+        "p05": 0.383,
+        "median": 1.755,
+        "p95": 11.955,
+        "max": 32.346
+      },
+      "step_mm_s": {
+        "min": 1.367,
+        "p05": 16.65,
+        "median": 96.853,
+        "p95": 599.692,
+        "max": 1121.363
+      }
+    },
+    {
+      "id": 42727,
+      "poses": {
+        "forecasts": 14948,
+        "steps": 13373,
+        "fast_steps": 0,
+        "same_hand_pairs": 9219,
+        "opposite_hand_pairs": 13927,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 8,
+        "chords": 354,
+        "anchors": 25,
+        "sweeps": 0,
+        "slides": 20,
+        "reaches": 77
+      },
+      "presses": 842,
+      "with_prior_plan": 807,
+      "without_prior_plan": 35,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.898,
+        "p05": 13.799,
+        "median": 17.184,
+        "p95": 40.043,
+        "max": 116.187
+      },
+      "step_mm": {
+        "min": 0.076,
+        "p05": 0.544,
+        "median": 1.516,
+        "p95": 11.976,
+        "max": 29.661
+      },
+      "step_mm_s": {
+        "min": 2.418,
+        "p05": 23.182,
+        "median": 85.413,
+        "p95": 670.172,
+        "max": 1125.264
+      }
+    },
+    {
+      "id": 42846,
+      "poses": {
+        "forecasts": 19482,
+        "steps": 17518,
+        "fast_steps": 0,
+        "same_hand_pairs": 17271,
+        "opposite_hand_pairs": 24890,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 129,
+        "chords": 702,
+        "anchors": 61,
+        "sweeps": 0,
+        "slides": 25,
+        "reaches": 45
+      },
+      "presses": 1370,
+      "with_prior_plan": 1321,
+      "without_prior_plan": 49,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.14,
+        "p05": 13.324,
+        "median": 17.219,
+        "p95": 37.647,
+        "max": 87.493
+      },
+      "step_mm": {
+        "min": 0.035,
+        "p05": 0.579,
+        "median": 1.575,
+        "p95": 10.025,
+        "max": 26.416
+      },
+      "step_mm_s": {
+        "min": 2.112,
+        "p05": 21.261,
+        "median": 88.698,
+        "p95": 534.792,
+        "max": 1118.797
+      }
+    },
+    {
+      "id": 43545,
+      "poses": {
+        "forecasts": 7090,
+        "steps": 6465,
+        "fast_steps": 0,
+        "same_hand_pairs": 3813,
+        "opposite_hand_pairs": 6471,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 7,
+        "chords": 202,
+        "anchors": 123,
+        "sweeps": 2,
+        "slides": 1,
+        "reaches": 7
+      },
+      "presses": 476,
+      "with_prior_plan": 471,
+      "without_prior_plan": 5,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.017,
+        "p05": 13.988,
+        "median": 17.456,
+        "p95": 39.427,
+        "max": 98.836
+      },
+      "step_mm": {
+        "min": 0.104,
+        "p05": 0.42,
+        "median": 1.337,
+        "p95": 7.067,
+        "max": 26.131
+      },
+      "step_mm_s": {
+        "min": 4.878,
+        "p05": 17.255,
+        "median": 71.267,
+        "p95": 400.252,
+        "max": 712.146
+      }
+    },
+    {
+      "id": 45316,
+      "poses": {
+        "forecasts": 10392,
+        "steps": 9405,
+        "fast_steps": 0,
+        "same_hand_pairs": 3926,
+        "opposite_hand_pairs": 6330,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 8,
+        "chords": 213,
+        "anchors": 0,
+        "sweeps": 0,
+        "slides": 11,
+        "reaches": 20
+      },
+      "presses": 712,
+      "with_prior_plan": 700,
+      "without_prior_plan": 12,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.842,
+        "p05": 14.016,
+        "median": 17.191,
+        "p95": 33.601,
+        "max": 80.184
+      },
+      "step_mm": {
+        "min": 0.079,
+        "p05": 0.528,
+        "median": 1.365,
+        "p95": 7.47,
+        "max": 19.92
+      },
+      "step_mm_s": {
+        "min": 0.991,
+        "p05": 18.089,
+        "median": 75.432,
+        "p95": 449.648,
+        "max": 1117.43
+      }
+    },
+    {
+      "id": 45388,
+      "poses": {
+        "forecasts": 12092,
+        "steps": 10731,
+        "fast_steps": 0,
+        "same_hand_pairs": 8480,
+        "opposite_hand_pairs": 12454,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 26,
+        "chords": 309,
+        "anchors": 55,
+        "sweeps": 9,
+        "slides": 13,
+        "reaches": 89
+      },
+      "presses": 712,
+      "with_prior_plan": 678,
+      "without_prior_plan": 34,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.051,
+        "p05": 14.359,
+        "median": 18.406,
+        "p95": 44.318,
+        "max": 163.155
+      },
+      "step_mm": {
+        "min": 0.07,
+        "p05": 0.418,
+        "median": 1.652,
+        "p95": 11.983,
+        "max": 29.807
+      },
+      "step_mm_s": {
+        "min": 1.948,
+        "p05": 13.525,
+        "median": 83.357,
+        "p95": 572.75,
+        "max": 1124.074
+      }
+    },
+    {
+      "id": 47185,
+      "poses": {
+        "forecasts": 4759,
+        "steps": 4314,
+        "fast_steps": 0,
+        "same_hand_pairs": 649,
+        "opposite_hand_pairs": 1844,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 2,
+        "chords": 133,
+        "anchors": 15,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 3
+      },
+      "presses": 325,
+      "with_prior_plan": 323,
+      "without_prior_plan": 2,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.139,
+        "p05": 14.199,
+        "median": 17.322,
+        "p95": 48.257,
+        "max": 133.926
+      },
+      "step_mm": {
+        "min": 0.153,
+        "p05": 0.359,
+        "median": 1.119,
+        "p95": 4.068,
+        "max": 26.842
+      },
+      "step_mm_s": {
+        "min": 2.203,
+        "p05": 10.951,
+        "median": 61.021,
+        "p95": 217.753,
+        "max": 1127.533
+      }
+    },
+    {
+      "id": 47286,
+      "poses": {
+        "forecasts": 9059,
+        "steps": 8233,
+        "fast_steps": 0,
+        "same_hand_pairs": 4365,
+        "opposite_hand_pairs": 7686,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 272,
+        "anchors": 151,
+        "sweeps": 0,
+        "slides": 6,
+        "reaches": 55
+      },
+      "presses": 589,
+      "with_prior_plan": 565,
+      "without_prior_plan": 24,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 2.719,
+        "p05": 14.374,
+        "median": 17.153,
+        "p95": 34.135,
+        "max": 129.561
+      },
+      "step_mm": {
+        "min": 0.052,
+        "p05": 0.35,
+        "median": 1.313,
+        "p95": 11.977,
+        "max": 21.281
+      },
+      "step_mm_s": {
+        "min": 3.071,
+        "p05": 16.925,
+        "median": 71.79,
+        "p95": 543.8,
+        "max": 1044.93
+      }
+    },
+    {
+      "id": 48540,
+      "poses": {
+        "forecasts": 11468,
+        "steps": 10402,
+        "fast_steps": 0,
+        "same_hand_pairs": 5217,
+        "opposite_hand_pairs": 7469,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 5,
+        "chords": 263,
+        "anchors": 57,
+        "sweeps": 12,
+        "slides": 15,
+        "reaches": 57
+      },
+      "presses": 683,
+      "with_prior_plan": 651,
+      "without_prior_plan": 32,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.798,
+        "p05": 14.055,
+        "median": 17.273,
+        "p95": 34.181,
+        "max": 78.068
+      },
+      "step_mm": {
+        "min": 0.065,
+        "p05": 0.336,
+        "median": 1.184,
+        "p95": 10.886,
+        "max": 20.266
+      },
+      "step_mm_s": {
+        "min": 2.19,
+        "p05": 13.373,
+        "median": 66.268,
+        "p95": 590.699,
+        "max": 1087.913
+      }
+    },
+    {
+      "id": 48721,
+      "poses": {
+        "forecasts": 5118,
+        "steps": 4609,
+        "fast_steps": 0,
+        "same_hand_pairs": 1602,
+        "opposite_hand_pairs": 2682,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 8,
+        "anchors": 85,
+        "sweeps": 0,
+        "slides": 1,
+        "reaches": 2
+      },
+      "presses": 193,
+      "with_prior_plan": 170,
+      "without_prior_plan": 23,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 6.632,
+        "p05": 14.656,
+        "median": 17.258,
+        "p95": 33.176,
+        "max": 51.354
+      },
+      "step_mm": {
+        "min": 0.159,
+        "p05": 0.378,
+        "median": 2.145,
+        "p95": 8.29,
+        "max": 13.353
+      },
+      "step_mm_s": {
+        "min": 8.391,
+        "p05": 15.911,
+        "median": 101.992,
+        "p95": 457.43,
+        "max": 751.209
+      }
+    },
+    {
+      "id": 48866,
+      "poses": {
+        "forecasts": 8697,
+        "steps": 7821,
+        "fast_steps": 0,
+        "same_hand_pairs": 3636,
+        "opposite_hand_pairs": 6509,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 9,
+        "chords": 210,
+        "anchors": 47,
+        "sweeps": 0,
+        "slides": 19,
+        "reaches": 18
+      },
+      "presses": 692,
+      "with_prior_plan": 670,
+      "without_prior_plan": 22,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.376,
+        "p05": 12.773,
+        "median": 17.524,
+        "p95": 50.554,
+        "max": 97.759
+      },
+      "step_mm": {
+        "min": 0.014,
+        "p05": 0.354,
+        "median": 1.363,
+        "p95": 6.084,
+        "max": 22.426
+      },
+      "step_mm_s": {
+        "min": 0.756,
+        "p05": 11.642,
+        "median": 69.878,
+        "p95": 297.015,
+        "max": 983.551
+      }
+    },
+    {
+      "id": 48883,
+      "poses": {
+        "forecasts": 13459,
+        "steps": 12206,
+        "fast_steps": 0,
+        "same_hand_pairs": 7752,
+        "opposite_hand_pairs": 12158,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 8,
+        "chords": 317,
+        "anchors": 227,
+        "sweeps": 0,
+        "slides": 1,
+        "reaches": 57
+      },
+      "presses": 743,
+      "with_prior_plan": 721,
+      "without_prior_plan": 22,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.578,
+        "p05": 14.347,
+        "median": 17.258,
+        "p95": 38.061,
+        "max": 99.862
+      },
+      "step_mm": {
+        "min": 0.028,
+        "p05": 0.451,
+        "median": 1.364,
+        "p95": 8.457,
+        "max": 29.988
+      },
+      "step_mm_s": {
+        "min": 0.885,
+        "p05": 19.309,
+        "median": 74.044,
+        "p95": 465.313,
+        "max": 1130.2
+      }
+    },
+    {
+      "id": 48948,
+      "poses": {
+        "forecasts": 18059,
+        "steps": 16294,
+        "fast_steps": 0,
+        "same_hand_pairs": 14727,
+        "opposite_hand_pairs": 20127,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 4
+      },
+      "techniques": {
+        "rolls": 46,
+        "chords": 301,
+        "anchors": 166,
+        "sweeps": 0,
+        "slides": 74,
+        "reaches": 99
+      },
+      "presses": 1142,
+      "with_prior_plan": 1111,
+      "without_prior_plan": 31,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.229,
+        "p05": 14.114,
+        "median": 17.381,
+        "p95": 46.026,
+        "max": 111.986
+      },
+      "step_mm": {
+        "min": 0.058,
+        "p05": 0.484,
+        "median": 1.458,
+        "p95": 10.76,
+        "max": 28.188
+      },
+      "step_mm_s": {
+        "min": 2.075,
+        "p05": 18.524,
+        "median": 80.589,
+        "p95": 551.145,
+        "max": 1113.823
+      }
+    },
+    {
+      "id": 49125,
+      "poses": {
+        "forecasts": 10728,
+        "steps": 9701,
+        "fast_steps": 0,
+        "same_hand_pairs": 4468,
+        "opposite_hand_pairs": 8010,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 59,
+        "chords": 520,
+        "anchors": 26,
+        "sweeps": 0,
+        "slides": 7,
+        "reaches": 14
+      },
+      "presses": 853,
+      "with_prior_plan": 837,
+      "without_prior_plan": 16,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 0.601,
+        "p05": 13.836,
+        "median": 17.437,
+        "p95": 52.458,
+        "max": 114.545
+      },
+      "step_mm": {
+        "min": 0.012,
+        "p05": 0.4,
+        "median": 1.265,
+        "p95": 3.443,
+        "max": 23.69
+      },
+      "step_mm_s": {
+        "min": 2.174,
+        "p05": 14.906,
+        "median": 65.533,
+        "p95": 172.175,
+        "max": 1060.402
+      }
+    },
+    {
+      "id": 50791,
+      "poses": {
+        "forecasts": 11607,
+        "steps": 10429,
+        "fast_steps": 0,
+        "same_hand_pairs": 7174,
+        "opposite_hand_pairs": 11410,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 8
+      },
+      "techniques": {
+        "rolls": 33,
+        "chords": 357,
+        "anchors": 119,
+        "sweeps": 33,
+        "slides": 18,
+        "reaches": 33
+      },
+      "presses": 863,
+      "with_prior_plan": 831,
+      "without_prior_plan": 32,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.585,
+        "p05": 13.652,
+        "median": 17.584,
+        "p95": 51.31,
+        "max": 164.582
+      },
+      "step_mm": {
+        "min": 0.084,
+        "p05": 0.492,
+        "median": 1.336,
+        "p95": 7.815,
+        "max": 21.288
+      },
+      "step_mm_s": {
+        "min": 1.483,
+        "p05": 16.445,
+        "median": 72.813,
+        "p95": 410.362,
+        "max": 1120.601
+      }
+    },
+    {
+      "id": 52049,
+      "poses": {
+        "forecasts": 7993,
+        "steps": 7062,
+        "fast_steps": 0,
+        "same_hand_pairs": 3350,
+        "opposite_hand_pairs": 4719,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 33,
+        "chords": 153,
+        "anchors": 156,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 20
+      },
+      "presses": 642,
+      "with_prior_plan": 605,
+      "without_prior_plan": 37,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.704,
+        "p05": 13.854,
+        "median": 17.67,
+        "p95": 51.314,
+        "max": 139.195
+      },
+      "step_mm": {
+        "min": 0.012,
+        "p05": 0.43,
+        "median": 1.334,
+        "p95": 10.347,
+        "max": 28.874
+      },
+      "step_mm_s": {
+        "min": 0.881,
+        "p05": 17.012,
+        "median": 71.563,
+        "p95": 515.598,
+        "max": 1084.923
+      }
+    },
+    {
+      "id": 54079,
+      "poses": {
+        "forecasts": 13541,
+        "steps": 12140,
+        "fast_steps": 0,
+        "same_hand_pairs": 11145,
+        "opposite_hand_pairs": 14227,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 5,
+        "chords": 275,
+        "anchors": 303,
+        "sweeps": 0,
+        "slides": 76,
+        "reaches": 109
+      },
+      "presses": 857,
+      "with_prior_plan": 811,
+      "without_prior_plan": 46,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.42,
+        "p05": 12.836,
+        "median": 16.963,
+        "p95": 44.52,
+        "max": 98.19
+      },
+      "step_mm": {
+        "min": 0.031,
+        "p05": 0.437,
+        "median": 1.41,
+        "p95": 9.502,
+        "max": 33.192
+      },
+      "step_mm_s": {
+        "min": 0.737,
+        "p05": 15.446,
+        "median": 80.518,
+        "p95": 494.44,
+        "max": 1127.694
+      }
+    },
+    {
+      "id": 54135,
+      "poses": {
+        "forecasts": 6522,
+        "steps": 5892,
+        "fast_steps": 0,
+        "same_hand_pairs": 3149,
+        "opposite_hand_pairs": 5107,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 178,
+        "anchors": 91,
+        "sweeps": 0,
+        "slides": 12,
+        "reaches": 30
+      },
+      "presses": 473,
+      "with_prior_plan": 460,
+      "without_prior_plan": 13,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.017,
+        "p05": 14.493,
+        "median": 17.796,
+        "p95": 52.303,
+        "max": 115.61
+      },
+      "step_mm": {
+        "min": 0.04,
+        "p05": 0.371,
+        "median": 1.268,
+        "p95": 3.783,
+        "max": 25.058
+      },
+      "step_mm_s": {
+        "min": 1.097,
+        "p05": 13.33,
+        "median": 64.941,
+        "p95": 170.849,
+        "max": 709.878
+      }
+    },
+    {
+      "id": 54675,
+      "poses": {
+        "forecasts": 14273,
+        "steps": 12948,
+        "fast_steps": 0,
+        "same_hand_pairs": 15977,
+        "opposite_hand_pairs": 20081,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 2
+      },
+      "techniques": {
+        "rolls": 86,
+        "chords": 341,
+        "anchors": 278,
+        "sweeps": 0,
+        "slides": 31,
+        "reaches": 55
+      },
+      "presses": 797,
+      "with_prior_plan": 763,
+      "without_prior_plan": 34,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.451,
+        "p05": 14.571,
+        "median": 16.804,
+        "p95": 32.415,
+        "max": 126.363
+      },
+      "step_mm": {
+        "min": 0.082,
+        "p05": 0.447,
+        "median": 1.905,
+        "p95": 10.157,
+        "max": 24.688
+      },
+      "step_mm_s": {
+        "min": 2.468,
+        "p05": 18.854,
+        "median": 110.476,
+        "p95": 573.586,
+        "max": 1122.951
+      }
+    },
+    {
+      "id": 55233,
+      "poses": {
+        "forecasts": 2815,
+        "steps": 2599,
+        "fast_steps": 0,
+        "same_hand_pairs": 116,
+        "opposite_hand_pairs": 409,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 14,
+        "anchors": 4,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 1
+      },
+      "presses": 199,
+      "with_prior_plan": 199,
+      "without_prior_plan": 0,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.595,
+        "p05": 13.06,
+        "median": 17.322,
+        "p95": 49.048,
+        "max": 148.127
+      },
+      "step_mm": {
+        "min": 0.182,
+        "p05": 0.526,
+        "median": 1.201,
+        "p95": 2.164,
+        "max": 18.145
+      },
+      "step_mm_s": {
+        "min": 5.91,
+        "p05": 13.721,
+        "median": 67.691,
+        "p95": 128.256,
+        "max": 685.115
+      }
+    },
+    {
+      "id": 55234,
+      "poses": {
+        "forecasts": 7654,
+        "steps": 7029,
+        "fast_steps": 0,
+        "same_hand_pairs": 2003,
+        "opposite_hand_pairs": 3886,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 3,
+        "chords": 96,
+        "anchors": 10,
+        "sweeps": 5,
+        "slides": 8,
+        "reaches": 26
+      },
+      "presses": 506,
+      "with_prior_plan": 489,
+      "without_prior_plan": 17,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.391,
+        "p05": 14.311,
+        "median": 17.144,
+        "p95": 32.57,
+        "max": 108.47
+      },
+      "step_mm": {
+        "min": 0.046,
+        "p05": 0.394,
+        "median": 1.139,
+        "p95": 5.599,
+        "max": 18.671
+      },
+      "step_mm_s": {
+        "min": 1.64,
+        "p05": 17.606,
+        "median": 62.345,
+        "p95": 299.285,
+        "max": 1064.062
+      }
+    },
+    {
+      "id": 56883,
+      "poses": {
+        "forecasts": 10010,
+        "steps": 9005,
+        "fast_steps": 0,
+        "same_hand_pairs": 4685,
+        "opposite_hand_pairs": 7378,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 15,
+        "chords": 225,
+        "anchors": 117,
+        "sweeps": 11,
+        "slides": 4,
+        "reaches": 34
+      },
+      "presses": 524,
+      "with_prior_plan": 505,
+      "without_prior_plan": 19,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.063,
+        "p05": 13.017,
+        "median": 17.361,
+        "p95": 49.13,
+        "max": 101.446
+      },
+      "step_mm": {
+        "min": 0.044,
+        "p05": 0.361,
+        "median": 1.272,
+        "p95": 11.588,
+        "max": 36.05
+      },
+      "step_mm_s": {
+        "min": 1.202,
+        "p05": 13.744,
+        "median": 68.322,
+        "p95": 560.732,
+        "max": 1112.892
+      }
+    },
+    {
+      "id": 58744,
+      "poses": {
+        "forecasts": 17408,
+        "steps": 15818,
+        "fast_steps": 0,
+        "same_hand_pairs": 10051,
+        "opposite_hand_pairs": 14566,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 39,
+        "chords": 545,
+        "anchors": 164,
+        "sweeps": 0,
+        "slides": 5,
+        "reaches": 61
+      },
+      "presses": 1136,
+      "with_prior_plan": 1098,
+      "without_prior_plan": 38,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.644,
+        "p05": 14.734,
+        "median": 16.979,
+        "p95": 33.514,
+        "max": 114.663
+      },
+      "step_mm": {
+        "min": 0.038,
+        "p05": 0.463,
+        "median": 1.318,
+        "p95": 6.85,
+        "max": 22.179
+      },
+      "step_mm_s": {
+        "min": 1.202,
+        "p05": 19.875,
+        "median": 72.203,
+        "p95": 364.768,
+        "max": 1116.846
+      }
+    },
+    {
+      "id": 59294,
+      "poses": {
+        "forecasts": 7620,
+        "steps": 6823,
+        "fast_steps": 0,
+        "same_hand_pairs": 3726,
+        "opposite_hand_pairs": 5864,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 58,
+        "chords": 263,
+        "anchors": 48,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 23
+      },
+      "presses": 566,
+      "with_prior_plan": 552,
+      "without_prior_plan": 14,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 9.248,
+        "p05": 12.795,
+        "median": 17.512,
+        "p95": 50.371,
+        "max": 176.501
+      },
+      "step_mm": {
+        "min": 0.059,
+        "p05": 0.408,
+        "median": 1.248,
+        "p95": 6.794,
+        "max": 21.128
+      },
+      "step_mm_s": {
+        "min": 1.202,
+        "p05": 15.112,
+        "median": 65.293,
+        "p95": 318.007,
+        "max": 1099.71
+      }
+    },
+    {
+      "id": 63560,
+      "poses": {
+        "forecasts": 6337,
+        "steps": 5891,
+        "fast_steps": 0,
+        "same_hand_pairs": 1043,
+        "opposite_hand_pairs": 3465,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 6,
+        "chords": 187,
+        "anchors": 20,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 25
+      },
+      "presses": 413,
+      "with_prior_plan": 411,
+      "without_prior_plan": 2,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.734,
+        "p05": 14.624,
+        "median": 16.747,
+        "p95": 23.328,
+        "max": 63.927
+      },
+      "step_mm": {
+        "min": 0.074,
+        "p05": 0.295,
+        "median": 1.036,
+        "p95": 2.798,
+        "max": 14.142
+      },
+      "step_mm_s": {
+        "min": 1.506,
+        "p05": 15.401,
+        "median": 61.047,
+        "p95": 173.557,
+        "max": 757.328
+      }
+    },
+    {
+      "id": 63910,
+      "poses": {
+        "forecasts": 8042,
+        "steps": 7343,
+        "fast_steps": 0,
+        "same_hand_pairs": 2616,
+        "opposite_hand_pairs": 4797,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 13,
+        "chords": 300,
+        "anchors": 33,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 20
+      },
+      "presses": 633,
+      "with_prior_plan": 630,
+      "without_prior_plan": 3,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.699,
+        "p05": 14.076,
+        "median": 17.03,
+        "p95": 35.983,
+        "max": 84.653
+      },
+      "step_mm": {
+        "min": 0.086,
+        "p05": 0.28,
+        "median": 1.027,
+        "p95": 2.742,
+        "max": 6.352
+      },
+      "step_mm_s": {
+        "min": 3.417,
+        "p05": 13.716,
+        "median": 55.041,
+        "p95": 156.368,
+        "max": 424.743
+      }
+    },
+    {
+      "id": 64412,
+      "poses": {
+        "forecasts": 13526,
+        "steps": 12206,
+        "fast_steps": 0,
+        "same_hand_pairs": 7265,
+        "opposite_hand_pairs": 10811,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 1
+      },
+      "techniques": {
+        "rolls": 10,
+        "chords": 482,
+        "anchors": 62,
+        "sweeps": 3,
+        "slides": 2,
+        "reaches": 49
+      },
+      "presses": 875,
+      "with_prior_plan": 854,
+      "without_prior_plan": 21,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 4.018,
+        "p05": 14.584,
+        "median": 17.044,
+        "p95": 34.091,
+        "max": 116.294
+      },
+      "step_mm": {
+        "min": 0.03,
+        "p05": 0.623,
+        "median": 1.608,
+        "p95": 9.71,
+        "max": 25.675
+      },
+      "step_mm_s": {
+        "min": 0.577,
+        "p05": 27.235,
+        "median": 88.796,
+        "p95": 555.353,
+        "max": 1117.696
+      }
+    },
+    {
+      "id": 66900,
+      "poses": {
+        "forecasts": 9541,
+        "steps": 8632,
+        "fast_steps": 0,
+        "same_hand_pairs": 5531,
+        "opposite_hand_pairs": 7186,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 13,
+        "chords": 215,
+        "anchors": 35,
+        "sweeps": 1,
+        "slides": 36,
+        "reaches": 78
+      },
+      "presses": 614,
+      "with_prior_plan": 596,
+      "without_prior_plan": 18,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.444,
+        "p05": 14.249,
+        "median": 17.544,
+        "p95": 37.335,
+        "max": 115.103
+      },
+      "step_mm": {
+        "min": 0.027,
+        "p05": 0.387,
+        "median": 1.396,
+        "p95": 9.05,
+        "max": 18.119
+      },
+      "step_mm_s": {
+        "min": 1.304,
+        "p05": 15.591,
+        "median": 73.49,
+        "p95": 466.482,
+        "max": 921.594
+      }
+    },
+    {
+      "id": 67783,
+      "poses": {
+        "forecasts": 27357,
+        "steps": 24890,
+        "fast_steps": 0,
+        "same_hand_pairs": 25045,
+        "opposite_hand_pairs": 36244,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 8
+      },
+      "techniques": {
+        "rolls": 29,
+        "chords": 921,
+        "anchors": 586,
+        "sweeps": 0,
+        "slides": 68,
+        "reaches": 51
+      },
+      "presses": 1862,
+      "with_prior_plan": 1802,
+      "without_prior_plan": 60,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.155,
+        "p05": 14.202,
+        "median": 16.923,
+        "p95": 37.81,
+        "max": 136.184
+      },
+      "step_mm": {
+        "min": 0.074,
+        "p05": 0.46,
+        "median": 1.419,
+        "p95": 7.357,
+        "max": 24.754
+      },
+      "step_mm_s": {
+        "min": 3.177,
+        "p05": 18.66,
+        "median": 80.262,
+        "p95": 383.653,
+        "max": 1119.688
+      }
+    },
+    {
+      "id": 68686,
+      "poses": {
+        "forecasts": 12225,
+        "steps": 11031,
+        "fast_steps": 0,
+        "same_hand_pairs": 10864,
+        "opposite_hand_pairs": 14385,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 91,
+        "chords": 513,
+        "anchors": 137,
+        "sweeps": 26,
+        "slides": 3,
+        "reaches": 46
+      },
+      "presses": 825,
+      "with_prior_plan": 806,
+      "without_prior_plan": 19,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.866,
+        "p05": 14.679,
+        "median": 16.8,
+        "p95": 30.912,
+        "max": 74.67
+      },
+      "step_mm": {
+        "min": 0.07,
+        "p05": 0.33,
+        "median": 1.329,
+        "p95": 9.506,
+        "max": 18.994
+      },
+      "step_mm_s": {
+        "min": 4.002,
+        "p05": 14.837,
+        "median": 78.811,
+        "p95": 534.459,
+        "max": 1118.657
+      }
+    },
+    {
+      "id": 69170,
+      "poses": {
+        "forecasts": 31406,
+        "steps": 28309,
+        "fast_steps": 0,
+        "same_hand_pairs": 33583,
+        "opposite_hand_pairs": 46719,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 17
+      },
+      "techniques": {
+        "rolls": 118,
+        "chords": 1209,
+        "anchors": 638,
+        "sweeps": 0,
+        "slides": 37,
+        "reaches": 55
+      },
+      "presses": 2307,
+      "with_prior_plan": 2215,
+      "without_prior_plan": 92,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.533,
+        "p05": 13.845,
+        "median": 17.173,
+        "p95": 35.753,
+        "max": 145.824
+      },
+      "step_mm": {
+        "min": 0.03,
+        "p05": 0.435,
+        "median": 1.451,
+        "p95": 9.466,
+        "max": 32.479
+      },
+      "step_mm_s": {
+        "min": 1.008,
+        "p05": 18.604,
+        "median": 80.081,
+        "p95": 484.663,
+        "max": 1121.431
+      }
+    },
+    {
+      "id": 70295,
+      "poses": {
+        "forecasts": 11143,
+        "steps": 10364,
+        "fast_steps": 0,
+        "same_hand_pairs": 2761,
+        "opposite_hand_pairs": 6039,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 234,
+        "anchors": 117,
+        "sweeps": 1,
+        "slides": 11,
+        "reaches": 33
+      },
+      "presses": 640,
+      "with_prior_plan": 631,
+      "without_prior_plan": 9,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 11.344,
+        "p05": 15.266,
+        "median": 16.611,
+        "p95": 20.914,
+        "max": 108.435
+      },
+      "step_mm": {
+        "min": 0.053,
+        "p05": 0.078,
+        "median": 0.518,
+        "p95": 2.395,
+        "max": 17.011
+      },
+      "step_mm_s": {
+        "min": 2.011,
+        "p05": 4.655,
+        "median": 31.168,
+        "p95": 145.017,
+        "max": 1018.9
+      }
+    },
+    {
+      "id": 73664,
+      "poses": {
+        "forecasts": 14231,
+        "steps": 12949,
+        "fast_steps": 0,
+        "same_hand_pairs": 9893,
+        "opposite_hand_pairs": 14203,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 3
+      },
+      "techniques": {
+        "rolls": 29,
+        "chords": 430,
+        "anchors": 271,
+        "sweeps": 4,
+        "slides": 43,
+        "reaches": 48
+      },
+      "presses": 921,
+      "with_prior_plan": 872,
+      "without_prior_plan": 49,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 3.27,
+        "p05": 13.189,
+        "median": 16.824,
+        "p95": 37.249,
+        "max": 138.471
+      },
+      "step_mm": {
+        "min": 0.043,
+        "p05": 0.5,
+        "median": 1.339,
+        "p95": 8.727,
+        "max": 26.292
+      },
+      "step_mm_s": {
+        "min": 1.386,
+        "p05": 21.924,
+        "median": 77.637,
+        "p95": 482.833,
+        "max": 1117.816
+      }
+    },
+    {
+      "id": 78043,
+      "poses": {
+        "forecasts": 9395,
+        "steps": 8517,
+        "fast_steps": 0,
+        "same_hand_pairs": 5210,
+        "opposite_hand_pairs": 7744,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 48,
+        "anchors": 116,
+        "sweeps": 3,
+        "slides": 9,
+        "reaches": 50
+      },
+      "presses": 272,
+      "with_prior_plan": 257,
+      "without_prior_plan": 15,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 7.251,
+        "p05": 14.457,
+        "median": 17.048,
+        "p95": 37.914,
+        "max": 98.679
+      },
+      "step_mm": {
+        "min": 0.061,
+        "p05": 0.346,
+        "median": 1.65,
+        "p95": 10.608,
+        "max": 18.515
+      },
+      "step_mm_s": {
+        "min": 3.801,
+        "p05": 17.322,
+        "median": 90.19,
+        "p95": 592.76,
+        "max": 1114.312
+      }
+    },
+    {
+      "id": 78263,
+      "poses": {
+        "forecasts": 13286,
+        "steps": 11960,
+        "fast_steps": 0,
+        "same_hand_pairs": 9265,
+        "opposite_hand_pairs": 14163,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 88,
+        "chords": 607,
+        "anchors": 46,
+        "sweeps": 0,
+        "slides": 24,
+        "reaches": 44
+      },
+      "presses": 1042,
+      "with_prior_plan": 993,
+      "without_prior_plan": 49,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 5.789,
+        "p05": 14.219,
+        "median": 16.951,
+        "p95": 35.71,
+        "max": 121.457
+      },
+      "step_mm": {
+        "min": 0.07,
+        "p05": 0.484,
+        "median": 1.733,
+        "p95": 9.931,
+        "max": 21.329
+      },
+      "step_mm_s": {
+        "min": 2.097,
+        "p05": 21.967,
+        "median": 95.788,
+        "p95": 516.087,
+        "max": 1120.358
+      }
+    },
+    {
+      "id": 78834,
+      "poses": {
+        "forecasts": 5129,
+        "steps": 4671,
+        "fast_steps": 0,
+        "same_hand_pairs": 1036,
+        "opposite_hand_pairs": 2811,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 1,
+        "chords": 144,
+        "anchors": 55,
+        "sweeps": 0,
+        "slides": 3,
+        "reaches": 27
+      },
+      "presses": 363,
+      "with_prior_plan": 352,
+      "without_prior_plan": 11,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 8.452,
+        "p05": 15.075,
+        "median": 17.44,
+        "p95": 49.176,
+        "max": 143.311
+      },
+      "step_mm": {
+        "min": 0.066,
+        "p05": 0.376,
+        "median": 1.235,
+        "p95": 5.455,
+        "max": 24.605
+      },
+      "step_mm_s": {
+        "min": 1.274,
+        "p05": 12.424,
+        "median": 65.201,
+        "p95": 291.756,
+        "max": 1052.455
+      }
+    },
+    {
+      "id": 81800,
+      "poses": {
+        "forecasts": 1877,
+        "steps": 1728,
+        "fast_steps": 0,
+        "same_hand_pairs": 152,
+        "opposite_hand_pairs": 126,
+        "overspan": 0,
+        "inverted": 0,
+        "crossed": 0,
+        "projected_within_6mm": 0
+      },
+      "techniques": {
+        "rolls": 0,
+        "chords": 0,
+        "anchors": 4,
+        "sweeps": 0,
+        "slides": 0,
+        "reaches": 16
+      },
+      "presses": 111,
+      "with_prior_plan": 108,
+      "without_prior_plan": 3,
+      "above_speed_limit": 0,
+      "step_ms": {
+        "min": 11.72,
+        "p05": 15.363,
+        "median": 16.723,
+        "p95": 29.568,
+        "max": 55.586
+      },
+      "step_mm": {
+        "min": 0.191,
+        "p05": 0.291,
+        "median": 0.977,
+        "p95": 3.299,
+        "max": 16.882
+      },
+      "step_mm_s": {
+        "min": 8.461,
+        "p05": 15.179,
+        "median": 53.424,
+        "p95": 173.635,
+        "max": 913.073
+      }
+    }
+  ]
+}

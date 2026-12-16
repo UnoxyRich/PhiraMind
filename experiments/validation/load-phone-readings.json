@@ -1,0 +1,13 @@
+[
+  {
+    "id": 51450,
+    "score": 825153,
+    "perfect": 1702,
+    "good": 24,
+    "bad": 3,
+    "miss": 169,
+    "max_combo": 203,
+    "error_ms": 79,
+    "screenshot_sha256": "048ef2985830d231a76c6af7161b2638d2ade62fb334edb72e6ee5500cd467bd"
+  }
+]

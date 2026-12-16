@@ -1,0 +1,100 @@
+{
+  "plan_sha256": "d5cfc6f13c48710b8d7803c5729743d6378529a0c5258918c2bfb3d4c64c9311",
+  "sources": {
+    "phone-panel.json": "e81f1563f2556e2f16d83c05be9306c6681377f33cab42ca76543fb9a65f03ce",
+    "load-phone.json": "1d9bd04eca0bc876e9993fde543a0d73b037f83e28b99a0a780d76abef9b322c",
+    "extended/results.json": "b8cfb481c981a2f18148dcc785b01d5b5770db8789ed2c886b0f954c6a5cc605",
+    "load-tablet.json": "4c644941e93c17631033824a7e3b5ee12224c881db1b9a9f72005b686aced0b2"
+  },
+  "summary": {
+    "selected": 9,
+    "completed": 9,
+    "mean_accuracy_pct": 60.6667,
+    "median_rate_hz": 26.908,
+    "repeat_mean_accuracy_pct": 94.99057,
+    "repeat_median_rate_hz": 47.304
+  },
+  "charts": [
+    {
+      "panel": "phone-panel",
+      "id": 51450,
+      "rate_hz": 12.654,
+      "accuracy_pct": 50.16333,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 35.88,
+      "repeat_accuracy_pct": 90.49526
+    },
+    {
+      "panel": "additional",
+      "id": 901,
+      "rate_hz": 39.158,
+      "accuracy_pct": 76.19374,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 50.064,
+      "repeat_accuracy_pct": 96.42949
+    },
+    {
+      "panel": "additional",
+      "id": 4764,
+      "rate_hz": 26.908,
+      "accuracy_pct": 58.80025,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 47.367,
+      "repeat_accuracy_pct": 94.73618
+    },
+    {
+      "panel": "additional",
+      "id": 4946,
+      "rate_hz": 19.543,
+      "accuracy_pct": 45.70684,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 48.861,
+      "repeat_accuracy_pct": 97.06837
+    },
+    {
+      "panel": "additional",
+      "id": 10104,
+      "rate_hz": 25.13,
+      "accuracy_pct": 50.4104,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 51.451,
+      "repeat_accuracy_pct": 95.82659
+    },
+    {
+      "panel": "additional",
+      "id": 16640,
+      "rate_hz": 18.75,
+      "accuracy_pct": 30.10112,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 44.851,
+      "repeat_accuracy_pct": 96.0
+    },
+    {
+      "panel": "additional",
+      "id": 20400,
+      "rate_hz": 38.084,
+      "accuracy_pct": 77.1734,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 46.905,
+      "repeat_accuracy_pct": 96.93587
+    },
+    {
+      "panel": "additional",
+      "id": 26091,
+      "rate_hz": 29.863,
+      "accuracy_pct": 65.95442,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 47.304,
+      "repeat_accuracy_pct": 93.80342
+    },
+    {
+      "panel": "additional",
+      "id": 28906,
+      "rate_hz": 37.267,
+      "accuracy_pct": 91.49682,
+      "repeat_status": "recorded",
+      "repeat_rate_hz": 40.144,
+      "repeat_accuracy_pct": 93.61996
+    }
+  ]
+}
