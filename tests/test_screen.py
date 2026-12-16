@@ -146,3 +146,37 @@ def test_scoreless_start_requires_a_growing_playhead_and_isolated_pause_icon():
     assert not meter.update(bare, 0.63)
     assert not meter.update(frame(13), 1.9)
     assert meter_position(np.zeros((60, 80, 3))) is None
+
+
+def test_hidden_pause_inset_needs_motion_even_after_the_bar_advances():
+    from phiramind.screen import MotionGate, bright_playhead
+
+    def frame(offset):
+        data = np.full((540, 960, 3), 30, dtype="uint8")
+        data[:5, 75 : 75 + offset] = 151
+        data[:5, 75 + offset - 3 : 75 + offset] = 249
+        return data
+
+    gate = MotionGate()
+    blank = frame(0)
+    blank[:5] = 0
+    assert bright_playhead(frame(15)) == (75, 90)
+    for i in range(50):
+        assert not gate.update(frame(15), i / 60)
+    with pytest.raises(ValueError):
+        gate.confirm()
+    for i in range(90):
+        eligible = gate.update(frame(15 + i // 6), 1 + i / 60)
+    assert eligible and gate.inset == 75 and not gate.active
+    assert gate.update(blank, 12) and not gate.active
+    assert not gate.update(blank, 19)
+    for i in range(30):
+        eligible = gate.update(frame(125 + i // 5), 20 + i / 60)
+    assert eligible
+    gate.confirm()
+    assert gate.active
+    assert not gate.update(blank, 21)
+    white = frame(18)
+    white[:5, 75:93] = 255
+    assert not bright_playhead(white)
+    assert not bright_playhead(blank)

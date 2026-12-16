@@ -210,3 +210,86 @@ class ProgressGate:
         if confirmed:
             self.active = True
         return confirmed
+
+
+def bright_playhead(bgr):
+    """A growing bar can begin inside a narrower, centered playfield."""
+    h, w = bgr.shape[:2]
+    if w < 320 or h < 180:
+        return None
+    edge = normalized_patch(bgr, 0, 0, 960, 4).mean((0, 2))
+    lower = normalized_patch(bgr, 0, 7, 960, 11).mean((0, 2))
+    marks = (edge > 88) & (edge - lower > 45)
+    start = int(np.argmax(marks))
+    if start > w * 0.29:
+        return None
+    stop = start + int(np.argmin(marks[start:]))
+    unit = max(1, round(w / 960))
+    if not start + 6 * unit < stop < w - start - 5 * unit:
+        return None
+    tip = edge[stop - 2 * unit : stop]
+    if min(tip) < 207 or tip.mean() < 219 or marks[stop : stop + 5 * unit].any():
+        return None
+    # The white leading cap is distinctly brighter than the body of the bar.
+    body = edge[start : stop - 4 * unit]
+    if body.mean() > tip.mean() - 18 or np.percentile(body, 10) < 99:
+        return None
+    return start, stop
+
+
+class MotionGate:
+    """Require a moving playhead AND independent moving note evidence to start.
+
+    Some charts hide the pause icon entirely. Only consider this after a
+    confirmed Play or Retry, and never change the screen coordinate system.
+    """
+
+    def __init__(self):
+        self.samples = []
+        self.inset = None
+        self.active = False
+        self.last_confirmed_bar = -float("inf")
+
+    def update(self, bgr, now):
+        visible = self._growing(bgr, now)
+        if self.active:
+            return visible
+        if visible:
+            self.last_confirmed_bar = now
+            self.inset = int(np.median([s[1] for s in self.samples]))
+        # A cinematic intro may fade everything to black before notes
+        # appear. Keep observing, with touch disabled until motion confirms.
+        return 0 <= now - self.last_confirmed_bar <= 15
+
+    def _growing(self, bgr, now):
+        result = bright_playhead(bgr)
+        if result is None:
+            return False
+        start, stop = result
+        width = bgr.shape[1] - 2 * start
+        if self.active and abs(start - self.inset) > 1:
+            return False
+        if self.samples:
+            at, pos, tip = self.samples[-1]
+            if (
+                not 0 < now - at <= 0.50
+                or abs(pos - start) > 1
+                or stop < tip
+                or stop > tip + 2 + width * 0.08 * (now - at)
+            ):
+                self.samples.clear()
+        self.samples = [s for s in self.samples if now - s[0] <= 3.8]
+        self.samples.append((now, start, stop))
+        elapsed = now - self.samples[0][0]
+        change = stop - self.samples[0][2]
+        return (
+            len(self.samples) >= 8
+            and elapsed >= 0.18
+            and 3 <= change <= 1 + 0.08 * width * elapsed
+            and len({p[2] for p in self.samples}) >= 4
+        )
+
+    def confirm(self):
+        if self.inset is None:
+            raise ValueError("Cannot confirm a missing playhead")
+        self.active = True

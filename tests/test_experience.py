@@ -168,3 +168,34 @@ def test_cached_android_inputs_must_match_the_capture_and_selected_labels(monkey
     (root / "frames.u8").write_bytes(b"wrong")
     with pytest.raises(ValueError, match="cache file"):
         transfer.check(tmp_path, "train", [])
+
+
+def test_observed_aspect_rebuilds_geometry_in_a_separate_training_array(monkeypatch, tmp_path):
+    import hashlib
+    import json
+
+    import numpy as np
+
+    from phiramind import experience as ex
+    from phiramind import motion as m
+
+    raw = b"chart"
+    data = np.zeros((1, 20), dtype="f")
+    data[0, [m.X, m.TX, m.HX]] = [0, 0.5, 1]
+    cache = tmp_path / "motion"
+    cache.mkdir()
+    (cache / "7.json").write_text(json.dumps(dict(id=7, sha256=hashlib.sha256(raw).hexdigest(), notes=1)))
+    np.save(cache / "7.npy", data)
+    monkeypatch.setattr(m, "read_chart", lambda path: raw)
+    monkeypatch.setattr(m, "package_info", lambda path: (True, None))
+
+    def teacher(path, source, modern, aspect):
+        assert source == raw and modern and aspect == 1.5
+        return data.copy()
+
+    monkeypatch.setattr(m, "teacher_labels", teacher)
+    projected = ex.recorded_motion(tmp_path, 7, 75)
+    np.testing.assert_allclose(projected[0, [m.X, m.TX, m.HX]], [75 / 960, 0.5, 885 / 960])
+    np.testing.assert_array_equal(ex.recorded_motion(tmp_path, 7), data)
+    with pytest.raises(ValueError, match="inset"):
+        ex.recorded_motion(tmp_path, 7, 480)

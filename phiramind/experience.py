@@ -7,7 +7,9 @@ These operations are deliberately separate from live inference.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +18,36 @@ from . import audit
 from . import motion as m
 from .spec import ASPECT, FLICK, HEIGHT, HISTORY, HOLD, SUSTAIN, TAP, WIDTH
 from .windows import MAX_NOTES, TARGET_SHAPE
+
+
+def recorded_motion(root, key, inset=0):
+    """Regenerate labels at an observed aspect ratio, leaving the locked cache intact.
+
+    The visual model still sees the whole screen. Recompute the teacher's line
+    rotations at the inner aspect before mapping x coordinates to the full width.
+    """
+    path = root / "motion" / f"{key}.npy"
+    if not inset:
+        return np.load(path, mmap_mode="r")
+    if not isinstance(inset, int) or not 0 < inset <= 278:
+        raise ValueError("Invalid inset in 960-pixel recording")
+    meta = json.loads(path.with_suffix(".json").read_text())
+    if meta["id"] != key or meta.get("split") == "test":
+        raise ValueError("Unexpected chart identity")
+    package = root / "packages" / f"{key}.pez"
+    raw = m.read_chart(package)
+    if hashlib.sha256(raw).hexdigest() != meta["sha256"]:
+        raise ValueError("Chart digest mismatch")
+    modern, _ = m.package_info(package)
+    teacher = Path(
+        os.environ.get("PHIRAMIND_TEACHER", "build/phira/target/release/examples/phiramind_motion")
+    )
+    data = m.teacher_labels(teacher, raw, modern, (960 - 2 * inset) / 540)
+    if int(m.label_frame(data).sum()) != meta["notes"]:
+        raise ValueError("Projected teacher changed the note count")
+    for column in (m.X, m.TX, m.HX):
+        data[:, column] = (inset + (960 - 2 * inset) * data[:, column]) / 960
+    return data
 
 
 def refine(motion, observed, rough):

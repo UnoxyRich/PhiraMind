@@ -105,6 +105,17 @@ def package_info(path):
     return modern, audio
 
 
+def teacher_labels(teacher, raw, modern, aspect=None):
+    command = [teacher, "modern" if modern else "legacy"]
+    if aspect is not None:
+        command.append(str(aspect))
+    res = subprocess.run(command, input=raw, capture_output=True, timeout=30)
+    if res.returncode:
+        raise ValueError("parse error " + res.stderr.decode(errors="replace")[:100])
+    a = np.frombuffer(res.stdout, dtype="<f4").reshape(-1, 20)
+    return a[a[:, FRAME].argsort(kind="stable")]
+
+
 def prepare_one(root, teacher, item):
     chart_id = item["id"]
     cache = root / "motion" / f"{chart_id}.npy"
@@ -118,13 +129,7 @@ def prepare_one(root, teacher, item):
     if hashlib.sha256(raw).hexdigest() != item["sha256"]:
         raise ValueError("mismatched chart hash")
     modern, audio = package_info(path)
-    res = subprocess.run(
-        [teacher, "modern" if modern else "legacy"], input=raw, capture_output=True, timeout=30
-    )
-    if res.returncode:
-        raise ValueError("parse error " + res.stderr.decode(errors="replace")[:100])
-    a = np.frombuffer(res.stdout, dtype="<f4").reshape(-1, 20)
-    a = a[a[:, FRAME].argsort(kind="stable")]
+    a = teacher_labels(teacher, raw, modern)
     h = a[label_frame(a)]
     if len(h) < 24 or len(h) > 14_000:
         raise ValueError("insufficient or excessive labels")

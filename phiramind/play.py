@@ -18,6 +18,7 @@ from .chords import Chords
 from .controller import Controller, Tuning, distance
 from .dispatch import Dispatch
 from .screen import (
+    MotionGate,
     ProgressGate,
     Viewport,
     departing_hud,
@@ -206,6 +207,7 @@ def run(a):
     last_play = None
     evidence = MotionEvidence()
     progress = ProgressGate()
+    meter_motion = MotionGate()
     meter_frames = 0
     blocked = False
     motion_only_frames = 0
@@ -276,6 +278,26 @@ def run(a):
             ):
                 valid = True
                 meter_frames += 1
+            preview = None
+            preview_start_time = time.monotonic()
+            if (
+                a.start
+                and not valid
+                and not paused
+                and not blocked
+                and (last_hud is None or meter_motion.active)
+                and f.pts - first.pts > 1.5
+                and meter_motion.update(field, f.pts)
+                and not song_visible(f.bgr)
+                and not results_visible(f.bgr)
+            ):
+                if not meter_motion.active:
+                    preview = vision.observe(field, f.pts)
+                    if evidence.update(f.pts, preview):
+                        meter_motion.confirm()
+                if meter_motion.active:
+                    valid = True
+                    meter_frames += 1
             if valid and not paused:
                 if first_hud is None:
                     first_hud = f.pts
@@ -299,12 +321,14 @@ def run(a):
                     vision.reset()
                     evidence.clear()
                 blocked = True
-            now = time.monotonic()
+            now = time.monotonic() if preview is None else preview_start_time
             intents = []
             if not blocked and f.pts - last_play <= 20:
-                intents = vision.observe(field, f.pts)
-                if evidence.update(f.pts, intents) or (
-                    not valid and tracking_body(intents, controller.active)
+                intents = preview if preview is not None else vision.observe(field, f.pts)
+                if (
+                    preview is not None
+                    or evidence.update(f.pts, intents)
+                    or (not valid and tracking_body(intents, controller.active))
                 ):
                     last_play = f.pts
             if blocked or (f.pts - last_play > 0.12 and not evidence.supported(f.pts)):
@@ -377,6 +401,8 @@ def run(a):
             "elapsed_s": round(time.monotonic() - start, 3),
             "touch": a.touch,
         }
+        if meter_motion.active:
+            summary["content_inset_px"] = meter_motion.inset
         if dispatch:
             summary["dispatch"] = dispatch.stats()
         print(json.dumps(summary), flush=True)

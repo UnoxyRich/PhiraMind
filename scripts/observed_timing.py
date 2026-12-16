@@ -60,7 +60,7 @@ def process(task):
         or digest(play / "trace.jsonl") != checks["trace_sha256"]
     ):
         raise ValueError(f"Recording changed after alignment for {key}")
-    motion = np.load(data / "motion" / f"{key}.npy", mmap_mode="r")
+    motion = ex.recorded_motion(data, key, checks.get("content_inset_px", 0))
     report = dict(id=key)
     observations = stream(play, model(vision), checks["shift_s"], seed + key * 1009, seconds, report)
     group = from_observations(motion, observations)

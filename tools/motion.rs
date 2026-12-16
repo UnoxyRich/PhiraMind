@@ -13,7 +13,7 @@ use std::{
     io::{self, Read, Write},
 };
 
-const ASPECT: f32 = 16. / 9.;
+const DEFAULT_ASPECT: f32 = 16. / 9.;
 const FPS: f64 = 60.;
 const MAX_RECORDS: usize = 1_200_000;
 
@@ -75,16 +75,22 @@ async fn parse(source: &str) -> Result<(Chart, Vec<usize>)> {
     ))
 }
 
-fn pose(lines: &mut [JudgeLine], id: usize, t: f64, depth: usize) -> Result<(Vector, f32)> {
+fn pose(
+    lines: &mut [JudgeLine],
+    id: usize,
+    t: f64,
+    depth: usize,
+    aspect: f32,
+) -> Result<(Vector, f32)> {
     ensure!(depth <= 64 && id < lines.len(), "invalid line ancestry");
     let line = &mut lines[id];
     line.object.set_time(t);
     let mut p = line.object.translation.now();
-    p.y /= ASPECT;
+    p.y /= aspect;
     let mut r = line.object.rotation.now().to_radians();
     let rotate = line.rot_with_parent;
     if let Some(parent) = line.parent {
-        let (q, angle) = pose(lines, parent, t, depth + 1)?;
+        let (q, angle) = pose(lines, parent, t, depth + 1, aspect)?;
         let (s, c) = angle.sin_cos();
         p = q + Vector::new(c * p.x - s * p.y, s * p.x + c * p.y);
         if rotate {
@@ -94,11 +100,11 @@ fn pose(lines: &mut [JudgeLine], id: usize, t: f64, depth: usize) -> Result<(Vec
     Ok((p, r))
 }
 
-fn screen(p: Vector) -> (f32, f32) {
-    (0.5 + 0.5 * p.x, 0.5 - 0.5 * p.y * ASPECT)
+fn screen(p: Vector, aspect: f32) -> (f32, f32) {
+    (0.5 + 0.5 * p.x, 0.5 - 0.5 * p.y * aspect)
 }
 
-fn export(mut chart: Chart, custom: &[usize], mut out: impl Write) -> Result<()> {
+fn export(mut chart: Chart, custom: &[usize], aspect: f32, mut out: impl Write) -> Result<()> {
     let mut count = 0;
     let mut uid = 0;
     let mut final_frame = 0;
@@ -118,17 +124,19 @@ fn export(mut chart: Chart, custom: &[usize], mut out: impl Write) -> Result<()>
             if !(0.0..=1200.).contains(&note.time) || end > note.time + 60. || !end.is_finite() {
                 continue;
             }
-            let (q, rot) = pose(&mut chart.lines, id, note.time, 0)?;
+            let (q, rot) = pose(&mut chart.lines, id, note.time, 0, aspect)?;
             note.object.set_time(note.time);
-            let hit =
-                screen(q + Vector::new(rot.cos(), rot.sin()) * note.object.translation.0.now());
+            let hit = screen(
+                q + Vector::new(rot.cos(), rot.sin()) * note.object.translation.0.now(),
+                aspect,
+            );
             let sign = if note.above { 1.0 } else { -1.0 };
             let start_frame = ((note.time - 0.95) * FPS).ceil() as i32;
             let last_frame = ((end + 0.16) * FPS).floor() as i32;
             final_frame = final_frame.max(last_frame);
             for frame in start_frame..=last_frame {
                 let t = frame as f64 / FPS;
-                let (center, theta) = pose(&mut chart.lines, id, t, 0)?;
+                let (center, theta) = pose(&mut chart.lines, id, t, 0, aspect)?;
                 let line = &mut chart.lines[id];
                 line.height.set_time(t);
                 line.incline.set_time(t);
@@ -153,10 +161,12 @@ fn export(mut chart: Chart, custom: &[usize], mut out: impl Write) -> Result<()>
                 let (s, c) = theta.sin_cos();
                 let along = Vector::new(c, s);
                 let normal = Vector::new(-s, c) * sign;
-                let (x, y) =
-                    screen(center + along * (tr.x * xfactor) + normal * ((offset + tr.y) / ASPECT));
-                let (tx, ty) = screen(center + along * tr.x);
-                let length = ((tail - h) * speed - offset as f64) as f32 * 0.5 / ASPECT;
+                let (x, y) = screen(
+                    center + along * (tr.x * xfactor) + normal * ((offset + tr.y) / aspect),
+                    aspect,
+                );
+                let (tx, ty) = screen(center + along * tr.x, aspect);
+                let length = ((tail - h) * speed - offset as f64) as f32 * 0.5 / aspect;
                 let scale =
                     note.object.scale.0.now_opt().unwrap_or(1.) * ctrl.size.now_opt().unwrap_or(1.);
                 let hidden = (!line.show_below && t < note.time && delta < -0.001)
@@ -204,7 +214,7 @@ fn export(mut chart: Chart, custom: &[usize], mut out: impl Write) -> Result<()>
     // Decorative lines can be separate from the invisible line carrying the notes.
     let mut line_count = vec![0u8; final_frame as usize + 1];
     let length_factor = if chart.settings.line_reference_y_axis {
-        1. / ASPECT
+        1. / aspect
     } else {
         1.
     };
@@ -226,13 +236,13 @@ fn export(mut chart: Chart, custom: &[usize], mut out: impl Write) -> Result<()>
             if a < 0.07 {
                 continue;
             }
-            let (p, angle) = pose(&mut chart.lines, id, t, 0)?;
-            let (x, y) = screen(p);
+            let (p, angle) = pose(&mut chart.lines, id, t, 0, aspect)?;
+            let (x, y) = screen(p, aspect);
             let (s, c) = angle.sin_cos();
             let scale = chart.lines[id].object.scale.now_with_def(1., 1.);
             let half = 3. * chart.settings.line_length_scale * scale.x.abs() * length_factor;
             let d = (p.x * s - p.y * c).abs();
-            if d > s.abs() + c.abs() / ASPECT + 0.1 || half < 0.01 || scale.y.abs() < 0.03 {
+            if d > s.abs() + c.abs() / aspect + 0.1 || half < 0.01 || scale.y.abs() < 0.03 {
                 continue;
             }
             let row: [f32; 20] = [
@@ -275,5 +285,16 @@ fn main() -> Result<()> {
     let s = String::from_utf8_lossy(&bytes);
     let rt = tokio::runtime::Builder::new_current_thread().build()?;
     let (chart, custom) = rt.block_on(parse(s.trim_start_matches('\u{feff}')))?;
-    export(chart, &custom, io::BufWriter::new(io::stdout().lock()))
+    let aspect = env::args()
+        .nth(2)
+        .map(|s| s.parse::<f32>())
+        .transpose()?
+        .unwrap_or(DEFAULT_ASPECT);
+    ensure!((0.65..=2.5).contains(&aspect), "invalid playfield aspect");
+    export(
+        chart,
+        &custom,
+        aspect,
+        io::BufWriter::new(io::stdout().lock()),
+    )
 }

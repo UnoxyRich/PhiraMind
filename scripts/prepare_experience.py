@@ -73,8 +73,10 @@ def inspect(task):
     if not config["details"] or trial["performance"]["stream_size"] != [960, 540]:
         raise ValueError("Training needs detailed 960x540 observations")
     trace = play / "trace.jsonl"
-    data = np.load(root / "motion" / f"{key}.npy", mmap_mode="r")
+    inset = trial["performance"].get("content_inset_px", 0)
+    data = ex.recorded_motion(root, key, inset)
     return dict(
+        **({"content_inset_px": inset} if inset else {}),
         id=key,
         **ex.alignment(data, trace),
         **({"recovered": True} if directory.parent.name == "recovery" else {}),
@@ -89,7 +91,7 @@ def write(task):
     play = directory / "play"
     seq, pts = ex.frame_times(play / "trace.jsonl")
     times = pts + item["shift_s"]
-    data = np.load(root / "motion" / f"{key}.npy", mmap_mode="r")
+    data = ex.recorded_motion(root, key, item.get("content_inset_px", 0))
     ticks = np.ascontiguousarray(data[:, m.FRAME], dtype=np.int32)
     rng = np.random.default_rng(seed + 1009 * key)
     ends = ex.sample_ends(data, times, rng, count)
