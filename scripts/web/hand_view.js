@@ -112,7 +112,20 @@
     menu.value = session.key;
     el("songName").textContent = session.title;
     const badge = el("sourceMode");
-    badge.classList.toggle("live", motion.live);
+    el("sourceBadge").classList.toggle("live", motion.live);
+    const jumpLink = el("recordedRun");
+    const counterpart = {
+      44539: "live-eight",
+      10875: "live-six",
+      six: "live-six",
+      two: "live-two",
+      phone: "live-phone",
+      relay: "live-relay",
+      wide: "live-two",
+    }[session.key];
+    jumpLink.hidden = !counterpart || !records.some((s) => s.key === counterpart);
+    if (jumpLink.hidden) jumpLink.removeAttribute("href");
+    else jumpLink.href = "#" + counterpart;
     badge.textContent = motion.live ? "Recorded motion" : "Reconstructed";
     badge.title = motion.live ? "Joint poses from the Android run" : "Modeled from archived touches";
     document.title = session.title + " · PhiraMind in 3D";

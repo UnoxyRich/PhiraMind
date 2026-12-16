@@ -7,6 +7,10 @@
 .eyebrow,.counter { font:700 12px var(--display); color:var(--accent); text-transform:uppercase; letter-spacing:.09em }
 .eyebrow { margin-bottom:5px }
 h1 { font-size:clamp(30px,3vw,44px) }
+.watch-links { display:flex; gap:5px 18px; flex-wrap:wrap; font-weight:650; font-size:15px }
+.watch-links:has(a) { margin-top:9px }
+.watch-links a { color:var(--accent) }
+.watch-links a:hover { text-decoration:underline; text-underline-offset:3px }
 .explain { max-width:530px; color:var(--muted); font-size:16px; text-wrap:pretty }
 .walk { display:grid; grid-template-columns:minmax(0,1fr) minmax(350px,30%); align-items:start; gap:26px }
 .study-field { border-radius:16px; overflow:hidden }

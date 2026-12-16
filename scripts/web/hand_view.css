@@ -907,7 +907,7 @@ dt {
   border-style: dashed;
   box-shadow: none;
 }
-#sourceMode,
+#sourceBadge,
 #mechanics {
   position: absolute;
   left: 50%;
@@ -925,19 +925,33 @@ dt {
   border: 1px solid #ffffff1c;
   border-radius: 10px;
 }
-#sourceMode {
+#sourceBadge {
   top: 28px;
   padding: 7px 12px;
   letter-spacing: 0.12px;
 }
-#sourceMode::before {
+#recordedRun {
+  pointer-events: auto;
+  color: var(--right);
+  padding: 6px 0 6px 9px;
+  margin-block: -6px;
+  border-left: 1px solid var(--line);
+  font-weight: 600;
+  text-decoration: none;
+}
+#recordedRun:hover,
+#recordedRun:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#sourceBadge::before {
   content: "";
   width: 7px;
   height: 7px;
   border: 1px dashed #ffcb78;
   border-radius: 50%;
 }
-#sourceMode.live::before {
+#sourceBadge.live::before {
   background: var(--right);
   border: 0;
   box-shadow: 0 0 8px #6cf7c760;
@@ -965,7 +979,7 @@ dt {
   }
 }
 @media (max-width: 940px), (max-height: 560px) {
-  #sourceMode {
+  #sourceBadge {
     top: auto;
     bottom: 17px;
     left: var(--pad);
@@ -984,7 +998,7 @@ dt {
   #tipSpeed {
     display: none;
   }
-  #sourceMode {
+  #sourceBadge {
     bottom: 12px;
   }
   #mechanics {
@@ -1007,7 +1021,7 @@ dt {
     position: absolute;
     inset: -8px -5px;
   }
-  #sourceMode {
+  #sourceBadge {
     inset: 57px auto auto 50%;
     transform: translateX(-50%);
   }

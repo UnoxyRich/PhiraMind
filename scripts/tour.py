@@ -148,6 +148,7 @@ def tour(folder):
             clip["received"] = row
     companions = (
         "Hands in 3D.html",
+        "3D/Hands-in-motion.mp4",
         "Results.html",
         "Compare-songs.html",
         "Compare-hands.html",
