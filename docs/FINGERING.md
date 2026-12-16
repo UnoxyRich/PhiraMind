@@ -55,6 +55,7 @@ The trace contains two clocks. The video presentation timestamp identifies which
 - **Lift to press** measures time off the glass, including any rest. **On glass** adds the lengths of consecutive moves while down.
 - **Rolls** count nearby taps less than 13 mm apart and 50–157 ms apart that change finger. **Chords** group near-simultaneous presses. **Anchored holds** keep a finger down while another plays.
 - **Long slides** travel at least 24 mm in one drag. **Wide reaches** travel at least 50 mm after lifting.
+- **Approaches** highlights presses where a free fingertip was forecast at least 24 mm from its final DOWN within the preceding 175 ms. The dashed trace follows consecutive forecasts of the same digit and stops at a missing estimate or a gap over 70 ms. The last step is measured from the previous forecast to the rounded contact pixel on the video clock. Coordinates in millimeters use the selected width and the upper-left corner of the playfield.
 
 For a trial folder created by the benchmark, compare the two clocks directly.
 

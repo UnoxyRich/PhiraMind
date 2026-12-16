@@ -164,11 +164,16 @@ def test_touch_replay_is_usable_without_local_movie(browser):
 def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(browser):
     import base64
 
-    from scripts.contact_log import encode, encode_sent
+    from scripts.contact_log import encode, encode_air, encode_sent
 
     rows = [
+        dict(pts=0.92, events=[], hover=[[0, 0.27, 0.7]]),
+        dict(pts=0.96, events=[], hover=[[0, 0.36, 0.7]]),
+        dict(pts=0.98, events=[], hover=[[0, 0.38, 0.7]]),
         dict(pts=1.0, events=[[0, 0, 0.4, 0.7]], sent_us=[8000]),
         dict(pts=1.05, events=[[1, 0, 0.4, 0.7]], sent_us=[58000]),
+        dict(pts=1.10, events=[], hover=[[2, 0.39, 0.7]]),
+        dict(pts=1.11, events=[], hover=[[1, 0.61, 0.7]]),
         dict(pts=1.13, events=[[0, 2, 0.41, 0.7]], sent_us=[134000]),
         dict(pts=1.18, events=[[1, 2, 0.41, 0.7]], sent_us=[186000]),
         dict(pts=1.45, events=[[0, 0, 0.1, 0.7]], sent_us=[458000], gestures=[[1, 0]], hold_flicks=[0]),
@@ -186,14 +191,24 @@ def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(brows
             dict(
                 duration=3,
                 events=base64.b64encode(encode(rows, 0)).decode(),
+                air=base64.b64encode(encode_air(rows, 0)).decode(),
                 sent=base64.b64encode(encode_sent(rows)).decode(),
                 width_mm=210,
             ),
         )
         assert page.locator(".stroke strong").inner_text() == "L1 · Tap"
+        landing, step = page.locator(".trace-placement span").all()
+        assert landing.inner_text() == "L1 landed 84.1 mm from left · 82.6 mm from top"
+        assert step.inner_text() == "Last planned step · 4.3 mm in 20 ms"
+        page.get_by_role("button", name="Plans on").click()
+        assert step.is_hidden() and landing.is_visible()
         select = page.get_by_label("Step through technique")
+        select.select_option(label="Approaches (1)")
+        assert step.is_visible()
+        assert page.get_by_role("button", name="Plans on").get_attribute("aria-pressed") == "true"
         select.select_option(label="Finger rolls (1)")
         assert page.locator(".stroke strong").inner_text() == "L1 → L2"
+        assert step.inner_text() == "No visible plan before contact"
         assert page.locator(".touch-dwell strong").inner_text() == "52 ms"
         select.select_option(label="Hold + flick (1)")
         assert page.locator(".stroke strong").inner_text() == "L1 · Hold + flick"

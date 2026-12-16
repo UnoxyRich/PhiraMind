@@ -5,28 +5,41 @@ window.renderContacts = function(root, info, clip) {
   const palette = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
   const data = new DataView(Uint8Array.from(atob(info.events), c=>c.charCodeAt(0)).buffer);
   const air = new DataView(Uint8Array.from(atob(info.air || ""), c=>c.charCodeAt(0)).buffer);
-  function plansAt(t) {
-    const limit=t*1e6;
+  function plansAt(limit) {
     let lo=0,hi=air.byteLength/8;
     while (lo<hi) {
       const mid=(lo+hi)>>>1;
       if (air.getUint32(mid*8,true)<=limit) lo=mid+1;
       else hi=mid;
     }
-    if (!lo) return [];
+    if (!lo) return {points:[]};
     const pts=air.getUint32((lo-1)*8,true), points=[];
-    if (limit-pts>70000) return points;
+    if (limit-pts>70000) return {points};
     for (let i=(lo-1)*8; i>=0 && air.getUint32(i,true)===pts; i-=8) {
       const value=air.getUint32(i+4,true);
       if (value>>>28===15) break;
       points.push([value>>>28,((value>>>14)&16383)/16383,(value&16383)/16383]);
     }
-    return points;
+    return {pts,points};
   }
   const sent = new DataView(Uint8Array.from(atob(info.sent || ""), c=>c.charCodeAt(0)).buffer);
   const width = info.width_mm || 210;
   const hand = f=>(f%2 ? "R" : "L") + String(1 + Math.floor(f/2));
   const length = (p,q)=>width*Math.hypot((p[1]-q[1])/959,(p[2]-q[2])*9/(16*539));
+  // Follow consecutive estimates for this digit backwards, starting strictly
+  // before DOWN. Never connect a gap, a cleared plan, or a different finger.
+  function approach(g) {
+    const end=Math.round(g.time*1e6), trail=[];
+    let before=end;
+    while (end-before<175000) {
+      const {pts,points}=plansAt(before-1);
+      const point=points.find(([f])=>f===g.finger);
+      if (!point || end-pts>175000 || before-pts>70000) break;
+      trail.push([pts/1e6,point[1]*959,point[2]*539]);
+      before=pts;
+    }
+    return trail;
+  }
   const gestures=[], current=new Map(), prior=new Map();
   let starts=[], selected=[], lastGesture;
   for (let b=0;b<data.byteLength;b+=9) {
@@ -85,6 +98,7 @@ window.renderContacts = function(root, info, clip) {
     '<div class="touch-flight"><small>Lift to press</small><strong></strong></div>' +
     '<div class="touch-dwell"><small>Contact</small><strong></strong></div>' +
     '<div class="touch-slide"><small>On glass</small><strong></strong></div></div>' +
+    '<div class="trace-placement" hidden><span></span><span></span></div>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
@@ -99,6 +113,12 @@ window.renderContacts = function(root, info, clip) {
   let position=0;
   let video=false;
   const panel=find(".technique"), filter=panel.querySelector("select");
+  const placement=find(".trace-placement"), [landing,step]=placement.children;
+  if (air.byteLength) {
+    for (const g of gestures) {
+      g.approaching=approach(g).some(q=>length(q,g.points[0])>=24);
+    }
+  }
   const categories = [
     ["All presses", () => true],
     ["Finger rolls", g=>g.roll],
@@ -107,6 +127,7 @@ window.renderContacts = function(root, info, clip) {
     ["Hold + flick", g=>g.dual],
     ["Long slides", g=>g.kind===3 && g.path>=24],
     ["Wide reaches", g=>g.reach>=50],
+    ["Approaches", g=>g.approaching],
   ];
   const digits=["index","middle","ring","little","thumb"];
   for (const f of [0,2,4,6,8,1,3,5,7,9]) {
@@ -134,10 +155,13 @@ window.renderContacts = function(root, info, clip) {
     }
     lastGesture=undefined;
   }
+  let trail=[];
   function detail(g) {
     if (panel.hidden || lastGesture===g) return;
     lastGesture=g;
     const values=["—","—","—","—","—"];
+    placement.hidden=!g;
+    trail=[];
     if (g) {
       let name=g.dual ? "Hold + flick" : ["Tap","Hold","Flick","Drag"][g.kind];
       if (g.roll) name=g.roll+" → "+hand(g.finger);
@@ -146,6 +170,15 @@ window.renderContacts = function(root, info, clip) {
       values[2]=g.gap===undefined?"—":Math.round(g.gap)+" ms";
       values[3]=Math.round((g.lift-g.us)/1000)+" ms";
       values[4]=g.path.toFixed(1)+" mm";
+      const p=g.points[0];
+      const x=(width*p[1]/959).toFixed(1), y=(width*9*p[2]/(16*539)).toFixed(1);
+      landing.textContent=hand(g.finger)+" landed "+x+" mm from left · "+y+" mm from top";
+      if (air.byteLength) {
+        trail=approach(g);
+        const q=trail[0];
+        step.textContent=q ? "Last planned step · "+length(p,q).toFixed(1)+" mm in "+
+          Math.round((p[0]-q[0])*1000)+" ms" : "No visible plan before contact";
+      }
     }
     panel.querySelectorAll("strong").forEach((s,k)=>s.textContent=values[k]);
     panel.querySelector(".stroke strong").style.color=g?palette[g.kind]:"white";
@@ -155,6 +188,10 @@ window.renderContacts = function(root, info, clip) {
   filter.onchange=()=>{
     pause();
     chooseCategory();
+    if (categories[Number(filter.value)][0]==="Approaches") {
+      if (!showing) toggle.click();
+      if (!showPlans) plans.click();
+    }
     jump((starts[0]||0)+.006);
   };
   const labels=find(".trace-key").children;
@@ -171,9 +208,25 @@ window.renderContacts = function(root, info, clip) {
       for(let y=60;y<540;y+=60) {ctx.moveTo(0,y);ctx.lineTo(960,y);}
       ctx.stroke();
     }
-    if (showing && showPlans) window.drawHover(ctx,plansAt(t));
     const focused=selected.findLast(g=>g.time<=t);
     detail(focused || null);
+    step.hidden=!(showing && showPlans);
+    if (showing && showPlans) {
+      if (trail.length && t-focused.time<.175) {
+        ctx.save();
+        ctx.globalAlpha=.9*(1-(t-focused.time)/.175);
+        ctx.lineWidth=3;
+        ctx.lineCap="round";
+        ctx.setLineDash([4,6]);
+        ctx.strokeStyle=palette[focused.kind];
+        ctx.beginPath();
+        ctx.moveTo(focused.points[0][1],focused.points[0][2]);
+        for (const [,x,y] of trail) ctx.lineTo(x,y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      window.drawHover(ctx,plansAt(Math.round(t*1e6)).points);
+    }
     let n=0;
     for (const g of gestures) {
       if (t<g.time) break;

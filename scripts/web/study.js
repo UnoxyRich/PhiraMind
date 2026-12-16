@@ -62,6 +62,7 @@ window.showStudy=function(root,session,clip) {
     [4,"Hold + flick","Sweep and return in a single contact."],
     [5,"Long slides","Follow a drag for at least 24 mm."],
     [6,"Wide reaches","Move at least 50 mm after lifting."],
+    [7,"Approaches","Trace a planned reach of 24 mm or more in the last 175 ms."],
   ];
   const buttons=make("div",undefined,"study-picks");
   for (const [code,title,description] of highlights) {
@@ -85,8 +86,8 @@ window.showStudy=function(root,session,clip) {
   const guide=make("section",undefined,"study-guide");
   guide.append(
     make("h2","Read the replay"),
-    make("p","Choose a technique, then use ‹ and › to step between matching presses. Solid rings mark sent contacts. Dashed rings show where an approaching finger was planned."),
-    make("p","Reach is the straight-line distance from the previous lift. On glass counts movement during contact. Timings use the host send clock. The hand model uses estimated limits, without human recordings.")
+    make("p","Choose a technique, then use ‹ and › to step between matching presses. Solid rings show sent contacts. Dashed rings and trails show the estimated approach. The last planned step uses video time."),
+    make("p","Reach measures straight from the previous lift. On glass counts movement during contact. Lift and contact times come from the host send clock. Finger limits are estimates, without human recordings.")
   );
   root.append(guide);
   return dispose;
