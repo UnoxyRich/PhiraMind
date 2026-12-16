@@ -1,0 +1,12 @@
+[
+  {
+    "id": 51450,
+    "score": 863628,
+    "perfect": 1763,
+    "good": 9,
+    "bad": 2,
+    "miss": 124,
+    "screenshot_sha256": "dc2acbb6533e1cfb51c1bd2d1a9f0804029b39c87500472aecde2b27b17064b4",
+    "reason": "Score still animating. Reconstructed from all four visible judgments and 472 max combo. Displayed accuracy 93.20%."
+  }
+]
