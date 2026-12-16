@@ -1,0 +1,417 @@
+{
+  "model_sha256": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+  "split": "val",
+  "charts": 116,
+  "examples": 5568,
+  "radius_width": 0.03,
+  "reports": [
+    {
+      "threshold": 0.22,
+      "all": {
+        "correct": 28015,
+        "predicted": 30146,
+        "labeled": 30155,
+        "precision": 0.92931,
+        "recall": 0.92903,
+        "f1": 0.92917
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12500,
+          "predicted": 12785,
+          "labeled": 12713,
+          "precision": 0.97771,
+          "recall": 0.98325,
+          "f1": 0.98047
+        },
+        "hold": {
+          "correct": 3333,
+          "predicted": 3494,
+          "labeled": 3556,
+          "precision": 0.95392,
+          "recall": 0.93729,
+          "f1": 0.94553
+        },
+        "flick": {
+          "correct": 2332,
+          "predicted": 2520,
+          "labeled": 2625,
+          "precision": 0.9254,
+          "recall": 0.88838,
+          "f1": 0.90651
+        },
+        "drag": {
+          "correct": 8458,
+          "predicted": 9696,
+          "labeled": 9669,
+          "precision": 0.87232,
+          "recall": 0.87475,
+          "f1": 0.87353
+        },
+        "sustain": {
+          "correct": 1392,
+          "predicted": 1651,
+          "labeled": 1592,
+          "precision": 0.84313,
+          "recall": 0.87437,
+          "f1": 0.85846
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8476,
+        "recall": 0.90818,
+        "abs_time_error_ms": {
+          "mean": 10.9515,
+          "median": 4.4993,
+          "p90": 21.4974
+        },
+        "landing_error_pct_width": {
+          "mean": 1.7595,
+          "median": 0.4371,
+          "p90": 2.4339
+        }
+      }
+    },
+    {
+      "threshold": 0.32,
+      "all": {
+        "correct": 27916,
+        "predicted": 28984,
+        "labeled": 30155,
+        "precision": 0.96315,
+        "recall": 0.92575,
+        "f1": 0.94408
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12495,
+          "predicted": 12663,
+          "labeled": 12713,
+          "precision": 0.98673,
+          "recall": 0.98285,
+          "f1": 0.98479
+        },
+        "hold": {
+          "correct": 3331,
+          "predicted": 3432,
+          "labeled": 3556,
+          "precision": 0.97057,
+          "recall": 0.93673,
+          "f1": 0.95335
+        },
+        "flick": {
+          "correct": 2325,
+          "predicted": 2401,
+          "labeled": 2625,
+          "precision": 0.96835,
+          "recall": 0.88571,
+          "f1": 0.92519
+        },
+        "drag": {
+          "correct": 8385,
+          "predicted": 8990,
+          "labeled": 9669,
+          "precision": 0.9327,
+          "recall": 0.8672,
+          "f1": 0.89876
+        },
+        "sustain": {
+          "correct": 1380,
+          "predicted": 1498,
+          "labeled": 1592,
+          "precision": 0.92123,
+          "recall": 0.86683,
+          "f1": 0.8932
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8446,
+        "recall": 0.90496,
+        "abs_time_error_ms": {
+          "mean": 10.8068,
+          "median": 4.4784,
+          "p90": 21.3215
+        },
+        "landing_error_pct_width": {
+          "mean": 1.7469,
+          "median": 0.435,
+          "p90": 2.4187
+        }
+      }
+    },
+    {
+      "threshold": 0.42,
+      "all": {
+        "correct": 27784,
+        "predicted": 28405,
+        "labeled": 30155,
+        "precision": 0.97814,
+        "recall": 0.92137,
+        "f1": 0.94891
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12486,
+          "predicted": 12588,
+          "labeled": 12713,
+          "precision": 0.9919,
+          "recall": 0.98214,
+          "f1": 0.987
+        },
+        "hold": {
+          "correct": 3328,
+          "predicted": 3394,
+          "labeled": 3556,
+          "precision": 0.98055,
+          "recall": 0.93588,
+          "f1": 0.9577
+        },
+        "flick": {
+          "correct": 2311,
+          "predicted": 2353,
+          "labeled": 2625,
+          "precision": 0.98215,
+          "recall": 0.88038,
+          "f1": 0.92849
+        },
+        "drag": {
+          "correct": 8289,
+          "predicted": 8641,
+          "labeled": 9669,
+          "precision": 0.95926,
+          "recall": 0.85728,
+          "f1": 0.90541
+        },
+        "sustain": {
+          "correct": 1370,
+          "predicted": 1429,
+          "labeled": 1592,
+          "precision": 0.95871,
+          "recall": 0.86055,
+          "f1": 0.90698
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8402,
+        "recall": 0.90025,
+        "abs_time_error_ms": {
+          "mean": 10.7554,
+          "median": 4.4661,
+          "p90": 21.012
+        },
+        "landing_error_pct_width": {
+          "mean": 1.7434,
+          "median": 0.4328,
+          "p90": 2.4111
+        }
+      }
+    },
+    {
+      "threshold": 0.48,
+      "all": {
+        "correct": 27684,
+        "predicted": 28159,
+        "labeled": 30155,
+        "precision": 0.98313,
+        "recall": 0.91806,
+        "f1": 0.94948
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12482,
+          "predicted": 12565,
+          "labeled": 12713,
+          "precision": 0.99339,
+          "recall": 0.98183,
+          "f1": 0.98758
+        },
+        "hold": {
+          "correct": 3322,
+          "predicted": 3379,
+          "labeled": 3556,
+          "precision": 0.98313,
+          "recall": 0.9342,
+          "f1": 0.95804
+        },
+        "flick": {
+          "correct": 2293,
+          "predicted": 2325,
+          "labeled": 2625,
+          "precision": 0.98624,
+          "recall": 0.87352,
+          "f1": 0.92646
+        },
+        "drag": {
+          "correct": 8226,
+          "predicted": 8492,
+          "labeled": 9669,
+          "precision": 0.96868,
+          "recall": 0.85076,
+          "f1": 0.9059
+        },
+        "sustain": {
+          "correct": 1361,
+          "predicted": 1398,
+          "labeled": 1592,
+          "precision": 0.97353,
+          "recall": 0.8549,
+          "f1": 0.91037
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8370,
+        "recall": 0.89682,
+        "abs_time_error_ms": {
+          "mean": 10.6926,
+          "median": 4.4576,
+          "p90": 20.898
+        },
+        "landing_error_pct_width": {
+          "mean": 1.7389,
+          "median": 0.4309,
+          "p90": 2.3966
+        }
+      }
+    },
+    {
+      "threshold": 0.52,
+      "all": {
+        "correct": 27563,
+        "predicted": 27949,
+        "labeled": 30155,
+        "precision": 0.98619,
+        "recall": 0.91404,
+        "f1": 0.94875
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12476,
+          "predicted": 12551,
+          "labeled": 12713,
+          "precision": 0.99402,
+          "recall": 0.98136,
+          "f1": 0.98765
+        },
+        "hold": {
+          "correct": 3316,
+          "predicted": 3366,
+          "labeled": 3556,
+          "precision": 0.98515,
+          "recall": 0.93251,
+          "f1": 0.9581
+        },
+        "flick": {
+          "correct": 2284,
+          "predicted": 2311,
+          "labeled": 2625,
+          "precision": 0.98832,
+          "recall": 0.8701,
+          "f1": 0.92545
+        },
+        "drag": {
+          "correct": 8135,
+          "predicted": 8336,
+          "labeled": 9669,
+          "precision": 0.97589,
+          "recall": 0.84135,
+          "f1": 0.90364
+        },
+        "sustain": {
+          "correct": 1352,
+          "predicted": 1385,
+          "labeled": 1592,
+          "precision": 0.97617,
+          "recall": 0.84925,
+          "f1": 0.9083
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8328,
+        "recall": 0.89232,
+        "abs_time_error_ms": {
+          "mean": 10.5046,
+          "median": 4.4407,
+          "p90": 20.7003
+        },
+        "landing_error_pct_width": {
+          "mean": 1.732,
+          "median": 0.4289,
+          "p90": 2.3851
+        }
+      }
+    },
+    {
+      "threshold": 0.6,
+      "all": {
+        "correct": 27198,
+        "predicted": 27479,
+        "labeled": 30155,
+        "precision": 0.98977,
+        "recall": 0.90194,
+        "f1": 0.94382
+      },
+      "by_type": {
+        "tap": {
+          "correct": 12432,
+          "predicted": 12489,
+          "labeled": 12713,
+          "precision": 0.99544,
+          "recall": 0.9779,
+          "f1": 0.98659
+        },
+        "hold": {
+          "correct": 3300,
+          "predicted": 3343,
+          "labeled": 3556,
+          "precision": 0.98714,
+          "recall": 0.92801,
+          "f1": 0.95666
+        },
+        "flick": {
+          "correct": 2242,
+          "predicted": 2264,
+          "labeled": 2625,
+          "precision": 0.99028,
+          "recall": 0.8541,
+          "f1": 0.91716
+        },
+        "drag": {
+          "correct": 7907,
+          "predicted": 8043,
+          "labeled": 9669,
+          "precision": 0.98309,
+          "recall": 0.81777,
+          "f1": 0.89284
+        },
+        "sustain": {
+          "correct": 1317,
+          "predicted": 1340,
+          "labeled": 1592,
+          "precision": 0.98284,
+          "recall": 0.82726,
+          "f1": 0.89836
+        }
+      },
+      "near_contact": {
+        "labeled": 9333,
+        "matched": 8217,
+        "recall": 0.88042,
+        "abs_time_error_ms": {
+          "mean": 10.254,
+          "median": 4.3939,
+          "p90": 20.195
+        },
+        "landing_error_pct_width": {
+          "mean": 1.7077,
+          "median": 0.4246,
+          "p90": 2.3375
+        }
+      }
+    }
+  ]
+}
