@@ -350,15 +350,34 @@ header .picker > svg:first-child {
   gap: 9px;
   min-width: 96px;
 }
-.fingers div {
+.fingers button {
   display: flex;
   align-items: center;
+  justify-content: start;
+  min-height: 0;
+  min-width: 0;
+  pointer-events: auto;
+  text-shadow: inherit;
+  border-radius: 4px;
   gap: 9px;
   color: #c7cede;
   transition: color 0.08s;
 }
-.right .fingers div {
+.right .fingers button {
   flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.fingers button:hover,
+.fingers button[aria-pressed="true"] {
+  background: transparent;
+  color: white;
+}
+.fingers button[aria-pressed="true"] i {
+  outline: 1px solid white;
+  outline-offset: 4px;
+}
+.fingers button:hover b {
+  color: var(--side);
 }
 .fingers i {
   box-sizing: content-box;
@@ -371,6 +390,10 @@ header .picker > svg:first-child {
 .fingers b {
   font-weight: 500;
   min-width: 45px;
+  text-align: left;
+}
+.right .fingers b {
+  text-align: right;
 }
 .fingers small {
   font-size: 12px;
@@ -936,6 +959,11 @@ dt {
   padding-left: 14px;
   border-left: 1px solid #ffffff2a;
 }
+@media (max-width: 1110px) {
+  #pair {
+    display: none;
+  }
+}
 @media (max-width: 940px), (max-height: 560px) {
   #sourceMode {
     top: auto;
@@ -953,6 +981,9 @@ dt {
   }
 }
 @media (max-width: 600px), (max-height: 555px) {
+  #tipSpeed {
+    display: none;
+  }
   #sourceMode {
     bottom: 12px;
   }
@@ -968,6 +999,14 @@ dt {
 }
 
 @media (max-width: 510px) {
+  .fingers button {
+    position: relative;
+  }
+  .fingers button::before {
+    content: "";
+    position: absolute;
+    inset: -8px -5px;
+  }
   #sourceMode {
     inset: 57px auto auto 50%;
     transform: translateX(-50%);
@@ -977,10 +1016,18 @@ dt {
     bottom: auto;
     background: #101320ef;
   }
-  .handStatus { padding-inline: 8px; }
-  .fingers { min-width: auto; }
+  .handStatus {
+    padding-inline: 8px;
+  }
+  .fingers {
+    min-width: auto;
+  }
 }
 @media (max-width: 352px) {
-  .fingers { gap: 8px; }
-  .handStatus.right { left: 92px; }
+  .fingers {
+    gap: 8px;
+  }
+  .handStatus.right {
+    left: 92px;
+  }
 }

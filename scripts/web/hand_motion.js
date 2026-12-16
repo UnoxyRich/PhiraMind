@@ -216,9 +216,22 @@ globalThis.HandMotion = (() => {
       current(t) {
         return before(gestures, t, "time");
       },
+      speed(t, f) {
+        // 3D travel per recorded interval, including airborne motion.
+        const { times, poses } = track;
+        let i = before(times, t);
+        if (times[i] === t) i--;
+        if (i < 0 || i + 1 >= times.length) return 0;
+        const k = 32 * i + 8 + 3 * f;
+        return (
+          Math.hypot(poses[k + 32] - poses[k], poses[k + 33] - poses[k + 1], poses[k + 34] - poses[k + 2]) /
+          (times[i + 1] - times[i])
+        );
+      },
       pose(t) {
         motion.constrained = sample(actor, track, clamp(t, 0, duration));
         motion.clearance = actor.health[1];
+        motion.nearest = [actor.health[2], actor.health[3]];
         motion.residual = actor.health[7];
         return [0, 1].map((h) => surface(actor, h, lists, rig, t, live));
       },

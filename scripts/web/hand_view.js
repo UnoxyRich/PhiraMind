@@ -2,10 +2,11 @@
 (async function handReplay() {
   const el = (id) => document.getElementById(id);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const label = ["Index", "Middle", "Ring", "Little"];
+  const label = ["Index", "Middle", "Ring", "Little", "Thumb"];
   const kind = ["Tap", "Hold", "Flick", "Drag"];
   const palette = ["#baa5ff", "#68ebc5"];
   const pressName = (g) => (g.finger % 2 ? "Right " : "Left ") + label[g.finger >> 1].toLowerCase();
+  const shortDigit = (f) => (f % 2 ? "R " : "L ") + label[f >> 1].toLowerCase();
   const action = (g) => (g.dual ? "Hold + flick" : kind[g.kind]);
   const film = el("film"),
     archive = el("archive"),
@@ -83,6 +84,13 @@
     wasPlaying = false;
   const ids = [],
     times = el("moments");
+  let pinned = -1;
+  function pin(f) {
+    pinned = pinned === f ? -1 : f;
+    ids.forEach(({ row }, i) => setPressed(row, i === pinned));
+    if (!pressed(el("bones"))) el("bones").click();
+    else frame(t, selected < 0 ? null : selected);
+  }
   const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const opt = (text, key) => new Option(text, key);
@@ -120,12 +128,17 @@
       " sessions available. The player can show a grid when a recording is missing. The game recordings are silent.";
     for (const name of ["left", "right"]) el(name).replaceChildren();
     ids.length = 0;
+    pinned = -1;
     for (let f = 0; f < session.replay.fingers; f++) {
-      const row = document.createElement("div"),
+      const row = document.createElement("button"),
         text = document.createElement("b"),
         indicator = document.createElement("i"),
         note = document.createElement("small");
       text.textContent = label[f >> 1];
+      row.title = "Inspect " + pressName({ finger: f }).toLowerCase();
+      row.setAttribute("aria-label", row.title);
+      setPressed(row, false);
+      row.onclick = () => pin(f);
       row.append(indicator, text, note);
       el(f % 2 ? "right" : "left").append(row);
       ids.push({ row, note });
@@ -286,11 +299,13 @@
   function frame(at, focus = null) {
     if (!motion) return;
     t = clamp(at, 0, motion.duration);
-    const states = stage.frame(t);
     cursor = motion.current(t);
-    if (!video) diagram(states);
     const hit = focus ?? cursor;
     const g = motion.gestures[hit];
+    const finger = pinned < 0 ? (g?.finger ?? 0) : pinned;
+    stage.focus = finger;
+    const states = stage.frame(t);
+    if (!video) diagram(states);
     if (g) {
       if (hit !== lastMark) {
         el("gesture").textContent = pressName(g) + "  ·  " + action(g) + "  ·  #" + g.number;
@@ -306,12 +321,13 @@
       if (ids[f].note.textContent !== name) ids[f].note.textContent = name;
     }
     if (pressed(el("bones"))) {
-      const finger = g?.finger || 0;
       const pad = states[finger % 2].pads[finger >> 1];
-      el("digit").textContent = g ? pressName(g) : "Left index";
+      el("digit").textContent = pressName({ finger });
       el("bend").textContent = "  " + Math.round(pad.bend) + "°";
       el("lift").textContent = Math.max(0, pad.point.z - pad.r).toFixed(1) + " mm";
+      el("velocity").textContent = Math.round(motion.speed(t, finger)) + " mm/s";
       el("gap").textContent = motion.clearance.toFixed(2) + " mm";
+      el("pair").textContent = " · " + motion.nearest.map(shortDigit).join(" / ");
     }
     el("clock").textContent = asClock(t, true);
     seek.value = t;
@@ -450,6 +466,10 @@
   el("in").onclick = () => stage.adjust(1.18);
   el("bones").onclick = () => {
     const x = !pressed(el("bones"));
+    if (!x) {
+      pinned = -1;
+      ids.forEach(({ row }) => setPressed(row, false));
+    }
     setPressed(el("bones"), x);
     setPressed(el("hideHands"), false);
     stage.mode(x ? "xray" : "solid");
@@ -460,6 +480,8 @@
     const hidden = !pressed(el("hideHands"));
     setPressed(el("hideHands"), hidden);
     setPressed(el("bones"), false);
+    pinned = -1;
+    ids.forEach(({ row }) => setPressed(row, false));
     stage.mode(hidden ? "off" : "solid");
     el("mechanics").hidden = true;
   };

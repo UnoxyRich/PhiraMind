@@ -384,6 +384,14 @@ globalThis.HandStage = (() => {
       this.skin = [surfaceMat(false, this.blockers), surfaceMat(true, this.blockers)];
       this.hands = [HandModel.make(model, -1, this.skin), HandModel.make(model, 1, this.skin)];
       this.boneViews = color.map((c) => skeleton(s, c));
+      this.focus = -1;
+      this.focusRing = solid(
+        s,
+        new T.RingGeometry(3.4, 4.15, 40),
+        new T.MeshBasicMaterial({ color: 0xf7f9ff, transparent: true, depthTest: false, depthWrite: false }),
+      );
+      this.focusRing.renderOrder = 21;
+      this.focusRing.visible = false;
       this.handShadows = [];
       for (const hand of this.hands) {
         s.add(hand.group);
@@ -578,6 +586,13 @@ globalThis.HandStage = (() => {
     frame(t, states = this.sim.pose(t)) {
       this.t = t;
       this.state = states;
+      this.focusRing.visible = this.style === "xray" && this.focus >= 0;
+      if (this.focusRing.visible) {
+        const side = states[this.focus % 2];
+        const pt = side.pads[this.focus >> 1].point;
+        this.focusRing.position.set(pt.x * side.sign, pt.y, pt.z);
+        this.focusRing.quaternion.copy(this.cam.quaternion);
+      }
       for (const [i, s] of states.entries()) {
         this.hands[i].apply(s);
         for (let j = 0; j < 5; j++) {
