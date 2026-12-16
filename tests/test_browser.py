@@ -38,13 +38,17 @@ def test_browser_local_song_search_and_shutdown(browser, tmp_path):
         try:
             page.goto(server.url)
             page.locator("#action:enabled").wait_for(timeout=5000)
-            assert page.locator("#libraryTotal").inner_text() == "1 chart"
+            assert page.locator("#libraryTotal").inner_text() == "2 charts"
             assert page.locator("#statsLabel").inner_text() == "168 notes"
             assert page.evaluate("document.body.scrollWidth === innerWidth")
             page.keyboard.press("/")
             assert page.evaluate("document.activeElement.id") == "find"
             page.locator("#find").fill("missing song")
             assert page.locator(".song").count() == 0
+            page.locator("#find").fill("relay")
+            page.locator(".song").click()
+            assert page.locator("#statsLabel").inner_text() == "270 notes"
+            assert page.locator("#headline").inner_text() == "Relay"
             page.locator("#find").fill("slip")
             page.locator(".song").click()
             assert page.locator("#headline").text_content() == "Slipstream"
@@ -98,11 +102,11 @@ def test_active_session_exposes_stop_and_recovers_after_cancellation(browser, tm
             page.get_by_role("button", name="Stop", exact=True).wait_for()
             assert page.locator("#stopIcon").is_visible()
             assert not page.locator("#playIcon").is_visible()
-            assert page.locator("#quit").is_disabled() and page.locator(".song").is_disabled()
+            assert page.locator("#quit").is_disabled() and page.locator(".song:enabled").count() == 0
             studio._set(phase="stopped")
             page.get_by_role("button", name="Play with AI", exact=True).wait_for()
             assert page.locator("#playIcon").is_visible() and not page.locator("#stopIcon").is_visible()
-            assert page.locator("#quit").is_enabled() and page.locator(".song").is_enabled()
+            assert page.locator("#quit").is_enabled() and page.locator(".song:enabled").count() == 2
             assert not page.locator("#loading").is_visible()
         finally:
             server.shutdown()

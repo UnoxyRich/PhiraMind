@@ -40,7 +40,9 @@ def launch_command(catalog, chart_id, out, work):
         "--out",
         str(out),
     ]
-    if chart_id:
+    if chart_id == -1:
+        cmd += ["--relay"]
+    elif chart_id:
         cmd += ["--chart-id", str(chart_id), "--library", str(catalog.paths[chart_id].parent.parent)]
     return cmd
 
@@ -295,7 +297,7 @@ class Handler(BaseHTTPRequestHandler):
             query = urlsplit(self.path).query
             after = int(query) if re.fullmatch(r"[0-9]{1,10}", query) else 0
             return self.respond(app.snapshot(after))
-        if match := re.fullmatch(r"(art|thumb)/([0-9]{1,9})", key):
+        if match := re.fullmatch(r"(art|thumb)/(-1|[0-9]{1,9})", key):
             chart_id = int(match[2])
             if chart_id in app.catalog.rows:
                 return self.respond(app.catalog.art(chart_id, match[1] == "thumb"), "image/jpeg")

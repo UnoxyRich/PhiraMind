@@ -49,8 +49,11 @@ def test_catalog_exposes_only_installed_ids_and_checked_illustrations(tmp_path):
     lock = tmp_path / "manifest.jsonl"
     lock.write_text(json.dumps(row))
     cat = Catalog(tmp_path, lock)
-    assert set(cat.rows) == {0, 4}
+    assert set(cat.rows) == {-1, 0, 4}
     assert cat.rows[0]["notes"] == sum(cat.rows[0]["counts"]) == 168
+    assert cat.rows[-1]["notes"] == sum(cat.rows[-1]["counts"]) == 270
+    assert "--relay" in launch_command(cat, -1, tmp_path / "out", tmp_path / "cache")
+    assert cat.art(-1, True) != cat.art(0, True)
     assert not {"sha256", "file", "audio", "events"}.intersection(cat.rows[4])
     assert image_bytes(package, row["package_sha256"]) == b"test" * 130
     package.write_bytes(b"changed")

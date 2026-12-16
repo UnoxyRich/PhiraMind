@@ -30,7 +30,70 @@ def event(t, u, a, b, c=0, d=0):
     }
 
 
+def relay():
+    """A 55-second two-hand exercise, separate from the public chart corpus."""
+    notes = []
+
+    def add(t, x, kind="tap", length=0, below=False):
+        notes.append((t, x, kind, length, below))
+
+    # Four lanes, then two-note chords, then a four-finger accent.
+    for bar in range(4):
+        t = 2 + 2 * bar
+        xs = (0.18, 0.37, 0.63, 0.82) if bar % 2 == 0 else (0.82, 0.63, 0.37, 0.18)
+        for i, x in enumerate(xs):
+            add(t + 0.25 * i, x)
+        for i in (0, 1):
+            add(t + 1, xs[i * 2])
+            add(t + 1.25, xs[i * 2 + 1])
+        for x in xs:
+            add(t + 1.5, x)
+    # Eight evenly spaced rapid taps, followed by a two-hand answer.
+    for bar, x in enumerate((0.30, 0.70, 0.46, 0.54)):
+        t = 10 + bar * 2
+        for i in range(8):
+            add(t + i * 0.125, x)
+        for i in range(3):
+            add(t + 1.125 + i * 0.25, 0.29 if (i + bar) % 2 else 0.71, "flick" if i == 2 else "tap")
+    # Sustain an outer note while rolling across the other three lanes.
+    for bar in range(4):
+        t = 18 + bar * 2
+        flip = bar % 2
+        add(t, 0.78 if flip else 0.22, "hold", 1.625)
+        for i, x in enumerate((0.62, 0.38, 0.78, 0.62, 0.38, 0.78)):
+            add(t + 0.25 * i, 1 - x if flip else x, "flick" if i == 5 else "tap")
+    # Hand off a long travelling chain to free the first hand for taps.
+    for bar in range(4):
+        t = 26 + bar * 2
+        for i in range(13):
+            x = 0.26 + i * 0.04
+            add(t + i * 0.125, 1 - x if bar % 2 else x, "drag")
+        for i in range(3):
+            add(t + 1 + i * 0.25, 0.73 if bar % 2 else 0.27)
+    # Opposed approaches and sustained doubles across a moving rail.
+    for bar in range(4):
+        t = 34 + bar * 2
+        for i in range(6):
+            add(t + 0.25 * i, 0.24 + 0.036 * i, "flick" if i == 5 else "tap", below=bar % 2 == 1)
+            add(t + 0.25 * i, 0.76 - 0.036 * i, "flick" if i == 5 else "tap", below=bar % 2 == 0)
+    # A press and a flick share the same landing. Keep holding afterwards.
+    for bar in range(4):
+        t = 42 + bar * 2
+        x = 0.29 if bar % 2 else 0.71
+        add(t, x, "hold", 1.375)
+        add(t, x, "flick")
+        for j in range(6):
+            add(t + 0.25 * j, 1 - x + 0.04 * math.sin(j * math.pi / 2), "tap", below=True)
+    for x in (0.18, 0.38, 0.62, 0.82):
+        add(50, x, "hold", 1.625)
+    for x in (0.28, 0.72):
+        add(52, x, "flick")
+    return sorted(notes, key=lambda n: n[0])
+
+
 def pattern(variant="mixed"):
+    if variant == "relay":
+        return relay()
     rng = np.random.default_rng(299)
     seq = []
 
@@ -121,7 +184,7 @@ def chart(seq, mixed):
     return {"formatVersion": 3, "offset": 0, "judgeLineList": [line]}, duration
 
 
-def music(seq, duration):
+def music(seq, duration, *, syncopated=False):
     rate = 44100
     song = np.zeros(rate * duration, dtype=np.float64)
     rng = np.random.default_rng(731)
@@ -137,7 +200,13 @@ def music(seq, duration):
 
     for i in range((duration - 2) * 2):
         t = i * BEAT
-        root = [45, 41, 48, 43][(i // 8) % 4]
+        root = ([38, 43, 40, 45] if syncopated else [45, 41, 48, 43])[(i // 8) % 4]
+        if syncopated:
+            # Subdivision and off-beat bass outline the alternating strokes.
+            tone(t + 0.375, 0.22, 440 * 2 ** ((root + 12 - 69) / 12), 0.125, 10)
+            if i % 4 == 0:
+                for interval in (12, 19, 26):
+                    tone(t, 1.92, 440 * 2 ** ((root + interval - 69) / 12), 0.052, 1.35)
         tone(t, 0.45, 440 * 2 ** ((root - 69) / 12), 0.21, 5)
         if i % 4 in (0, 2):
             tt = np.arange(9000) / rate
@@ -165,7 +234,7 @@ def music(seq, duration):
     return buf.getvalue()
 
 
-def cover(mixed):
+def cover(mixed, *, duet=False):
     from PIL import Image
 
     x, y = np.meshgrid(np.linspace(-1.6, 1.6, 960), np.linspace(-0.9, 0.9, 540))
@@ -176,6 +245,17 @@ def cover(mixed):
         a = i * 0.085 + 0.19
         wavefront = np.abs(r - a - (0.035 * np.sin(4 * np.arctan2(y + 0.15, x - 0.42) + i * 0.45)))
         base += np.exp(-wavefront * 310)[..., None] * np.array([80, 80, 85])
+    if duet:
+        # Two linked paths echo a handover across the playfield.
+        base = np.zeros((*x.shape, 3), dtype=float) + [64, 26, 28]
+        for j in range(2):
+            c = np.array([115, 82, 216] if j == 0 else [228, 182, 36])
+            center = 0.26 + j * 0.59
+            z = np.sqrt(((x - center) * 0.94) ** 2 + ((y + (1 - j * 2) * 0.2) * 1.17) ** 2)
+            base += np.exp(-z * z * 2.4)[..., None] * c * 0.69
+            for k in range(12):
+                band = np.abs(z - 0.19 - k * 0.04)
+                base += np.exp(-band * 165)[..., None] * c * 0.90
     buffer = io.BytesIO()
     Image.fromarray(np.clip(base[:, :, ::-1], 0, 255).astype("uint8")).save(buffer, format="PNG")
     return buffer.getvalue()
@@ -183,12 +263,13 @@ def cover(mixed):
 
 def build(path: Path, variant="mixed"):
     seq = pattern(variant)
-    mixed = variant == "mixed"
+    mixed = variant in ("mixed", "relay")
+    duet = variant == "relay"
     raw, duration = chart(seq, mixed)
     info = {
-        "name": "Slipstream" if mixed else "Stillwater",
-        "level": "PM 02" if mixed else "PM 01",
-        "difficulty": 7 if mixed else 3,
+        "name": "Relay" if duet else "Slipstream" if mixed else "Stillwater",
+        "level": "PM 03" if duet else "PM 02" if mixed else "PM 01",
+        "difficulty": 12 if duet else 7 if mixed else 3,
         "charter": "PhiraMind",
         "composer": "PhiraMind",
         "illustrator": "PhiraMind",
@@ -205,14 +286,14 @@ def build(path: Path, variant="mixed"):
     with ZipFile(path, "w", compression=ZIP_DEFLATED) as zf:
         zf.writestr("info.yml", yaml.safe_dump(info))
         zf.writestr("notes.json", json.dumps(raw))
-        zf.writestr("pulse.wav", music(seq, duration))
-        zf.writestr("cover.png", cover(mixed))
+        zf.writestr("pulse.wav", music(seq, duration, syncopated=duet))
+        zf.writestr("cover.png", cover(mixed, duet=duet))
     return len(seq)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("--variant", choices=["mixed", "flat"], default="mixed")
+    p.add_argument("--variant", choices=["mixed", "flat", "relay"], default="mixed")
     args = p.parse_args()
     print(build(args.output, args.variant), "notes")

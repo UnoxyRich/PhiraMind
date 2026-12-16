@@ -109,9 +109,10 @@ def demo(args):
     cache.mkdir(parents=True, exist_ok=True)
     if args.chart_id is not None:
         args.chart = library_song(args.chart_id, args.library)
-    chart = args.chart or cache / "Slipstream.pez"
+    title = "Relay" if args.relay else "Slipstream"
+    chart = args.chart or cache / (title + ".pez")
     if not args.chart and not chart.exists():
-        build(chart, "mixed")
+        build(chart, "relay" if args.relay else "mixed")
     if not chart.is_file() or chart.suffix.lower() != ".pez":
         raise FileNotFoundError("Choose a local .pez chart")
     out = args.out.resolve()
@@ -170,7 +171,7 @@ def demo(args):
             str(out),
             str(out / "replay.mp4"),
             "--title",
-            ("Local session" if args.chart else "Slipstream"),
+            ("Local session" if args.chart else title),
             "--subtitle",
             "Guest   /   Android 15",
         ]
@@ -191,6 +192,7 @@ if __name__ == "__main__":
     p.add_argument("--headless", action="store_true")
     songs = p.add_mutually_exclusive_group()
     songs.add_argument("--chart", type=Path)
+    songs.add_argument("--relay", action="store_true", help="Play the original finger technique chart")
     songs.add_argument("--chart-id", type=int, help="Play this ID from the local corpus")
     p.add_argument(
         "--library", type=Path, help="Directory containing packages/, defaults to data/ or ../Charts/"

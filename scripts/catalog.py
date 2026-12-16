@@ -29,18 +29,18 @@ FIELDS = [
 ]
 
 
-def calibration():
-    notes = pattern()
+def calibration(relay=False):
+    notes = pattern("relay" if relay else "mixed")
     return dict(
-        id=0,
-        name="Slipstream",
-        level="PM 02",
+        id=-1 if relay else 0,
+        name="Relay" if relay else "Slipstream",
+        level="PM 03" if relay else "PM 02",
         composer="PhiraMind",
         charter="PhiraMind",
         duration=55,
         notes=len(notes),
         counts=[sum(n[2] == kind for n in notes) for kind in ("tap", "hold", "flick", "drag")],
-        difficulty=7,
+        difficulty=12 if relay else 7,
         split="demo",
     )
 
@@ -91,7 +91,7 @@ def jpeg(data, thumb):
 class Catalog:
     def __init__(self, library=None, lock=LOCK):
         folders = [library] if library else [ROOT / "data", ROOT.parent / "Charts"]
-        self.rows = {0: calibration()}
+        self.rows = {0: calibration(), -1: calibration(True)}
         self.paths = {}
         self.hashes = {}
         for key, r in entries(lock).items():
@@ -104,15 +104,15 @@ class Catalog:
                     break
 
     def art(self, key, thumb):
-        if key == 0:
-            return cached_art(None, None, thumb)
+        if key in (0, -1):
+            return cached_art(None, key, thumb)
         return cached_art(self.paths[key], self.hashes[key], thumb)
 
 
 @functools.lru_cache(maxsize=128)
 def cached_art(path, expected, thumb):
     if path is None:
-        return jpeg(cover(True), thumb)
+        return jpeg(cover(True, duet=expected == -1), thumb)
     try:
         return jpeg(image_bytes(path, expected), thumb)
     except (OSError, ValueError, BadZipFile, Image.DecompressionBombError):

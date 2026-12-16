@@ -136,7 +136,7 @@
     roll(data);
   }
   function level(song) {
-    if (!song.id) return "PM 02";
+    if (song.split === "demo") return song.level;
     const kind = song.level.match(/^(EZ|HD|IN|AT|SP|EX|Legacy)\b/i);
     const value = Number(song.difficulty).toFixed(1).replace(/\.0$/, "");
     return (kind ? kind[0] + " " : "Lv. ") + value;
@@ -154,7 +154,7 @@
   }
   function choose(song) {
     selected = song;
-    const welcome = song.id === 0;
+    const welcome = song.id === 0, relay = song.id === -1;
     const cover = $("cover");
     const next = new Image();
     const thumb = document.querySelector('.song[data-key="' + song.id + '"] img');
@@ -163,10 +163,10 @@
     next.src = "art/" + song.id;
     text("headline",song.name);
     $("headline").classList.toggle("long",Array.from(song.name).reduce((n,c) => n+(c.codePointAt(0)>255?1.7:1),0) > 18);
-    text("stageTag", welcome ? "Original calibration chart" : "Chart " + song.id);
+    text("stageTag", welcome ? "Original calibration chart" : relay ? "Original finger exercise" : "Chart " + song.id);
     text("artist", song.composer);
     text("title",welcome ? "Calibration run" : song.name);
-    text("subline",level(song) + "   /   " + time(song.duration) + "   /   " + (welcome ? "All four gestures" : "Chart by " + song.charter));
+    text("subline",level(song) + "   /   " + time(song.duration) + "   /   " + (welcome ? "All four gestures" : relay ? "Rolls, chords and handoffs" : "Chart by " + song.charter));
     show("cover",true); show("intro",true); show("tools",false);
     show("screen",false); show("loading",false); show("downloads",false);
     drawHands(null); showMix(song); message("");
@@ -181,7 +181,7 @@
       row.setAttribute("role","listitem");
       const button = node("button",undefined,"song");
       button.dataset.key = song.id;
-      button.title = song.name + " — " + song.composer + (song.id ? " (#" + song.id + ")" : "");
+      button.title = song.name + " — " + song.composer + (song.id > 0 ? " (#" + song.id + ")" : "");
       button.setAttribute("aria-pressed",String(song.id === selected?.id));
       button.disabled = busy || pending;
       const art = node("img");
@@ -221,7 +221,7 @@
     if(order === "length") visible.sort((a,b) => a.duration-b.duration);
     if(order === "notes") visible.sort((a,b) => b.notes-a.notes);
     if(order === "featured") {
-      const picks = [0,3591,11286,13160,30647,51450];
+      const picks = [0,-1,3591,11286,13160,30647,51450];
       const rank = s => picks.includes(s.id) ? picks.indexOf(s.id) : picks.length;
       visible.sort((a,b) => rank(a)-rank(b));
     }
@@ -229,7 +229,7 @@
     listed=0;
     $("songs").replaceChildren(); $("songs").scrollTop = 0; addRows();
     if(!visible.length) $("songs").append(node("p","No matches. Try another title or level.","empty"));
-    else if(songs.length===1) $("songs").append(node("p","Only the demo is installed. Add local packages to data/packages for more songs.","empty"));
+    else if(songs.length===2) $("songs").append(node("p","Two original charts are installed. Add local packages to data/packages for more songs.","empty"));
   }
   function complete(s) {
     const outcome=s.report?.result;
