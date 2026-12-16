@@ -17,6 +17,8 @@ Open **Compare finger travel** and step through **Anchored holds**. For each pre
 | L3 / R3 | 4 / 5 | Ring fingers for outer anchors and wide chords |
 | L4 / R4 | 6 / 7 | Little fingers for added span or occupied neighbors |
 
+Use **Download presses (CSV)** in a study for a row per contact, ordered by press time. Each row identifies the finger and its gesture, landing pixel, millimeters from the playfield corner, prior lift, minimum travel time, duration and on-glass distance. The chart ID stays blank in standalone studies. Timing of contact and release uses the host send clock. The final forecast uses the video clock. A roll, chord, or anchored hold describes the relationship to other contacts. A single press can participate in more than one technique. The CSV is generated locally and requires no network connection.
+
 ## Where to press
 
 1. Track the note center, angle, expected landing and estimated time remaining. Keep at most one reservation per free digit for cues visible up to 310 ms ahead. Unoccupied digits follow the estimated center of their own hand. An estimate can change as the line moves.

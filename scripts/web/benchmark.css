@@ -343,6 +343,8 @@ select:hover { color: var(--accent) }
 .study-rail { background:white; border:1px solid var(--rule); border-radius:16px; padding:22px 21px }
 .study-rail section+section { border-top:1px solid var(--rule); padding-top:19px; margin-top:20px }
 .study-rail h2 { margin-bottom:6px }
+.study-export { display:inline-block; font-size:14px; font-weight:600; margin-top:10px; color:var(--accent); text-underline-offset:3px }
+.study-export:hover { text-decoration:underline }
 .study-travel { margin-top:6px }
 .hand-chart { display:flex; align-items:flex-end; margin:16px -5px; justify-content:space-between; height:122px; gap:2px }
 .hand-chart button { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; border-radius:7px; padding:5px 0 }

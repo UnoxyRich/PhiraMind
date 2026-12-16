@@ -58,6 +58,14 @@ window.showStudy=function(root,session,clip) {
     const gap=audit.stroke_clearance.center_distance_mm.min;
     balance.append(make("p",(audit.on_glass_total_mm/1000).toFixed(2)+" m traced on glass across both hands. Closest pass during a stroke was "+gap.toFixed(1)+" mm between contact centers.","study-travel"));
   }
+  let download;
+  if (session.press_csv) {
+    download=URL.createObjectURL(new Blob([session.press_csv],{type:"text/csv;charset=utf-8"}));
+    const link=make("a","Download presses (CSV)","study-export");
+    link.href=download;
+    link.download="PhiraMind-presses.csv";
+    balance.append(link);
+  }
   const tools=section("Techniques");
   const highlights=[
     [1,"Finger rolls","Alternate on nearby taps 50–157 ms apart."],
@@ -94,5 +102,8 @@ window.showStudy=function(root,session,clip) {
     make("p","Reach measures straight from the previous lift. On glass counts movement during contact. Lift and contact times come from the host send clock. Finger limits are estimates, without human recordings.")
   );
   root.append(guide);
-  return dispose;
+  return ()=>{
+    if (download) URL.revokeObjectURL(download);
+    dispose();
+  };
 };

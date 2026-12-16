@@ -14,14 +14,14 @@ from phiramind.spec import ASPECT, NAMES, TAP
 
 from . import poses
 from .benchmark import save_json
-from .contact_log import ACTION, AIR, CLEAR, SEND, check_sent, event_counts
+from .contact_log import ACTION, AIR, CLEAR, REFERENCE, SEND, check_sent, event_counts
 from .hand_audit import Audit, stats
 from .results import digest, load
 
 
 @dataclass
 class Press:
-    chart_id: int
+    chart_id: int | None
     number: int
     video_us: int
     sent_us: int
@@ -50,7 +50,12 @@ class Press:
     planned_step_mm_s: float | None = None
 
 
-def attach_approaches(hits, air, width):
+def field(display, x, y):
+    """Map a pixel, including a fractional forecast, to the central field."""
+    return (x - display.left) / (display.width - 2 * display.left - 1), y / (display.height - 1)
+
+
+def attach_approaches(hits, air, width, display=REFERENCE):
     """Match a forecast from the preceding frame to the recorded DOWN pixel.
 
     The forecast clock is the video clock. Fingers without a visible approach
@@ -79,7 +84,8 @@ def attach_approaches(hits, air, width):
         if hit is None or hit.finger not in seen:
             continue
         x, y = seen[hit.finger]
-        hit.planned_step_mm = separation(x, y, hit.down_x_px / 959, hit.down_y_px / 539, width)
+        start = field(display, x * (display.width - 1), y * (display.height - 1))
+        hit.planned_step_mm = separation(*start, *field(display, hit.down_x_px, hit.down_y_px), width)
         hit.planned_step_ms = (hit.video_us - last) / 1000
         hit.planned_step_mm_s = 1000 * hit.planned_step_mm / hit.planned_step_ms
 
@@ -97,8 +103,8 @@ def approach_metrics(hits):
     )
 
 
-def packets(raw, sent):
-    check_sent(raw, sent)
+def packets(raw, sent, display=REFERENCE):
+    check_sent(raw, sent, display)
     event_counts(raw)
     for (video_us, flags, _, _), (sent_us, x, y) in zip(
         ACTION.iter_unpack(raw), SEND.iter_unpack(sent), strict=True
@@ -107,24 +113,25 @@ def packets(raw, sent):
         yield video_us, sent_us, f, kind, action, x, y
 
 
-def as_trace(raw, sent):
+def as_trace(raw, sent, display=REFERENCE):
     """Rebuild contact-only audit input from the two compact packet streams."""
-    for t, at, f, kind, action, x, y in packets(raw, sent):
+    for t, at, f, kind, action, x, y in packets(raw, sent, display):
         phase = Phase.DOWN if action == 3 else action
         yield dict(
             pts=t / 1e6,
             sent_us=[at],
-            events=[(phase, f, x / 959, y / 539)],
+            events=[(phase, f, x / (display.width - 1), y / (display.height - 1))],
             gestures=[(kind, f)] if phase == Phase.DOWN else [],
             hold_flicks=[f] if action == 3 else [],
         )
 
 
-def presses(key, raw, sent, width, reach_limit):
+def presses(key, raw, sent, width, reach_limit, display=REFERENCE):
     """Distances use exact screen pixels. All intervals use the host clock."""
     active, latest, prior = {}, {}, {}
     result = []
-    for t, at, f, kind, action, x, y in packets(raw, sent):
+    for t, at, f, kind, action, x, y in packets(raw, sent, display):
+        pos = field(display, x, y)
         if action in (Phase.DOWN, 3):
             hit = Press(
                 key,
@@ -135,13 +142,13 @@ def presses(key, raw, sent, width, reach_limit):
                 "hold+flick" if action == 3 else NAMES[kind],
                 x,
                 y,
-                x * width / 959,
-                y * width / (539 * ASPECT),
+                pos[0] * width,
+                pos[1] * width / ASPECT,
                 len(active) + 1,
             )
             if f in prior:
                 last = prior[f]
-                d = separation(last.up_x_px / 959, last.up_y_px / 539, x / 959, y / 539, width)
+                d = separation(*field(display, last.up_x_px, last.up_y_px), *pos, width)
                 hit.reach_mm = d
                 hit.flight_ms = (at - last.lift_us) / 1000
                 budget = flight_time(d)
@@ -155,12 +162,7 @@ def presses(key, raw, sent, width, reach_limit):
                 if interval <= 35000:
                     earlier.chord = hit.chord = True
                 if interval >= 50000 and kind == TAP and earlier.kind == NAMES[TAP]:
-                    if (
-                        separation(
-                            x / 959, y / 539, earlier.down_x_px / 959, earlier.down_y_px / 539, width
-                        )
-                        < 13
-                    ):
+                    if separation(*pos, *field(display, earlier.down_x_px, earlier.down_y_px), width) < 13:
                         if earlier.finger != hit.finger:
                             hit.roll_from = earlier.finger
                         break
@@ -173,7 +175,7 @@ def presses(key, raw, sent, width, reach_limit):
         else:
             hit = active[f]
             prev, u, v = latest[f]
-            step = separation(x / 959, y / 539, u / 959, v / 539, width)
+            step = separation(*pos, *field(display, u, v), width)
             hit.slide_mm += step
             if step > 0:
                 if at <= prev:
@@ -188,6 +190,13 @@ def presses(key, raw, sent, width, reach_limit):
                 hit.moves += 1
         latest[f] = at, x, y
     return result
+
+
+def write_csv(sink, rows):
+    writer = csv.DictWriter(sink, fieldnames=[f.name for f in fields(Press)])
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({k: round(v, 3) if isinstance(v, float) else v for k, v in asdict(row).items()})
 
 
 def physical_metrics(report):
@@ -271,12 +280,7 @@ def inspect(directory, csv_path=None, approaches=None):
         )
     if csv_path:
         with csv_path.open("w", newline="") as sink:
-            writer = csv.DictWriter(sink, fieldnames=[f.name for f in fields(Press)])
-            writer.writeheader()
-            for row in rows:
-                writer.writerow(
-                    {k: round(v, 3) if isinstance(v, float) else v for k, v in asdict(row).items()}
-                )
+            write_csv(sink, rows)
     return result
 
 

@@ -273,6 +273,7 @@ def test_angle_and_density_group_filter_is_reversible_on_small_screens(browser, 
 
 def test_wide_phone_study_measures_from_the_active_field(browser, tmp_path, monkeypatch):
     """A flight between margins is one playfield wide and a half field tall."""
+    import csv
     import json
 
     from scripts import study
@@ -310,5 +311,14 @@ def test_wide_phone_study_measures_from_the_active_field(browser, tmp_path, monk
         assert page.locator(".trace-surface canvas").get_attribute("height") == "432"
         bounds = page.locator(".trace-surface").bounding_box()
         assert bounds["width"] / bounds["height"] == pytest.approx(20 / 9, abs=0.01)
+        with page.expect_download() as file:
+            page.get_by_role("link", name="Download presses (CSV)").click()
+        with file.value.path().open(newline="") as source:
+            a, b = csv.DictReader(source)
+        assert (a["finger"], a["down_x_px"], a["down_x_mm"]) == ("L1", "96", "0.0")
+        assert b["down_x_px"] == "863" and b["down_x_mm"] == "120.0"
+        assert float(b["reach_mm"]) == pytest.approx(124.7, abs=0.05)
+        assert float(b["planned_step_mm"]) == pytest.approx(9.9, abs=0.05)
+        assert b["flight_ms"] == "550.0" and b["contact_ms"] == "50.0"
     finally:
         page.close()

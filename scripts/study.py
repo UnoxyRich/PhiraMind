@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
 import json
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from .contact_log import (
     times,
 )
 from .hand_audit import Audit
+from .presses import attach_approaches, presses, write_csv
 from .report import WEB, json_for_html
 from .results import digest, load
 
@@ -60,6 +62,11 @@ def prepare(run, title, movie):
     audit.add(rows, tuning["width_mm"], dispatch=display)
     if stats["downs"] != audit.counts["presses"]:
         raise ValueError("Press count differs from the live run")
+    air = encode_air(rows, origin)
+    hits = presses(None, raw, sent, tuning["width_mm"], tuning["reach_limit"], display)
+    attach_approaches(hits, air, tuning["width_mm"], display)
+    sheet = io.StringIO(newline="")
+    write_csv(sheet, hits)
     info = dict(
         duration=int(ticks[-1]) / 1e6,
         width_mm=tuning["width_mm"],
@@ -69,12 +76,13 @@ def prepare(run, title, movie):
         reach_limit=tuning["reach_limit"],
         events=base64.b64encode(raw).decode("ascii"),
         sent=base64.b64encode(sent).decode("ascii"),
-        air=base64.b64encode(encode_air(rows, origin)).decode("ascii"),
+        air=base64.b64encode(air).decode("ascii"),
     )
     movie.parent.mkdir(exist_ok=True, parents=True)
     remux(run / "screen.h264", ticks, movie)
     return dict(
         title=title,
+        press_csv=sheet.getvalue(),
         replay=info,
         game=result.get("result"),
         audit=audit.result(),
