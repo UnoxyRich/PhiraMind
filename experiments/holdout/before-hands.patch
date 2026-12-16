@@ -1,0 +1,367 @@
+diff --git b/phiramind/controller.py a/phiramind/controller.py
+index a8752c2..b88bd45 100644
+--- b/phiramind/controller.py
++++ a/phiramind/controller.py
+@@ -35,7 +35,6 @@ class Tuning:
+     linked_fingers: bool = False
+     timing_history: bool = False
+     width_mm: float = TABLET_MM
+-    anatomical: bool = False
+ 
+ 
+ def distance(x, y, u, v):
+@@ -82,7 +81,6 @@ class Track:
+     head_at: float = -math.inf
+     paired: bool = False
+     beats: tuple[tuple[float, float], ...] = ()
+-    landing: tuple[float, float, float] | None = None
+ 
+     def __post_init__(self):
+         self.peak = self.score_mean = self.last.score
+@@ -115,10 +113,6 @@ class Track:
+ 
+     def see(self, obs, t):
+         dt = t - self.t
+-        if self.landing is not None and (
+-            (obs.kind != self.last.kind and {obs.kind, self.last.kind} != {HOLD, SUSTAIN}) or obs.eta > 0.11
+-        ):
+-            self.landing = None
+         factor = 0.8 if self.hits == 1 else 0.45
+         self.vx += (clip((obs.x - self.last.x) / dt, -4, 4) - self.vx) * factor
+         self.vy += (clip((obs.y - self.last.y) / dt, -6, 6) - self.vy) * factor
+@@ -176,10 +170,6 @@ class Controller:
+         self.debug = []
+ 
+     def _hands(self):
+-        if self.cfg.anatomical:
+-            from .anatomical import PhysicalHands
+-
+-            return PhysicalHands(self.cfg.fingers, self.cfg.width_mm)
+         return Hands(
+             self.cfg.fingers,
+             self.cfg.width_mm,
+@@ -344,19 +334,10 @@ class Controller:
+         partners = []
+         for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
+             o = tr.last
+-            if not tr.fired and tr.landing is not None:
+-                # A confirmed head can disappear behind a flash before the
+-                # pad has descended. Keep one short, non-renewable deadline.
+-                deadline, x, y = tr.landing
+-                if now <= deadline and not any(distance(x, y, u, v) < 0.047 for _, u, v in self.recent):
+-                    yield tr, x, y
+-                continue
+             if tr.fired or tr.t != now or o.score < self.cfg.threshold:
+                 continue
+             if not -0.115 <= o.eta <= 0.18:
+                 continue
+-            if self.hands and self.cfg.anatomical and tr.age < 0.083:
+-                continue
+             if self.hands and self.cfg.anticipate and o.kind in (FLICK, DRAG):
+                 # Some lateral jumps momentarily collapse the predicted ETA.
+                 # Wait while the head is still far from the predicted line.
+@@ -452,7 +433,6 @@ class Controller:
+             if (
+                 tr.t != now
+                 or tr.fired
+-                or (self.cfg.anatomical and (tr.age < 0.083 or tr.landing is not None))
+                 or not 0.049 < o.eta < horizon
+                 or tr.same_kind < 5
+                 or o.score < max(self.cfg.threshold, 0.67)
+@@ -577,11 +557,6 @@ class Controller:
+         candidates = []
+         for track in self.tracks:
+             o = track.last
+-            if track.landing is not None:
+-                deadline, x, y = track.landing
+-                if not track.fired and now <= deadline:
+-                    candidates.append((-0.12, x, y, o.kind))
+-                continue
+             if (
+                 track.fired
+                 or track.t != now
+@@ -676,8 +651,6 @@ class Controller:
+             if not strike:
+                 if pass_from:
+                     self._extend_drag(pass_from, tr, now, x, y)
+-                elif self.cfg.anatomical and tr.landing is None:
+-                    tr.landing = now + clip(o.eta + 0.032, 0.022, 0.074), x, y
+                 return
+             if pass_from:
+                 pass_from.handed_off = True
+@@ -801,15 +774,8 @@ class Controller:
+         self._advance(ts, dt, events)
+         if self.hands:
+             self.hands.prepare(ts, dt, self._preview(ts), self.active, self.lifted)
+-            if self.cfg.anatomical:
+-                self.hands.actuate(events)
+         for tr, x, y in self._select(ts):
+             self._begin(tr, x, y, ts, events)
+-        if (
+-            self.hands
+-            and self.cfg.linked_fingers
+-            and not self.cfg.anatomical
+-            and any(e.phase == Phase.DOWN for e in events)
+-        ):
++        if self.hands and self.cfg.linked_fingers and any(e.phase == Phase.DOWN for e in events):
+             self.hands.settle(ts, self.active)
+         return events
+diff --git b/phiramind/dispatch.py a/phiramind/dispatch.py
+index be6c2ab..8f2e442 100644
+--- b/phiramind/dispatch.py
++++ a/phiramind/dispatch.py
+@@ -29,8 +29,6 @@ class Dispatch:
+         self.width = tuning.width_mm
+         self.speed = min(850, 3.6 * self.width)
+         self.reach = tuning.reach_limit * self.width
+-        self.anatomical = tuning.anatomical
+-        self.onsets = {}
+         self.start = microseconds()
+         self.active = {}
+         self.lifts = {}
+@@ -45,10 +43,6 @@ class Dispatch:
+             _, time_us, u, v = self.active[f]
+             return time_us + math.ceil(1e6 * separation(x, y, u, v, self.width) / self.speed)
+         earliest = 0
+-        if self.anatomical and f in self.onsets:
+-            from .body import CYCLE
+-
+-            earliest = self.onsets[f] + math.ceil(CYCLE[f // 2] * 1e6)
+         for g, (time_us, u, v) in self.lifts.items():
+             if g in self.active:
+                 continue
+@@ -91,8 +85,6 @@ class Dispatch:
+                 self.lifts[f] = after, x, y
+                 del self.active[f]
+             else:
+-                if self.anatomical and phase == Phase.DOWN:
+-                    self.onsets[f] = after
+                 down = after if phase == Phase.DOWN else self.active[f][0]
+                 self.active[f] = down, after, x, y
+         return stamps
+diff --git b/phiramind/play.py a/phiramind/play.py
+index 3a0c598..47b6da8 100644
+--- b/phiramind/play.py
++++ a/phiramind/play.py
+@@ -41,7 +41,6 @@ DEFAULT_TIMING = None
+ # All user-facing launchers use this pair of validated two-hand configurations.
+ FIXED = Tuning(
+     hands=True,
+-    anatomical=True,
+     anticipate=True,
+     smooth_landings=True,
+     linked_fingers=True,
+@@ -219,7 +218,6 @@ def run(a):
+             anticipate=a.anticipate,
+             smooth_landings=a.smooth_landings,
+             linked_fingers=a.linked_fingers,
+-            anatomical=a.anatomical,
+             timing_history=a.timing_history,
+             width_mm=a.width_mm,
+             drag_confidence=a.drag_confidence,
+@@ -239,10 +237,6 @@ def run(a):
+     if chords:
+         meta["chords_sha256"] = hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest()
+     meta["tuning"] = asdict(controller.cfg)
+-    if controller.cfg.anatomical:
+-        from .body import MODEL as HAND_MODEL
+-
+-        meta["hand_sha256"] = hashlib.sha256(HAND_MODEL.read_bytes()).hexdigest()
+     (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
+     recording = a.out / "screen.h264" if a.record else None
+     start = time.monotonic()
+@@ -277,8 +271,6 @@ def run(a):
+                 sent["sent_us"] = dispatch.send(link, events, cleanup=True)
+             elif a.touch:
+                 link.release_all()
+-            if a.details and controller.cfg.anatomical:
+-                sent["pose"] = controller.hands.body.snapshot()
+             # Resetting even an empty hand clears visual tracks and changes
+             # the next movement step. Keep the boundary for exact playback.
+             if events or a.details:
+@@ -432,8 +424,6 @@ def run(a):
+             }
+             if a.details:
+                 row["intents"] = [astuple(o) for o in intents]
+-                if controller.cfg.anatomical:
+-                    row["pose"] = controller.hands.body.snapshot()
+                 if controller.hands:
+                     hovering = controller.hands.hovering(f.pts, controller.active)
+                     if hovering:
+@@ -472,8 +462,6 @@ def run(a):
+             summary["content_inset_px"] = meter_motion.inset
+         if dispatch:
+             summary["dispatch"] = dispatch.stats()
+-        if controller.cfg.anatomical:
+-            summary["anatomical"] = dict(controller.hands.stats)
+         print(json.dumps(summary), flush=True)
+         (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
+         if a.record:
+@@ -537,12 +525,6 @@ def add_policy_options(p):
+         default=DEFAULTS.linked_fingers,
+         help="Keep airborne fingers on the same hand within reach of one another",
+     )
+-    p.add_argument(
+-        "--anatomical",
+-        action=argparse.BooleanOptionalAction,
+-        default=DEFAULTS.anatomical,
+-        help="Require a reachable articulated pose before making each touch",
+-    )
+     p.add_argument(
+         "--hands",
+         action=argparse.BooleanOptionalAction,
+@@ -585,9 +567,6 @@ def add_policy_options(p):
+ 
+ def policy_args(parser, argv=None):
+     args = parser.parse_args(argv)
+-    args.anatomical = args.anatomical and args.hands
+-    if args.anatomical and args.fingers > 8:
+-        parser.error("The tabletop profile uses up to eight fingers. Thumbs remain off the glass.")
+     profile = LEARNED if args.timing else FIXED
+     if args.threshold is None:
+         args.threshold = profile.threshold
+diff --git b/scripts/benchmark.py a/scripts/benchmark.py
+index d556fb2..c7d1852 100644
+--- b/scripts/benchmark.py
++++ a/scripts/benchmark.py
+@@ -17,7 +17,6 @@ from pathlib import Path
+ 
+ from PIL import Image
+ 
+-from phiramind.body import MODEL as HAND_MODEL
+ from phiramind.chords import MODEL as CHORD_MODEL
+ from phiramind.collect import verify_package
+ from phiramind.kinematics import measure
+@@ -67,8 +66,6 @@ def verify_player(cfg, play):
+         raise ValueError("Expected recorded touch play")
+     if cfg["model"] != play["model_sha256"] or cfg["timing"] != play.get("timing_sha256"):
+         raise ValueError("Player weights differ from the schedule")
+-    if cfg.get("anatomical") and (not cfg.get("hand") or cfg["hand"] != play.get("hand_sha256")):
+-        raise ValueError("Articulated hand solver differs from the schedule")
+     if cfg.get("chords") != play.get("chords_sha256") or bool(cfg.get("chords")) != cfg.get(
+         "merge_flicks", False
+     ):
+@@ -80,7 +77,6 @@ def verify_player(cfg, play):
+         ("anticipate", False),
+         ("smooth_landings", False),
+         ("linked_fingers", False),
+-        ("anatomical", False),
+         ("timing_history", False),
+         ("width_mm", 210.0),
+         ("drag_confidence", 0),
+@@ -114,7 +110,6 @@ def play_command(
+     anticipate=DEFAULTS.anticipate,
+     smooth_landings=DEFAULTS.smooth_landings,
+     linked_fingers=DEFAULTS.linked_fingers,
+-    anatomical=DEFAULTS.anatomical,
+     timing_history=DEFAULTS.timing_history,
+     width_mm=DEFAULTS.width_mm,
+     drag_confidence=DEFAULTS.drag_confidence,
+@@ -154,7 +149,6 @@ def play_command(
+         "--anticipate" if anticipate else "--no-anticipate",
+         "--smooth-landings" if smooth_landings else "--no-smooth-landings",
+         "--linked-fingers" if linked_fingers else "--no-linked-fingers",
+-        "--anatomical" if anatomical and hands else "--no-anatomical",
+         "--timing-history" if timing_history else "--no-timing-history",
+         "--width-mm",
+         str(width_mm),
+@@ -206,7 +200,6 @@ def trial(device, row, args, first):
+             anticipate=args.anticipate,
+             smooth_landings=args.smooth_landings,
+             linked_fingers=args.linked_fingers,
+-            anatomical=args.anatomical,
+             timing_history=args.timing_history,
+             width_mm=args.width_mm,
+             drag_confidence=args.drag_confidence,
+@@ -246,7 +239,6 @@ def benchmark(args):
+         shard=args.shard,
+         shards=args.shards,
+         model=hashlib.sha256(args.model.read_bytes()).hexdigest(),
+-        hand=hashlib.sha256(HAND_MODEL.read_bytes()).hexdigest() if args.anatomical else None,
+         timing=hashlib.sha256(args.timing.read_bytes()).hexdigest() if args.timing else None,
+         chords=hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest() if args.merge_flicks else None,
+         threshold=args.threshold,
+@@ -260,7 +252,6 @@ def benchmark(args):
+         anticipate=args.anticipate,
+         smooth_landings=args.smooth_landings,
+         linked_fingers=args.linked_fingers,
+-        anatomical=args.anatomical,
+         timing_history=args.timing_history,
+         width_mm=args.width_mm,
+         drag_confidence=args.drag_confidence,
+diff --git b/scripts/demo.py a/scripts/demo.py
+index d0bce3a..27d4ece 100644
+--- b/scripts/demo.py
++++ a/scripts/demo.py
+@@ -161,7 +161,6 @@ def demo(args):
+             anticipate=args.anticipate,
+             smooth_landings=args.smooth_landings,
+             linked_fingers=args.linked_fingers,
+-            anatomical=args.anatomical,
+             timing_history=args.timing_history,
+             width_mm=args.width_mm,
+             drag_confidence=args.drag_confidence,
+diff --git b/scripts/extra_validation.py a/scripts/extra_validation.py
+index b3560bf..8390cd3 100644
+--- b/scripts/extra_validation.py
++++ a/scripts/extra_validation.py
+@@ -4,7 +4,6 @@ from __future__ import annotations
+ 
+ import argparse
+ from pathlib import Path
+-from tempfile import TemporaryDirectory
+ 
+ from phiramind.motion import manifest
+ from phiramind.play import DEFAULT_MODEL
+@@ -51,12 +50,7 @@ def design():
+ 
+ def verify(plan, report):
+     if design() != plan:
+-        from . import reference
+-
+-        if plan != load(PLAN):
+-            raise ValueError("Live validation sources differ from plan")
+-        with TemporaryDirectory() as temp:
+-            reference.materialize(Path(temp) / "validation", validation=True)
++        raise ValueError("Live validation sources differ from plan")
+     protocol.verify_report(plan, report)
+ 
+ 
+diff --git b/scripts/protocol.py a/scripts/protocol.py
+index 8794be0..fb3137d 100644
+--- b/scripts/protocol.py
++++ a/scripts/protocol.py
+@@ -9,7 +9,6 @@ from dataclasses import asdict, replace
+ from pathlib import Path
+ 
+ from phiramind.android import APP, VERSION, adb, find_server
+-from phiramind.body import MODEL as HAND_MODEL
+ from phiramind.chords import MODEL as CHORD_MODEL
+ from phiramind.motion import manifest
+ from phiramind.play import DEFAULT_MODEL, DEFAULT_TIMING, FIXED, LEARNED
+@@ -25,9 +24,7 @@ LOCK = ROOT / "experiments/manifest.jsonl"
+ PROTOCOL = ROOT / "experiments/holdout/protocol.json"
+ RUNTIME = (
+     "__init__",
+-    "anatomical",
+     "android",
+-    "body",
+     "chords",
+     "controller",
+     "dispatch",
+@@ -54,7 +51,6 @@ def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
+         split="test",
+         shards=shards,
+         model=digest(DEFAULT_MODEL),
+-        hand=digest(HAND_MODEL) if tuning.anatomical else None,
+         timing=digest(q) if learned else None,
+         chords=digest(CHORD_MODEL) if tuning.merge_flicks else None,
+         threshold=tuning.threshold,
+@@ -68,7 +64,6 @@ def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
+         anticipate=tuning.anticipate,
+         smooth_landings=tuning.smooth_landings,
+         linked_fingers=tuning.linked_fingers,
+-        anatomical=tuning.anatomical,
+         timing_history=tuning.timing_history,
+         width_mm=tuning.width_mm,
+         drag_confidence=tuning.drag_confidence,

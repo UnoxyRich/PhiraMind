@@ -41,7 +41,10 @@ def test_launcher_supplies_selected_controller_to_benchmark(monkeypatch, tmp_pat
         args.before_trial()
 
 
-def test_schedule_stops_before_next_song_if_a_player_inherited_a_different_default(monkeypatch, tmp_path):
+@pytest.mark.parametrize("drift", ["timing_history", "hand solver"])
+def test_schedule_stops_before_next_song_if_a_player_inherited_a_different_default(
+    monkeypatch, tmp_path, drift
+):
     from scripts import benchmark
 
     plan = protocol.design()
@@ -60,7 +63,8 @@ def test_schedule_stops_before_next_song_if_a_player_inherited_a_different_defau
             model_sha256=cfg["model"],
             timing_sha256=cfg["timing"],
             chords_sha256=cfg["chords"],
-            timing_history=False,
+            hand_sha256=cfg["hand"] if drift == "timing_history" else "wrong",
+            timing_history=drift != "timing_history",
         )
         benchmark.save_json(play / "config.json", wrong)
         return dict(status="recorded")
@@ -68,7 +72,7 @@ def test_schedule_stops_before_next_song_if_a_player_inherited_a_different_defau
     monkeypatch.setattr(protocol, "check_device", lambda serial: None)
     monkeypatch.setattr(benchmark, "Menus", lambda serial: None)
     monkeypatch.setattr(benchmark, "trial", changed_default)
-    with pytest.raises(ValueError, match="timing_history"):
+    with pytest.raises(ValueError, match=drift):
         protocol.run(plan, "emulator-5582", 1, tmp_path, tmp_path)
     assert played == plan["shards"][0]["ids"][:1]
 
@@ -85,13 +89,14 @@ def test_release_options_match_locked_benchmark_and_launcher(mode):
     settings = plan["settings"]
     assert bool(settings["timing"]) == bool(cfg.timing)
     assert settings["chords"] and settings["hands"] and settings["linked_fingers"]
+    assert settings["anatomical"] and settings["hand"]
     for key in vars(cfg).keys() - {"model", "timing"}:
         assert getattr(cfg, key) == settings[key], key
     command = play_command("emulator-5580", "out", DEFAULT_MODEL, timing=cfg.timing)
     for key in ("threshold", "q_margin", "repeat_ms"):
         arg = "--" + key.replace("_", "-")
         assert float(command[command.index(arg) + 1]) == settings[key]
-    assert "--hands" in command and "--linked-fingers" in command
+    assert "--hands" in command and "--linked-fingers" in command and "--anatomical" in command
 
 
 def test_scorecard_can_never_silently_drop_or_switch_trials():
@@ -112,14 +117,17 @@ def test_scorecard_can_never_silently_drop_or_switch_trials():
         protocol.verify_report(plan, report)
 
 
-def test_published_schedule_uses_the_selected_defaults_and_exact_runtime():
+def test_published_schedule_is_frozen_and_uses_its_own_exact_runtime():
     plan = protocol.load(protocol.PROTOCOL)
     from scripts import reference
 
     current = protocol.design(shards=len(plan["shards"]))
-    changed = {key for key, sha in current["runtime_sha256"].items() if plan["runtime_sha256"][key] != sha}
-    assert changed == set(reference.RESTORE)
-    assert dict(current, runtime_sha256=plan["runtime_sha256"]) == plan
+    changed = {key for key, sha in plan["runtime_sha256"].items() if current["runtime_sha256"][key] != sha}
+    assert changed == set(reference.RESTORE) | {"controller.py", "dispatch.py"}
+    assert current["settings"]["anatomical"] and not plan["settings"].get("anatomical")
+    assert set(current["runtime_sha256"]) - set(plan["runtime_sha256"]) == {"body.py", "anatomical.py"}
+    for key in ("manifest_sha256", "platform", "reader_sha256", "shards", "rules", "expected_notes"):
+        assert current[key] == plan[key]
     with pytest.raises(ValueError, match="Protocol"):
         protocol.check_lock(plan)
     reference.verify(plan)
@@ -143,11 +151,14 @@ def test_reference_does_not_overwrite_or_accept_an_unrelated_patch(tmp_path):
     assert not (tmp_path / "invalid").exists()
 
 
-def test_extra_validation_plan_is_the_remaining_validation_split():
-    from scripts import extra_validation
+def test_extra_validation_plan_is_the_remaining_validation_split(tmp_path):
+    from scripts import extra_validation, reference
 
     plan = protocol.load(extra_validation.PLAN)
-    assert plan == extra_validation.design()
+    current = extra_validation.design()
+    assert current["settings"]["anatomical"] and not plan["settings"].get("anatomical")
+    assert current["ids"] == plan["ids"] and current["shards"] == plan["shards"]
+    reference.materialize(tmp_path / "published", validation=True)
     selected = {
         row["id"] for row in protocol.load(extra_validation.PANEL / "transfer-linked.json")["charts"]
     }
@@ -181,22 +192,20 @@ def test_extended_validation_includes_every_original_result_and_exact_pixel_repl
 
 
 def test_rejected_inset_candidate_and_original_have_one_paired_trial_each(tmp_path):
-    import shutil
     import subprocess
 
+    from scripts import reference
     from scripts.compare import combine
     from scripts.inset_comparison import PANEL, PLAN, check_source, load
 
     root = PANEL / "bright"
     plan = load(root / "plan.json")
     cfg = load(PLAN)
-    check_source(protocol.ROOT, cfg, plan["reference"])
-    for package in ("phiramind", "scripts"):
-        (tmp_path / package).mkdir()
-        for name in (protocol.ROOT / package).glob("*.py"):
-            shutil.copyfile(name, tmp_path / package / name.name)
-    subprocess.run(["git", "apply", "--no-index", str(root / "candidate.patch")], cwd=tmp_path, check=True)
-    check_source(tmp_path, cfg, plan["candidate"])
+    restored = tmp_path / "validation"
+    reference.materialize(restored, validation=True)
+    check_source(restored, cfg, plan["reference"])
+    subprocess.run(["git", "apply", "--no-index", str(root / "candidate.patch")], cwd=restored, check=True)
+    check_source(restored, cfg, plan["candidate"])
     for variant in ("reference", "candidate"):
         opts, _, records = combine([root / f"{variant}.json"])
         assert dict(opts, shards=cfg["settings"]["shards"]) == cfg["settings"]

@@ -13,10 +13,20 @@ from . import protocol
 from .results import load
 
 PATCH = protocol.PROTOCOL.with_name("reference.patch")
+BEFORE_HANDS = protocol.PROTOCOL.with_name("before-hands.patch")
 RESTORE = ("play.py", "screen.py", "vision.py")
+PREVIOUS = (
+    "phiramind/controller.py",
+    "phiramind/dispatch.py",
+    "phiramind/play.py",
+    "scripts/protocol.py",
+    "scripts/benchmark.py",
+    "scripts/demo.py",
+    "scripts/extra_validation.py",
+)
 
 
-def materialize(dest, *, patch=PATCH):
+def materialize(dest, *, patch=PATCH, validation=False):
     """Prepare a separate source tree, then require the original in-process lock."""
     dest = dest.resolve()
     if dest.exists():
@@ -28,33 +38,49 @@ def materialize(dest, *, patch=PATCH):
         tree = Path(temp) / "reference"
         for name in ("phiramind", "scripts"):
             shutil.copytree(root / name, tree / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        for file in (protocol.LOCK, protocol.PROTOCOL, root / "experiments/reader.npz"):
+        panel = root / "experiments/validation"
+        for file in (
+            protocol.LOCK,
+            protocol.PROTOCOL,
+            root / "experiments/reader.npz",
+            panel / "additional-plan.json",
+            panel / "transfer-linked.json",
+        ):
             dst = tree / file.relative_to(root)
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, dst)
-        # Apply just the three tracked source files. The caller's working copy
-        # and index are never targets of this command.
+        # Restore the exact player that made the published validation
+        # recordings. The earlier holdout also needs its own original patch.
         subprocess.run(
-            [
-                "git",
-                "apply",
-                "--no-index",
-                *(f"--include=phiramind/{name}" for name in RESTORE),
-                str(patch.resolve()),
-            ],
+            ["git", "apply", "--no-index", *(f"--include={p}" for p in PREVIOUS), str(BEFORE_HANDS)],
             cwd=tree,
             check=True,
         )
-        plan = load(protocol.PROTOCOL)
-        for name, sha in plan["runtime_sha256"].items():
-            if protocol.digest(tree / "phiramind" / name) != sha:
-                raise ValueError(f"Unexpected reference source for {name}")
+        if not validation:
+            subprocess.run(
+                [
+                    "git",
+                    "apply",
+                    "--no-index",
+                    *(f"--include=phiramind/{name}" for name in RESTORE),
+                    str(patch.resolve()),
+                ],
+                cwd=tree,
+                check=True,
+            )
+        plan = load(panel / "additional-plan.json" if validation else protocol.PROTOCOL)
+        for folder, key in (("phiramind", "runtime_sha256"), ("scripts", "launcher_sha256")):
+            for name, sha in plan[key].items():
+                if protocol.digest(tree / folder / name) != sha:
+                    raise ValueError(f"Unexpected reference source for {name}")
+        test = (
+            "import sys; from scripts.extra_validation import design,load,PLAN; "
+            "sys.exit(0 if design() == load(PLAN) else 1)"
+            if validation
+            else "from scripts.protocol import check_lock,load,PROTOCOL; check_lock(load(PROTOCOL))"
+        )
         subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                "from scripts.protocol import check_lock,load,PROTOCOL; check_lock(load(PROTOCOL))",
-            ],
+            [sys.executable, "-c", test],
             cwd=tree,
             check=True,
         )
@@ -73,6 +99,7 @@ def verify(plan):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--validation", action="store_true", help="Restore the later validation player")
     args = parser.parse_args()
-    materialize(args.destination)
+    materialize(args.destination, validation=args.validation)
     print("Verified frozen player", args.destination)

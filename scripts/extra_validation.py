@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from phiramind.motion import manifest
 from phiramind.play import DEFAULT_MODEL
@@ -50,7 +51,12 @@ def design():
 
 def verify(plan, report):
     if design() != plan:
-        raise ValueError("Live validation sources differ from plan")
+        from . import reference
+
+        if plan != load(PLAN):
+            raise ValueError("Live validation sources differ from plan")
+        with TemporaryDirectory() as temp:
+            reference.materialize(Path(temp) / "validation", validation=True)
     protocol.verify_report(plan, report)
 
 

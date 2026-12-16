@@ -9,6 +9,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from phiramind.android import APP, VERSION, adb, find_server
+from phiramind.body import MODEL as HAND_MODEL
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.motion import manifest
 from phiramind.play import DEFAULT_MODEL, DEFAULT_TIMING, FIXED, LEARNED
@@ -24,7 +25,9 @@ LOCK = ROOT / "experiments/manifest.jsonl"
 PROTOCOL = ROOT / "experiments/holdout/protocol.json"
 RUNTIME = (
     "__init__",
+    "anatomical",
     "android",
+    "body",
     "chords",
     "controller",
     "dispatch",
@@ -51,6 +54,7 @@ def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
         split="test",
         shards=shards,
         model=digest(DEFAULT_MODEL),
+        hand=digest(HAND_MODEL) if tuning.anatomical else None,
         timing=digest(q) if learned else None,
         chords=digest(CHORD_MODEL) if tuning.merge_flicks else None,
         threshold=tuning.threshold,
@@ -64,6 +68,7 @@ def design(shards=2, learned=DEFAULT_TIMING is not None, threshold=None):
         anticipate=tuning.anticipate,
         smooth_landings=tuning.smooth_landings,
         linked_fingers=tuning.linked_fingers,
+        anatomical=tuning.anatomical,
         timing_history=tuning.timing_history,
         width_mm=tuning.width_mm,
         drag_confidence=tuning.drag_confidence,
