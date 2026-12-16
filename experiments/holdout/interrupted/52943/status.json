@@ -1,0 +1,13 @@
+{
+  "id": 52943,
+  "status": "failed_started",
+  "started": "2026-12-16T06:21:58+00:00",
+  "kind": "timeout",
+  "duration_us": 45010456,
+  "frames": 2643,
+  "movie_bytes": 28761125,
+  "movie_sha256": "aaba8dfb18b674da3c56a00a38281408921c0a40629afff8ce0589ac566f092d",
+  "interruption_sha256": "5035cfce28e706fa66de5b8dfae38238a48d3e106cfc88a8945ac974a16b2c60",
+  "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "reason": "The chart placed its progress bar at the bottom of a narrower playfield and hid the usual pause icon. The player could not confirm gameplay within 45 seconds. It never sent a note press."
+}
