@@ -31,13 +31,16 @@ from .results import digest, load
 PACKAGE = "org.phiramind.touchcheck"
 SOURCE = ROOT / "scripts/android/receiver"
 PROFILES = ("relay", "phone")
+# The test activity received a fixed panel. Adding new games to the viewer
+# must not change which dispatch schedules this fresh-guest check uses.
+DELIVERY_RUNS = ("live-eight", "live-six", "live-two", "live-relay", "live-phone")
 
 
 def profiles(chart=None, *, physical=False):
     if physical:
         if chart is not None:
             raise ValueError("Pick one source of recorded touches")
-        return tuple(LIVE)
+        return DELIVERY_RUNS
     if chart is None:
         return PROFILES
     if not isinstance(chart, int) or not 0 < chart < 1_000_000_000:
@@ -176,7 +179,9 @@ if __name__ == "__main__":
     parser.add_argument("--apk", type=Path, help="Optional cached official Phira APK for the managed guest")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--chart", type=int, help="Replay a complete test chart on the native receiver")
-    source.add_argument("--physical", action="store_true", help="Replay all articulated performances")
+    source.add_argument(
+        "--physical", action="store_true", help="Replay the five articulated calibration performances"
+    )
     args = parser.parse_args()
     run(
         args.destination,

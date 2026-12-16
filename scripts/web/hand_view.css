@@ -930,6 +930,7 @@ dt {
   padding: 7px 12px;
   letter-spacing: 0.12px;
 }
+#compareSize,
 #recordedRun {
   pointer-events: auto;
   color: var(--right);
@@ -939,6 +940,8 @@ dt {
   font-weight: 600;
   text-decoration: none;
 }
+#compareSize:hover,
+#compareSize:focus-visible,
 #recordedRun:hover,
 #recordedRun:focus-visible {
   text-decoration: underline;

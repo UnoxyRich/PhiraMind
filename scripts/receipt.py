@@ -249,7 +249,9 @@ if __name__ == "__main__":
     p.add_argument("--csv", type=Path, help="Match each host press to its native pointer lifetime")
     source = p.add_mutually_exclusive_group()
     source.add_argument("--chart", type=int, help="Verify the native delivery log of a complete test chart")
-    source.add_argument("--physical", action="store_true", help="Verify all articulated performances")
+    source.add_argument(
+        "--physical", action="store_true", help="Verify the five articulated calibration performances"
+    )
     args = p.parse_args()
     report = report_for(args.folder, args.chart, args.csv, physical=args.physical)
     if args.out:

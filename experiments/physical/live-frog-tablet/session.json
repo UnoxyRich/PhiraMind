@@ -1,0 +1,75 @@
+{
+  "settings": {
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "timing": null,
+    "adapt_light": true,
+    "hand": "e9c1cf64f930a53e5523884d0a12d3dd3e7cf972415fb1f3e15774e5f04d705c"
+  },
+  "tuning": {
+    "lead": 0.045,
+    "threshold": 0.48,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "readiness": 0.42,
+    "refractory": 0.079,
+    "tap_duration": 0.043,
+    "hold_grace": 0.134,
+    "merge_flicks": true,
+    "drag_confidence": 0.77,
+    "drag_gap": 0.156,
+    "drag_range": 0.195,
+    "flick_duration": 0.071,
+    "flick_distance": 0.113,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "linked_fingers": true,
+    "timing_history": true,
+    "width_mm": 210.0,
+    "anatomical": true
+  },
+  "threads": 1,
+  "item": {
+    "stream_size": [
+      960,
+      540
+    ],
+    "playfield_left_px": 0,
+    "movie_sha256": "1d47c1b028d1ca447923ac0030acd8e1798b6603587d57ac63b979215d5dddf9",
+    "steps_sha256": "e167d0c0e04ad2a54a13b1a12d2747696c262b974fc58c08e9498363a3af042c",
+    "first_frame_us": 20018234,
+    "frames": 4404,
+    "controller_frames": 3814,
+    "pose_sha256": "f12b445ab2a17fc5e62087539ec0a0e2fea81e39244674dbc9f8b27105fe1d06",
+    "duration_us": 78278630,
+    "sha256": "f216f4a5e26e359d6fec1480650c041b038ca12b0f0b5f35ddcbdf3b336710f0",
+    "hover_sha256": "1bdabc7dd71a7d08fa33e692f4c8b683e6959520fdf24ff6be60ddb831c69b8a",
+    "send_sha256": "1bf1d7aa621fe5fa0d0ffdfb52facbbade33861c8bf145664062be9952c42ce5"
+  },
+  "game": {
+    "score": 959674,
+    "accuracy_pct": 99.64394,
+    "perfect": 657,
+    "good": 1,
+    "bad": 0,
+    "miss": 2,
+    "notes": 660,
+    "max_combo": 415
+  },
+  "screenshot_sha256": "3ced575625ec587649015abbbd7c5ec7feba1aabed11393ee633a0d295e72fb3",
+  "trace_sha256": "ac1bde835ed06ae1cf73837ad87e40992e810a5246d1a772467d0c9e31cdfe98",
+  "verification": {
+    "frames": 4404,
+    "controller_frames": 3814,
+    "events": 998,
+    "presses": 348,
+    "actions_sha256": "f216f4a5e26e359d6fec1480650c041b038ca12b0f0b5f35ddcbdf3b336710f0",
+    "hover_sha256": "1bdabc7dd71a7d08fa33e692f4c8b683e6959520fdf24ff6be60ddb831c69b8a",
+    "movie_sha256": "1d47c1b028d1ca447923ac0030acd8e1798b6603587d57ac63b979215d5dddf9",
+    "steps_sha256": "e167d0c0e04ad2a54a13b1a12d2747696c262b974fc58c08e9498363a3af042c",
+    "packet_pixels_match": true
+  }
+}

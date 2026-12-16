@@ -26,6 +26,9 @@ LIVE = {
     "live-two": ("Slipstream", "physical/two", 53.984),
     "live-relay": ("Relay", "physical/relay", 54.420),
     "live-phone": ("Relay", "physical/phone", 23.582),
+    "live-studio": ("Relay · Studio", "physical/studio", 7.894094),
+    "live-frog-phone": ("Frog", "physical/frog-phone", 17.194908),
+    "live-frog-tablet": ("Frog", "physical/frog-tablet", 17.678696),
 }
 SCRIPTS = ("contacts.js", "hand_model.js", "hand_motion.js", "hand_scene.js", "hand_view.js")
 DEMOS = {
@@ -77,7 +80,7 @@ def calibration(key, output=None):
         if digest(path) != item["movie_sha256"]:
             raise ValueError(f"Unexpected game capture for {title} ({key})")
         clip = f"hand-clip/{key}" if output is None else path.relative_to(output).as_posix()
-    return dict(key=key, title=title, start=start, clip=clip, replay=replay)
+    return dict(key=key, title=title, start=start, clip=clip, replay=replay, game=doc.get("game"))
 
 
 def sessions(output=None, *, featured=False, verify=False):

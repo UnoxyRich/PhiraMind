@@ -48,8 +48,8 @@
       if (run && /^[a-z0-9-]+$/.test(run)) {
         const path = "run/" + run + "/";
         try {
-          const { title, replay } = await get(path + "study.json");
-          records.unshift({ key: "current", title, replay, clip: path + "capture.mp4" });
+          const { title, replay, game } = await get(path + "study.json");
+          records.unshift({ key: "current", title, replay, game, clip: path + "capture.mp4" });
         } catch {
           el("notice").textContent = "That session is no longer open. Showing saved performances.";
           el("notice").hidden = false;
@@ -126,6 +126,26 @@
     jumpLink.hidden = !counterpart || !records.some((s) => s.key === counterpart);
     if (jumpLink.hidden) jumpLink.removeAttribute("href");
     else jumpLink.href = "#" + counterpart;
+    const partner = {
+      "live-phone": "live-relay",
+      "live-relay": "live-phone",
+      "live-frog-tablet": "live-frog-phone",
+      "live-frog-phone": "live-frog-tablet",
+    }[session.key];
+    const other = records.find((s) => s.key === partner);
+    const compare = el("compareSize");
+    compare.hidden = el("comparisonNote").hidden = !other;
+    compare.onclick = null;
+    if (other) {
+      compare.textContent = "Switch to " + other.replay.width_mm + " mm";
+      compare.onclick = () => {
+        if (stale) return;
+        // The first actual down is the reference for each independent take.
+        const ms = Math.round(1000 * (t - motion.gestures[0].time));
+        history.replaceState(null, "", "#" + partner + "/after/" + ms);
+        openSession(partner, null, playing, ms).catch(reportFailure);
+      };
+    }
     badge.textContent = motion.live ? "Recorded motion" : "Reconstructed";
     badge.title = motion.live ? "Joint poses from the Android run" : "Modeled from archived touches";
     document.title = session.title + " · PhiraMind in 3D";
@@ -135,7 +155,10 @@
       session.replay.fingers +
       " fingers  ·  " +
       motion.width +
-      " mm";
+      " mm" +
+      (motion.live && Number.isFinite(session.game?.accuracy_pct)
+        ? "  ·  " + session.game.accuracy_pct.toFixed(2) + "% accuracy"
+        : "");
     el("archiveNote").textContent =
       records.length +
       " sessions available. The player can show a grid when a recording is missing. The game recordings are silent.";
@@ -411,7 +434,7 @@
     jump(motion.gestures[index].time, index);
   }
 
-  async function openSession(key, press = null, autoplay = true) {
+  async function openSession(key, press = null, autoplay = true, afterMs = null) {
     const item = records.find((s) => s.key === key) || records[0];
     pause();
     stale = true;
@@ -428,7 +451,8 @@
     lead = Math.max(0, first.time - 0.83);
     stop = Math.min(motion.duration, last.end + 0.8);
     const focus = Number.isInteger(press) && press > 0 && press <= motion.gestures.length ? press - 1 : null;
-    const start = focus !== null ? motion.gestures[focus].time : (item.start ?? lead);
+    let start = focus !== null ? motion.gestures[focus].time : (item.start ?? lead);
+    if (Number.isSafeInteger(afterMs)) start = clamp(first.time + afterMs / 1000, 0, stop);
     selected = -1;
     lastMark = -1;
     menuForSession();
@@ -641,7 +665,8 @@
   function go() {
     const parts = location.hash.slice(1).split("/");
     const focus = parts[1] === "press" ? Number(parts[2]) : null;
-    openSession(parts[0] || records[0].key, focus).catch(reportFailure);
+    const ms = parts[1] === "after" ? Number(parts[2]) : null;
+    openSession(parts[0] || records[0].key, focus, ms === null, ms).catch(reportFailure);
   }
   window.addEventListener("hashchange", go);
   go();
