@@ -42,6 +42,34 @@ def bell(x, scale):
     return np.exp(-((x / scale) ** 2))
 
 
+def vessels(x, y):
+    # Shallow, tapered branches on the back of the hand. A wider colour
+    # falloff surrounds the narrow ridge. All coordinates stay in bind space.
+    line = 2.6 + 3.2 * np.sin((y + 19) * 0.075) + 1.1 * np.sin(y * 0.157)
+    branch = line - 13.5 * ease(-48, -3, y) + 1.6 * np.sin((y + 48) * 0.14)
+    lateral = line + 17 * ease(-60, -18, y) + 1.3 * np.sin((y + 60) * 0.183)
+    return (
+        bell(x - line, 1.65) * bell(y + 68, 43)
+        + 0.84 * bell(x - branch, 1.31) * bell(y + 33, 21)
+        + 0.75 * bell(x - lateral, 1.23) * bell(y + 39, 18)
+        + 0.61 * bell(x + 11 + 3.25 * np.sin(0.08 * y), 1.43) * bell(y + 86, 28)
+    )
+
+
+def creases(lateral, t, a, b, rank):
+    # Small nonparallel arcs at the two bending joints and over the MCP.
+    u = lateral / 7.0
+    p = t + 0.81 * u * u - 0.28 * np.sin(u * 2.5 + t * 0.4 + rank)
+    return (
+        0.94 * bell(p - a + 1.9, 0.57)
+        + 0.75 * bell(p - a - 0.36, 0.49)
+        + 0.46 * bell(p - a - 2.2, 0.48)
+        + 0.87 * bell(p - a - b + 0.51, 0.59)
+        + 0.52 * bell(p - a - b - 1.4, 0.54)
+        + 0.45 * bell(p - 2.75, 0.88)
+    ) * bell(u, 0.86)
+
+
 def union(a, b, k):
     blend = np.maximum(k - np.abs(a - b), 0)
     return np.minimum(a, b) - blend * blend / (4 * k)
@@ -97,10 +125,12 @@ def volume(step):
     relief = np.zeros((len(x), y.shape[1], 1), dtype="f")
     for i, (_, base, _, _) in enumerate(DIGITS):
         target = base[0] * (0.40 + 0.60 * ease(-93, 1, y)) + 0.64 * np.cos(0.064 * y + i * 2)
-        relief += 0.83 * bell(x - target, 2.65) * bell(y + 35, 33)
-        relief += 1.15 * bell(x - target, 5.0) * bell(y - base[1], 7.2)
+        relief += 1.11 * bell(x - target, 2.29) * bell(y + 32, 35)
+        relief += 1.74 * bell(x - target, 5.23) * bell(y - base[1] + 1.6, 7.9)
     relief += 1.35 * bell(x - 18, 4) * bell(y + 71, 6) + 0.75 * bell(x + 18, 5) * bell(y + 76, 8)
-    relief += 0.34 * bell(x - (1.7 + 3.2 * np.sin((y + 25) * 0.063)), 1.75) * bell(y + 57, 44)
+    relief += 0.49 * vessels(x, y)
+    relief += 0.48 * bell(x + 7.1, 4) * bell(y + 85, 28)
+    relief -= 0.32 * bell(y + 67 + 0.004 * x * x, 1.17) * bell(x, 23)
     Z = (z - top - arch - relief * ease(1, 8, z)) / thick
     edge = np.minimum(y + 237, 11.7 - y - 0.0075 * (x + 5) ** 2)
     field = ((np.abs(X) ** shape + np.abs(Z) ** shape) ** (1 / shape) - 1) * thick
@@ -114,7 +144,7 @@ def volume(step):
         ((20, -10, -4), (11.9, 15, 9.8), 6),
     ]:
         field = union(field, ellipsoid(x, y, z, center, size), k)
-    for _, base, lengths, pad in DIGITS:
+    for rank, (_, base, lengths, pad) in enumerate(DIGITS):
         a, b, c = lengths
         h = a + b + c
         t = y - base[1]
@@ -125,7 +155,8 @@ def volume(step):
                 t,
                 (-14, 9.0),
                 (0, 8.0),
-                (9, 7.73),
+                (8, 7.46),
+                (14, 7.03),
                 (0.61 * a, 6.85),
                 (a - 4, 6.97),
                 (a, 7.22),
@@ -140,14 +171,17 @@ def volume(step):
         )
         r -= 0.16 * bell(t - a - 1, 0.78) + 0.12 * bell(t - a + 2, 0.82) + 0.14 * bell(t - a - b, 0.94)
         axial = np.maximum(np.maximum(-t - 6, t - h), 0)
-        mid = base[2] + 0.44 * bell(t - a, 5) - 0.34 * bell(t - h + 3.2, 5.2)
-        ratio = 1.04 + 0.11 * bell(t - a, 6) + 0.055 * bell(t - h + 3, 5)
-        bend = (
-            0.23 * bell(t - a + 1.1, 0.68) + 0.2 * bell(t - a - 1.35, 0.66) + 0.17 * bell(t - a - b, 0.73)
-        )
+        # Round the distal pads around the very same sphere that lands on
+        # the glass. Keep the fullness of the pulp just behind the tip.
+        pulp = 1 - ease(h - 7, h - 1.2, t)
+        mid = base[2] + 0.44 * bell(t - a, 5) - 0.37 * bell(t - h + 6, 4.5) * pulp
+        ratio = 1 + pulp * (0.045 + 0.077 * bell(t - a, 6) + 0.11 * bell(t - h + 6, 5))
+        lateral = x - base[0] - (0.39 - 0.21 * rank) * bell(t - a + 5, 12)
+        bend = 0.31 * creases(lateral, t, a, b, rank)
         cross = (z - mid + bend * ease(0, 4, z)) / ratio
-        shaft = np.sqrt(((x - base[0]) / (1.03 - 0.03 * ease(a, h, t))) ** 2 + cross**2 + axial**2) - r
-        field = union(field, shaft, 0.5 + 3.85 * (1 - ease(4, 20, t)))
+        taper = 1 + 0.022 * bell(t - a, 5) + 0.008 * bell(t - 24, 10)
+        shaft = np.sqrt((lateral / taper) ** 2 + cross**2 + axial**2) - r
+        field = union(field, shaft, 0.33 + 3.94 * (1 - ease(3, 15, t)))
     # Oblique thumb and the first web between it and the index finger.
     for i, (a, b) in enumerate(zip(THUMB[:-1], THUMB[1:], strict=True)):
         axis = b - a
@@ -199,7 +233,7 @@ def weights(points):
     q = (1 - thumb - arm).clip(0, 1)
     # Blend across the palm but keep adjacent distal bones independent.
     # Otherwise even a small cross-weight stretches the side of a knuckle.
-    breadth = 7.6 - 6.95 * ease(-3, 16, y)
+    breadth = 7.6 - 6.95 * ease(-3, 19, y)
     distances = np.array([(x - d[1][0]) ** 2 for d in DIGITS])
     dist = np.exp(-(distances - distances.min(axis=0)) / breadth**2)
     dist /= dist.sum(axis=0)
@@ -225,7 +259,7 @@ def colors(verts, normals):
     x, y, z = verts.T
     rose = np.zeros_like(x)
     folds = np.zeros_like(x)
-    for _, base, (a, b, c), _ in DIGITS:
+    for rank, (_, base, (a, b, c), _) in enumerate(DIGITS):
         t = y - base[1]
         side = bell(x - base[0], 9)
         rose += side * (
@@ -234,19 +268,23 @@ def colors(verts, normals):
             + 0.62 * bell(t - a - b, 5)
             + 0.87 * bell(t - a - b - c, 8)
         )
-        folds += side * (bell(t - a - 1.35, 0.65) + bell(t - a + 1.1, 0.75) + bell(t - a - b, 0.9))
+        folds += creases(x - base[0], t, a, b, rank) * ease(-3, 1, z)
     rose += 0.4 * bell(x + 43, 9) * bell(y, 15)
     rose += 0.22 * np.clip(-normals[:, 2], 0, 1)
-    col = np.array([235, 175, 141], float) - rose[:, None] * [0, 22, 13]
-    col -= folds[:, None] * np.array([11, 13, 12])
+    col = np.array([231, 173, 141], float) - rose[:, None] * [1, 25, 14]
+    col -= folds[:, None] * np.array([18, 22, 18])
+    col += (vessels(x, y) * ease(3, 11, z))[:, None] * [-13.2, 0.81, 4.7]
+    col -= (bell(y - 8, 10) * (1 - np.abs(normals[:, 2])) ** 2)[:, None] * [21, 24, 23]
+    blotch = np.sin(x * 0.36 + z * 0.2) * np.cos(0.45 * y + np.sin(0.73 * x))
+    col += blotch[:, None] * [1.4, 2.2, 1.8]
     col += 4.5 * bell(x + 9, 9)[:, None] * bell(y + 87, 60)[:, None] * [-0.78, 0.35, 0.56]
     col += np.sin(x * 0.86 + y * 0.47 + z)[:, None] * 0.82
     return (np.clip(col / 255, 0, 1) ** 2.2).astype("f")
 
 
 def plate(u, v, ring, field, step, base, r, across, outward):
-    t = (v * 0.99 - 0.49) * r
-    slide = u * r * (0.713 + 0.052 * v)
+    t = (v * 1.01 - 0.68 + 0.042 * u * u) * r
+    slide = u * r * (0.739 + 0.054 * v)
     offset = base + np.outer(slide, across) + np.outer(t, [0, 1, 0])
     lo = np.zeros_like(t)
     hi = lo + 1.9 * r
@@ -258,10 +296,10 @@ def plate(u, v, ring, field, step, base, r, across, outward):
         hi = np.where(f >= 0, mid, hi)
     depth = lo + 0.12 + 0.34 * (1 - ring**2) - 0.25 * ease(0.94, 1, ring)
     pos = offset + np.outer(depth, outward)
-    srgb = np.tile([246.0, 177.0, 162.0], (len(t), 1))
-    srgb += np.outer(bell(v + 0.83, 0.23) * bell(u, 0.72), [4, 30, 30])
-    srgb -= np.outer(ring**3, [8, 11, 10])
-    tip = ease(0.67, 0.83, v + 0.075 * u * u)
+    srgb = np.tile([243.0, 175.0, 161.0], (len(t), 1))
+    srgb += np.outer((1 - ease(-0.78, -0.57, v - 0.29 * u * u)) * bell(u, 0.75), [6, 42, 40])
+    srgb -= np.outer(ring**4, [8, 15, 14])
+    tip = ease(0.72, 0.82, v + 0.095 * u * u)
     srgb += np.outer(tip, [9, 51, 44])
     return pos, np.clip(srgb / 255, 0, 1) ** 2.2
 
@@ -432,8 +470,8 @@ class Model:
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=OUT)
-    p.add_argument("--step", type=float, default=0.54)
-    p.add_argument("--faces", type=int, default=36600)
+    p.add_argument("--step", type=float, default=0.43)
+    p.add_argument("--faces", type=int, default=64700)
     args = p.parse_args()
     f = volume(args.step)
     m = Model()
