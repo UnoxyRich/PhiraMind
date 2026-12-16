@@ -176,6 +176,9 @@ def demo(args):
         if not args.headless:
             time.sleep(4)
     metrics = {"movement": measure(out / "trace.jsonl")}
+    performance = json.loads((out / "summary.json").read_text())
+    if performance["elapsed_s"] > 0:
+        metrics["controller_hz"] = round(performance["frames"] / performance["elapsed_s"], 3)
     weights = ROOT / "experiments/reader.npz"
     if weights.exists():
         try:

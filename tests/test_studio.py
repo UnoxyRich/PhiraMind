@@ -197,3 +197,17 @@ def test_demo_error_summaries_use_recent_known_messages_only(tmp_path, reason, e
     message = failure_reason(log, 42)
     assert expected in message
     assert "/private" not in message
+
+
+def test_live_controller_rate_tracks_input_clock_and_resets_on_cleanup():
+    history = History()
+    for i in range(121):
+        t = i / 60
+        history.add(dict(pts=t, ms=3, events=[], gestures=[]))
+    assert history.view(2)["controller_hz"] == 60
+    for i in range(1, 81):
+        history.add(dict(pts=2 + i / 20, ms=3, events=[], gestures=[]))
+    assert history.view(6)["controller_hz"] == 20
+    history.add(dict(pts=6.1, ms=0, events=[], gestures=[], cleanup=True))
+    assert history.view(6.1)["controller_hz"] is None
+    assert history.view(6.1)["latency"] == 3

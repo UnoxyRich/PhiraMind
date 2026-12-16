@@ -27,6 +27,7 @@ class History:
         self.recent = deque()
         self.counts = [0] * 4
         self.latencies = deque(maxlen=60)
+        self.frames = deque(maxlen=360)
         self.peak = 0
         self.downs = 0
         self.hover = []
@@ -38,6 +39,9 @@ class History:
             self.origin = now
         if not row.get("cleanup"):
             self.latencies.append(row["ms"])
+            self.frames.append(now)
+        else:
+            self.frames.clear()
         kinds = {}
         for k, i, *_ in row["gestures"]:
             kinds[i] = k
@@ -58,6 +62,10 @@ class History:
     def view(self, now):
         if self.origin is None:
             return None
+        while self.frames and self.frames[0] < now - 3:
+            self.frames.popleft()
+        seconds = self.frames[-1] - self.frames[0] if self.frames else 0
+        hz = (len(self.frames) - 1) / seconds if seconds >= 1.5 else None
         while self.recent and self.recent[0][3] < now - 6:
             self.recent.popleft()
         bars = []
@@ -82,6 +90,7 @@ class History:
             contacts=len(self.current),
             downs=self.downs,
             latency=round(statistics.median(self.latencies), 2) if self.latencies else None,
+            controller_hz=round(hz, 2) if hz is not None else None,
             bars=bars,
             hover=self.hover,
             pointers=pointers,

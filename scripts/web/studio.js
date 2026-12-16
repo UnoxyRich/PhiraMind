@@ -221,8 +221,11 @@
     text("statsTitle", "Finger activity");
     text("statsLabel", data.contacts + " down  /  " + data.peak + " peak");
     text("liveTag", "Live  " + time(data.elapsed));
-    text("finePrint", "Last 6 seconds of touch input. " + fmt(data.downs) + " presses. " +
-      (data.latency == null ? "" : data.latency.toFixed(2) + " ms median processing time."));
+    const hz=data.controller_hz;
+    const pace=Number.isFinite(hz) ? " · "+hz.toFixed(1)+" controller frames/s" : "";
+    const hint=Number.isFinite(hz) && hz<40 ? " Low frame rate can delay taps. Close other emulators or heavy apps." : "";
+    text("finePrint", "Last 6 seconds · " + fmt(data.downs) + " presses so far" + pace +
+      (data.latency == null ? "" : " · " + data.latency.toFixed(2) + " ms median processing") + hint);
     drawCounts(data.counts);
     roll(data);
   }
@@ -361,7 +364,10 @@
     drawHands(null);
     const mv = s.report?.movement;
     if(mv) text("statsLabel", fmt(mv.events.DOWN || 0)+" presses  /  "+mv.peak_contacts+" peak");
-    if(lastFrame) text("finePrint","Gesture decisions across the song. The timeline shows only the final six seconds.");
+    const hz=s.report?.controller_hz;
+    if(lastFrame) text("finePrint", (Number.isFinite(hz) ? hz.toFixed(1)+" controller frames/s on average. " : "") +
+      (Number.isFinite(hz) && hz<40 ? "Low frame rate can delay taps. Close other emulators or heavy apps before replaying." :
+        "The timeline shows the final six seconds."));
     message(outcome ? fmt(outcome.score) + " points, " + outcome.accuracy_pct.toFixed(2) + "% accuracy. " +
       fmt(outcome.perfect)+" Perfect, "+fmt(outcome.good)+" Good, "+fmt(outcome.bad)+" Bad, "+fmt(outcome.miss)+" Miss." :
       "Playback complete. Check the judgment counts on the result screen.");

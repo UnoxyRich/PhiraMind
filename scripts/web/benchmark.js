@@ -153,6 +153,11 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
       if(Number.isInteger(tr.display_error_ms)) {
         details.append(name("p","Phira displayed a timing error of ±" + tr.display_error_ms + " ms.","proof-note"));
       }
+      const hz=tr.performance.frames/tr.performance.elapsed_s;
+      if (Number.isFinite(hz)) {
+        details.append(name("p","The controller processed "+hz.toFixed(1)+" frames/s on average, including interruptions."+
+          (hz<40?" A low input rate can delay touches.":""),"proof-note"));
+      }
       details.append(name("p","Median processing took "+tr.performance.latency_ms[0].toFixed(2)+" ms. "+
         (tr.source==="manual"?"Manually reviewed result. ":"Automatic score readout. ")+(tr.reason || ""),"proof-note"));
       if (Number.isFinite(row.rate)) {

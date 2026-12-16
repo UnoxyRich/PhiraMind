@@ -222,6 +222,7 @@ def csv_table(data):
             "Notes per second",
             "Near-horizontal notes (%)",
             *TECHNIQUES.values(),
+            "Controller frames/s",
         ]
     )
     for row in data["charts"]:
@@ -246,6 +247,7 @@ def csv_table(data):
             row["rate"],
             round(row["flat"] * 100, 2),
             *(row.get("techniques", {}).get(key) for key in TECHNIQUES),
+            round(perf["frames"] / perf["elapsed_s"], 3) if perf.get("elapsed_s") else None,
         ]
         writer.writerow(
             [
