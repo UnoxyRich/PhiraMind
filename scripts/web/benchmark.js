@@ -91,6 +91,9 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         " presses, "+fmt(tr.movement.events.MOVE||0)+" moves and "+fmt(tr.movement.events.UP||0)+" releases. " +
         "Peak simultaneous touches reached "+tr.performance.peak_contacts+".","proof-note");
       details.append(post);
+      if(Number.isInteger(tr.display_error_ms)) {
+        details.append(name("p","Phira displayed a timing error of ±" + tr.display_error_ms + " ms.","proof-note"));
+      }
       details.append(name("p","Median processing took "+tr.performance.latency_ms[0].toFixed(2)+" ms. "+
         (tr.source==="manual"?"Manually reviewed result. ":"Automatic score readout. ")+(tr.reason || ""),"proof-note"));
     } else {
@@ -186,6 +189,9 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
 
   const note=$(".method");
   const settings = data.settings;
+  if(summary.visually_checked) {
+    note.append(name("p", "Each of the "+fmt(summary.visually_checked)+" verified result screens was read back against its score, combo and four judgments. The median of Phira’s displayed timing errors was ±"+summary.median_display_error_ms+" ms."));
+  }
   note.append(name("p","Each completed chart carries equal weight. Phira counts a Perfect as 1 and a Good as 0.65. A Bad or Miss contributes 0. The result is divided by the number of notes. Pooling all "+fmt(summary.notes)+" notes instead gives "+pct(summary.pooled_accuracy_pct)+"."));
   note.append(name("p","The interval comes from 10,000 bootstrap samples of "+summary.groups+" song groups. Full combos include All Perfect runs. Incomplete trials are listed separately and excluded from averages."));
   note.append(name("p","The processing figure is the median of each chart’s median frame processing time. It excludes video transport and Android display delay. The trace contains "+fmt(summary.events.DOWN)+" presses, "+fmt(summary.events.MOVE)+" moves and "+fmt(summary.events.UP)+" releases. "+fmt(summary.reaches_over_4_widths_per_s)+" finger reassignments exceeded four screen widths per second."));

@@ -121,7 +121,32 @@ def tally(rows):
         },
         reaches_over_4_widths_per_s=sum(r["movement"]["reaches_over_4_widths_per_s"] for r in completed),
     )
+    verified = [row["display_error_ms"] for row in completed if "display_error_ms" in row]
+    if verified:
+        result["visually_checked"] = len(verified)
+        result["median_display_error_ms"] = float(np.median(verified))
     return result
+
+
+def verify_readings(report, readings):
+    """Compare an independent transcription with the scorecard, retaining Phira's own Error field."""
+    rows = {r["id"]: r for r in report["charts"] if "game" in r}
+    if len(readings) != len(rows) or set(rows) != {r["id"] for r in readings}:
+        raise ValueError("Expected one transcription per completed song")
+    for transcription in readings:
+        key = transcription["id"]
+        row = rows[key]
+        if transcription["screenshot_sha256"] != row["screenshot_sha256"]:
+            raise ValueError(f"Transcription checksum mismatch for {key}")
+        for field in (*FIELDS, "max_combo"):
+            if transcription[field] != row["game"][field]:
+                raise ValueError(f"Transcribed {field} differs for {key}")
+        ms = transcription["error_ms"]
+        if type(ms) is not int or ms < 0:
+            raise ValueError(f"Invalid timing readout for {key}")
+        row["display_error_ms"] = ms
+    report["summary"] = tally(report["charts"])
+    return report
 
 
 def record(directory, cfg, chart, weights, reviewed, audit=False):
@@ -211,10 +236,13 @@ if __name__ == "__main__":
     p.add_argument("--manifest", type=Path, default=Path("experiments/manifest.jsonl"))
     p.add_argument("--weights", type=Path, default=Path("experiments/reader.npz"))
     p.add_argument("--reviewed", type=Path)
+    p.add_argument("--readings", type=Path, help="Check all results against visual transcriptions")
     p.add_argument("--audit", action="store_true", help="Recheck every contact from the raw traces")
     p.add_argument("--out", type=Path)
     a = p.parse_args()
     report = scorecard(a.directory, a.manifest, a.weights, a.reviewed, a.audit)
+    if a.readings:
+        verify_readings(report, load(a.readings))
     print(json.dumps(report["summary"], indent=2))
     if a.out:
         a.out.parent.mkdir(exist_ok=True, parents=True)

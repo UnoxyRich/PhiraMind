@@ -88,3 +88,25 @@ def test_published_models_match_training_record():
         assert best["validation"][0] == stage["best_validation_loss"]
     assert docs["vision"][-1]["onnx_sha256"] == digest(root / "phiramind/models/policy.onnx")
     assert docs["timing"]["npz_sha256"] == digest(root / "phiramind/models/timing.npz")
+
+
+def test_observed_timing_requires_matching_score_counts_combo_and_pixels():
+    from scripts.results import verify_readings
+
+    game = values(1000000, 100, 0, 0, 0)
+    row = dict(id=11, screenshot_sha256="abc", **outcome("a", game))
+    report = dict(charts=[row])
+    record = dict(id=11, screenshot_sha256="abc", error_ms=12, **game)
+    for change in (
+        dict(score=900000),
+        dict(max_combo=90),
+        dict(bad=1),
+        dict(screenshot_sha256="xyz"),
+        dict(error_ms=-1),
+    ):
+        with pytest.raises(ValueError):
+            verify_readings(report, [record | change])
+    with pytest.raises(ValueError):
+        verify_readings(report, [])
+    assert verify_readings(report, [record])["summary"]["median_display_error_ms"] == 12
+    assert row["display_error_ms"] == 12

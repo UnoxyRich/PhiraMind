@@ -75,6 +75,7 @@ def csv_table(data):
             "Miss",
             "Max combo",
             "Notes",
+            "Displayed timing error (ms)",
             "Peak contacts",
             "Frames",
             "Median processing (ms)",
@@ -95,6 +96,7 @@ def csv_table(data):
                 game.get(k)
                 for k in ("score", "accuracy_pct", "perfect", "good", "bad", "miss", "max_combo", "notes")
             ),
+            trial.get("display_error_ms"),
             perf.get("peak_contacts"),
             perf.get("frames"),
             (perf.get("latency_ms") or [None])[0],
