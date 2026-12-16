@@ -36,7 +36,7 @@ window.renderContacts = function(root, info, clip) {
     '<option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>' +
     '<button class="trace-toggle" aria-pressed="true" type="button">Touches on</button></div>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
-    '<span>Numbers identify fingers</span></div></div></div>';
+    '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
   const overlay=find(".trace-surface canvas"), ctx=overlay.getContext("2d");
   const media=find("video"), button=find(".trace-play"), seek=find('input'), rate=find("select");
@@ -104,11 +104,11 @@ window.renderContacts = function(root, info, clip) {
         ctx.stroke();
       }
       ctx.shadowBlur=0;
-      ctx.font='bold 18px system-ui';
+      ctx.font='bold 15px system-ui';
       ctx.textAlign="center";
       ctx.textBaseline="middle";
       ctx.fillStyle="white";
-      ctx.fillText(String(g.finger+1),x,y);
+      ctx.fillText((g.finger%2?"R":"L")+String(1+Math.floor(g.finger/2)),x,y);
       ctx.restore();
     }
     count.textContent=n+(n===1?" finger":" fingers");
@@ -197,4 +197,26 @@ window.renderContacts = function(root, info, clip) {
     media.removeAttribute("src");
     media.load();
   };
+};
+
+// Dashed markers are planner estimates for fingers in the air.
+window.drawHover = function(ctx, points) {
+  ctx.save();
+  ctx.setLineDash([5,4]);
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.font='bold 13px system-ui';
+  for (const [f,x,y] of points) {
+    const u=x*959,v=y*539;
+    ctx.beginPath();
+    ctx.arc(u,v,16,0,2*Math.PI);
+    ctx.fillStyle="#0b182947";
+    ctx.fill();
+    ctx.strokeStyle="#f8fbffd9";
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle="#f8fbffd9";
+    ctx.fillText((f%2?"R":"L")+String(1+Math.floor(f/2)),u,v);
+  }
+  ctx.restore();
 };

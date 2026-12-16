@@ -28,13 +28,18 @@ FILES = {"", "studio.css", "studio.js", "benchmark.js", "contacts.js", "benchmar
 IDLE = {"ready", "done", "failed", "stopped"}
 
 
-def launch_command(catalog, chart_id, out, work):
+def launch_command(catalog, chart_id, out, work, width=210, fingers=8):
     cmd = [
         sys.executable,
         "-u",
         "-m",
         "scripts.demo",
         "--headless",
+        "--hands",
+        "--width-mm",
+        str(width),
+        "--fingers",
+        str(fingers),
         "--work",
         str(work),
         "--out",
@@ -76,7 +81,11 @@ class Studio:
                 state["frame"] = self.frame
             return state
 
-    def start(self, key):
+    def start(self, key, width=210, fingers=8):
+        if type(width) is not int or width not in (148, 210, 252):
+            raise ValueError("Choose the phone, tablet or wide tablet preset.")
+        if type(fingers) is not int or fingers not in (2, 4, 6, 8):
+            raise ValueError("Choose one to four fingers on each hand.")
         if type(key) is not int or key not in self.catalog.rows:
             raise ValueError("Choose a chart installed in this library.")
         with self.lock:
@@ -86,9 +95,11 @@ class Studio:
             run = dt.datetime.now().strftime("play-%Y%m%d-%H%M%S-") + secrets.token_hex(3)
             self.directory = self.out / run
             self.cancel.clear()
-            self.state = dict(phase="boot", id=key, run=run)
+            self.state = dict(phase="boot", id=key, run=run, width=width, fingers=fingers)
             self.frame = None
-            self.worker = threading.Thread(target=self._play, args=(key, self.directory), daemon=False)
+            self.worker = threading.Thread(
+                target=self._play, args=(key, self.directory, width, fingers), daemon=False
+            )
             self.worker.start()
 
     def stop(self):
@@ -111,13 +122,13 @@ class Studio:
             if not self.cancel.is_set():
                 self.state.update(fields)
 
-    def _play(self, chart_id, dest):
+    def _play(self, chart_id, dest, width, fingers):
         observer = Observer(dest)
         log = dest.with_suffix(".log")
         preview = True
         proc = None
         try:
-            cmd = launch_command(self.catalog, chart_id, dest, self.work)
+            cmd = launch_command(self.catalog, chart_id, dest, self.work, width, fingers)
             with log.open("xb") as output:
                 with self.lock:
                     if self.cancel.is_set():
@@ -335,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError("Expected a JSON object.")
             if key == "play":
-                self.server.app.start(data.get("id"))
+                self.server.app.start(data.get("id"), data.get("width", 210), data.get("fingers", 8))
             elif key == "stop":
                 self.server.app.stop()
             elif self.server.app.state["phase"] not in IDLE:

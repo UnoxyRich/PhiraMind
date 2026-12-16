@@ -43,7 +43,10 @@
         </div>
         <div class="stage-tools" id="tools" hidden>
           <span class="live" id="liveTag">Live</span>
+          <div class="overlay-tools">
+          <button class="overlay-toggle" id="hoverToggle" aria-pressed="false" title="Show planned fingertips before contact">Approach off</button>
           <button class="overlay-toggle" id="overlayToggle" aria-pressed="true">Touches on</button>
+          </div>
         </div>
       </div>
       <div class="transport">
@@ -63,6 +66,22 @@
         <a href="#" id="sheet" target="_blank" rel="noreferrer">Result screen</a>
         <a href="#" id="log" download>Touch log</a>
       </div>
+      <section class="hand-setup" aria-label="Two-hand settings">
+        <div id="fingerKeys" role="img" aria-label="Fingers by hand, from left little finger to right little finger"></div>
+        <div class="presets">
+          <select id="width" aria-label="Simulated playfield width" title="Simulated playfield width">
+            <option value="148">Phone · 148 mm</option>
+            <option value="210" selected>Tablet · 210 mm</option>
+            <option value="252">Wide · 252 mm</option>
+          </select>
+          <select id="digits" aria-label="Available fingers" title="Available fingers across both hands">
+            <option value="2">2 fingers</option>
+            <option value="4">4 fingers</option>
+            <option value="6">6 fingers</option>
+            <option value="8" selected>8 fingers</option>
+          </select>
+        </div>
+      </section>
       <section class="gestures">
         <div class="gestures-heading">
           <h2 id="statsTitle">Chart notes</h2>

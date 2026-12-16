@@ -20,6 +20,29 @@
   };
   const palette = ["#4782eb", "#16ac91", "#e35470", "#e5a024"];
   const trails = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
+  const fingerName = f => (f%2?"R":"L")+String(1+Math.floor(f/2));
+  const keys = [];
+  const fingerTypes = ["index","middle","ring","little"];
+  let approach = false;
+  for (const f of [6,4,2,0,1,3,5,7]) {
+    const key=node("span",fingerName(f));
+    key.title=(f%2?"Right ":"Left ")+fingerTypes[Math.floor(f/2)]+" finger";
+    key.style.setProperty("--height", [29,34,31,24][Math.floor(f/2)]+"px");
+    $("fingerKeys").append(key);
+    keys[f]=key;
+  }
+  function updateKeys(frame) {
+    const glow = new Map((frame?.hover || []).map(([f])=>[f,true]));
+    const pressed = new Map();
+    for (const [f,k,a] of frame?.pointers || []) if(a>0.5) pressed.set(f,k);
+    keys.forEach((key,f)=>{
+      key.classList.toggle("unavailable", f>=Number($("digits").value));
+      key.classList.toggle("ready",glow.has(f));
+      key.classList.toggle("playing",pressed.has(f));
+      key.style.setProperty("--color",trails[pressed.get(f)] || "transparent");
+    });
+  }
+  $("digits").onchange=()=>updateKeys(null);
   const glyphs = [
     '<circle cx="11" cy="11" r="6" fill="none" stroke-width="3"/>',
     '<rect x="7.5" y="2" width="7" height="18" rx="3.5" transform="rotate(27 11 11)"/>',
@@ -71,10 +94,12 @@
     text("finePrint", "Only the game screen goes to the model. Audio stays off during play.");
   }
   function drawHands(frame) {
+    updateKeys(frame);
     hands.clearRect(0, 0, 960, 540);
     if (!overlay || !frame) return;
     const ctx = hands;
     ctx.save();
+    if (approach) window.drawHover(ctx,frame.hover || []);
     for (const [finger,kind,alpha,path] of frame.pointers) {
       const color = trails[kind];
       ctx.lineCap = "round";
@@ -93,12 +118,12 @@
       ctx.fillStyle = color;
       ctx.strokeStyle = "#172039";
       ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#0b2337";
       ctx.font = 'bold 14px "Helvetica Neue",sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(String(finger+1),x,y+0.5);
+      ctx.fillText(fingerName(finger),x,y+0.5);
     }
     ctx.restore();
   }
@@ -147,6 +172,7 @@
     $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
     show("playIcon",!busy); show("stopIcon",busy);
     $("quit").disabled = pending || busy;
+    $("width").disabled = $("digits").disabled = pending || busy;
     document.querySelectorAll(".song").forEach(item => {
       item.disabled = busy || pending;
       item.setAttribute("aria-pressed", String(Number(item.dataset.key) === selected?.id));
@@ -252,6 +278,8 @@
   function sync(s) {
     if (s.run !== run) {
       run = s.run; last = -1;
+      if (s.width) $("width").value=String(s.width);
+      if (s.fingers) $("digits").value=String(s.fingers);
       choose(songs.find(x=>x.id===s.id) || songs[0]);
     } else if (!busy && idle(s.phase) && phase === "ready" && !pending) {
       return;
@@ -294,12 +322,18 @@
     if (pending || !selected) return;
     pending=true; controls(); message(""); clearTimeout(timer);
     try {
-      await command(busy?"stop":"play",{id:selected.id});
+      await command(busy?"stop":"play",{id:selected.id,width:Number($("width").value),fingers:Number($("digits").value)});
     } catch (err) { message(err.message,true); }
     finally {pending=false;controls();poll();}
   };
+  $("hoverToggle").onclick=()=>{
+    approach=!approach;
+    $("hoverToggle").setAttribute("aria-pressed",String(approach));
+    text("hoverToggle",approach?"Approach on":"Approach off");
+    drawHands(lastFrame);
+  };
   $("overlayToggle").onclick=()=>{
-    overlay=!overlay; drawHands(lastFrame);
+    overlay=!overlay; $("hoverToggle").disabled=!overlay; drawHands(lastFrame);
     $("overlayToggle").setAttribute("aria-pressed",String(overlay));
     text("overlayToggle",overlay?"Touches on":"Touches off");
   };

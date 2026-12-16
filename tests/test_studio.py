@@ -62,6 +62,9 @@ def test_catalog_exposes_only_installed_ids_and_checked_illustrations(tmp_path):
     cmd = launch_command(cat, 4, tmp_path / "out", tmp_path / "cache")
     assert cmd[cmd.index("--chart-id") + 1] == "4"
     assert "--headless" in cmd and "--serial" not in cmd
+    assert "--hands" in cmd and cmd[cmd.index("--width-mm") + 1] == "210"
+    phone = launch_command(cat, 4, tmp_path / "out", tmp_path / "cache", 148, 4)
+    assert phone[phone.index("--width-mm") + 1] == "148" and phone[phone.index("--fingers") + 1] == "4"
     with pytest.raises(KeyError):
         cat.art(11, True)
 
@@ -88,6 +91,15 @@ def test_service_limits_playback_to_the_local_app(tmp_path):
                 )
             for key in ("4", False, 9999, None):
                 res = client.post(url + "play", headers={"Origin": server.origin}, json={"id": key})
+                assert res.status_code == 409
+            for bad in (
+                dict(width=3),
+                dict(width="210"),
+                dict(width=True),
+                dict(fingers=10),
+                dict(fingers=False),
+            ):
+                res = client.post(url + "play", headers={"Origin": server.origin}, json=dict(id=-1, **bad))
                 assert res.status_code == 409
             assert studio.worker is None and list(tmp_path.iterdir()) == []
         finally:

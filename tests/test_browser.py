@@ -48,6 +48,9 @@ def test_browser_local_song_search_and_shutdown(browser, tmp_path):
             page.locator("#find").fill("relay")
             page.locator(".song").click()
             assert page.locator("#statsLabel").inner_text() == "270 notes"
+            page.get_by_label("Simulated playfield width").select_option("148")
+            page.get_by_label("Available fingers").select_option("4")
+            assert page.locator("#fingerKeys .unavailable").count() == 4
             assert page.locator("#headline").inner_text() == "Relay"
             page.locator("#find").fill("slip")
             page.locator(".song").click()
@@ -101,6 +104,7 @@ def test_active_session_exposes_stop_and_recovers_after_cancellation(browser, tm
             page.goto(server.url)
             page.get_by_role("button", name="Stop", exact=True).wait_for()
             assert page.locator("#stopIcon").is_visible()
+            assert page.locator("#width").is_disabled() and page.locator("#digits").is_disabled()
             assert not page.locator("#playIcon").is_visible()
             assert page.locator("#quit").is_disabled() and page.locator(".song:enabled").count() == 0
             studio._set(phase="stopped")

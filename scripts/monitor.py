@@ -29,9 +29,11 @@ class History:
         self.latencies = deque(maxlen=60)
         self.peak = 0
         self.downs = 0
+        self.hover = []
 
     def add(self, row):
         now = row["pts"]
+        self.hover = row.get("hover", [])
         if self.origin is None:
             self.origin = now
         if not row.get("cleanup"):
@@ -81,6 +83,7 @@ class History:
             downs=self.downs,
             latency=round(statistics.median(self.latencies), 2) if self.latencies else None,
             bars=bars,
+            hover=self.hover,
             pointers=pointers,
         )
 
