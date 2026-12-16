@@ -40,5 +40,8 @@
   ],
   "transferSmooth": [
     "transfer-smooth"
+  ],
+  "transferLinked": [
+    "transfer-linked"
   ]
 }

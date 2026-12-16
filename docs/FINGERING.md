@@ -181,3 +181,19 @@ The [paired trial](../experiments/validation/linked.json) reruns the visual dete
 The linked runs also stayed inside the free-finger speed limit on all 266,228 phone and 327,033 tablet steps between consecutive forecasts. The average chart p95 of the last step to contact increased from 8.53 to 9.62 mm on the phone and from 7.54 to 8.61 mm on the tablet. Fingers now have to leave room for their neighbors. The vertical height of a raised finger is unknown. The 6 mm counts are two-dimensional projections.
 
 To measure a new trial, use the [rehearsal commands](#anticipating-the-next-beat) with both `--anticipate` and `--smooth-landings`. Toggle `--linked-fingers` and `--no-linked-fingers` on the same source recordings and compare the resulting files with `scripts.layouts`.
+
+### Playing full validation songs
+
+The [fixed-lead linked controller](../experiments/validation/transfer-linked.json) completed 22 of 22 validation songs with 24,891 notes. Phira awarded 24,239 Perfect, 60 Good, 34 Bad and 558 Miss judgments, for 97.76% mean accuracy per chart. The [earlier smooth-landing runs](../experiments/validation/transfer-smooth.json) averaged 97.41%. The newer controller paired linked movement with recent timing history. It improved on 12 songs, tied on two and declined on eight. The paired song-group interval for the difference was −0.02 to +0.86 percentage points. Timing variation and changes to multiple settings prevent attributing the score difference to one feature.
+
+The [host audit](../experiments/validation/transfer-linked-host.json) counted 10,000 left and 10,149 right presses. Index and middle fingers handled 16,381 of them. Another finger played while a hold was down on 4,993 presses. The controller changed fingers on 943 of 987 rapid repeats. Of the 143 overlapping hold-and-flick gestures, each used a single pointer. These counts describe attempted gestures and do not classify the game's individual judgments.
+
+| Travel measure on a 210 mm field | Median | 95th percentile |
+| --- | ---: | ---: |
+| Tap length | 64.5 ms | 83.0 ms |
+| Travel from last lift | 14.2 mm | 53.4 mm |
+| Speed while moving on glass | 74.8 mm/s | 521.4 mm/s |
+
+All six host contact checks passed. The minimum contact separation at a new press was 9.91 mm. The segment check covered 29,961 moving pairs with a minimum separation of 9.86 mm. One tap ended after 32.7 ms during a cleanup release on chart 2613. Releasing on a loss of gameplay evidence takes priority over the usual 34 ms dwell. The measurements cover host packets and estimated travel. A physical finger or touchscreen can behave differently.
+
+Replaying the [same visual decisions](../experiments/validation/transfer-linked-replayed.json) reproduced the gesture counts on all 22 charts. Of 20,149 presses, 19,632 had a previously planned approach. Among 338,293 free-finger steps, none exceeded the modeled speed limit. The projected paths came within 6 mm of a finger on the glass 51 times. These estimates lack a height measurement, so a near pass in projection may be clear of a lower finger in three dimensions.
