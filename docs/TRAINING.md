@@ -90,6 +90,19 @@ The controller retains responsibility for assignment and movement. It considers 
 
 ## Learning from Android recordings
 
+### Reuse the original local captures
+
+The prepared Mac includes an optional `../Training` directory. It contains 71 training and 22 validation captures, plus the original failed training states and recovery metadata. No evaluation clips enter the training archive. Run the first command to check the source videos and trace hashes against the published alignment logs. The second repeats the final training stage after corpus preparation. The Android guest can remain closed.
+
+```bash
+python -m scripts.recordings verify ../Training
+WORKERS=6 bash scripts/train_transfer.sh data runs/transfer-local ../Training/train ../Training/val
+```
+
+Use `python -m scripts.recordings pack OUT TRAIN VALIDATION [MORE_VALIDATION ...]` to build this compact local collection from the original recording directories. It checks the published hashes, keeps the raw screen streams and detector traces, and removes device paths and unrelated files. Each split is consolidated into a single list of IDs for loading. The original collection schedule remains in the capture plan.
+
+### Record another set
+
 The [capture plan](../experiments/experience/plan.json) fixes 72 training charts from 72 separate song groups. Four strata distinguish relatively level and mobile lanes and lower and higher note rates. Each contributes 18 charts. The [selection code](../scripts/capture_training.py) uses only training rows and requires a specified manifest and weights. The two pairs of weights under [experience](../experiments/experience) reproduce the capture policies independently of later changes to the deployed model.
 
 Start a reference guest as described below. Run the four training shards in order on that guest or concurrently on four dedicated guests with separate serials. Share a single destination. A previous successful recording is retained.
