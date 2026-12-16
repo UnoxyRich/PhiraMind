@@ -7,5 +7,6 @@
 *.pt binary
 *.sent binary
 *.steps binary
+*.pose binary
 *.wasm binary
 *.glb binary

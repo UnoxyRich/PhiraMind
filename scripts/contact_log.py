@@ -8,6 +8,7 @@ import json
 import struct
 from fractions import Fraction
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
@@ -203,7 +204,9 @@ def remux(source, ticks, target):
     """Keep every H.264 access unit and the original variable frame rate. No audio."""
     import av
 
-    tmp = target.with_suffix(".partial.mp4")
+    # Export and pixel verification may both need this movie. They must
+    # never mux concurrently to the same partial file.
+    tmp = target.with_suffix(f".{uuid4().hex}.partial.mp4")
     step = int(np.median(np.diff(ticks)))
     try:
         with (
