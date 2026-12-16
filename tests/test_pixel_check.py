@@ -97,3 +97,34 @@ def test_movie_schedule_and_packet_reproduction(tmp_path):
     sched.write_bytes(sched.read_bytes() + bytes([0]))
     with pytest.raises(ValueError, match="changed"):
         reproduce(movie, sched, item, cfg, (vision, None, None))
+
+
+def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
+    from pathlib import Path
+    from shutil import copytree
+
+    from phiramind.chords import MODEL as CHORDS
+    from phiramind.screen import Viewport
+    from scripts.hand_audit import Audit
+    from scripts.pixel_check import read_bundle
+    from scripts.presses import as_trace
+
+    root = Path(__file__).resolve().parents[1] / "experiments"
+    folder = root / "calibration" / "relay"
+    record = read_bundle(folder)
+    assert record["settings"]["model"] == digest(root / "experience" / "transfer.onnx")
+    assert record["settings"]["chords"] == digest(CHORDS)
+    assert record["game"]["score"] == 1_000_000
+    assert record["game"]["notes"] == record["game"]["perfect"] == 270
+    assert record["verification"]["packet_pixels_match"]
+    audit = Audit()
+    raw, sent = (folder / "touch.bin").read_bytes(), (folder / "touch.sent").read_bytes()
+    audit.add(as_trace(raw, sent), record["tuning"]["width_mm"], dispatch=Viewport(960, 540))
+    summary = audit.result()
+    assert sum(summary["checks"].values()) == 0
+    assert summary["counts"]["presses"] == record["verification"]["presses"]
+    assert summary["counts"]["quick_repeats"] == summary["counts"]["alternated_repeats"] > 0
+    other = copytree(folder, tmp_path / "altered")
+    (other / "touch.sent").write_bytes(sent + sent[-8:])
+    with pytest.raises(ValueError):
+        read_bundle(other)

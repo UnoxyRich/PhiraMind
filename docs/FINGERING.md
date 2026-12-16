@@ -80,6 +80,21 @@ The `chord` flag marks presses within 35 ms. A populated `roll_from` names the p
 
 The three `planned_step_` fields describe a separate check. Compare the final visible forecast for an approaching digit to its rounded DOWN pixel one frame later. Compute the interval using the video clock. If there was no forecast for this finger on the preceding frame, leave the fields empty. The JSON file counts those missing observations and reports speed and distance distributions for the rest. These estimates describe only the last step of the proposed approach. A lift-to-press distance measures travel between two real contact points.
 
+### Replay an individual calibration session from pixels
+
+The [Relay calibration log](../experiments/calibration/relay/session.json) is a separate offline Android trial. It used the Transfer model, fixed lead times and smooth landings. It predates the linked-finger constraint. Phira showed 270 Perfect judgments from 222 DOWNs. The policy alternated digits on all 28 rapid repeats. This chart was designed for testing technique and is excluded from the unseen benchmark.
+
+With the local delivery installed, run this from the repository root. Use the silent, unannotated capture that accompanies Finger study.
+
+```bash
+python -m scripts.pixel_check experiments/calibration/relay \
+  --clip ../Evidence/Finger-study.mp4 --model experiments/experience/transfer.onnx
+```
+
+The checker decodes the original video, applies the recorded frame schedule and runs both visual networks and the controller. Each schedule byte only identifies observation, clearing, action and release operations. The checker compares the new decisions with the recorded trace **after** inference. All 826 events, rounded screen coordinates and saved approach estimates matched on the recording host. This check covers the selected video frames. It does not recreate capture-thread timing, operating system delivery or Phira's scoring.
+
+For another complete Studio session, pass its run directory as the first argument and use `--bundle runs/example-log` in place of `--clip`. Include the original weights if different from the defaults. Archive the corresponding `capture.mp4` privately.
+
 ## Anticipating the next beat
 
 With `--hands --anticipate`, a free finger heads toward the predicted landing instead of following the falling image. While choosing a digit, the planner estimates how hard it will be for the remaining fingers to cover up to four visible cues. A nearby strike can shorten the end of a drag after 91 ms if there is no visible continuation. Two taps approaching the same line from opposite sides can land together when their speed, closing time and earlier frame predictions agree. A second tap in a roll has to show both a new beat and a distinct landing before it splits from an already-played track.

@@ -25,7 +25,7 @@ from phiramind.timing import Timing
 from phiramind.vision import Perception
 
 from .benchmark import save_json
-from .contact_log import SEND, encode, encode_air, encode_sent, event_counts, remux, times
+from .contact_log import SEND, check_sent, encode, encode_air, encode_sent, event_counts, remux, times
 from .results import digest, load
 
 
@@ -139,7 +139,7 @@ def create(runtime, settings, model, timing):
     )
 
 
-def single(run, model, timing):
+def single(run, model, timing, bundle=None):
     cfg = load(run / "config.json")
     stats = load(run / "summary.json")
     if not cfg.get("details") or "dispatch" not in stats or not cfg.get("record"):
@@ -158,12 +158,10 @@ def single(run, model, timing):
         frames=len(ticks),
         controller_frames=stats["frames"],
     )
-    agent = create(
-        cfg,
-        dict(model=cfg["model_sha256"], chords=cfg.get("chords_sha256"), timing=cfg.get("timing_sha256")),
-        model,
-        timing,
+    settings = dict(
+        model=cfg["model_sha256"], chords=cfg.get("chords_sha256"), timing=cfg.get("timing_sha256")
     )
+    agent = create(cfg, settings, model, timing)
     raw, air, xy = reproduce(movie, log, item, cfg, agent)
     with (run / "trace.jsonl").open() as source:
         reference = list(map(json.loads, source))
@@ -173,7 +171,54 @@ def single(run, model, timing):
         hover_sha256=hash_bytes(encode_air(reference, first)),
         send_sha256=hash_bytes(sent),
     )
-    return verify(raw, air, xy, item, sent)
+    result = verify(raw, air, xy, item, sent)
+    if bundle is not None:
+        report = load(run / "report.json")
+        if report["movement"]["events"] != event_counts(raw):
+            raise ValueError("Calibration report and trace disagree")
+        # Exclude device IDs, absolute paths, video, art and chart packages.
+        bundle.mkdir(parents=True, exist_ok=True)
+        (bundle / "screen.steps").write_bytes(log.read_bytes())
+        (bundle / "touch.bin").write_bytes(raw)
+        (bundle / "touch.sent").write_bytes(sent)
+        (bundle / "touch.air").write_bytes(air)
+        save_json(
+            bundle / "session.json",
+            dict(
+                settings=settings,
+                tuning=cfg["tuning"],
+                threads=cfg["threads"],
+                item=item,
+                game=report["result"],
+                screenshot_sha256=digest(run / "result.png"),
+                trace_sha256=digest(run / "trace.jsonl"),
+                verification=result,
+            ),
+        )
+    return result
+
+
+def read_bundle(folder):
+    """Check the portable evidence, even on a machine without the private movie."""
+    doc = load(folder / "session.json")
+    item = doc["item"]
+    frame_log.check((folder / "screen.steps").read_bytes(), item["frames"], item["controller_frames"])
+    if digest(folder / "screen.steps") != item["steps_sha256"]:
+        raise ValueError("Frame schedule has changed")
+    raw = (folder / "touch.bin").read_bytes()
+    sent = (folder / "touch.sent").read_bytes()
+    air = (folder / "touch.air").read_bytes()
+    check_sent(raw, sent)
+    if verify(raw, air, positions(sent), item, sent) != doc["verification"]:
+        raise ValueError("Inconsistent session evidence")
+    return doc
+
+
+def check_clip(folder, movie, model, timing):
+    doc = read_bundle(folder)
+    agent = create(doc, doc["settings"], model, timing)
+    raw, air, xy = reproduce(movie, folder / "screen.steps", doc["item"], doc, agent)
+    return verify(raw, air, xy, doc["item"], (folder / "touch.sent").read_bytes())
 
 
 def repeat_one(args):
@@ -222,7 +267,10 @@ def archive(directory, movies, model, timing, workers):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
-    p.add_argument("--movies", type=Path, help="Use the per-chart MP4s for an exported scorecard")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--movies", type=Path, help="Use the per-chart MP4s for an exported scorecard")
+    mode.add_argument("--bundle", type=Path, help="Export a verified calibration log without images")
+    mode.add_argument("--clip", type=Path, help="Recheck an exported calibration log with its original MP4")
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--timing", type=Path, default=FITTED_TIMING)
     p.add_argument("--workers", type=int, default=3)
@@ -230,8 +278,10 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.movies:
         result = archive(args.directory, args.movies, args.model, args.timing, args.workers)
+    elif args.clip:
+        result = check_clip(args.directory, args.clip, args.model, args.timing)
     else:
-        result = single(args.directory, args.model, args.timing)
+        result = single(args.directory, args.model, args.timing, args.bundle)
     if args.out:
         save_json(args.out, result)
     print(json.dumps(result.get("summary", result), indent=2))

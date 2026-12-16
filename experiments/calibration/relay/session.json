@@ -1,0 +1,63 @@
+{
+  "settings": {
+    "model": "23214a3aafa7111010d9b4e1bf6e6aceb57f8f840e454b18545e157beea71488",
+    "chords": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "timing": null
+  },
+  "tuning": {
+    "lead": 0.045,
+    "threshold": 0.48,
+    "q_margin": 0.0,
+    "confirm_holds": true,
+    "readiness": 0.42,
+    "refractory": 0.079,
+    "tap_duration": 0.043,
+    "hold_grace": 0.134,
+    "merge_flicks": true,
+    "drag_confidence": 0.77,
+    "drag_gap": 0.156,
+    "drag_range": 0.195,
+    "flick_duration": 0.071,
+    "flick_distance": 0.113,
+    "fingers": 8,
+    "reach_limit": 3.8,
+    "hands": true,
+    "anticipate": true,
+    "smooth_landings": true,
+    "width_mm": 210.0
+  },
+  "threads": 1,
+  "item": {
+    "movie_sha256": "fef47a9a90a27b7bb89b725347227c16660272c12b02755132ad4c25f35dd67a",
+    "steps_sha256": "ffed507abbd1e5e680cadd6f54ec8df3694a07ace335e5ada2a52ed6b7fadb36",
+    "first_frame_us": 20822346,
+    "frames": 3925,
+    "controller_frames": 3292,
+    "sha256": "033a2b99bbbf3fc243f7710e01306a47071ff89381cb14265f178ff4e59788b1",
+    "hover_sha256": "74b7a260d412f1c8faa67e359d10d3740412194c5a47ed51be51472564be7038",
+    "send_sha256": "dee832bc01d2a5c39d79e3b4a60e061e48ed947897c119ddbf1cc86704cd57ab"
+  },
+  "game": {
+    "score": 1000000,
+    "accuracy_pct": 100.0,
+    "perfect": 270,
+    "good": 0,
+    "bad": 0,
+    "miss": 0,
+    "notes": 270,
+    "max_combo": 270
+  },
+  "screenshot_sha256": "67ed22cbfeca1a35dc653069ec21343b2273799e9a1a4ba8c09b09c46aae1da3",
+  "trace_sha256": "2caeb5dae6f87b61f707968e58d8212c564a8e27d566d7f59ee9c473194249bc",
+  "verification": {
+    "frames": 3925,
+    "controller_frames": 3292,
+    "events": 826,
+    "presses": 222,
+    "actions_sha256": "033a2b99bbbf3fc243f7710e01306a47071ff89381cb14265f178ff4e59788b1",
+    "hover_sha256": "74b7a260d412f1c8faa67e359d10d3740412194c5a47ed51be51472564be7038",
+    "movie_sha256": "fef47a9a90a27b7bb89b725347227c16660272c12b02755132ad4c25f35dd67a",
+    "steps_sha256": "ffed507abbd1e5e680cadd6f54ec8df3694a07ace335e5ada2a52ed6b7fadb36",
+    "packet_pixels_match": true
+  }
+}
