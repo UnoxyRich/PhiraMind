@@ -84,6 +84,9 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
         elif data.get("hand_clock") == "host-send":
             raise ValueError("Missing send log for host-time audit")
         row["replay"]["width_mm"] = data["settings"].get("width_mm", 210.0)
+        if data["settings"].get("hands"):
+            row["replay"]["fingers"] = data["settings"]["fingers"]
+            row["replay"]["reach_limit"] = data["settings"]["reach_limit"]
         if "hover_sha256" in item:
             air = contacts / f"{int(key)}.air"
             if (

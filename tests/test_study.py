@@ -10,7 +10,7 @@ def fixture(tmp_path):
         touch=True,
         record=True,
         details=True,
-        tuning=dict(hands=True, fingers=8, width_mm=210),
+        tuning=dict(hands=True, fingers=8, width_mm=210, reach_limit=3.8),
         model_sha256="0" * 64,
     )
     summary = dict(
@@ -39,6 +39,7 @@ def test_interactive_study_keeps_sent_clock_and_excludes_raw_predictions(tmp_pat
     assert loaded["title"] == title and loaded["audit"]["repeat_alternation_pct"] == 100
     assert loaded["audit"]["tap_ms"]["median"] == 53.5
     assert loaded["replay"]["sent"] and len(loaded["trace_sha256"]) == 64
+    assert loaded["replay"]["fingers"] == 8 and loaded["replay"]["reach_limit"] == 3.8
     assert "intents" not in list(study.compact(tmp_path / "trace.jsonl"))[0]
     page = tmp_path / "Study.html"
     study.build(tmp_path, title, page)

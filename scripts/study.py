@@ -57,6 +57,8 @@ def prepare(run, title, movie):
     info = dict(
         duration=int(ticks[-1]) / 1e6,
         width_mm=tuning["width_mm"],
+        fingers=tuning["fingers"],
+        reach_limit=tuning["reach_limit"],
         events=base64.b64encode(raw).decode("ascii"),
         sent=base64.b64encode(sent).decode("ascii"),
         air=base64.b64encode(encode_air(rows, origin)).decode("ascii"),

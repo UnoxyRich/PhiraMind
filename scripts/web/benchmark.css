@@ -180,7 +180,7 @@ select:hover { color: var(--accent) }
 .bench code { word-break: break-all; font-size: .94em }
 .proof { padding: 0; border: 0; border-radius: 18px; max-width: min(94vw,910px); width: 100%; max-height: 93dvh; color: var(--ink); background: #fff }
 .proof::backdrop { background: #0b1426a8; backdrop-filter: blur(4px) }
-.proof-heading, .proof-numbers, .proof-note, .proof details { padding: 0 26px }
+.proof-heading, .proof-numbers, .proof-note, .proof details:not(.trace-budget) { padding: 0 26px }
 .proof-heading { padding-block: 24px 15px; padding-right: 72px; overflow-wrap: anywhere }
 .proof-heading h2 { font-size: 23px }
 .proof-heading p { color: var(--muted); font-size: 14px; margin-top: 5px }
@@ -188,7 +188,7 @@ select:hover { color: var(--accent) }
 .proof-numbers dd { font-size: 18px }
 .proof img { display: block; width: 100%; margin-bottom: 16px }
 .proof-note { margin-bottom: 5px; font-size: 14px; color: var(--muted) }
-.proof details { font-size: 14px; margin-bottom: 22px }
+.proof details:not(.trace-budget) { font-size: 14px; margin-bottom: 22px }
 .proof form { position: sticky; top: 0; height: 0; z-index: 1 }
 .close-proof { position: absolute; top: 14px; right: 14px; background: var(--paper); height: 36px; width: 36px; border-radius: 50%; font-size: 27px; line-height: 1 }
 .close-proof:hover { background: var(--soft) }
@@ -235,7 +235,7 @@ select:hover { color: var(--accent) }
   .logbook :is(th,td) { padding-inline: 3px }
   .logbook td button { font-size: 15px }
   .logbook td div { font-size: 12px }
-  .proof-heading, .proof-numbers, .proof-note, .proof details { padding-inline: 16px }
+  .proof-heading, .proof-numbers, .proof-note, .proof details:not(.trace-budget) { padding-inline: 16px }
   .proof-heading { padding-right: 54px }
   .proof-numbers { grid-template-columns: repeat(3,1fr) }
 }
@@ -290,6 +290,18 @@ select:hover { color: var(--accent) }
 .trace-placement { display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:space-between; color:#c9d7eb; font-size:12px; font-variant-numeric:tabular-nums; padding:4px 0 6px }
 .trace-placement span:last-child { color:#dce9f9 }
 .trace-placement span:last-child::before { content:""; display:inline-block; vertical-align:middle; width:18px; border-top:2px dashed; margin-right:6px }
+.trace-budget { color:#c9d7eb; font-size:12px; margin:4px 0 10px; border:1px solid #33405a; border-radius:8px }
+.trace-budget summary { cursor:pointer; padding:9px 10px; color:#edf3fc; font-weight:600 }
+.trace-budget summary:hover { color:#6bf5cd }
+.trace-budget table { color:inherit; font-size:inherit; border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums }
+.trace-budget :is(th,td) { color:inherit; font:inherit; padding:5px 9px; text-align:right; border:0; background:none }
+.trace-budget tr :first-child { text-align:left }
+.trace-budget .chosen { background:#123f41; color:#79f9d4; font-weight:700 }
+.trace-budget p { margin:10px; font:inherit; line-height:1.5 }
+@media(max-width:590px) {
+  .trace-budget table { font-size:10px }
+  .trace-budget :is(th,td) { padding:5px 2px }
+}
 @media(max-width:760px) {
   .trace-actions { flex-wrap:wrap }
   .technique { grid-template-columns:1fr 1fr 1fr 1fr; column-gap:6px; row-gap:5px }

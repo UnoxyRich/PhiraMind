@@ -179,6 +179,10 @@ def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(brows
         dict(pts=1.45, events=[[0, 0, 0.1, 0.7]], sent_us=[458000], gestures=[[1, 0]], hold_flicks=[0]),
         dict(pts=1.49, events=[[2, 0, 0.1, 0.5]], sent_us=[500000]),
         dict(pts=1.55, events=[[2, 0, 0.1, 0.7]], sent_us=[560000]),
+        dict(pts=1.60, events=[[0, 1, 0.8, 0.3]], sent_us=[610000]),
+        dict(pts=1.65, events=[[1, 1, 0.8, 0.3]], sent_us=[660000]),
+        dict(pts=1.68, events=[[0, 3, 0.7, 0.2]], sent_us=[690000]),
+        dict(pts=1.74, events=[[1, 3, 0.7, 0.2]], sent_us=[750000]),
         dict(pts=2.3, events=[[1, 0, 0.1, 0.7]], sent_us=[1308000]),
     ]
     page = browser.new_page(viewport=dict(width=390, height=860))
@@ -194,6 +198,8 @@ def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(brows
                 air=base64.b64encode(encode_air(rows, 0)).decode(),
                 sent=base64.b64encode(encode_sent(rows)).decode(),
                 width_mm=210,
+                fingers=4,
+                reach_limit=3.8,
             ),
         )
         assert page.locator(".stroke strong").inner_text() == "L1 · Tap"
@@ -217,6 +223,25 @@ def test_step_through_finger_rolls_sweeps_and_distances_at_real_send_times(brows
         # Packet y positions round to 377, 270 and 377 on a 540px screen.
         distance = (377 - 270) * 2 * 210 * 9 / (16 * 539)
         assert page.locator(".touch-slide strong").inner_text() == f"{distance:.1f} mm"
+        page.get_by_text("Compare finger travel").click()
+        chosen = page.locator(".trace-budget .chosen")
+        assert chosen.locator("th").inner_text() == "L1"
+        from phiramind.hands import flight_time
+
+        d = (384 - 96) / 959 * 210
+        assert chosen.locator("td").all_text_contents() == [
+            "63.1 mm",
+            "400.0 ms",
+            f"{flight_time(d) * 1000:.1f} ms",
+            "Played",
+        ]
+        select.select_option(label="R2 · Right middle (1)")
+        assert chosen.locator("th").inner_text() == "R2"
+        options = page.locator(".trace-budget tbody tr")
+        assert options.count() == 4
+        assert "On glass" in options.nth(0).inner_text()
+        assert "Too soon" in options.nth(1).inner_text()
+        assert "In time" in options.nth(2).inner_text()
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
     finally:
         page.close()

@@ -50,6 +50,12 @@ window.renderContacts = function(root, info, clip) {
     const phase=bits&3, finger=(bits>>2)&15;
     if (phase===0 || phase===3) {
       const gesture={time,us,end:info.duration,points:[xy],finger,kind:bits>>6,dual:phase===3,path:0};
+      // A snapshot of the packet order just before DOWN. A chord can contain
+      // several DOWNs at the same timestamp, so comparing times alone can
+      // mistake an occupied finger for one that has already lifted.
+      if (info.fingers && sent.byteLength) {
+        gesture.before=Array.from({length:info.fingers},(_,f)=>current.has(f) ? "down" : prior.get(f));
+      }
       const old=prior.get(finger);
       if (old) {
         gesture.gap=(us-old.lift)/1000;
@@ -99,6 +105,9 @@ window.renderContacts = function(root, info, clip) {
     '<div class="touch-dwell"><small>Contact</small><strong></strong></div>' +
     '<div class="touch-slide"><small>On glass</small><strong></strong></div></div>' +
     '<div class="trace-placement" hidden><span></span><span></span></div>' +
+    '<details class="trace-budget" hidden><summary>Compare finger travel</summary>'+
+    '<table><thead><tr><th>Finger</th><th>Reach</th><th>Time off</th><th>Needed</th><th>At press</th></tr></thead>'+
+    '<tbody></tbody></table><p>From each previous lift to this spot, using host send times. A free finger can still be out of position or reserved for another note. The timing check alone cannot determine the assignment.</p></details>' +
     '<div class="trace-key"><span>Tap</span><span>Hold</span><span>Flick</span><span>Drag</span>' +
     '<span>L / R · 1 index, 2 middle, 3 ring, 4 little</span></div></div></div>';
   const find = selector=>root.querySelector(selector);
@@ -114,6 +123,33 @@ window.renderContacts = function(root, info, clip) {
   let video=false;
   const panel=find(".technique"), filter=panel.querySelector("select");
   const placement=find(".trace-placement"), [landing,step]=placement.children;
+  const budget=find(".trace-budget"), table=budget.querySelector("tbody");
+  function compareTravel(g) {
+    budget.hidden=!g?.before;
+    if (budget.hidden || !budget.open) return;
+    table.replaceChildren();
+    const ms=v=>v.toFixed(1)+" ms";
+    for (const [f,old] of g.before.entries()) {
+      const row=table.insertRow(), chosen=f===g.finger;
+      row.classList.toggle("chosen",chosen);
+      let reach="—", available="—", need="—", state=old==="down"?"On glass":"No lift yet";
+      if (old && old!=="down") {
+        const d=length(g.points[0],old.points.at(-1)), elapsed=(g.us-old.lift)/1000;
+        const min=1000*Math.max(.038,1.875*d/1150,Math.sqrt(10*d/(Math.sqrt(3)*19000)),
+          info.reach_limit ? d/(info.reach_limit*width) : 0);
+        reach=d.toFixed(1)+" mm";
+        available=ms(elapsed);
+        need=ms(min);
+        state=elapsed+.001>=min ? "In time" : "Too soon";
+      }
+      const title=document.createElement("th");
+      title.scope="row";
+      title.textContent=hand(f);
+      row.append(title);
+      for (const text of [reach,available,need,chosen?"Played":state]) row.insertCell().textContent=text;
+    }
+  }
+  budget.ontoggle=()=>compareTravel(lastGesture);
   if (air.byteLength) {
     for (const g of gestures) {
       g.approaching=approach(g).some(q=>length(q,g.points[0])>=24);
@@ -159,6 +195,7 @@ window.renderContacts = function(root, info, clip) {
   function detail(g) {
     if (panel.hidden || lastGesture===g) return;
     lastGesture=g;
+    compareTravel(g);
     const values=["—","—","—","—","—"];
     placement.hidden=!g;
     trail=[];
