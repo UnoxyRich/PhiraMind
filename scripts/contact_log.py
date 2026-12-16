@@ -22,6 +22,9 @@ from .results import digest, load
 # Flags carry two kind bits, a four-bit finger ID, and two phase bits.
 # Phase 3 is a combined flick-and-hold DOWN.
 ACTION = struct.Struct("<IBHH")
+# Host monotonic microseconds from dispatcher creation and actual packet pixels.
+# Each send corresponds to exactly one frame-indexed ACTION, in order.
+SEND = struct.Struct("<IHH")
 # Frame time and a four-bit ID with two 14-bit positions. ID 15 clears
 # previous estimates. Air samples are separate from real touchscreen events.
 AIR = struct.Struct("<II")
@@ -84,6 +87,34 @@ def encode_air(rows, origin):
             result.extend(AIR.pack(at, CLEAR))
         shown = bool(hover)
     return bytes(result)
+
+
+def encode_sent(rows):
+    result = bytearray()
+    before = 0
+    for row in rows:
+        for at, (_, _, x, y) in zip(row.get("sent_us", []), row["events"], strict=True):
+            if not isinstance(at, int) or not before <= at < 2**32 or not (0 <= x <= 1 and 0 <= y <= 1):
+                raise ValueError("Invalid host timestamp or packet position")
+            before = at
+            result.extend(SEND.pack(at, round(x * 959), round(y * 539)))
+    return bytes(result)
+
+
+def check_sent(blob, sent):
+    if len(sent) % SEND.size or len(blob) % ACTION.size:
+        raise ValueError("Truncated packet trace")
+    before = 0
+    for (_, _, u, v), (at, x, y) in zip(ACTION.iter_unpack(blob), SEND.iter_unpack(sent), strict=True):
+        if (
+            at < before
+            or x >= 960
+            or y >= 540
+            or abs(u * 959 / 65535 - x) > 0.508
+            or abs(v * 539 / 65535 - y) > 0.505
+        ):
+            raise ValueError("Dispatch is inconsistent with the controller trace")
+        before = at
 
 
 def event_counts(blob):
@@ -199,6 +230,17 @@ def export(captures, report, folder, movies=None):
                 air = encode_air(map(json.loads, log), origin)
             (folder / f"{key}.air").write_bytes(air)
             item.update(hover_sha256=hashlib.sha256(air).hexdigest(), hover_samples=len(air) // AIR.size)
+        if "dispatch" in row["performance"]:
+            if (
+                row["performance"]["stream_size"] != [960, 540]
+                or row["performance"]["playfield_left_px"] != 0
+            ):
+                raise ValueError("Expected full 960 by 540 viewport")
+            with trace.open() as log:
+                sent = encode_sent(map(json.loads, log))
+            check_sent(blob, sent)
+            (folder / f"{key}.sent").write_bytes(sent)
+            item["send_sha256"] = hashlib.sha256(sent).hexdigest()
         if movies:
             movie = movies / f"{key}.mp4"
             remux(play / "screen.h264", ticks, movie)

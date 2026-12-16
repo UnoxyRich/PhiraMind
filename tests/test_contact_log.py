@@ -81,3 +81,31 @@ def test_air_samples_stay_separate_from_contacts_and_clear_when_idle():
     for bad in ([-1, 0.3, 0.1], [1, 0.3, 1.4], [3, float("nan"), 0.1], [10, 0.4, 0.6], [1, 0.1, 0.6]):
         with pytest.raises(ValueError):
             encode_air([dict(pts=4, hover=[[1, 0.4, 0.6], bad])], 1)
+
+
+def test_dispatch_archive_preserves_per_contact_send_stamps_and_exact_packet_pixels():
+    from scripts.contact_log import SEND, check_sent, encode_sent
+
+    rows = [
+        dict(pts=10.03, events=[[0, 0, 0.5, 0.47], [0, 1, 0.7, 0.62]], sent_us=[1750, 1779]),
+        dict(pts=10.09, events=[[1, 0, 0.5, 0.47], [1, 1, 0.7, 0.62]], sent_us=[61250, 61274]),
+    ]
+    blob = encode(rows, 10)
+    sent = encode_sent(rows)
+    assert list(SEND.iter_unpack(sent))[:2] == [(1750, 480, 253), (1779, 671, 334)]
+    check_sent(blob, sent)
+    for changed in [
+        sent[1:],
+        sent[8:],
+        sent + sent[:8],
+        sent[:-8] + SEND.pack(202, 671, 334),
+        SEND.pack(1750, 482, 253) + sent[8:],
+    ]:
+        with pytest.raises(ValueError):
+            check_sent(blob, changed)
+    rows[0]["sent_us"] = [1750, 1749]
+    with pytest.raises(ValueError, match="timestamp"):
+        encode_sent(rows)
+    rows[0]["sent_us"] = [1750]
+    with pytest.raises(ValueError):
+        encode_sent(rows)

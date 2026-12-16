@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 from .catalog import LOCK, ROOT, entries, public
-from .contact_log import AIR, event_counts
+from .contact_log import AIR, check_sent, event_counts
 from .results import digest, load, tally
 
 WEB = ROOT / "scripts/web"
@@ -53,6 +53,7 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
         if set(postures) != expected or len(postures) != len(metrics["charts"]):
             raise ValueError("Hand audit coverage mismatch")
         data["hands"] = metrics["summary"]
+        data["hand_clock"] = metrics.get("clock", "frame-pts")
     for row in data["charts"]:
         key, trial = row["id"], row["trial"]
         if key not in entries:
@@ -73,6 +74,16 @@ def with_contacts(source, folder=EVIDENCE, *, verify_movies=False):
             events=base64.b64encode(blob).decode("ascii"),
             video=video,
         )
+        if "send_sha256" in item:
+            sent = contacts / f"{int(key)}.sent"
+            if digest(sent) != item["send_sha256"]:
+                raise ValueError("Unexpected send log")
+            packets = sent.read_bytes()
+            check_sent(blob, packets)
+            row["replay"]["sent"] = base64.b64encode(packets).decode("ascii")
+        elif data.get("hand_clock") == "host-send":
+            raise ValueError("Missing send log for host-time audit")
+        row["replay"]["width_mm"] = data["settings"].get("width_mm", 210.0)
         if "hover_sha256" in item:
             air = contacts / f"{int(key)}.air"
             if (
