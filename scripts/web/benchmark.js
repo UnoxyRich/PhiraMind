@@ -130,6 +130,10 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
         if (audit.counts.quick_repeats) text.push(fmt(audit.counts.alternated_repeats)+" of "+fmt(audit.counts.quick_repeats)+" quick repeat taps changed fingers.");
         if (audit.tap_ms) text.push("Median tap duration was "+Math.round(audit.tap_ms.median)+" ms.");
         if (audit.flight_distance_mm) text.push("Median travel between lifts and new presses was "+audit.flight_distance_mm.median.toFixed(1)+" mm.");
+        if (audit.stroke_clearance?.move_pairs) {
+          const clearance=audit.stroke_clearance;
+          text.push("During slides, the closest two contact centers came was "+clearance.center_distance_mm.min.toFixed(1)+" mm, assuming straight travel between packets.");
+        }
         details.append(name("p",text.join(" "),"proof-note"));
       }
       if(Number.isInteger(tr.display_error_ms)) {
@@ -275,6 +279,13 @@ window.renderBenchmark = function(root, data, imagePrefix, imageSuffix) {
     }
     note.append(name("p","The hand model assumes a "+settings.width_mm+" mm playfield. Solid rings show Android inputs. Dashed rings show planned positions before contact. These are engineering estimates. The agent has no human hand recordings."));
     note.append(name("p",fmt(c.alternated_repeats)+" of "+fmt(c.quick_repeats)+" repeat taps switched fingers. A repeat is a tap within 13 mm of an earlier tap 50 to 157 ms ago. "+fmt(c.continued_drag_targets)+" drag cues continued an existing slide, and "+fmt(c.drags_under_holds)+" passed under a held finger."));
+    if (h.stroke_clearance?.move_pairs) {
+      const check=h.stroke_clearance;
+      note.append(name("p","Across all fingers, straight distances from lift to next press totalled "+
+        (h.straight_line_reach_total_mm/1000).toFixed(1)+" m. Traced movement on the glass totalled "+
+        (h.on_glass_total_mm/1000).toFixed(1)+" m. Following each move in packet order, "+
+        fmt(check.below_pad_spacing)+" of "+fmt(check.move_pairs)+" straight paths past another contact came within 9.5 mm of its center."));
+    }
   }
   if(summary.visually_checked) {
     note.append(name("p", "Each of the "+fmt(summary.visually_checked)+" verified result screens was read back against its score, combo and four judgments. The median of Phira’s displayed timing errors was ±"+summary.median_display_error_ms+" ms."));

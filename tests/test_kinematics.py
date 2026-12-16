@@ -3,7 +3,7 @@ import json
 import pytest
 
 from phiramind.kinematics import describe, measure
-from scripts.hand_audit import session
+from scripts.hand_audit import Audit, pass_distance, session
 
 
 def test_short_trace_counts_required_air_travel():
@@ -20,6 +20,26 @@ def test_short_trace_counts_required_air_travel():
         describe(rows[:-1])
     with pytest.raises(ValueError, match="without"):
         describe(rows[1:])
+
+
+def test_pad_clearance_catches_a_pass_between_well_separated_samples():
+    start, end = (0.2, 0.5), (0.4, 0.5)
+    assert pass_distance(start, end, (0.3, 0.6), 160) == pytest.approx(9)
+    assert pass_distance(start, end, (0.5, 0.5), 160) == pytest.approx(16)
+    assert pass_distance(start, start, (0.3, 0.5), 160) == pytest.approx(16)
+    audit = Audit()
+    audit.add(
+        [
+            dict(pts=0, events=[[0, 0, *start], [0, 1, 0.3, 0.6]]),
+            dict(pts=0.08, events=[[2, 0, *end]]),
+            dict(pts=0.15, events=[[1, 0, *end], [1, 1, 0.3, 0.6]]),
+        ],
+        160,
+    )
+    stats = audit.result()
+    assert stats["checks"]["crowded_pairs"] == 0
+    assert stats["stroke_clearance"]["below_pad_spacing"] == 1
+    assert stats["on_glass_total_mm"] == 32
 
 
 def test_wide_phone_uses_field_width_both_in_normalized_and_sent_pixel_audits(tmp_path):

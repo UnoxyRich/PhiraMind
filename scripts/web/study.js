@@ -54,6 +54,10 @@ window.showStudy=function(root,session,clip) {
     grid.append(btn);
   }
   balance.append(summary,grid,make("p",replay.width_mm+" mm playfield · Choose a finger to follow it."));
+  if (audit.stroke_clearance?.move_pairs) {
+    const gap=audit.stroke_clearance.center_distance_mm.min;
+    balance.append(make("p",(audit.on_glass_total_mm/1000).toFixed(2)+" m traced on glass across both hands. Closest pass during a stroke was "+gap.toFixed(1)+" mm between contact centers.","study-travel"));
+  }
   const tools=section("Techniques");
   const highlights=[
     [1,"Finger rolls","Alternate on nearby taps 50–157 ms apart."],

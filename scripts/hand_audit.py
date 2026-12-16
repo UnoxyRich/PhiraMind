@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,7 +15,7 @@ from phiramind.android import Phase, Touch
 from phiramind.dispatch import field_position
 from phiramind.hands import PAD, TABLET_MM, flight_time, inversion, label, separation, span, switch_excess
 from phiramind.screen import Viewport
-from phiramind.spec import DRAG, FLICK, HOLD, TAP
+from phiramind.spec import ASPECT, DRAG, FLICK, HOLD, TAP
 
 from .benchmark import save_json
 from .results import digest, load
@@ -32,6 +33,16 @@ def stats(xs):
     )
 
 
+def pass_distance(start, end, other, width):
+    """Project a stationary pad center onto a moving segment in physical units."""
+    x, y = start
+    dx, dy = end[0] - x, (end[1] - y) / ASPECT
+    u, v = other[0] - x, (other[1] - y) / ASPECT
+    d2 = dx * dx + dy * dy
+    frac = max(0, min(1, (u * dx + v * dy) / d2)) if d2 else 0
+    return width * math.hypot(u - frac * dx, v - frac * dy)
+
+
 @dataclass
 class Audit:
     counts: Counter = field(default_factory=Counter)
@@ -44,6 +55,8 @@ class Audit:
     cross: list = field(default_factory=list)
     speed: list = field(default_factory=list)
     spans: list = field(default_factory=list)
+    passages: list = field(default_factory=list)
+    travel: list = field(default_factory=list)
 
     def add(self, rows, width=TABLET_MM, *, dispatch=None):
         active, lifts = {}, {}
@@ -69,6 +82,7 @@ class Audit:
             if dispatch and len(stamps) != len(row["events"]):
                 raise ValueError("Missing send time or duplicate host stamp")
             for index, (phase, f, x, y) in enumerate(row["events"]):
+                prior = None
                 if dispatch:
                     at = stamps[index]
                     if not isinstance(at, int) or at < 0 or at < sent:
@@ -122,7 +136,10 @@ class Audit:
                         lifts[f] = t, x, y
                         del active[f]
                         continue
-                    self.speed.append(separation(x, y, u, v, width) / max(0.000001, t - at))
+                    prior = (u, v)
+                    step = separation(x, y, u, v, width)
+                    self.travel.append(step)
+                    self.speed.append(step / max(0.000001, t - at))
                     active[f] = (down, t, x, y, k)
                 else:
                     raise ValueError("Unpaired motion")
@@ -131,6 +148,10 @@ class Audit:
                         continue
                     pair = tuple(sorted([(f, active[f][0]), (g, started)]))
                     d = separation(x, y, u, v, width)
+                    # Endpoints alone miss a quick stroke passing over another
+                    # pad between samples. Check in touchscreen packet order.
+                    if prior is not None:
+                        self.passages.append(pass_distance(prior, (x, y), (u, v), width))
                     rev = inversion(f, x, g, u, width)
                     same = f % 2 == g % 2
                     if phase == Phase.DOWN:
@@ -173,6 +194,13 @@ class Audit:
             flight_distance_mm=stats(self.reaches),
             estimated_peak_flight_mm_s=stats(self.peak_speed),
             contact_speed_mm_s=stats(self.speed),
+            straight_line_reach_total_mm=round(math.fsum(self.reaches), 3),
+            on_glass_total_mm=round(math.fsum(self.travel), 3),
+            stroke_clearance=dict(
+                move_pairs=len(self.passages),
+                below_pad_spacing=sum(d < PAD - 1e-6 for d in self.passages),
+                center_distance_mm=stats(self.passages),
+            ),
             pair_distance_at_press_mm=stats(self.simultaneous),
             same_hand_span_at_press_mm=stats(self.spans),
             cross_at_press_mm=stats(self.cross),
