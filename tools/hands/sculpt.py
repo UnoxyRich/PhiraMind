@@ -27,7 +27,7 @@ DIGITS = [
     ("Ring", [9.2, -1, 0], [37.3, 24.3, 15.8], 5.35),
     ("Little", [23.8, -8, -2.5], [30, 17, 13.4], 4.86),
 ]
-THUMB = np.array([[-18, -54, -4], [-36, -33, -11], [-41, -12, -13], [-41, 5.5, -13]])
+THUMB = np.array([[-18, -54, -4], [-37.5, -32, -10], [-43, -8, -13], [-43, 11, -13]])
 ORIGIN = np.array([-58, -247, -38])
 EXTENT = np.array([48, 98, 38])
 OUT = Path(__file__).resolve().parents[2] / "scripts/assets/hand.glb"
@@ -184,17 +184,25 @@ def weights(points):
     arm = 1 - ease(-90, -48, y)
     # A spatial separation plane keeps the web flexible at the thumb root.
     thumb = (1 - ease(-34, -22, x + 0.32 * (z + 3) - np.maximum(-y - 23, 0) * 0.35)) * ease(-61, -37, y)
-    thumb = np.maximum(thumb, 1 - ease(7.42, 13.8, np.hypot(x + 41, z + 13))) * ease(-62, -34, y)
-    thumb *= 1 - ease(13, 20, y)
-    pip = ease(-41, -25, y)
-    end = ease(-19, -5.5, y)
+    thumb = np.maximum(thumb, 1 - ease(7.42, 13.8, np.hypot(x + 43, z + 13))) * ease(-62, -34, y)
+    # At the open first web, keep the edge of the index independent of an
+    # opposing thumb. Distance to its phalanx separates the two skin islands.
+    thumb_zone = 1 - ease(8.0, 11.6, np.hypot(x + 43, z + 13))
+    thumb += ease(-28, -10, y) * (thumb_zone - thumb)
+    thumb *= 1 - ease(18, 24, y)
+    pip = ease(-41, -23, y)
+    end = ease(-15, -1, y)
     w[:, 18] = thumb * (1 - pip)
     w[:, 19] = thumb * (pip - end)
     w[:, 20] = thumb * end
     w[:, 1] = arm
     q = (1 - thumb - arm).clip(0, 1)
-    dist = np.array([np.exp(-(((x - d[1][0]) / 6.65) ** 2)) for d in DIGITS])
-    dist /= dist.sum(axis=0).clip(1e-14)
+    # Blend across the palm but keep adjacent distal bones independent.
+    # Otherwise even a small cross-weight stretches the side of a knuckle.
+    breadth = 7.6 - 6.95 * ease(-3, 16, y)
+    distances = np.array([(x - d[1][0]) ** 2 for d in DIGITS])
+    dist = np.exp(-(distances - distances.min(axis=0)) / breadth**2)
+    dist /= dist.sum(axis=0)
     for i, (_, base, (a, b, _), _) in enumerate(DIGITS):
         t = y - base[1]
         amt = q * dist[i] * ease(-12, 14, t)
@@ -224,7 +232,7 @@ def colors(verts, normals):
             + 0.87 * bell(t - a - b - c, 8)
         )
         folds += side * (bell(t - a - 1.35, 0.65) + bell(t - a + 1.1, 0.75) + bell(t - a - b, 0.9))
-    rose += 0.4 * bell(x + 41, 9) * bell(y, 15)
+    rose += 0.4 * bell(x + 43, 9) * bell(y, 15)
     rose += 0.22 * np.clip(-normals[:, 2], 0, 1)
     col = np.array([235, 175, 141], float) - rose[:, None] * [0, 22, 13]
     col -= folds[:, None] * np.array([11, 13, 12])

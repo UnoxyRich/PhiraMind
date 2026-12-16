@@ -1,0 +1,864 @@
+{
+  "sessions": 95,
+  "presses": 73191,
+  "down_and_move_packets": 203472,
+  "max_error_mm": 0.000317,
+  "max_bone_error_mm": 0,
+  "runs": [
+    {
+      "key": "six",
+      "presses": 736,
+      "anchors": 1317,
+      "peak": 3,
+      "max_error_mm": 0.000271,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9694
+    },
+    {
+      "key": "phone",
+      "presses": 222,
+      "anchors": 611,
+      "peak": 4,
+      "max_error_mm": 0.000242,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.1609
+    },
+    {
+      "key": "two",
+      "presses": 137,
+      "anchors": 497,
+      "peak": 2,
+      "max_error_mm": 0.000208,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 41.5144
+    },
+    {
+      "key": "relay",
+      "presses": 222,
+      "anchors": 600,
+      "peak": 4,
+      "max_error_mm": 0.000259,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.4372
+    },
+    {
+      "key": "wide",
+      "presses": 137,
+      "anchors": 487,
+      "peak": 2,
+      "max_error_mm": 0.000238,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 33.6376
+    },
+    {
+      "key": "24135",
+      "presses": 707,
+      "anchors": 1064,
+      "peak": 2,
+      "max_error_mm": 0.000292,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 37.8846
+    },
+    {
+      "key": "44539",
+      "presses": 1802,
+      "anchors": 6343,
+      "peak": 8,
+      "max_error_mm": 0.000315,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.1882
+    },
+    {
+      "key": "69963",
+      "presses": 627,
+      "anchors": 1084,
+      "peak": 5,
+      "max_error_mm": 0.000278,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.8262
+    },
+    {
+      "key": "16605",
+      "presses": 346,
+      "anchors": 1054,
+      "peak": 3,
+      "max_error_mm": 0.000275,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9225
+    },
+    {
+      "key": "9385",
+      "presses": 963,
+      "anchors": 2480,
+      "peak": 4,
+      "max_error_mm": 0.000265,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9037
+    },
+    {
+      "key": "35582",
+      "presses": 995,
+      "anchors": 2475,
+      "peak": 4,
+      "max_error_mm": 0.000295,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.1355
+    },
+    {
+      "key": "10580",
+      "presses": 559,
+      "anchors": 1129,
+      "peak": 4,
+      "max_error_mm": 0.000272,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 11.7896
+    },
+    {
+      "key": "52450",
+      "presses": 1339,
+      "anchors": 3388,
+      "peak": 6,
+      "max_error_mm": 0.000315,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.3055
+    },
+    {
+      "key": "15315",
+      "presses": 679,
+      "anchors": 1779,
+      "peak": 4,
+      "max_error_mm": 0.00031,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.2709
+    },
+    {
+      "key": "29684",
+      "presses": 318,
+      "anchors": 974,
+      "peak": 4,
+      "max_error_mm": 0.000272,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.1724
+    },
+    {
+      "key": "31078",
+      "presses": 255,
+      "anchors": 1393,
+      "peak": 3,
+      "max_error_mm": 0.000248,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.5216
+    },
+    {
+      "key": "46699",
+      "presses": 593,
+      "anchors": 1269,
+      "peak": 3,
+      "max_error_mm": 0.00027,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.311
+    },
+    {
+      "key": "10819",
+      "presses": 577,
+      "anchors": 1629,
+      "peak": 3,
+      "max_error_mm": 0.000297,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 11.2334
+    },
+    {
+      "key": "46544",
+      "presses": 610,
+      "anchors": 2722,
+      "peak": 5,
+      "max_error_mm": 0.000298,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.7887
+    },
+    {
+      "key": "53092",
+      "presses": 978,
+      "anchors": 3187,
+      "peak": 5,
+      "max_error_mm": 0.000303,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.3657
+    },
+    {
+      "key": "72828",
+      "presses": 1128,
+      "anchors": 2014,
+      "peak": 4,
+      "max_error_mm": 0.000263,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.168
+    },
+    {
+      "key": "49814",
+      "presses": 1567,
+      "anchors": 5383,
+      "peak": 4,
+      "max_error_mm": 0.000298,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.4058
+    },
+    {
+      "key": "15728",
+      "presses": 886,
+      "anchors": 2458,
+      "peak": 5,
+      "max_error_mm": 0.000286,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.075
+    },
+    {
+      "key": "4273",
+      "presses": 559,
+      "anchors": 1983,
+      "peak": 3,
+      "max_error_mm": 0.000301,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.4105
+    },
+    {
+      "key": "27557",
+      "presses": 1348,
+      "anchors": 4072,
+      "peak": 4,
+      "max_error_mm": 0.000281,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.0669
+    },
+    {
+      "key": "50347",
+      "presses": 2379,
+      "anchors": 2695,
+      "peak": 5,
+      "max_error_mm": 0.000275,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 23.6509
+    },
+    {
+      "key": "46799",
+      "presses": 1283,
+      "anchors": 3882,
+      "peak": 4,
+      "max_error_mm": 0.00028,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.509
+    },
+    {
+      "key": "50338",
+      "presses": 473,
+      "anchors": 1005,
+      "peak": 4,
+      "max_error_mm": 0.000247,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 11.2629
+    },
+    {
+      "key": "38076",
+      "presses": 1250,
+      "anchors": 3926,
+      "peak": 4,
+      "max_error_mm": 0.000302,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.5387
+    },
+    {
+      "key": "11404",
+      "presses": 824,
+      "anchors": 1504,
+      "peak": 2,
+      "max_error_mm": 0.000291,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 40.3734
+    },
+    {
+      "key": "11352",
+      "presses": 580,
+      "anchors": 1277,
+      "peak": 4,
+      "max_error_mm": 0.000305,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.4754
+    },
+    {
+      "key": "84894",
+      "presses": 300,
+      "anchors": 3479,
+      "peak": 4,
+      "max_error_mm": 0.000307,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.2757
+    },
+    {
+      "key": "24681",
+      "presses": 408,
+      "anchors": 853,
+      "peak": 4,
+      "max_error_mm": 0.000287,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.112
+    },
+    {
+      "key": "40008",
+      "presses": 366,
+      "anchors": 1225,
+      "peak": 3,
+      "max_error_mm": 0.000294,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.7529
+    },
+    {
+      "key": "23812",
+      "presses": 493,
+      "anchors": 1178,
+      "peak": 3,
+      "max_error_mm": 0.000284,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 11.0368
+    },
+    {
+      "key": "36090",
+      "presses": 851,
+      "anchors": 2127,
+      "peak": 6,
+      "max_error_mm": 0.000313,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 2.9873
+    },
+    {
+      "key": "6910",
+      "presses": 449,
+      "anchors": 1187,
+      "peak": 3,
+      "max_error_mm": 0.000283,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9897
+    },
+    {
+      "key": "213",
+      "presses": 488,
+      "anchors": 1252,
+      "peak": 4,
+      "max_error_mm": 0.000296,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 13.5675
+    },
+    {
+      "key": "59292",
+      "presses": 1512,
+      "anchors": 3897,
+      "peak": 7,
+      "max_error_mm": 0.000315,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 5.0394
+    },
+    {
+      "key": "18324",
+      "presses": 590,
+      "anchors": 3305,
+      "peak": 4,
+      "max_error_mm": 0.000298,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.6707
+    },
+    {
+      "key": "3119",
+      "presses": 374,
+      "anchors": 700,
+      "peak": 3,
+      "max_error_mm": 0.000275,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.1972
+    },
+    {
+      "key": "44592",
+      "presses": 102,
+      "anchors": 586,
+      "peak": 3,
+      "max_error_mm": 0.000248,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.1906
+    },
+    {
+      "key": "51396",
+      "presses": 1620,
+      "anchors": 4039,
+      "peak": 7,
+      "max_error_mm": 0.000303,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 3.4147
+    },
+    {
+      "key": "17357",
+      "presses": 635,
+      "anchors": 1837,
+      "peak": 4,
+      "max_error_mm": 0.000288,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 2.9802
+    },
+    {
+      "key": "53559",
+      "presses": 146,
+      "anchors": 280,
+      "peak": 2,
+      "max_error_mm": 0.000268,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 41.021
+    },
+    {
+      "key": "35366",
+      "presses": 1325,
+      "anchors": 4816,
+      "peak": 6,
+      "max_error_mm": 0.000302,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 5.2081
+    },
+    {
+      "key": "40025",
+      "presses": 750,
+      "anchors": 2092,
+      "peak": 4,
+      "max_error_mm": 0.000294,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9293
+    },
+    {
+      "key": "24472",
+      "presses": 1016,
+      "anchors": 2637,
+      "peak": 5,
+      "max_error_mm": 0.000287,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.9671
+    },
+    {
+      "key": "74362",
+      "presses": 1181,
+      "anchors": 1511,
+      "peak": 4,
+      "max_error_mm": 0.000288,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 3.48
+    },
+    {
+      "key": "36495",
+      "presses": 1033,
+      "anchors": 2455,
+      "peak": 4,
+      "max_error_mm": 0.000286,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.066
+    },
+    {
+      "key": "29068",
+      "presses": 1254,
+      "anchors": 4035,
+      "peak": 4,
+      "max_error_mm": 0.000289,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 3.7584
+    },
+    {
+      "key": "33702",
+      "presses": 931,
+      "anchors": 2796,
+      "peak": 4,
+      "max_error_mm": 0.000279,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.5331
+    },
+    {
+      "key": "46797",
+      "presses": 282,
+      "anchors": 1759,
+      "peak": 3,
+      "max_error_mm": 0.000294,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.1658
+    },
+    {
+      "key": "57343",
+      "presses": 533,
+      "anchors": 2018,
+      "peak": 5,
+      "max_error_mm": 0.000286,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 5.0336
+    },
+    {
+      "key": "73910",
+      "presses": 1824,
+      "anchors": 2886,
+      "peak": 4,
+      "max_error_mm": 0.000307,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.1869
+    },
+    {
+      "key": "16540",
+      "presses": 1444,
+      "anchors": 3452,
+      "peak": 4,
+      "max_error_mm": 0.000296,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.8135
+    },
+    {
+      "key": "23879",
+      "presses": 1069,
+      "anchors": 3566,
+      "peak": 4,
+      "max_error_mm": 0.000291,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 3.747
+    },
+    {
+      "key": "13796",
+      "presses": 897,
+      "anchors": 2101,
+      "peak": 3,
+      "max_error_mm": 0.000295,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.2594
+    },
+    {
+      "key": "49556",
+      "presses": 48,
+      "anchors": 132,
+      "peak": 2,
+      "max_error_mm": 0.000274,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.3573
+    },
+    {
+      "key": "32931",
+      "presses": 734,
+      "anchors": 3225,
+      "peak": 4,
+      "max_error_mm": 0.000295,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 2.8809
+    },
+    {
+      "key": "12934",
+      "presses": 334,
+      "anchors": 1669,
+      "peak": 5,
+      "max_error_mm": 0.000268,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 2.4068
+    },
+    {
+      "key": "26551",
+      "presses": 830,
+      "anchors": 2105,
+      "peak": 5,
+      "max_error_mm": 0.000305,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.93
+    },
+    {
+      "key": "18600",
+      "presses": 950,
+      "anchors": 2183,
+      "peak": 6,
+      "max_error_mm": 0.000296,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 1.5436
+    },
+    {
+      "key": "39007",
+      "presses": 532,
+      "anchors": 1224,
+      "peak": 3,
+      "max_error_mm": 0.000265,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 13.279
+    },
+    {
+      "key": "67570",
+      "presses": 711,
+      "anchors": 1564,
+      "peak": 6,
+      "max_error_mm": 0.000274,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.4305
+    },
+    {
+      "key": "30601",
+      "presses": 795,
+      "anchors": 2333,
+      "peak": 4,
+      "max_error_mm": 0.000298,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 5.6426
+    },
+    {
+      "key": "27997",
+      "presses": 768,
+      "anchors": 1658,
+      "peak": 4,
+      "max_error_mm": 0.0003,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9383
+    },
+    {
+      "key": "54420",
+      "presses": 1195,
+      "anchors": 3082,
+      "peak": 4,
+      "max_error_mm": 0.000288,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.8513
+    },
+    {
+      "key": "5135",
+      "presses": 616,
+      "anchors": 1746,
+      "peak": 4,
+      "max_error_mm": 0.000296,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.2941
+    },
+    {
+      "key": "46843",
+      "presses": 542,
+      "anchors": 1634,
+      "peak": 3,
+      "max_error_mm": 0.000258,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9049
+    },
+    {
+      "key": "34420",
+      "presses": 443,
+      "anchors": 997,
+      "peak": 4,
+      "max_error_mm": 0.000258,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.057
+    },
+    {
+      "key": "49358",
+      "presses": 1013,
+      "anchors": 1234,
+      "peak": 4,
+      "max_error_mm": 0.000289,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 15.2129
+    },
+    {
+      "key": "25307",
+      "presses": 1188,
+      "anchors": 4173,
+      "peak": 5,
+      "max_error_mm": 0.000282,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 2.2519
+    },
+    {
+      "key": "993",
+      "presses": 1110,
+      "anchors": 2064,
+      "peak": 4,
+      "max_error_mm": 0.000289,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.7843
+    },
+    {
+      "key": "17068",
+      "presses": 876,
+      "anchors": 3762,
+      "peak": 5,
+      "max_error_mm": 0.000283,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.9086
+    },
+    {
+      "key": "35700",
+      "presses": 768,
+      "anchors": 2765,
+      "peak": 4,
+      "max_error_mm": 0.00029,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.2169
+    },
+    {
+      "key": "50300",
+      "presses": 778,
+      "anchors": 974,
+      "peak": 4,
+      "max_error_mm": 0.000259,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 12.2673
+    },
+    {
+      "key": "40194",
+      "presses": 1043,
+      "anchors": 3115,
+      "peak": 5,
+      "max_error_mm": 0.000316,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.4476
+    },
+    {
+      "key": "46231",
+      "presses": 435,
+      "anchors": 2027,
+      "peak": 4,
+      "max_error_mm": 0.000278,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.6188
+    },
+    {
+      "key": "28005",
+      "presses": 478,
+      "anchors": 2431,
+      "peak": 4,
+      "max_error_mm": 0.000317,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 8.9206
+    },
+    {
+      "key": "11483",
+      "presses": 338,
+      "anchors": 1258,
+      "peak": 4,
+      "max_error_mm": 0.0003,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.0011
+    },
+    {
+      "key": "54372",
+      "presses": 242,
+      "anchors": 980,
+      "peak": 4,
+      "max_error_mm": 0.000259,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.4736
+    },
+    {
+      "key": "56611",
+      "presses": 337,
+      "anchors": 1802,
+      "peak": 4,
+      "max_error_mm": 0.000259,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.0835
+    },
+    {
+      "key": "12300",
+      "presses": 379,
+      "anchors": 1212,
+      "peak": 4,
+      "max_error_mm": 0.000275,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.5105
+    },
+    {
+      "key": "19024",
+      "presses": 692,
+      "anchors": 1853,
+      "peak": 4,
+      "max_error_mm": 0.000269,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.9049
+    },
+    {
+      "key": "205",
+      "presses": 890,
+      "anchors": 2403,
+      "peak": 4,
+      "max_error_mm": 0.000287,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 7.9796
+    },
+    {
+      "key": "38939",
+      "presses": 946,
+      "anchors": 2910,
+      "peak": 5,
+      "max_error_mm": 0.000307,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.0937
+    },
+    {
+      "key": "40870",
+      "presses": 701,
+      "anchors": 1931,
+      "peak": 3,
+      "max_error_mm": 0.000295,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.0866
+    },
+    {
+      "key": "57709",
+      "presses": 948,
+      "anchors": 1748,
+      "peak": 4,
+      "max_error_mm": 0.000265,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.1615
+    },
+    {
+      "key": "52484",
+      "presses": 1055,
+      "anchors": 2197,
+      "peak": 3,
+      "max_error_mm": 0.000271,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 10.0329
+    },
+    {
+      "key": "30432",
+      "presses": 1188,
+      "anchors": 3503,
+      "peak": 4,
+      "max_error_mm": 0.000302,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.1488
+    },
+    {
+      "key": "32208",
+      "presses": 345,
+      "anchors": 2134,
+      "peak": 3,
+      "max_error_mm": 0.000298,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 11.1881
+    },
+    {
+      "key": "52211",
+      "presses": 893,
+      "anchors": 2657,
+      "peak": 5,
+      "max_error_mm": 0.00029,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 4.8253
+    },
+    {
+      "key": "64323",
+      "presses": 346,
+      "anchors": 978,
+      "peak": 6,
+      "max_error_mm": 0.000284,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 9.137
+    },
+    {
+      "key": "37975",
+      "presses": 752,
+      "anchors": 2059,
+      "peak": 4,
+      "max_error_mm": 0.000306,
+      "bone_error_mm": 0,
+      "min_contact_distance_mm": 6.2998
+    }
+  ]
+}
