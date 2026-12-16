@@ -82,7 +82,7 @@ The three `planned_step_` fields describe a separate check. Compare the final vi
 
 ### Replay an individual calibration session from pixels
 
-The [Relay calibration log](../experiments/calibration/relay/session.json) is a separate offline Android trial. It used the Transfer model, fixed lead times and smooth landings. It predates the linked-finger constraint. Phira showed 270 Perfect judgments from 222 DOWNs. The policy alternated digits on all 28 rapid repeats. This chart was designed for testing technique and is excluded from the unseen benchmark.
+The [Relay calibration log](../experiments/calibration/relay/session.json) is a separate offline Android trial. It used the Transfer model with fixed lead times, timing history, smooth landings and linked fingers. Phira showed 270 Perfect judgments and ±9 ms error. The controller sent 111 presses per hand, alternated digits on all 28 rapid repeats and played all four hold-and-flick combinations with one stroke apiece. This chart was designed for testing technique and is excluded from the unseen benchmark.
 
 With the local delivery installed, run this from the repository root. Use the silent, unannotated capture that accompanies Finger study.
 
@@ -91,7 +91,7 @@ python -m scripts.pixel_check experiments/calibration/relay \
   --clip ../Evidence/Finger-study.mp4 --model experiments/experience/transfer.onnx
 ```
 
-The checker decodes the original video, applies the recorded frame schedule and runs both visual networks and the controller. Each schedule byte only identifies observation, clearing, action and release operations. The checker compares the new decisions with the recorded trace **after** inference. All 826 events, rounded screen coordinates and saved approach estimates matched on the recording host. This check covers the selected video frames. It does not recreate capture-thread timing, operating system delivery or Phira's scoring.
+The checker decodes the original video, applies the recorded frame schedule and runs both visual networks and the controller. Each schedule byte only identifies observation, clearing, action and release operations. The checker compares the new decisions with the recorded trace **after** inference. All 822 events, rounded screen coordinates and saved approach estimates matched on the recording host. This check covers the selected video frames. It does not recreate capture-thread timing, operating system delivery or Phira's scoring.
 
 For another complete Studio session, pass its run directory as the first argument and use `--bundle runs/example-log` in place of `--clip`. Include the original weights if different from the defaults. Archive the corresponding `capture.mp4` privately.
 

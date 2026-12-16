@@ -24,18 +24,20 @@
     "hands": true,
     "anticipate": true,
     "smooth_landings": true,
+    "linked_fingers": true,
+    "timing_history": true,
     "width_mm": 210.0
   },
   "threads": 1,
   "item": {
-    "movie_sha256": "fef47a9a90a27b7bb89b725347227c16660272c12b02755132ad4c25f35dd67a",
-    "steps_sha256": "ffed507abbd1e5e680cadd6f54ec8df3694a07ace335e5ada2a52ed6b7fadb36",
-    "first_frame_us": 20822346,
-    "frames": 3925,
-    "controller_frames": 3292,
-    "sha256": "033a2b99bbbf3fc243f7710e01306a47071ff89381cb14265f178ff4e59788b1",
-    "hover_sha256": "74b7a260d412f1c8faa67e359d10d3740412194c5a47ed51be51472564be7038",
-    "send_sha256": "dee832bc01d2a5c39d79e3b4a60e061e48ed947897c119ddbf1cc86704cd57ab"
+    "movie_sha256": "898389f02d5bd8e1aabad68b4814e084619cdc12bb32336af7fe1884a8ae5762",
+    "steps_sha256": "2f3fad1036cdb54e9428143b5f76d224c9f97652e143dca8a1262ab4e665fa7c",
+    "first_frame_us": 27259081,
+    "frames": 3864,
+    "controller_frames": 3250,
+    "sha256": "f4eec9620e56743cec14d87692625cfd375ff3e6f364cf5fa30d552f215f54ce",
+    "hover_sha256": "7a74a54d76797356691365cfc6a465841992fc5106d5594935024594d6197c36",
+    "send_sha256": "39789ad286b6d1eec0146050662d5bca462a6e531c84165a4f7f5cd2bfd294cc"
   },
   "game": {
     "score": 1000000,
@@ -47,17 +49,17 @@
     "notes": 270,
     "max_combo": 270
   },
-  "screenshot_sha256": "67ed22cbfeca1a35dc653069ec21343b2273799e9a1a4ba8c09b09c46aae1da3",
-  "trace_sha256": "2caeb5dae6f87b61f707968e58d8212c564a8e27d566d7f59ee9c473194249bc",
+  "screenshot_sha256": "6b68dab8ce5e808500df72cddba30b03bb002898efcf0cd4f9bc63211a50438e",
+  "trace_sha256": "2998a379b21dbc8a5ee5a80bfadd2ac38b205372d03d0699669e17e7264a502c",
   "verification": {
-    "frames": 3925,
-    "controller_frames": 3292,
-    "events": 826,
+    "frames": 3864,
+    "controller_frames": 3250,
+    "events": 822,
     "presses": 222,
-    "actions_sha256": "033a2b99bbbf3fc243f7710e01306a47071ff89381cb14265f178ff4e59788b1",
-    "hover_sha256": "74b7a260d412f1c8faa67e359d10d3740412194c5a47ed51be51472564be7038",
-    "movie_sha256": "fef47a9a90a27b7bb89b725347227c16660272c12b02755132ad4c25f35dd67a",
-    "steps_sha256": "ffed507abbd1e5e680cadd6f54ec8df3694a07ace335e5ada2a52ed6b7fadb36",
+    "actions_sha256": "f4eec9620e56743cec14d87692625cfd375ff3e6f364cf5fa30d552f215f54ce",
+    "hover_sha256": "7a74a54d76797356691365cfc6a465841992fc5106d5594935024594d6197c36",
+    "movie_sha256": "898389f02d5bd8e1aabad68b4814e084619cdc12bb32336af7fe1884a8ae5762",
+    "steps_sha256": "2f3fad1036cdb54e9428143b5f76d224c9f97652e143dca8a1262ab4e665fa7c",
     "packet_pixels_match": true
   }
 }

@@ -114,6 +114,7 @@ def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
     record = read_bundle(folder)
     assert record["settings"]["model"] == digest(root / "experience" / "transfer.onnx")
     assert record["settings"]["chords"] == digest(CHORDS)
+    assert record["tuning"]["linked_fingers"] and record["tuning"]["timing_history"]
     assert record["game"]["score"] == 1_000_000
     assert record["game"]["notes"] == record["game"]["perfect"] == 270
     assert record["verification"]["packet_pixels_match"]
@@ -123,6 +124,8 @@ def test_portable_relay_fingering_and_duplicate_packet_detection(tmp_path):
     summary = audit.result()
     assert sum(summary["checks"].values()) == 0
     assert summary["counts"]["presses"] == record["verification"]["presses"]
+    assert summary["counts"]["left"] == 111 and summary["counts"]["presses"] == 222
+    assert summary["counts"]["combined_flick_holds"] == 4
     assert summary["counts"]["quick_repeats"] == summary["counts"]["alternated_repeats"] > 0
     other = copytree(folder, tmp_path / "altered")
     (other / "touch.sent").write_bytes(sent + sent[-8:])
