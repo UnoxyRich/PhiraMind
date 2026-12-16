@@ -29,6 +29,8 @@ class Dispatch:
         self.width = tuning.width_mm
         self.speed = min(850, 3.6 * self.width)
         self.reach = tuning.reach_limit * self.width
+        self.anatomical = tuning.anatomical
+        self.onsets = {}
         self.start = microseconds()
         self.active = {}
         self.lifts = {}
@@ -43,6 +45,10 @@ class Dispatch:
             _, time_us, u, v = self.active[f]
             return time_us + math.ceil(1e6 * separation(x, y, u, v, self.width) / self.speed)
         earliest = 0
+        if self.anatomical and f in self.onsets:
+            from .body import CYCLE
+
+            earliest = self.onsets[f] + math.ceil(CYCLE[f // 2] * 1e6)
         for g, (time_us, u, v) in self.lifts.items():
             if g in self.active:
                 continue
@@ -85,6 +91,8 @@ class Dispatch:
                 self.lifts[f] = after, x, y
                 del self.active[f]
             else:
+                if self.anatomical and phase == Phase.DOWN:
+                    self.onsets[f] = after
                 down = after if phase == Phase.DOWN else self.active[f][0]
                 self.active[f] = down, after, x, y
         return stamps

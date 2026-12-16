@@ -161,6 +161,7 @@ def demo(args):
             anticipate=args.anticipate,
             smooth_landings=args.smooth_landings,
             linked_fingers=args.linked_fingers,
+            anatomical=args.anatomical,
             timing_history=args.timing_history,
             width_mm=args.width_mm,
             drag_confidence=args.drag_confidence,

@@ -30,6 +30,7 @@ def main():
         str(OUT),
     ]
     subprocess.run(command, cwd=HERE, check=True)
+    OUT.chmod(0o644)
     print(OUT.name, OUT.stat().st_size)
 
 

@@ -35,6 +35,7 @@ class Tuning:
     linked_fingers: bool = False
     timing_history: bool = False
     width_mm: float = TABLET_MM
+    anatomical: bool = False
 
 
 def distance(x, y, u, v):
@@ -81,6 +82,7 @@ class Track:
     head_at: float = -math.inf
     paired: bool = False
     beats: tuple[tuple[float, float], ...] = ()
+    landing: tuple[float, float, float] | None = None
 
     def __post_init__(self):
         self.peak = self.score_mean = self.last.score
@@ -113,6 +115,10 @@ class Track:
 
     def see(self, obs, t):
         dt = t - self.t
+        if self.landing is not None and (
+            (obs.kind != self.last.kind and {obs.kind, self.last.kind} != {HOLD, SUSTAIN}) or obs.eta > 0.11
+        ):
+            self.landing = None
         factor = 0.8 if self.hits == 1 else 0.45
         self.vx += (clip((obs.x - self.last.x) / dt, -4, 4) - self.vx) * factor
         self.vy += (clip((obs.y - self.last.y) / dt, -6, 6) - self.vy) * factor
@@ -170,6 +176,10 @@ class Controller:
         self.debug = []
 
     def _hands(self):
+        if self.cfg.anatomical:
+            from .anatomical import PhysicalHands
+
+            return PhysicalHands(self.cfg.fingers, self.cfg.width_mm)
         return Hands(
             self.cfg.fingers,
             self.cfg.width_mm,
@@ -334,9 +344,18 @@ class Controller:
         partners = []
         for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
             o = tr.last
+            if not tr.fired and tr.landing is not None:
+                # A confirmed head can disappear behind a flash before the
+                # pad has descended. Keep one short, non-renewable deadline.
+                deadline, x, y = tr.landing
+                if now <= deadline and not any(distance(x, y, u, v) < 0.047 for _, u, v in self.recent):
+                    yield tr, x, y
+                continue
             if tr.fired or tr.t != now or o.score < self.cfg.threshold:
                 continue
             if not -0.115 <= o.eta <= 0.18:
+                continue
+            if self.hands and self.cfg.anatomical and tr.age < 0.083:
                 continue
             if self.hands and self.cfg.anticipate and o.kind in (FLICK, DRAG):
                 # Some lateral jumps momentarily collapse the predicted ETA.
@@ -433,6 +452,7 @@ class Controller:
             if (
                 tr.t != now
                 or tr.fired
+                or (self.cfg.anatomical and (tr.age < 0.083 or tr.landing is not None))
                 or not 0.049 < o.eta < horizon
                 or tr.same_kind < 5
                 or o.score < max(self.cfg.threshold, 0.67)
@@ -557,6 +577,11 @@ class Controller:
         candidates = []
         for track in self.tracks:
             o = track.last
+            if track.landing is not None:
+                deadline, x, y = track.landing
+                if not track.fired and now <= deadline:
+                    candidates.append((-0.12, x, y, o.kind))
+                continue
             if (
                 track.fired
                 or track.t != now
@@ -651,6 +676,8 @@ class Controller:
             if not strike:
                 if pass_from:
                     self._extend_drag(pass_from, tr, now, x, y)
+                elif self.cfg.anatomical and tr.landing is None:
+                    tr.landing = now + clip(o.eta + 0.032, 0.022, 0.074), x, y
                 return
             if pass_from:
                 pass_from.handed_off = True
@@ -774,8 +801,15 @@ class Controller:
         self._advance(ts, dt, events)
         if self.hands:
             self.hands.prepare(ts, dt, self._preview(ts), self.active, self.lifted)
+            if self.cfg.anatomical:
+                self.hands.actuate(events)
         for tr, x, y in self._select(ts):
             self._begin(tr, x, y, ts, events)
-        if self.hands and self.cfg.linked_fingers and any(e.phase == Phase.DOWN for e in events):
+        if (
+            self.hands
+            and self.cfg.linked_fingers
+            and not self.cfg.anatomical
+            and any(e.phase == Phase.DOWN for e in events)
+        ):
             self.hands.settle(ts, self.active)
         return events

@@ -84,3 +84,10 @@ def test_host_audit_reads_real_timestamps_and_packet_coordinates():
     example["sent_us"].pop()
     with pytest.raises(ValueError, match="send time"):
         Audit().add([example], dispatch=view)
+
+
+def test_physical_clock_retains_a_full_index_cycle_even_in_a_frame_burst(clock):
+    pc = dispatch.Dispatch(Viewport(960, 540), Tuning(hands=True, anatomical=True))
+    phases = (Phase.DOWN, Phase.UP, Phase.DOWN, Phase.UP)
+    first, _, again, _ = pc.send(clock, [Touch(p, 0, 0.5, 0.7) for p in phases])
+    assert again - first >= 130000

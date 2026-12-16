@@ -161,7 +161,8 @@ int forward(const Pose &pose, Rig &rig) {
         V base = p.p.world(sign);
         V wrist = base + b.apply({0, -68, 0});
         hand[0] = {wrist, b};
-        hand[1] = {wrist, zxy(bound(.265 + (83 - wrist.x) * .0024, .095, .41), -.115, .054)};
+        double arm = bound(.265 + (83 - wrist.x) * .0024, .095, .41);
+        hand[1] = {wrist, zxy(bound(arm, p.yaw - .40, p.yaw + .40), -.115, .054)};
         // Thumbs rest below the first web, slightly flexed towards the index.
         // They never issue a touchscreen command in this tabletop profile.
         V q = base + b.apply(thumb[0]);
@@ -243,12 +244,13 @@ Digit anatomy(const Rig &r, int f) {
     out.right = -500;
     // The first web is one continuous skin surface. Start the independent
     // capsules just beyond the web, then cover every segment to the pad.
-    for (int n = j < 4 ? 0 : 1; n < 3; n++) {
+    for (int n = 0; n < 3; n++) {
         V a = r.hand[h][k + n].p.world(sign), b = r.hand[h][k + n + 1].p.world(sign);
-        if (n == 0)
-            a = a + (b - a) * .34;
-        constexpr double radius[3] = {7.62, 7.29, 6.55};
-        double size = j < 4 ? (radius[n] * digit[j].r / 5.55 + .20) : (n == 1 ? 8.47 : 7.33);
+        if (n == 0 && j < 4)
+            a = a + (b - a) * .29;
+        constexpr double radius[3] = {7.82, 7.46, 6.55};
+        constexpr double thumbRadius[3] = {11.55, 10.22, 7.86};
+        double size = j < 4 ? (radius[n] * digit[j].r / 5.55 + .20) : thumbRadius[n];
         out.bone[out.n++] = {a, b, size};
         out.left = lo(out.left, lo(a.x, b.x) - size);
         out.right = hi(out.right, hi(a.x, b.x) + size);
@@ -284,9 +286,14 @@ int clearance(const Rig &rig, Margin *report = nullptr) {
     }
     return mask;
 }
+// When both hands rotate outward their thenar pads approach one another
+// even with wide knuckle separation. Reserve space at the thumb bases too.
+double palmGap(const Pose &pose) {
+    return hi(minPalmGap, 100.0 - 32 * (pose.palm[0].yaw + pose.palm[1].yaw));
+}
 int valid(const Pose &pose, Rig &r) {
     int failed = forward(pose, r);
-    if (pose.palm[1].p.x - pose.palm[0].p.x < minPalmGap)
+    if (pose.palm[1].p.x - pose.palm[0].p.x < palmGap(pose))
         failed |= 255;
     for (int h = 0; h < 2; h++) {
         const Palm &p = pose.palm[h];
@@ -397,10 +404,10 @@ double weight(int f) {
         return 1.25;
     if (g.mode == INTENT)
         return 1.2;
-    return bound(g.confidence, .08, 1) * (.28 + .72 * smooth((.315 - g.eta) / .245));
+    return bound(g.confidence, .08, 1) * (.041 + .959 * smooth((.253 - g.eta) / .174));
 }
 void part_palms(Pose &pose, double left, double right) {
-    double correction = hi(0, minPalmGap + 1.8 - pose.palm[1].p.x + pose.palm[0].p.x);
+    double correction = hi(0, palmGap(pose) + 1.8 - pose.palm[1].p.x + pose.palm[0].p.x);
     pose.palm[0].p.x -= correction * left / (left + right);
     pose.palm[1].p.x += correction * right / (left + right);
 }
@@ -483,6 +490,7 @@ void project(Pose &p, const double *mobility, int passes, double arm) {
 }
 void want(Pose &out, double *m) {
     out = io.pose;
+    double yielding[2];
     for (int h = 0; h < 2; h++) {
         const int sign = flip(h);
         Palm a = home(h);
@@ -517,9 +525,10 @@ void want(Pose &out, double *m) {
                 bound(atan2(cross + 4600 * sin(neutralYaw), dot + 4600 * cos(neutralYaw)), -.18, .48);
         }
         center.z = 39.7 - 1.85 * activity;
+        yielding[h] = 1 - .84 * activity;
         out.palm[h] = {center, turn};
     }
-    part_palms(out, 1, 1);
+    part_palms(out, yielding[0], yielding[1]);
     for (int f = 0; f < 8; f++) {
         const Goal &g = io.target[f];
         int j = f / 2;
@@ -527,7 +536,7 @@ void want(Pose &out, double *m) {
         m[f] = held(f) ? 0
                        : (g.mode == SLIDE    ? .24
                           : g.mode == INTENT ? .18
-                          : g.mode == AIM    ? .25
+                          : g.mode == AIM    ? .053 + 2.20 * sq(1 - weight(f))
                                              : 2.4);
         if (held(f)) {
             out.pad[f] = io.pose.pad[f];
@@ -551,14 +560,15 @@ void want(Pose &out, double *m) {
         } else {
             double gap = (g.mode == INTENT || g.mode == SLIDE)
                              ? 0
-                             : .22 + lift[j] * smooth((g.eta - .061) / .100);
+                             : .24 + lift[j] * smooth((g.eta - .080) / .105);
             if (!on_screen(f)) {
                 double travel = sqrt(sq(g.x - io.pose.pad[f].x) + sq(g.y - io.pose.pad[f].y));
-                gap = hi(gap, 4.8 * smooth((travel - 5) / 19));
+                gap = hi(gap, 4.8 * smooth((travel - 9) / 22));
                 // Lift before repeating a press, even at the same location.
                 gap = hi(gap, 5.2 * (1 - smooth((since[f] - .014) / .022)));
             }
-            out.pad[f] = {g.x, g.y, r + gap};
+            double aim = g.mode == AIM ? .22 + .78 * smooth((.276 - g.eta) / .159) : 1;
+            out.pad[f] = {free.x + (g.x - free.x) * aim, free.y + (g.y - free.y) * aim, r + gap};
         }
     }
     project(out, m, 12, .51);
@@ -590,7 +600,8 @@ int rates(const Rig &start, const Rig &r, double dt) {
     return mask;
 }
 int allowed(const Pose &p, Rig &r, double dt) {
-    int mask = valid(p, r) | rates(io.rig, r, dt);
+    int mask = valid(p, r);
+    mask |= rates(io.rig, r, dt);
     for (int f = 0; f < 8; f++) {
         double speed = on_screen(f) ? lo(padSpeed, 3.6 * width) : airSpeed;
         if ((p.pad[f] - io.pose.pad[f]).norm2() > sq(speed * dt) + 1e-8)
@@ -598,7 +609,8 @@ int allowed(const Pose &p, Rig &r, double dt) {
     }
     for (int h = 0; h < 2; h++) {
         V m = p.palm[h].p - io.pose.palm[h].p;
-        if (m.norm2() > sq(hSpeed * dt) + 1e-8)
+        V wrist = r.hand[h][0].p - io.rig.hand[h][0].p;
+        if (m.norm2() > sq(hSpeed * dt) + 1e-8 || wrist.norm2() > sq(625 * dt) + 1e-8)
             mask |= h ? 170 : 85;
     }
     return mask;

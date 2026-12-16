@@ -17,6 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from phiramind.body import MODEL as HAND_MODEL
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.collect import verify_package
 from phiramind.kinematics import measure
@@ -66,6 +67,8 @@ def verify_player(cfg, play):
         raise ValueError("Expected recorded touch play")
     if cfg["model"] != play["model_sha256"] or cfg["timing"] != play.get("timing_sha256"):
         raise ValueError("Player weights differ from the schedule")
+    if cfg.get("anatomical") and (not cfg.get("hand") or cfg["hand"] != play.get("hand_sha256")):
+        raise ValueError("Articulated hand solver differs from the schedule")
     if cfg.get("chords") != play.get("chords_sha256") or bool(cfg.get("chords")) != cfg.get(
         "merge_flicks", False
     ):
@@ -77,6 +80,7 @@ def verify_player(cfg, play):
         ("anticipate", False),
         ("smooth_landings", False),
         ("linked_fingers", False),
+        ("anatomical", False),
         ("timing_history", False),
         ("width_mm", 210.0),
         ("drag_confidence", 0),
@@ -110,6 +114,7 @@ def play_command(
     anticipate=DEFAULTS.anticipate,
     smooth_landings=DEFAULTS.smooth_landings,
     linked_fingers=DEFAULTS.linked_fingers,
+    anatomical=DEFAULTS.anatomical,
     timing_history=DEFAULTS.timing_history,
     width_mm=DEFAULTS.width_mm,
     drag_confidence=DEFAULTS.drag_confidence,
@@ -149,6 +154,7 @@ def play_command(
         "--anticipate" if anticipate else "--no-anticipate",
         "--smooth-landings" if smooth_landings else "--no-smooth-landings",
         "--linked-fingers" if linked_fingers else "--no-linked-fingers",
+        "--anatomical" if anatomical and hands else "--no-anatomical",
         "--timing-history" if timing_history else "--no-timing-history",
         "--width-mm",
         str(width_mm),
@@ -200,6 +206,7 @@ def trial(device, row, args, first):
             anticipate=args.anticipate,
             smooth_landings=args.smooth_landings,
             linked_fingers=args.linked_fingers,
+            anatomical=args.anatomical,
             timing_history=args.timing_history,
             width_mm=args.width_mm,
             drag_confidence=args.drag_confidence,
@@ -239,6 +246,7 @@ def benchmark(args):
         shard=args.shard,
         shards=args.shards,
         model=hashlib.sha256(args.model.read_bytes()).hexdigest(),
+        hand=hashlib.sha256(HAND_MODEL.read_bytes()).hexdigest() if args.anatomical else None,
         timing=hashlib.sha256(args.timing.read_bytes()).hexdigest() if args.timing else None,
         chords=hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest() if args.merge_flicks else None,
         threshold=args.threshold,
@@ -252,6 +260,7 @@ def benchmark(args):
         anticipate=args.anticipate,
         smooth_landings=args.smooth_landings,
         linked_fingers=args.linked_fingers,
+        anatomical=args.anatomical,
         timing_history=args.timing_history,
         width_mm=args.width_mm,
         drag_confidence=args.drag_confidence,

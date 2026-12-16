@@ -41,6 +41,7 @@ DEFAULT_TIMING = None
 # All user-facing launchers use this pair of validated two-hand configurations.
 FIXED = Tuning(
     hands=True,
+    anatomical=True,
     anticipate=True,
     smooth_landings=True,
     linked_fingers=True,
@@ -218,6 +219,7 @@ def run(a):
             anticipate=a.anticipate,
             smooth_landings=a.smooth_landings,
             linked_fingers=a.linked_fingers,
+            anatomical=a.anatomical,
             timing_history=a.timing_history,
             width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
@@ -237,6 +239,10 @@ def run(a):
     if chords:
         meta["chords_sha256"] = hashlib.sha256(CHORD_MODEL.read_bytes()).hexdigest()
     meta["tuning"] = asdict(controller.cfg)
+    if controller.cfg.anatomical:
+        from .body import MODEL as HAND_MODEL
+
+        meta["hand_sha256"] = hashlib.sha256(HAND_MODEL.read_bytes()).hexdigest()
     (a.out / "config.json").write_text(json.dumps(meta, default=str, indent=2))
     recording = a.out / "screen.h264" if a.record else None
     start = time.monotonic()
@@ -271,6 +277,8 @@ def run(a):
                 sent["sent_us"] = dispatch.send(link, events, cleanup=True)
             elif a.touch:
                 link.release_all()
+            if a.details and controller.cfg.anatomical:
+                sent["pose"] = controller.hands.body.snapshot()
             # Resetting even an empty hand clears visual tracks and changes
             # the next movement step. Keep the boundary for exact playback.
             if events or a.details:
@@ -424,6 +432,8 @@ def run(a):
             }
             if a.details:
                 row["intents"] = [astuple(o) for o in intents]
+                if controller.cfg.anatomical:
+                    row["pose"] = controller.hands.body.snapshot()
                 if controller.hands:
                     hovering = controller.hands.hovering(f.pts, controller.active)
                     if hovering:
@@ -462,6 +472,8 @@ def run(a):
             summary["content_inset_px"] = meter_motion.inset
         if dispatch:
             summary["dispatch"] = dispatch.stats()
+        if controller.cfg.anatomical:
+            summary["anatomical"] = dict(controller.hands.stats)
         print(json.dumps(summary), flush=True)
         (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
         if a.record:
@@ -526,6 +538,12 @@ def add_policy_options(p):
         help="Keep airborne fingers on the same hand within reach of one another",
     )
     p.add_argument(
+        "--anatomical",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULTS.anatomical,
+        help="Require a reachable articulated pose before making each touch",
+    )
+    p.add_argument(
         "--hands",
         action=argparse.BooleanOptionalAction,
         default=DEFAULTS.hands,
@@ -567,6 +585,9 @@ def add_policy_options(p):
 
 def policy_args(parser, argv=None):
     args = parser.parse_args(argv)
+    args.anatomical = args.anatomical and args.hands
+    if args.anatomical and args.fingers > 8:
+        parser.error("The tabletop profile uses up to eight fingers. Thumbs remain off the glass.")
     profile = LEARNED if args.timing else FIXED
     if args.threshold is None:
         args.threshold = profile.threshold
