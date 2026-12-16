@@ -65,3 +65,19 @@ def test_wide_retry_needs_both_buttons_and_is_not_the_play_icon():
     x, y = start_point(1200, 540, "retry")
     assert x * 1200 == pytest.approx(937.2)
     assert y * 540 == pytest.approx(485.325)
+
+
+def test_pause_overlay_matches_only_the_button_arrangement():
+    from phiramind.screen import paused_visible
+
+    image = np.full((540, 960, 3), 32, dtype=np.uint8)
+    assert not paused_visible(image)
+    image[243:297, 454:507] = 235
+    image[262:278, 466:493] = 32
+    image[246:294, 383:414] = 235
+    assert not paused_visible(image)
+    image[248:292, 545:580] = 235
+    assert paused_visible(image)
+    image[262:278, 466:493] = 235
+    assert not paused_visible(image)
+    assert not paused_visible(image[:100])

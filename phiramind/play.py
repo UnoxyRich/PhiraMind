@@ -13,8 +13,8 @@ import numpy as np
 from PIL import Image
 
 from .android import Bridge, Phase, Touch, in_game_app
-from .controller import Controller, Tuning
-from .screen import Viewport, results_visible, song_visible, start_point
+from .controller import Controller, Tuning, distance
+from .screen import Viewport, paused_visible, results_visible, song_visible, start_point
 from .timing import Timing
 from .vision import Perception
 
@@ -49,17 +49,64 @@ def hud_visible(bgr, continuity=False):
             b = strip[:, round(0.034 * w) : round(0.040 * w), channel]
             if a.std() < 15 and b.std() < 15:
                 usable[channel] = True
+    # An attached UI can independently fade the pause bars down to 20%
+    # while leaving all score digits bright. Require two flat, isolated
+    # strokes. Never accept a dim score and a dim icon together.
+    dim = (bars >= 36) & (bars < 118) & (bars - center > 26) & (np.abs(left - right) < 9)
+    if np.any(dim) and not np.any(usable):
+        surround = np.maximum(average(0.011, 0.015), average(0.044, 0.048))
+        for channel in np.flatnonzero(dim & (bars - surround > 22)):
+            a = strip[:, round(0.020 * w) : round(0.025 * w), channel]
+            b = strip[:, round(0.034 * w) : round(0.040 * w), channel]
+            if max(a.std(), b.std()) < 9:
+                usable[channel] = True
     if not np.any(usable):
         return False
     score = bgr[round(0.024 * h) : round(0.074 * h), round(0.829 * w) : round(0.989 * w)]
     for channel in np.argsort(center - bars):
         if usable[channel]:
             gray = score[:, :, channel]
-            cutoff = min(196, bars[channel] * 0.83) if continuity else 196
+            cutoff = min(196, bars[channel] * 0.83) if continuity and not dim[channel] else 196
             bright = (gray > cutoff).mean()
             if 0.049 < bright < 0.80 and gray.std() > 26:
                 return True
     return False
+
+
+class MotionEvidence:
+    """Bridge a brief hidden HUD using the time course of a confident moving note.
+
+    This can only extend a previously confirmed gameplay session. A single frame
+    or a static lookalike on a menu cannot activate it.
+    """
+
+    def __init__(self):
+        self.recent = []
+
+    def update(self, now, intents):
+        self.recent = [(t, items) for t, items in self.recent if 0 < now - t <= 0.096]
+        current = [o for o in intents if o.score >= 0.58 and o.certainty >= 0.75 and -0.08 < o.eta < 0.48]
+        found = False
+        for t, items in self.recent:
+            dt = now - t
+            if dt < 0.026:
+                continue
+            for a in items:
+                for b in current:
+                    if (
+                        a.kind == b.kind
+                        and 0.33 * dt <= a.eta - b.eta <= 2.3 * dt + 0.012
+                        and 0.005 < distance(a.x, a.y, b.x, b.y) < 0.205
+                        and distance(a.landing_x, a.landing_y, b.landing_x, b.landing_y) < 0.075
+                    ):
+                        found = True
+                        break
+                if found:
+                    break
+            if found:
+                break
+        self.recent.append((now, current))
+        return found
 
 
 def preview_start(link, which):
@@ -100,6 +147,10 @@ def run(a):
     start = time.monotonic()
     interruptions = 0
     last_hud = None
+    last_play = None
+    evidence = MotionEvidence()
+    blocked = False
+    motion_only_frames = 0
     frames, decisions, downs, max_fingers = 0, 0, 0, 0
     times = []
     last_check = 0.0
@@ -148,28 +199,38 @@ def run(a):
             field = viewport.crop(f.bgr)
             valid = hud_visible(field, continuity=last_hud is not None and f.pts - last_hud < 0.5)
             if valid:
-                last_hud = f.pts
+                last_hud = last_play = f.pts
+                blocked = False
             if last_hud is None:
                 if f.pts - first.pts > a.wait:
                     raise TimeoutError(
                         "No gameplay HUD detected. Open a local song and check the aspect ratio."
                     )
                 continue
-            if not valid and f.pts - last_hud > 0.12:
+            if not valid and (paused_visible(field) or results_visible(f.bgr) or song_visible(f.bgr)):
+                blocked = True
+            now = time.monotonic()
+            intents = []
+            if not blocked and f.pts - last_play <= 20:
+                intents = vision.observe(field, f.pts)
+                if evidence.update(f.pts, intents):
+                    last_play = f.pts
+            if blocked or f.pts - last_play > 0.12:
                 if active:
                     release(f)
-                    vision.reset()
                     active = False
-                if f.pts - last_hud > 5.7 and (
-                    results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_hud > 20
+                    if blocked:
+                        vision.reset()
+                        evidence.recent.clear()
+                if f.pts - last_play > 5.7 and (
+                    results_visible(f.bgr) or song_visible(f.bgr) or f.pts - last_play > 20
                 ):
                     break
                 continue
             if frames and not active:
                 interruptions += 1
             active = True
-            now = time.monotonic()
-            intents = vision.observe(field, f.pts)
+            motion_only_frames += int(f.pts - last_hud > 0.12)
             events = [viewport.contact(e) for e in controller.update(f.pts, intents)]
             if a.touch:
                 for e in events:
@@ -200,6 +261,7 @@ def run(a):
             "stream_size": list(link.shape),
             "playfield_left_px": viewport.left,
             "interruptions": interruptions,
+            "motion_only_frames": motion_only_frames,
             "frames": frames,
             "decisions": decisions,
             "downs": downs,

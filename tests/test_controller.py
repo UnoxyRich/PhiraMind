@@ -202,3 +202,39 @@ def test_reach_limit_prefers_a_spare_finger_to_delaying_a_chord():
     downs = [e for e in events if e.phase == Phase.DOWN]
     assert len(downs) == 2
     assert {e.finger for e in first}.isdisjoint(e.finger for e in downs)
+
+
+def test_faint_pause_strokes_need_isolation_and_a_bright_score():
+    frame = np.full((540, 960, 3), 8, dtype=np.uint8)
+    frame[18:42, 18:25] = frame[18:42, 32:40] = 51
+    frame[17:39, 811:942:3] = 125
+    assert not hud_visible(frame, continuity=True)
+    frame[17:39, 811:942:3] = 227
+    assert hud_visible(frame, continuity=True)
+    frame[18:42, 10:16] = 51
+    assert not hud_visible(frame, continuity=True)
+
+
+def test_continuity_requires_a_confident_moving_track_in_time():
+    from dataclasses import replace
+
+    from phiramind.play import MotionEvidence
+
+    prev = obs(0.31, eta=0.21)
+    good = replace(prev, y=0.79, eta=0.17)
+    for when, next_obs in (
+        (1.04, good),
+        (1.009, good),
+        (1.17, good),
+        (1.04, replace(good, eta=0.26)),
+        (1.04, replace(good, score=0.5)),
+        (1.04, replace(good, certainty=0.64)),
+        (1.04, replace(good, y=prev.y)),
+        (1.04, replace(good, landing_x=0.61)),
+        (1.04, replace(good, kind=FLICK)),
+    ):
+        evidence = MotionEvidence()
+        assert not evidence.update(1.0, [prev])
+        assert evidence.update(when, [next_obs]) == (when == 1.04 and next_obs == good)
+        assert not evidence.update(2.0, [])
+        assert evidence.recent == [(2.0, [])]

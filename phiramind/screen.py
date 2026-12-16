@@ -79,3 +79,22 @@ def results_visible(bgr):
 def start_point(width, height, which):
     x, y = {"play": (0.892, 0.815), "retry": (0.781, 0.919)}[which]
     return x, 1.0 - (1.0 - y) * width / (ASPECT * height)
+
+
+def paused_visible(bgr):
+    """The game pause layer has a central reload icon between Back and Resume."""
+    h, w = bgr.shape[:2]
+    if w < 320 or h < 180:
+        return False
+
+    def bright(box):
+        return bright_fraction(bgr, box, threshold=182)
+
+    if bright((466, 262, 493, 278)) > 0.15 or bright((547, 262, 555, 278)) < 0.55:
+        return False
+    return (
+        bright((454, 243, 507, 297)) > 0.20
+        and bright((383, 246, 414, 294)) > 0.18
+        and bright((545, 248, 580, 292)) > 0.28
+        and bright((430, 245, 448, 295)) < 0.12
+    )
