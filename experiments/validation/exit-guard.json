@@ -1,0 +1,131 @@
+{
+  "id": 2613,
+  "split": "val",
+  "description": "Separate regression run for a partial progress bar sliding out with the pause icon. Excluded from the candidate comparison.",
+  "original_trial": "anticipate.json",
+  "original_status": "failed_started",
+  "original_exit_frames": [
+    6722,
+    6732
+  ],
+  "original_progress_fraction": 0.49166666666666664,
+  "performance": {
+    "stream_size": [
+      960,
+      540
+    ],
+    "playfield_left_px": 0,
+    "interruptions": 11,
+    "motion_only_frames": 6444,
+    "meter_frames": 0,
+    "frames": 12118,
+    "decisions": 1331,
+    "downs": 1315,
+    "peak_contacts": 6,
+    "latency_ms": [
+      3.698,
+      5.832,
+      8.107
+    ],
+    "elapsed_s": 236.174,
+    "touch": true,
+    "dispatch": {
+      "paced_events": 69,
+      "total_wait_us": 801901,
+      "max_wait_us": 42378
+    }
+  },
+  "visual_reading": {
+    "score": 894966,
+    "perfect": 1228,
+    "good": 13,
+    "bad": 1,
+    "miss": 68,
+    "max_combo": 596,
+    "error_ms": 61
+  },
+  "screenshot_sha256": "715cbcb69c57d1669f2a076d0b0bb8844269785a9a322ece098c29b649e42d6e",
+  "player": {
+    "model_sha256": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2",
+    "chords_sha256": "7518874e5fe19a00780cab3231004b5ab77aaa5535ba9a03a49bdd93b1fe6f43",
+    "tuning": {
+      "lead": 0.045,
+      "threshold": 0.48,
+      "q_margin": 0.0,
+      "confirm_holds": true,
+      "readiness": 0.42,
+      "refractory": 0.079,
+      "tap_duration": 0.043,
+      "hold_grace": 0.134,
+      "merge_flicks": true,
+      "drag_confidence": 0.77,
+      "drag_gap": 0.156,
+      "drag_range": 0.195,
+      "flick_duration": 0.071,
+      "flick_distance": 0.113,
+      "fingers": 8,
+      "reach_limit": 3.8,
+      "hands": true,
+      "anticipate": true,
+      "width_mm": 210.0
+    },
+    "threads": 1
+  },
+  "trace_sha256": "35ae91931cacf715cf79b1162c0c69c1714147c2d02786d981130241955ce7fb",
+  "pixel_verification": {
+    "frames": 13452,
+    "controller_frames": 12118,
+    "events": 5978,
+    "presses": 1315,
+    "actions_sha256": "481dab4491340c2c10df203d43adb861b6afa13a049bb3aac57b2d909d5ec599",
+    "hover_sha256": "2dad4097da2ebee4ddceb2bb131a02b8da506d950edfebae437c26c1fe143676",
+    "movie_sha256": "9faf0d5240e2d74097439ca0ee0b91f36d8a207cd39cc5334c528f14254346b5",
+    "steps_sha256": "e8aca0dced9df5fbd65ea82d37d1ef69fc0bc33916e560e4115b710b6016017a",
+    "packet_pixels_match": true
+  },
+  "movement": {
+    "events": {
+      "DOWN": 1315,
+      "UP": 1315,
+      "MOVE": 3348
+    },
+    "touches_by_finger": {
+      "1": 309,
+      "0": 314,
+      "2": 242,
+      "4": 86,
+      "5": 102,
+      "3": 236,
+      "6": 13,
+      "7": 13
+    },
+    "peak_contacts": 6,
+    "duration_ms": {
+      "p50": 66.798,
+      "p95": 466.722,
+      "p99": 2604.676
+    },
+    "motion_widths_per_s": {
+      "p50": 0.334,
+      "p95": 2.186,
+      "p99": 2.292
+    },
+    "between_contacts_widths": 120.213,
+    "between_contacts_widths_per_s": {
+      "p50": 0.143,
+      "p95": 0.789,
+      "p99": 1.256
+    },
+    "reaches_over_4_widths_per_s": 0
+  },
+  "result": {
+    "score": 894966,
+    "accuracy_pct": 94.3855,
+    "perfect": 1228,
+    "good": 13,
+    "bad": 1,
+    "miss": 68,
+    "notes": 1310,
+    "max_combo": 596
+  }
+}
