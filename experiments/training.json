@@ -96,6 +96,19 @@
       "best_validation_loss": 0.4762093126773834,
       "pt_sha256": "75990aeb43e1e80cadaafd75558e5ecb4277cc6d880280c5d12e715123f09c32",
       "onnx_sha256": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0"
+    },
+    {
+      "stage": "playable",
+      "init_stage": "contrast",
+      "device": "mps",
+      "epochs": 5,
+      "batch": 96,
+      "lr": 0.000275,
+      "seed": 824,
+      "best_epoch": 4,
+      "best_validation_loss": 0.46445438265800476,
+      "pt_sha256": "18696b341f2c3883d51fd9710d8af4017d9b1861965040f81b94bddb21313cec",
+      "onnx_sha256": "488fc03e94281a57f0f1b23f65167ff4fe11f125b5250ce6d8eeb78e01a5a2d2"
     }
   ],
   "timing": {
@@ -103,7 +116,7 @@
     "seed_episodes": 371,
     "frames": 300,
     "seed_fit": 128,
-    "selected_epoch": 25,
-    "npz_sha256": "d3759982c4ba5c74c86e95c7644fecccfa3ea3f21df6f724b40b1616827dc4ea"
+    "selected_epoch": 24,
+    "npz_sha256": "8dac882cb86538f867d028ae467b1d5dcc697f118cdcf6b46362c1939d9e7437"
   }
 }

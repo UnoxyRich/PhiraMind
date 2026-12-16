@@ -1,0 +1,58 @@
+[
+  {
+    "split": "train",
+    "seed": 9041,
+    "examples": 104352,
+    "charts": 1087,
+    "count_per_chart": 96,
+    "visible_labels": 544348,
+    "negative_only_charts": [
+      16711
+    ],
+    "sources_sha256": "ae4ea818e97cd8e5d6b4785a5f49edbe4ba9b9e180ee22945db9b4479f6c2afa",
+    "labels_sha256": "f7cee0dcad672716aa63c285a61224ba56bd134086092ca7b1d638ef10462f81",
+    "reproduced_windows": [
+      0,
+      1,
+      2,
+      52128,
+      52129,
+      52130,
+      104256,
+      104257,
+      104258
+    ],
+    "effects": true,
+    "decorations": true,
+    "shaders": true,
+    "fades": true,
+    "playable_only": true
+  },
+  {
+    "split": "val",
+    "seed": 9041,
+    "examples": 5568,
+    "charts": 116,
+    "count_per_chart": 48,
+    "visible_labels": 29749,
+    "negative_only_charts": [],
+    "sources_sha256": "e551f10485af92201e75ca5df3cb54783bb8fb7fc41821195c6f375b59b3239d",
+    "labels_sha256": "739059a1c2de1c74cb9fcbb54b80a9a97b4ca3575f846a783de03ea45a301fa8",
+    "reproduced_windows": [
+      0,
+      1,
+      2,
+      2784,
+      2785,
+      2786,
+      5520,
+      5521,
+      5522
+    ],
+    "effects": true,
+    "decorations": true,
+    "shaders": true,
+    "fades": true,
+    "playable_only": true
+  }
+]

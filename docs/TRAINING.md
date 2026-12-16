@@ -59,6 +59,7 @@ The renderer uses actual chart motion and the default local pack. Backgrounds, l
 | Texture | Decorations and variable line colors | 3364 | 143 | 6 | 0.0008 |
 | Optics | Blur, light shifts and color separation | 5093 | 272 | 8 | 0.0006 |
 | Contrast | Fades, halos and monochrome passages | 7781 | 481 | 6 | 0.0004 |
+| Playable | Use visible decoys as negatives and sample extra training frames near them | 9041 | 824 | 5 | 0.000275 |
 
 Each stage starts with the prior stage's lowest validation loss. AdamW uses batches of 96 and a one-cycle learning rate. There are 56 validation windows per chart for the base stage and 48 for each later stage. The exact weights can vary by accelerator, compiler and library. Use the shipped files for an exact policy. Histories, trainable weights and visual evaluations are in [experiments/visual](../experiments/visual).
 
@@ -67,7 +68,7 @@ The convolutional policy takes BGR frames at approximately −100, −50 and 0 m
 ## Fitted Q timing
 
 ```bash
-WORKERS=6 bash scripts/train_timing.sh data runs/visual/contrast/policy.onnx runs/stopping
+WORKERS=6 bash scripts/train_timing.sh data runs/visual/playable/policy.onnx runs/stopping
 ```
 
 Each training and validation chart supplies a short rendered trajectory of 300 ticks with some simulated frame loss. The vision policy produces candidate tracks. A 24-feature state summarizes class, confidence, readiness, predicted timing, motion and stability. A two-action network with 64 and 32 hidden units estimates the value of waiting versus acting now. A touch terminates a track. Waiting proceeds to its next observation or ends without reward on track loss. The discount is 0.963 per tick.

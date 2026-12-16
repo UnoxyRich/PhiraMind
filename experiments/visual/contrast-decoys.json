@@ -1,0 +1,53 @@
+{
+  "model_sha256": "dcd414342fa4597c8ce088c3a12e54eb9d9ac510bd950783d505b5f3b3b299b0",
+  "sources_sha256": "e551f10485af92201e75ca5df3cb54783bb8fb7fc41821195c6f375b59b3239d",
+  "split": "val",
+  "charts_with_decoys": 25,
+  "windows_with_decoys": 75,
+  "real_labels": 416,
+  "fake_labels": 300,
+  "reports": [
+    {
+      "threshold": 0.22,
+      "matched_real": 333,
+      "matched_fake": 208,
+      "recall": 0.80048,
+      "fake_detection_rate": 0.69333
+    },
+    {
+      "threshold": 0.32,
+      "matched_real": 333,
+      "matched_fake": 194,
+      "recall": 0.80048,
+      "fake_detection_rate": 0.64667
+    },
+    {
+      "threshold": 0.42,
+      "matched_real": 330,
+      "matched_fake": 187,
+      "recall": 0.79327,
+      "fake_detection_rate": 0.62333
+    },
+    {
+      "threshold": 0.48,
+      "matched_real": 326,
+      "matched_fake": 181,
+      "recall": 0.78365,
+      "fake_detection_rate": 0.60333
+    },
+    {
+      "threshold": 0.52,
+      "matched_real": 325,
+      "matched_fake": 178,
+      "recall": 0.78125,
+      "fake_detection_rate": 0.59333
+    },
+    {
+      "threshold": 0.6,
+      "matched_real": 318,
+      "matched_fake": 158,
+      "recall": 0.76442,
+      "fake_detection_rate": 0.52667
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 # Generate visual trajectories and fit a two-action policy. Never reads test charts.
 set -euo pipefail
 root=${1:-data}
-network=${2:-runs/visual/contrast/policy.onnx}
+network=${2:-runs/visual/playable/policy.onnx}
 out=${3:-runs/stopping}
 atlas=${4:-build/phira/assets/respack}
 workers=${WORKERS:-6}

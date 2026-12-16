@@ -40,6 +40,7 @@ stage feedback 1194 48 8 .0012 91 base --effects
 stage texture 3364 48 6 .0008 143 feedback --effects --decorations
 stage optics 5093 48 8 .0006 272 texture --effects --decorations --shaders
 stage contrast 7781 48 6 .0004 481 optics --effects --decorations --shaders --fades
+stage playable 9041 48 5 .000275 824 contrast --effects --decorations --shaders --fades --playable-only
 # Delete only this invocation's scratch data after all stages completed.
 rm -rf -- "$cache"
-echo "Checkpoint saved to $out/contrast/best.pt"
+echo "Checkpoint saved to $out/playable/best.pt"
