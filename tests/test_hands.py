@@ -1,5 +1,5 @@
 import math
-from dataclasses import astuple
+from dataclasses import astuple, replace
 from types import SimpleNamespace
 
 import pytest
@@ -26,9 +26,9 @@ def obs(x, kind=TAP, eta=0.025, y=0.74):
     return Intent(x, y, kind, eta, 0.4, x, y, 0, 0.96, 0.93, 0.99)
 
 
-def trace(notes, width=TABLET_MM, fingers=8):
+def trace(notes, width=TABLET_MM, fingers=8, anticipate=False):
     """Ideal visual estimates becoming available a quarter-second before landing."""
-    c = Controller(Tuning(hands=True, width_mm=width, fingers=fingers))
+    c = Controller(Tuning(hands=True, width_mm=width, fingers=fingers, anticipate=anticipate))
     for frame in range(round(60 * (1 + max(t + hold for t, _, _, hold in notes)))):
         now = frame / 60
         signals = []
@@ -113,6 +113,68 @@ def test_anchored_hold_covers_a_drag_and_leaves_another_finger_free_to_flick():
     assert not any(audit.result()["checks"].values())
 
 
+def test_outer_holds_leave_both_index_fingers_free_for_a_chord():
+    rows = list(
+        trace(
+            [
+                (0.5, 0.15, HOLD, 0.5),
+                (0.58, 0.405, TAP, 0),
+                (0.58, 0.56, TAP, 0),
+                (0.5, 0.8, HOLD, 0.5),
+            ],
+            anticipate=True,
+        )
+    )
+    anchors = downs(rows)
+    assert [f for _, f, _, _ in anchors] == [4, 5, 0, 1]
+    assert anchors[2][0] == anchors[3][0]
+    audit = Audit()
+    audit.add(rows)
+    assert not any(audit.result()["checks"].values())
+
+
+def test_aim_ahead_of_the_note_and_wait_through_a_false_ready_frame():
+    controller = Controller(Tuning(hands=True, anticipate=True))
+    high = replace(obs(0.38, FLICK, 0.02, 0.3), landing_y=0.74)
+    assert not controller.update(0.1, [high])
+    assert controller.hands.tips[0].ty == pytest.approx(0.74)
+    assert not controller.update(0.12, [replace(high, y=0.4)])
+    strike = controller.update(0.14, [replace(high, y=0.635)])
+    assert len(strike) == 1
+    assert strike[0].phase == Phase.DOWN and strike[0].y > 0.7
+    controller.reset()
+    assert controller.hands.anticipate
+    assert not controller.hands.cues
+
+
+def test_only_a_finished_slide_yields_early_to_a_nearby_strike():
+    def release(upcoming):
+        c = Controller(Tuning(hands=True, anticipate=True))
+        press = c.update(0, [obs(0.38, DRAG)])
+        assert press and press[0].phase == Phase.DOWN
+        for frame in range(1, 12):
+            events = c.update(frame / 60, [obs(0.28 if k == DRAG else 0.49, k, 0.12) for k in upcoming])
+            if any(t.phase == Phase.UP and t.finger == press[0].finger for t in events):
+                return frame
+        raise AssertionError("Drag did not end")
+
+    assert release([TAP]) == 6
+    assert release([]) == 10
+    assert release([TAP, DRAG]) == 10
+
+
+def test_separate_the_next_tap_in_a_roll_only_with_position_and_timing_evidence():
+    def count(x, eta):
+        c = Controller(Tuning(hands=True, anticipate=True))
+        assert c.update(0.1, [obs(0.38)])
+        c.update(0.116, [obs(x, eta=eta)])
+        return len(c.tracks)
+
+    assert count(0.437, 0.10) == 2
+    assert count(0.38, 0.10) == 1
+    assert count(0.437, 0.025) == 1
+
+
 def test_long_slide_changes_hands_when_the_original_hand_has_another_cue():
     notes = [(0.5 + 0.1 * i, x, DRAG, 0) for i, x in enumerate([0.75, 0.66, 0.57, 0.47, 0.38, 0.30])]
     rows = list(trace(notes + [(0.91, 0.81, TAP, 0)]))
@@ -160,3 +222,28 @@ def test_rehearsal_reports_an_exact_mismatch_and_releases_a_different_last_strok
         list(simulate(Controller(Tuning(hands=True)), rows, exact=True))
     result = list(simulate(Controller(Tuning(hands=True)), rows))
     assert result[-1]["cleanup"] and result[-1]["events"][0][0] == Phase.UP
+
+
+def test_opposite_approaches_share_timing_only_with_independent_agreement():
+    def played(staggered=False, same_direction=False):
+        c = Controller(Tuning(hands=True, anticipate=True))
+        for i in range(9):
+            eta = 0.04 + (8 - i) / 60
+            k = 0.74 * (16 / 9) * eta
+            a = replace(obs(0.36, eta=eta, y=0.52 - k), landing_y=0.52, ready=0.95 if i == 8 else 0.05)
+            b = replace(
+                obs(
+                    0.64,
+                    eta=eta + (0.088 if staggered or i >= 6 else 0.008),
+                    y=0.52 + (-k if same_direction else k),
+                ),
+                landing_y=0.52,
+                angle=0 if same_direction else math.pi,
+                ready=0.1,
+            )
+            c.update(i / 60, [a, b])
+        return sorted(c.active)
+
+    assert played() == [0, 1]
+    assert played(staggered=True) == [0]
+    assert played(same_direction=True) == [0]

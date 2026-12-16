@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .spec import ASPECT, DRAG, HOLD
+from .spec import ASPECT, DRAG, FLICK, HOLD
 
 # These are adjustable engineering assumptions for the controller. No biometric
 # measurements or human key logs enter the model.
@@ -165,12 +165,52 @@ class Tip:
 class Hands:
     """Reserve approaching cues, then choose a feasible landing for each press."""
 
-    def __init__(self, count, width):
+    def __init__(self, count, width, anticipate=False):
         self.width = width
+        self.anticipate = anticipate
+        self.cues = ()
+        self.free = ()
+        self.now = 0.0
+        self.planning = False
         self.homes = [home(f, width) for f in range(count)]
         self.tips = [Tip(*p) for p in self.homes]
         self.hits = []
         self.last_press = -math.inf
+
+    def followup(self, f, x, y, when, kind):
+        """Keep an affordable route to the next visible notes while this digit is busy.
+
+        A ring finger may be farther away, but putting it on an outer hold can
+        keep the index free for an inside tap. Score only the next few cues.
+        The 16 mm dead zone also excludes the candidate's own moving image.
+        """
+        window = {HOLD: 0.238, DRAG: 0.137, FLICK: 0.095}.get(kind, 0.062)
+        cost = 0.0
+        for eta, u, v, _ in self.cues:
+            delay = eta - 0.045 - (when - self.now)
+            if delay > window:
+                break
+            if (self.planning and delay < -0.045) or separation(x, y, u, v, self.width) < 16:
+                continue
+            best = 48.0
+            for g in self.free:
+                if g == f:
+                    continue
+                strain = posture(f, x, y, g, u, v, self.width)
+                if strain >= best:
+                    continue
+                tip = self.tips[g]
+                # A late reservation outside the relaxed landing area is
+                # unlikely to make the note. Actual presses still have to
+                # pass every lift, reach, wrist and spacing constraint.
+                d = separation(u, v, tip.x, tip.y, self.width)
+                if d > 17 + 430 * max(0, eta - 0.05):
+                    continue
+                best = strain
+                if not best:
+                    break
+            cost += best
+        return cost * (0.6 if self.planning else 1.0)
 
     def cost(self, f, x, y, now, lifts, kind):
         side = f % 2
@@ -209,13 +249,18 @@ class Hands:
                 elif g % 2 == f % 2:
                     effort += 5
                 break
-        return effort
+        return effort + self.followup(f, x, y, now, kind) if self.cues else effort
 
     def prepare(self, now, dt, targets, active, lifts):
         """Advance free tips using only cues already visible on screen."""
         self.hits = [a for a in self.hits if now - a[0] < 0.18]
         w = self.width
         reserved = {}
+        if self.anticipate:
+            self.cues = targets[:4]
+            self.now = now
+            self.free = [f for f in range(len(self.tips)) if f not in active]
+            self.planning = True
         for f, c in active.items():
             self.tips[f].pin(c.x, c.y)
         # An upcoming chord can reserve multiple digits. A disappearing cue
@@ -250,6 +295,7 @@ class Hands:
             if best is None:
                 break
             reserved[best[1]] = x, y, eta
+        self.planning = False
         # Non-playing digits drift with the centre of their own hand.
         offsets = [[], []]
         for f, (hx, hy) in enumerate(self.homes):
@@ -280,6 +326,9 @@ class Hands:
     def choose(self, now, x, y, angle, kind, available, active, lifts, limit, constrain):
         """Search along the note normal to fit close pads without changing the lane."""
         w = self.width
+        if self.anticipate:
+            # Earlier members of a chord may already have landed this frame.
+            self.free = available
         cs, sn = math.cos(angle), math.sin(angle)
         best = None
         recent = [
@@ -324,6 +373,8 @@ class Hands:
         tip.rapid = now - self.last_press < 0.143 or now - tip.last_down < 0.195
         tip.last_down = self.last_press = now
         tip.pin(u, v)
+        if self.anticipate:
+            self.cues = [cue for cue in self.cues if separation(x, y, cue[1], cue[2], w) >= 12]
         return f, u, v
 
     def hovering(self, now, active):

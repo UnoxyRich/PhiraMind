@@ -76,3 +76,30 @@ python -m scripts.presses experiments/holdout --csv presses.csv
 The command verifies the hashes and repeats the movement audit before writing a spreadsheet-friendly CSV with one row per DOWN. Filter by `chart_id` and `finger`. Coordinates start at the top left. The first contact of each finger has empty reach and flight fields. Compare `flight_ms` with `minimum_flight_ms` for the available time and the modeled requirement. The `video_us` column locates the contact within that recording. The `sent_us` and `lift_us` columns use a separate host clock. Subtract times only within one clock and one chart.
 
 The `chord` flag marks presses within 35 ms. A populated `roll_from` names the previous finger on a quick repeated tap. The `anchored_by` column identifies a hold already active for more than 55 ms at that press. Continued visual drag targets that need no new packet are present only in the original detailed logs.
+
+## Anticipating the next beat
+
+With `--hands --anticipate`, a free finger heads toward the predicted landing instead of following the falling image. While choosing a digit, the planner estimates how hard it will be for the remaining fingers to cover up to four visible cues. A nearby strike can shorten the end of a drag after 91 ms if there is no visible continuation. Two taps approaching the same line from opposite sides can land together when their speed, closing time and earlier frame predictions agree. A second tap in a roll has to show both a new beat and a distinct landing before it splits from an already-played track.
+
+The [layout comparison](../experiments/validation/layouts.json) reuses identical detections from 22 validation recordings with fixed lead times. Each row reports decisions that the fingers could execute on that video. Counting presses alone cannot measure accuracy. Some drag chains need only one contact and a missed note can also reduce the count.
+
+| Width | Available digits | Anticipation | Presses | Quick taps changing finger | Mean of per-chart median reaches |
+| ---: | ---: | :---: | ---: | ---: | ---: |
+| 148 mm | 2 | On | 16,106 | 44.6% | 19.8 mm |
+| 148 mm | 4 | On | 19,934 | 91.0% | 14.0 mm |
+| 210 mm | 4 | On | 19,478 | 89.5% | 19.7 mm |
+| 210 mm | 6 | On | 20,250 | 95.4% | 15.5 mm |
+| 210 mm | 8 | Off | 20,408 | 95.0% | 15.3 mm |
+| 210 mm | 8 | On | 20,451 | 97.3% | 14.8 mm |
+| 252 mm | 8 | On | 20,305 | 96.5% | 16.8 mm |
+
+All six geometric and flight checks passed for these plans on the video clock. To repeat the comparison on any set of detailed validation recordings, run the following commands from the repository root. Substitute the applicable timing weights via `--timing` for recordings made with a learned timing policy.
+
+```bash
+mkdir -p runs/layouts
+python -m scripts.rehearse runs/val --anticipate --fingers 4 --width-mm 148 --out runs/layouts/phone.json
+python -m scripts.rehearse runs/val --anticipate --fingers 8 --width-mm 210 --out runs/layouts/tablet.json
+python -m scripts.layouts runs/layouts/*.json --out runs/comparison.json
+```
+
+The comparison rejects mixed source hashes. Each simulated hand receives exactly the detections the original agent saw. Only another live game can reveal how the screen would change in response to the new actions.

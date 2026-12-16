@@ -180,6 +180,7 @@ def run(a):
             fingers=a.fingers,
             reach_limit=a.reach_limit,
             hands=a.hands,
+            anticipate=a.anticipate,
             width_mm=a.width_mm,
             drag_confidence=a.drag_confidence,
             merge_flicks=a.merge_flicks,
@@ -444,6 +445,12 @@ def add_policy_options(p):
         type=float,
         default=Tuning().reach_limit,
         help="Limit fingertip travel between contacts in screen widths/s, zero disables the limit",
+    )
+    p.add_argument(
+        "--anticipate",
+        action=argparse.BooleanOptionalAction,
+        default=Tuning().anticipate,
+        help="Keep a finger available for the next visible notes when planning two hands",
     )
     p.add_argument(
         "--hands",

@@ -30,6 +30,7 @@ class Tuning:
     fingers: int = 8
     reach_limit: float = 3.8
     hands: bool = False
+    anticipate: bool = False
     width_mm: float = TABLET_MM
 
 
@@ -75,6 +76,7 @@ class Track:
     age: float = 0.0
     same_kind: int = 1
     head_at: float = -math.inf
+    beats: tuple[tuple[float, float], ...] = ()
 
     def __post_init__(self):
         self.peak = self.score_mean = self.last.score
@@ -143,7 +145,7 @@ class Controller:
             raise ValueError("Playfield width must be between 110 and 360 mm")
         self.cfg = tuning
         self.timing = timing
-        self.hands = Hands(tuning.fingers, tuning.width_mm) if tuning.hands else None
+        self.hands = Hands(tuning.fingers, tuning.width_mm, tuning.anticipate) if tuning.hands else None
         self.tracks = []
         self.active = {}
         self.lifted = {}
@@ -157,7 +159,7 @@ class Controller:
         events = [Touch(Phase.UP, f.finger, f.x, f.y) for f in self.active.values()]
         if self.hands:
             if released_at is None:
-                self.hands = Hands(self.cfg.fingers, self.cfg.width_mm)
+                self.hands = Hands(self.cfg.fingers, self.cfg.width_mm, self.cfg.anticipate)
             else:
                 for c in self.active.values():
                     self.hands.tips[c.finger].pin(c.x, c.y)
@@ -179,6 +181,19 @@ class Controller:
         options = []
         for i, tr in enumerate(self.tracks):
             for j, o in enumerate(intents):
+                # A second tap in a roll can be close to the previous head on
+                # screen. Distinct landings AND a fresh beat separate the two.
+                old = tr.last
+                if (
+                    self.hands
+                    and self.cfg.anticipate
+                    and tr.fired
+                    and old.kind == o.kind == TAP
+                    and o.eta > 0.055
+                    and o.eta - old.eta + (now - tr.t) > 0.065
+                    and distance(o.landing_x, o.landing_y, old.landing_x, old.landing_y) > 0.055
+                ):
+                    continue
                 cost = tr.cost(o, now)
                 if cost < 0.069 + min(0.05, (now - tr.t) * 0.7):
                     options.append((cost, i, j))
@@ -190,6 +205,17 @@ class Controller:
                 used.add(j)
                 linked.add(i)
         self.tracks.extend(Track(o, now) for j, o in enumerate(intents) if j not in used)
+        if self.hands and self.cfg.anticipate:
+            for tr in self.tracks:
+                o = tr.last
+                if (
+                    tr.t == now
+                    and not tr.fired
+                    and o.kind == TAP
+                    and o.score >= 0.56
+                    and 0.05 < o.eta < 0.28
+                ):
+                    tr.beats = (*tr.beats[-14:], (now, now + o.eta))
 
     def _land(self, o):
         dx = clip(o.landing_x - o.x, -0.092, 0.092)
@@ -243,12 +269,21 @@ class Controller:
         return len(holds) < 2 and not any(distance(c.x, c.y, o.x, o.y) < 0.12 for c in holds)
 
     def _select(self, now):
+        partners = []
         for tr in sorted(self.tracks, key=lambda tr: tr.last.score, reverse=True):
             o = tr.last
             if tr.fired or tr.t != now or o.score < self.cfg.threshold:
                 continue
             if not -0.115 <= o.eta <= 0.18:
                 continue
+            if self.hands and self.cfg.anticipate and o.kind in (FLICK, DRAG):
+                # Some lateral jumps momentarily collapse the predicted ETA.
+                # Wait while the head is still far from the predicted line.
+                gap = (o.y - o.landing_y) * math.cos(o.angle) / ASPECT - (o.x - o.landing_x) * math.sin(
+                    o.angle
+                )
+                if abs(gap) > 0.109:
+                    continue
             if self.timing is not None and o.kind != SUSTAIN:
                 if self.timing.advantage(tr) <= self.cfg.q_margin:
                     continue
@@ -270,6 +305,76 @@ class Controller:
             ):
                 continue
             yield tr, x, y
+            if (
+                self.hands
+                and self.cfg.anticipate
+                and tr.fired
+                and o.kind == TAP
+                and 0 < o.eta < 0.075
+                and tr.score_mean > 0.64
+                and tr.hits >= 4
+            ):
+                partners.append((tr, x, y))
+        if partners:
+            yield from self._opposed_taps(now, partners)
+
+    @staticmethod
+    def _converging(anchor, other):
+        """A pair moving toward a common line can share its clearer timing estimate.
+
+        Project both velocities onto the normal of the better timed target.
+        Require opposite approaches, compatible speed, and a closing time
+        consistent with the selected tap. Parallel streams can be staggered.
+        """
+        a, b = anchor.last, other.last
+        angle = a.angle - b.angle
+        if math.cos(angle) > 0 or abs(math.sin(angle)) > 0.21:
+            return False
+        sn, cs = math.sin(a.angle), math.cos(a.angle)
+
+        def normal(dx, dy):
+            return dy * cs / ASPECT - dx * sn
+
+        if abs(normal(b.landing_x - a.landing_x, b.landing_y - a.landing_y)) > 0.041:
+            return False
+        va, vb = normal(anchor.vx, anchor.vy), normal(other.vx, other.vy)
+        if min(va, -vb) < 0.13 or abs(va + vb) > max(0.22, va * 0.52):
+            return False
+        closing = normal(b.x - a.x, b.y - a.y) / (va - vb)
+        if not 0.003 < closing < 0.10 or abs(closing - a.eta) > 0.054:
+            return False
+        # A staggered pair can also approach from opposite sides. Require
+        # independent earlier frames to have predicted this very beat.
+        return (
+            sum(
+                0.04 <= anchor.t - seen <= 0.20 and abs(due - anchor.t - a.eta) < 0.046
+                for seen, due in other.beats
+            )
+            >= 2
+        )
+
+    def _opposed_taps(self, now, partners):
+        for tr in self.tracks:
+            o = tr.last
+            if (
+                tr.t != now
+                or tr.fired
+                or o.kind != TAP
+                or not 0.049 < o.eta < 0.166
+                or tr.same_kind < 5
+                or o.score < max(self.cfg.threshold, 0.67)
+                or tr.score_mean < 0.68
+            ):
+                continue
+            x, y = self._land(o)
+            if any(distance(x, y, u, v) < 0.065 for _, u, v in self.recent):
+                continue
+            for anchor, u, v in partners:
+                if distance(x, y, u, v) < 0.10 or o.eta > anchor.last.eta + 0.119:
+                    continue
+                if self._converging(anchor, tr):
+                    yield tr, x, y
+                    break
 
     def _reachable(self, finger, x, y, now):
         """Leave one fingertip time to lift and move before reassigning it."""
@@ -376,7 +481,9 @@ class Controller:
                 or (track.hits == 1 and o.score < 0.56)
             ):
                 continue
-            x, y = self._land(o)
+            # Aim the free fingertip at the forecast landing. Chasing a fast
+            # head toward the line leaves the pad short of the eventual tap.
+            x, y = constrain(o.landing_x, o.landing_y, o.angle) if self.cfg.anticipate else self._land(o)
             if o.kind == DRAG and any(
                 c.kind == DRAG
                 and not c.handed_off
@@ -491,10 +598,30 @@ class Controller:
         tr.finger = finger
         events.append(Touch(Phase.DOWN, finger, x, y))
 
+    def _leave_slide(self, c, now):
+        """Free the hand for a nearby strike unless another drag needs the pad."""
+        if c.handed_off or now < c.until - self.cfg.drag_gap + 0.091:
+            return False
+        strike = False
+        for tr in self.tracks:
+            o = tr.last
+            if tr.t != now or tr.fired or o.kind == SUSTAIN or not -0.08 < o.eta < 0.158 or o.score < 0.32:
+                continue
+            x, y = constrain(o.landing_x, o.landing_y, o.angle)
+            gap = separation(x, y, c.x, c.y, self.cfg.width_mm)
+            if o.kind == DRAG:
+                if gap < 47:
+                    return False
+            elif gap < 65 and o.eta < 0.135:
+                strike = True
+        return strike
+
     def _advance(self, now, dt, events):
         for f, c in list(self.active.items()):
             if now <= c.start:
                 continue
+            if self.hands and self.cfg.anticipate and c.kind == DRAG and self._leave_slide(c, now):
+                c.until = now
             if now >= c.until and (c.kind != FLICK or c.moves >= 2 or now - c.start > 0.2):
                 events.append(Touch(Phase.UP, f, c.x, c.y))
                 self.lifted[f] = now, c.x, c.y

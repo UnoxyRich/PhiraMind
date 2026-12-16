@@ -105,6 +105,7 @@ def capture(plan, serial, shard, data, destination, model, timing, recover=None)
     opts = argparse.Namespace(
         **plan["settings"],
         hands=False,
+        anticipate=False,
         width_mm=210.0,
         split="train",
         root=data,

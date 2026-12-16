@@ -78,6 +78,10 @@ def play_one(job):
     tuning = dict(config["tuning"])
     if not opt.exact:
         tuning["hands"] = True
+        if opt.anticipate is not None:
+            tuning["anticipate"] = opt.anticipate
+        if opt.fingers is not None:
+            tuning["fingers"] = opt.fingers
         if opt.width_mm:
             tuning["width_mm"] = opt.width_mm
     timing = None
@@ -99,6 +103,10 @@ def play_one(job):
     count = sum(len(row["gestures"]) for row in rows)
     return dict(
         id=int(key),
+        trace_sha256=digest(play / "trace.jsonl"),
+        fingers_available=tuning["fingers"],
+        playfield_mm=tuning.get("width_mm", 210.0),
+        anticipate=tuning.get("anticipate", False),
         original=before,
         decisions=count,
         controller_ms=stats([r["ms"] for r in rows]),
@@ -107,6 +115,8 @@ def play_one(job):
 
 
 def run(opt):
+    if opt.exact and any(v is not None for v in (opt.anticipate, opt.fingers, opt.width_mm)):
+        raise ValueError("Exact replay must use the original controller settings")
     trials = [
         src
         for root in opt.sources
@@ -152,6 +162,8 @@ if __name__ == "__main__":
     p.add_argument("--timing", type=Path)
     p.add_argument("--exact", action="store_true", help="Verify saved actions with the original tuning")
     p.add_argument("--width-mm", type=float)
+    p.add_argument("--fingers", type=int, choices=range(1, 11))
+    p.add_argument("--anticipate", action=argparse.BooleanOptionalAction)
     p.add_argument("--ids", nargs="+", type=int)
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--traces", type=Path)
