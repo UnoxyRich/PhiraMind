@@ -22,7 +22,7 @@ from phiramind.body import MODEL as HAND_MODEL
 from phiramind.chords import MODEL as CHORD_MODEL
 from phiramind.chords import Chords
 from phiramind.controller import Tuning
-from phiramind.expert import controller_for
+from phiramind.judgment import controller_for
 from phiramind.play import DEFAULT_MODEL, FITTED_TIMING
 from phiramind.timing import Timing
 from phiramind.vision import Perception

@@ -125,7 +125,7 @@
   });
   let songs = [], visible = [], listed = 0, selected, last = -1, phase = "", run = null;
   let busy = false, pending = false, overlay = true, quit = false, timer, benchLoaded = false;
-  let lastFrame, failures = 0;
+  let lastFrame, failures = 0, desktop = false;
   const preview3D = HandPreview(note=>message(note,true));
   const lanes = $("timeline").getContext("2d"), hands = $("hands").getContext("2d");
   const idle = p => ["ready", "done", "failed", "stopped"].includes(p);
@@ -147,7 +147,7 @@
     show("mix",true);
     show("roll",false);
     text("statsTitle","Chart notes");
-    text("statsLabel", fmt(song.notes) + " notes");
+    text("statsLabel", song.notes === null ? "Available after play" : fmt(song.notes) + " notes");
     drawCounts(song.counts);
     const density = $("mix");
     density.replaceChildren();
@@ -158,7 +158,7 @@
       strip.style.backgroundColor = palette[i];
       density.appendChild(strip);
     });
-    text("finePrint", "Only the game screen goes to the model. Audio stays off during play.");
+    text("finePrint", desktop ? "Live Phira audio · Judgment-line 3D hands" : "Only the game screen goes to the model. Audio stays off during play.");
   }
   function drawHands(frame) {
     updateKeys(frame);
@@ -244,6 +244,7 @@
     $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
     show("playIcon",!busy); show("stopIcon",busy);
     $("quit").disabled = pending || busy;
+    $("importChart").disabled = pending || busy;
     $("width").disabled = $("digits").disabled = pending || busy;
     document.querySelectorAll(".song").forEach(item => {
       item.disabled = busy || pending;
@@ -266,7 +267,7 @@
     next.src = "art/" + song.id;
     text("headline",song.name);
     $("headline").classList.toggle("long",Array.from(song.name).reduce((n,c) => n+(c.codePointAt(0)>255?1.7:1),0) > 18);
-    text("stageTag", welcome ? "Original calibration chart" : relay ? "Original finger exercise" : "Chart " + song.id);
+    text("stageTag", welcome ? "Original calibration chart" : relay ? "Original finger exercise" : song.split === "imported" ? "Imported chart" : "Chart " + song.id);
     text("artist", song.composer);
     text("title",welcome ? "Calibration run" : song.name);
     text("subline",level(song) + "   /   " + time(song.duration) + "   /   " + (welcome ? "All four gestures" : relay ? "Rolls, chords and handoffs" : "Chart by " + song.charter));
@@ -363,10 +364,10 @@
     const outcome=s.report?.result;
     const base = "run/" + s.run + "/";
     $("run3d").href="hands?run="+encodeURIComponent(s.run)+"#current";
-    show("run3d",s.study);
+    show("run3d",s.study && !desktop);
     $("sheet").href = base+"result.png"; $("watch").href=base+"replay.mp4";
     $("log").href=base+"trace.jsonl"; $("log").download=s.run+".jsonl";
-    show("studyOpen",s.study); show("sheet",s.result); show("watch", s.replay); show("downloads",true);
+    show("studyOpen",s.study && !desktop); show("sheet",s.result); show("watch", s.replay); show("downloads",true);
     if (s.result) {
       $("screen").src=base+"result.png";
       show("screen",true); show("intro",false);
@@ -484,8 +485,54 @@
     }
   }
   window.addEventListener("hashchange",page);
+  async function imported(song) {
+    if (!song || typeof song.id !== "number") throw new Error("The chart could not be imported.");
+    if (busy) throw new Error("Stop the current performance before playing another chart.");
+    songs = songs.filter(row => row.id !== song.id);
+    songs.unshift(song);
+    $("find").value = "";
+    $("levels").value = "all";
+    choose(song);
+    filter();
+    location.hash = "#play";
+    pending = false;
+    controls();
+    await $("action").onclick();
+  }
+  window.phiraImported = song => imported(song).catch(err => message(err.message, true));
+  async function importFile(file) {
+    if (!desktop || !file || busy || pending) return;
+    if (!/\.(pez|zip)$/i.test(file.name)) { message("Choose a .pez or .zip chart package.", true); return; }
+    pending = true; controls(); message("Importing " + file.name + "…");
+    try {
+      const response = await fetch("import", {method:"POST",headers:{"Content-Type":"application/octet-stream"},body:file});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Import failed.");
+      await imported(data);
+    } catch (err) { message(err.message,true); }
+    finally { pending = false; controls(); }
+  }
+  $("importChart").onclick = () => $("chartFile").click();
+  $("chartFile").onchange = () => { const file=$("chartFile").files[0]; $("chartFile").value=""; importFile(file); };
+  window.addEventListener("dragover", e => {
+    if (!desktop || !Array.from(e.dataTransfer.types).includes("Files")) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect=busy || pending ? "none" : "copy";
+    $("importChart").classList.toggle("dragging",!busy && !pending);
+  });
+  window.addEventListener("dragleave", e=>{ if(!e.relatedTarget) $("importChart").classList.remove("dragging"); });
+  window.addEventListener("drop", e => {
+    if (!desktop || !e.dataTransfer.files.length) return;
+    e.preventDefault(); $("importChart").classList.remove("dragging");
+    if (e.dataTransfer.files.length !== 1) return message("Drop one Phira chart at a time.",true);
+    importFile(e.dataTransfer.files[0]);
+  });
   async function init() {
     try {
+      desktop=(await (await fetch("settings")).json()).desktop;
+      show("importChart",desktop);
+      if (desktop) { show("hands3d",false); show("compareHands",false); }
+      preview3D.auto(desktop);
       songs=await (await fetch("library")).json();
       choose(songs[0]); filter(); page(); poll();
     } catch(err) {message("Cannot load the local library. " + err.message,true);}

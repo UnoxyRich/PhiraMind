@@ -138,7 +138,9 @@ def demo(args):
     if args.threshold is not None and not 0 < args.threshold < 1:
         raise ValueError("Use a threshold between 0 and 1")
     server = video_server(cache)
-    with launch(cache, args.port, args.apk, headless=args.headless) as serial:
+    with launch(
+        cache, args.port, args.apk, headless=args.headless, audio=getattr(args, "audio", False)
+    ) as serial:
         time.sleep(2)
         device = Menus(serial)
         device.wait("home", timeout=25)
@@ -190,7 +192,7 @@ def demo(args):
         except ValueError:
             print("Review the screenshot manually. Automatic reading was inconclusive.")
     (out / "report.json").write_text(json.dumps(metrics, indent=2) + "\n")
-    if not args.no_replay and shutil.which("ffmpeg"):
+    if not args.no_replay and not getattr(args, "study_only", False) and shutil.which("ffmpeg"):
         cmd = [
             sys.executable,
             "-m",
@@ -234,5 +236,11 @@ if __name__ == "__main__":
     )
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
     p.add_argument("--no-replay", action="store_true")
+    p.add_argument(
+        "--study-only",
+        action="store_true",
+        help="Save the original screen and 3D replay without transcoding",
+    )
+    p.add_argument("--audio", action="store_true", help="Play Phira audio through the Mac")
     add_policy_options(p)
     demo(policy_args(p))

@@ -208,7 +208,7 @@ index bdb5cc7..8f2e442 100644
                  self.active[f] = down, after, x, y
          return stamps
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 82a4e31..47b6da8 100644
+index b7ac63a..47b6da8 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
 @@ -16,9 +16,8 @@ from . import frame_log
@@ -218,7 +218,7 @@ index 82a4e31..47b6da8 100644
 -from .controller import Tuning, distance
 +from .controller import Controller, Tuning, distance
  from .dispatch import Dispatch
--from .expert import controller_for
+-from .judgment import controller_for
  from .screen import (
      ExitProgress,
      MotionGate,
@@ -439,10 +439,21 @@ index d556fb2..c7d1852 100644
          width_mm=args.width_mm,
          drag_confidence=args.drag_confidence,
 diff --git b/scripts/demo.py a/scripts/demo.py
-index 80cd726..27d4ece 100644
+index 190f6aa..27d4ece 100644
 --- b/scripts/demo.py
 +++ a/scripts/demo.py
-@@ -161,15 +161,12 @@ def demo(args):
+@@ -138,9 +138,7 @@ def demo(args):
+     if args.threshold is not None and not 0 < args.threshold < 1:
+         raise ValueError("Use a threshold between 0 and 1")
+     server = video_server(cache)
+-    with launch(
+-        cache, args.port, args.apk, headless=args.headless, audio=getattr(args, "audio", False)
+-    ) as serial:
++    with launch(cache, args.port, args.apk, headless=args.headless) as serial:
+         time.sleep(2)
+         device = Menus(serial)
+         device.wait("home", timeout=25)
+@@ -163,15 +161,12 @@ def demo(args):
              anticipate=args.anticipate,
              smooth_landings=args.smooth_landings,
              linked_fingers=args.linked_fingers,
@@ -458,7 +469,16 @@ index 80cd726..27d4ece 100644
          subprocess.run(cmd, check=True)
          image = device.settled_result()
          path = out / "result.png"
-@@ -222,9 +219,6 @@ if __name__ == "__main__":
+@@ -192,7 +187,7 @@ def demo(args):
+         except ValueError:
+             print("Review the screenshot manually. Automatic reading was inconclusive.")
+     (out / "report.json").write_text(json.dumps(metrics, indent=2) + "\n")
+-    if not args.no_replay and not getattr(args, "study_only", False) and shutil.which("ffmpeg"):
++    if not args.no_replay and shutil.which("ffmpeg"):
+         cmd = [
+             sys.executable,
+             "-m",
+@@ -224,9 +219,6 @@ if __name__ == "__main__":
      p.add_argument("--apk", type=Path)
      p.add_argument("--port", type=int, default=5584)
      p.add_argument("--headless", action="store_true")
@@ -468,6 +488,18 @@ index 80cd726..27d4ece 100644
      songs = p.add_mutually_exclusive_group()
      songs.add_argument("--chart", type=Path)
      songs.add_argument("--relay", action="store_true", help="Play the original finger technique chart")
+@@ -236,11 +228,5 @@ if __name__ == "__main__":
+     )
+     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("demo-%Y%m%d-%H%M%S"))
+     p.add_argument("--no-replay", action="store_true")
+-    p.add_argument(
+-        "--study-only",
+-        action="store_true",
+-        help="Save the original screen and 3D replay without transcoding",
+-    )
+-    p.add_argument("--audio", action="store_true", help="Play Phira audio through the Mac")
+     add_policy_options(p)
+     demo(policy_args(p))
 diff --git b/scripts/extra_validation.py a/scripts/extra_validation.py
 index b3560bf..8390cd3 100644
 --- b/scripts/extra_validation.py
@@ -495,10 +527,10 @@ index b3560bf..8390cd3 100644
 
 
 diff --git b/scripts/offline_device.py a/scripts/offline_device.py
-index 9da7d91..2324baa 100644
+index e9aebd5..2324baa 100644
 --- b/scripts/offline_device.py
 +++ a/scripts/offline_device.py
-@@ -79,21 +79,6 @@ def restore_size(adb):
+@@ -79,23 +79,8 @@ def restore_size(adb):
              raise RuntimeError("Could not restore the managed display")
 
 
@@ -518,9 +550,12 @@ index 9da7d91..2324baa 100644
 -
 -
  @contextlib.contextmanager
- def launch(work, port, apk=None, headless=True):
+-def launch(work, port, apk=None, headless=True, *, audio=False):
++def launch(work, port, apk=None, headless=True):
      sdk = Path(
-@@ -107,7 +92,11 @@ def launch(work, port, apk=None, headless=True):
+         os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or Path.home() / "Library/Android/sdk"
+     )
+@@ -107,7 +92,11 @@ def launch(work, port, apk=None, headless=True, *, audio=False):
      if not shutil.which("adb"):
          raise FileNotFoundError("Add Android SDK platform-tools to PATH")
      serial = f"emulator-{port}"
@@ -533,7 +568,24 @@ index 9da7d91..2324baa 100644
          raise RuntimeError(f"{serial} already exists. Use a free port.")
      package = game_apk(apk or (work / APK))
      home, name = device_config(work, port)
-@@ -180,8 +169,6 @@ def launch(work, port, apk=None, headless=True):
+@@ -117,6 +106,7 @@ def launch(work, port, apk=None, headless=True, *, audio=False):
+         "-avd",
+         name,
+         "-no-snapshot",
++        "-no-audio",
+         "-no-boot-anim",
+         "-gpu",
+         "host",
+@@ -124,8 +114,6 @@ def launch(work, port, apk=None, headless=True, *, audio=False):
+         str(port),
+         "-no-metrics",
+     ]
+-    if not audio:
+-        args += ["-no-audio"]
+     if headless:
+         args += ["-no-window"]
+
+@@ -181,8 +169,6 @@ def launch(work, port, apk=None, headless=True, *, audio=False):
          except subprocess.TimeoutExpired:
              proc.terminate()
              proc.wait(timeout=10)

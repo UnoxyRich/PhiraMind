@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .catalog import ROOT, Catalog
+from .chart_import import MAX_UPLOAD, Imports
 from .monitor import Observer
 
 WEB = ROOT / "scripts/web"
@@ -70,7 +71,7 @@ def failure_reason(log, code):
     return f"Demo exited with code {code}"
 
 
-def launch_command(catalog, chart_id, out, work, width=210, fingers=8):
+def launch_command(catalog, chart_id, out, work, width=210, fingers=8, *, desktop=False):
     cmd = [
         sys.executable,
         "-u",
@@ -87,7 +88,25 @@ def launch_command(catalog, chart_id, out, work, width=210, fingers=8):
         "--out",
         str(out),
     ]
-    if chart_id == -1:
+    if desktop:
+        cmd += [
+            "--model",
+            str(ROOT / "phiramind/models/judgment.onnx"),
+            "--fixed",
+            "--threshold",
+            ".42",
+            "--lead-ms",
+            "40",
+            "--repeat-ms",
+            "79",
+            "--drag-confidence",
+            ".68",
+            "--no-replay",
+            "--audio",
+        ]
+    if catalog.rows[chart_id].get("split") == "imported":
+        cmd += ["--chart", str(catalog.paths[chart_id])]
+    elif chart_id == -1:
         cmd += ["--relay"]
     elif chart_id:
         cmd += ["--chart-id", str(chart_id), "--library", str(catalog.paths[chart_id].parent.parent)]
@@ -105,10 +124,12 @@ def interrupt(proc):
 
 
 class Studio:
-    def __init__(self, catalog, out, work):
+    def __init__(self, catalog, out, work, *, desktop=False):
         self.catalog = catalog
         self.out = out
         self.work = work
+        self.desktop = desktop
+        self.imports = Imports(out.parent / "imports", catalog) if desktop else None
         self.state = dict(phase="ready", id=0, run=None)
         self.lock = threading.RLock()
         self.worker = self.proc = self.directory = None
@@ -122,6 +143,14 @@ class Studio:
             if self.frame and self.frame["seq"] > after:
                 state["frame"] = self.frame
             return state
+
+    def import_chart(self, source, size):
+        with self.lock:
+            if not self.imports:
+                raise ValueError("Chart importing is available in the desktop app.")
+            if self.closed or (self.worker and self.worker.is_alive()):
+                raise RuntimeError("Stop the current performance before importing a chart.")
+            return self.imports.add(source, size)
 
     def start(self, key, width=210, fingers=8):
         if type(width) is not int or not 110 <= width <= 360:
@@ -172,7 +201,9 @@ class Studio:
         preview = True
         proc = None
         try:
-            cmd = launch_command(self.catalog, chart_id, dest, self.work, width, fingers)
+            cmd = launch_command(
+                self.catalog, chart_id, dest, self.work, width, fingers, desktop=self.desktop
+            )
             with log.open("xb") as output:
                 with self.lock:
                     if self.cancel.is_set():
@@ -355,6 +386,8 @@ class Handler(BaseHTTPRequestHandler):
             path = WEB / (key or "index.html")
             if path.is_file():
                 return self.send_file(path)
+        if key == "settings":
+            return self.respond(dict(desktop=app.desktop, audio=app.desktop))
         if key == "library":
             from .report import RESULTS
 
@@ -429,9 +462,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         key = self.target()
-        if key not in ("play", "stop", "quit") or self.headers.get("Origin") != self.server.origin:
+        if (
+            key not in ("play", "stop", "quit", "import")
+            or self.headers.get("Origin") != self.server.origin
+        ):
             return self.send_error(403)
         raw = self.headers.get("Content-Length", "")
+        if key == "import":
+            if self.headers.get("Content-Type") != "application/octet-stream" or not raw.isdecimal():
+                return self.send_error(400)
+            size = int(raw)
+            if not 0 < size <= MAX_UPLOAD:
+                return self.respond(dict(error="Chart package must be under 128 MB."), status=413)
+            try:
+                row = self.server.app.import_chart(self.rfile, size)
+                return self.respond(row)
+            except (ValueError, RuntimeError) as exc:
+                return self.respond(dict(error=str(exc)), status=409)
         if self.headers.get("Content-Type") != "application/json" or not re.fullmatch(r"[0-9]{1,3}", raw):
             return self.send_error(400)
         try:
@@ -458,9 +505,13 @@ def main():
     parser.add_argument("--work", type=Path, default=ROOT / "build/demo")
     parser.add_argument("--library", type=Path)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--desktop", action="store_true")
     args = parser.parse_args()
     studio = Studio(
-        Catalog(args.library.resolve() if args.library else None), args.out.resolve(), args.work.resolve()
+        Catalog(args.library.resolve() if args.library else None),
+        args.out.resolve(),
+        args.work.resolve(),
+        desktop=args.desktop,
     )
     with Server(studio, args.port) as server:
         print("Open", server.url, flush=True)

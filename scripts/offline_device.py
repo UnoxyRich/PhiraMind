@@ -95,7 +95,7 @@ def wait_for_removal(serial):
 
 
 @contextlib.contextmanager
-def launch(work, port, apk=None, headless=True):
+def launch(work, port, apk=None, headless=True, *, audio=False):
     sdk = Path(
         os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or Path.home() / "Library/Android/sdk"
     )
@@ -117,7 +117,6 @@ def launch(work, port, apk=None, headless=True):
         "-avd",
         name,
         "-no-snapshot",
-        "-no-audio",
         "-no-boot-anim",
         "-gpu",
         "host",
@@ -125,6 +124,8 @@ def launch(work, port, apk=None, headless=True):
         str(port),
         "-no-metrics",
     ]
+    if not audio:
+        args += ["-no-audio"]
     if headless:
         args += ["-no-window"]
 

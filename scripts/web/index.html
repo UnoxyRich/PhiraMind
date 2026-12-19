@@ -112,6 +112,11 @@
     <aside class="library" aria-label="Chart library">
       <div class="library-head">
         <div class="library-row"><h2>Chart library</h2><span id="libraryTotal"></span></div>
+        <button id="importChart" class="chart-drop" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Drop a chart to play</strong><small>Choose a .pez or .zip file</small></span>
+        </button>
+        <input hidden type="file" id="chartFile" accept=".pez,.zip">
         <label class="search">
           <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
           <input type="search" id="find" placeholder="Song, artist or chart ID" autocomplete="off" aria-label="Search the library">

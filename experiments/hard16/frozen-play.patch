@@ -1,7 +1,16 @@
 diff --git b/phiramind/play.py a/phiramind/play.py
-index 82a4e31..1a40c81 100644
+index b7ac63a..1a40c81 100644
 --- b/phiramind/play.py
 +++ a/phiramind/play.py
+@@ -18,7 +18,7 @@ from .chords import MODEL as CHORD_MODEL
+ from .chords import Chords
+ from .controller import Tuning, distance
+ from .dispatch import Dispatch
+-from .judgment import controller_for
++from .expert import controller_for
+ from .screen import (
+     ExitProgress,
+     MotionGate,
 @@ -255,12 +255,7 @@ def run(a):
      evidence = MotionEvidence()
      exit_progress = ExitProgress()

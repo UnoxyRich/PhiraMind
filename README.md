@@ -1,5 +1,12 @@
 # PhiraMind
 
+## Mac desktop app
+
+Build the native macOS window on Apple silicon with `tools/macos/build.sh`. Open the resulting `build/PhiraMind.app` and grant Documents access when macOS asks, because this installation reads the local repository and chart collection. Drag a complete `.pez` or Phira-compatible `.zip` package into the window, or choose **File → Open Chart** (⌘O). The app imports it locally and starts an offline AI performance. Music and game sound play through the Mac, and the 3D hands appear automatically when live poses arrive. Drag the view to orbit and toggle **X-ray** to inspect the joints. Completed performances show the result and the touch log. The desktop view follows the current game in real time. Imported packages and diagnostic screen recordings are kept in `data/desktop/`.
+
+The app uses the installed Android 15 emulator and Phira package with the hard-chart detector and a judgment-line-centered controller. A press requires the solved fingertip to be within 5 mm perpendicular to the predicted judgment line. Difficult charts may lose accuracy when a finger cannot reach the line in time. It requires the prepared repository, Python environment and Android SDK on this Mac. It is an ad-hoc signed local build, so it is intended for this machine. Live hand rendering reflects the actual modeled touches sent to the offline Android guest.
+
+
 **Level 16 and above.** Double-click **[Play Hard 16.command](Play%20Hard%2016.command)** to run the new player on *Crystallize* in offline Android. The local replay and scores are in `data/Hard16/`. See the [hard-chart training and evaluation notes](docs/HARD16.md) for other songs, hand checks and limitations.
 
 **Watch the hands play.** Open `data/Hands in 3D.html` or select **Hands in 3D** in Studio. Choose **京剧猫** at 1:18.926 to inspect eight fingers on the glass. Drag to orbit, press **X** for the skeleton and select a finger to track its lift, bend and speed. The [3D guide](docs/HANDS_3D.md) covers the 30-second film, Blender scenes, glTF files and motion checks.

@@ -18,7 +18,7 @@ from .chords import MODEL as CHORD_MODEL
 from .chords import Chords
 from .controller import Tuning, distance
 from .dispatch import Dispatch
-from .expert import controller_for
+from .judgment import controller_for
 from .screen import (
     ExitProgress,
     MotionGate,

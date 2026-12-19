@@ -37,6 +37,7 @@ globalThis.HandPreview = (() => {
       latest,
       width,
       epoch = 0;
+    let automatic = false, attempted = false;
     let active = false,
       xray = false,
       touches = true;
@@ -120,7 +121,9 @@ globalThis.HandPreview = (() => {
       paint();
     };
     return {
+      auto(value) { automatic = !!value; },
       reset() {
+        attempted = false;
         latest = null;
         toggle.hidden = true;
         disable();
@@ -131,6 +134,7 @@ globalThis.HandPreview = (() => {
         width = mm;
         touches = markers;
         toggle.hidden = !frame.pose;
+        if (automatic && frame.pose && !attempted) { attempted = true; toggle.onclick(); }
         paint();
       },
       markers(enabled) {
