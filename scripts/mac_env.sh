@@ -9,7 +9,7 @@ if [[ ! -x .venv/bin/python ]]; then
     python3 -m venv .venv
   fi
 fi
-if ! .venv/bin/python -c 'import av, onnxruntime, requests, yaml, cv2, PIL, numpy, wasmtime' 2>/dev/null; then
+if ! .venv/bin/python -c 'import av, onnxruntime, requests, yaml, cv2, PIL, numpy, wasmtime, sounddevice' 2>/dev/null; then
   if command -v uv >/dev/null; then
     uv pip install --python .venv/bin/python -e .
   else

@@ -924,3 +924,25 @@ def test_live_3d_follows_the_read_only_stream_and_returns_to_2d(browser, tmp_pat
             page.close()
             server.shutdown()
             worker.join(timeout=2)
+
+
+def test_desktop_chart_click_starts_play(browser, tmp_path, monkeypatch):
+    studio = Studio(Catalog(tmp_path), tmp_path / "runs", tmp_path / "cache", desktop=True)
+    starts = []
+    monkeypatch.setattr(studio, "start", lambda key, width, fingers: starts.append(key))
+    page = browser.new_page()
+    with Server(studio) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page.goto(server.url)
+            page.locator("#action:enabled").wait_for(timeout=5000)
+            assert not starts
+            with page.expect_response(server.url + "play", timeout=5000):
+                page.locator('.song[data-key="-1"]').click()
+            assert starts == [-1]
+        finally:
+            page.close()
+            server.shutdown()
+            thread.join()
+            studio.close()

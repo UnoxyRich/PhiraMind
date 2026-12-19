@@ -14,9 +14,9 @@
   const modes = {
     boot: ["Preparing Android", "The first launch can take a minute."],
     load: ["Opening chart", "Phira is running in offline guest mode."],
-    start: ["Waiting for the song", "The agent watches for the gameplay screen."],
-    save: ["Finishing the replay", "Checking the judgment counts and touch log."],
-    stopping: ["Stopping play", "Closing the private emulator."]
+    start: ["Starting live play", "The agent watches for the gameplay screen."],
+    save: ["Reading results", "Checking the judgment counts and touch log."],
+    stopping: ["Stopping play", "Ending the current session."]
   };
   const palette = ["#4782eb", "#16ac91", "#e35470", "#e5a024"];
   const trails = ["#84caff", "#6bf5cd", "#ff838a", "#ffdf77"];
@@ -299,6 +299,7 @@
       button.addEventListener("click", () => {
         if (busy || pending) return;
         choose(song);
+        if (desktop && !song.issue) $("action").onclick();
         if (innerWidth <= 870) $("stage").scrollIntoView({block:"nearest"});
       });
       row.appendChild(button);

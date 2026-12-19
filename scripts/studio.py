@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 import webbrowser
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -136,6 +137,32 @@ class Studio:
         self.frame = None
         self.cancel = threading.Event()
         self.closed = False
+        self.pool = None
+        self.guest = contextlib.ExitStack()
+
+    def warm_up(self):
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.ready = self.pool.submit(self._prepare)
+
+    def _prepare(self, reuse=False):
+        from phiramind.android import adb
+
+        from .demo import Menus, launch, offline_shelf
+
+        try:
+            if reuse:
+                device = Menus(self.serial)
+                device.restart_app()
+            else:
+                self.work.mkdir(parents=True, exist_ok=True)
+                self.serial = self.guest.enter_context(launch(self.work, 5584))
+                device = Menus(self.serial)
+                adb(self.serial, "shell", "svc", "power", "stayon", "true")
+                device.wait("home", timeout=25)
+            offline_shelf(device)
+        except Exception:
+            self.guest.close()
+            raise
 
     def snapshot(self, after=0):
         with self.lock:
@@ -189,6 +216,9 @@ class Studio:
             self.stop()
         if self.worker:
             self.worker.join(timeout=25)
+        if self.pool:
+            self.pool.shutdown(cancel_futures=True)
+            self.guest.close()
 
     def _set(self, **fields):
         with self.lock:
@@ -204,6 +234,13 @@ class Studio:
             cmd = launch_command(
                 self.catalog, chart_id, dest, self.work, width, fingers, desktop=self.desktop
             )
+            if self.pool:
+                while not self.ready.done():
+                    if self.cancel.wait(0.1):
+                        return
+                self.ready.result()
+                self._set(phase="load")
+                cmd.append("--prepared")
             with log.open("xb") as output:
                 with self.lock:
                     if self.cancel.is_set():
@@ -263,6 +300,8 @@ class Studio:
                     proc.wait(timeout=5)
             with self.lock:
                 self.proc = None
+                if self.pool and not self.closed and self.ready.done():
+                    self.ready = self.pool.submit(self._prepare, self.ready.exception() is None)
                 if self.cancel.is_set():
                     self.state.update(phase="stopped")
 
@@ -514,6 +553,8 @@ def main():
         desktop=args.desktop,
     )
     with Server(studio, args.port) as server:
+        if args.desktop:
+            studio.warm_up()
         print("Open", server.url, flush=True)
         print("Local to this Mac. Control+C stops the viewer and its demo.", flush=True)
         if not args.no_browser:

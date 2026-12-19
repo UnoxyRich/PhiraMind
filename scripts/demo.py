@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import shutil
@@ -24,6 +25,7 @@ from phiramind.play import add_policy_options, policy_args
 
 from .benchmark import play_command
 from .catalog import library_folders, media_issue
+from .live_audio import live_audio
 from .menus import Menus
 from .offline_device import launch
 from .scores import read
@@ -71,10 +73,10 @@ def offline_shelf(device):
         return device.library(check_offline=True)
 
 
-def open_song(device, chart, cache):
+def open_song(device, chart, cache, *, prepared=False):
     state = cache / "selection.json"
     key = sha256(chart)
-    shelf = offline_shelf(device)
+    shelf = device.wait("library") if prepared else offline_shelf(device)
 
     def fingerprint(image):
         return np.asarray(Image.fromarray(image[94:195, 360:531]).resize((10, 6)), dtype=float)
@@ -138,13 +140,19 @@ def demo(args):
     if args.threshold is not None and not 0 < args.threshold < 1:
         raise ValueError("Use a threshold between 0 and 1")
     server = video_server(cache)
-    with launch(
-        cache, args.port, args.apk, headless=args.headless, audio=getattr(args, "audio", False)
-    ) as serial:
-        time.sleep(2)
+    prepared = getattr(args, "prepared", False)
+    guest = (
+        contextlib.nullcontext(f"emulator-{args.port}")
+        if prepared
+        else launch(cache, args.port, args.apk, headless=args.headless)
+    )
+    with guest as serial:
+        if not prepared:
+            time.sleep(2)
         device = Menus(serial)
-        device.wait("home", timeout=25)
-        open_song(device, chart, cache)
+        if not prepared:
+            device.wait("home", timeout=25)
+        open_song(device, chart, cache, prepared=prepared)
         print("Starting live play on", serial, flush=True)
         cmd = play_command(
             serial,
@@ -172,7 +180,8 @@ def demo(args):
         cmd.extend(["--server", str(server)])
         if getattr(args, "lower_meter", False):
             cmd.append("--lower-meter")
-        subprocess.run(cmd, check=True)
+        with live_audio(serial, server) if args.audio else contextlib.nullcontext():
+            subprocess.run(cmd, check=True)
         image = device.settled_result()
         path = out / "result.png"
         Image.fromarray(image[:, :, ::-1]).save(path)
@@ -241,6 +250,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Save the original screen and 3D replay without transcoding",
     )
+    p.add_argument("--prepared", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--audio", action="store_true", help="Play Phira audio through the Mac")
     add_policy_options(p)
     demo(policy_args(p))
