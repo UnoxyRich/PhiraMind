@@ -30,7 +30,7 @@ def normal_error(x, y, u, v, angle, width):
 class JudgmentHands(PhysicalHands):
     # Favor the inner pair during approach. At touchdown, a substantially
     # better aligned outer pad can still win after all physical checks.
-    reservation_cost = (0, 2, 29, 43)
+    reservation_cost = (0, 3, 18, 26)
     strike_cost = (0, 0.5, 8, 11)
 
     def _reserve(self, now, targets, active, lifts):

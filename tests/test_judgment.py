@@ -46,8 +46,8 @@ def test_no_press_on_clipped_offscreen_judgment_line():
         assert all(e.phase != Phase.DOWN for e in player.update(now, [obs]))
 
 
-@pytest.mark.parametrize(("x", "finger"), [(0.20, 2), (0.80, 3), (0.4, 0), (0.6, 1)])
-def test_inner_fingers_lead_single_notes(x, finger):
+@pytest.mark.parametrize(("x", "finger"), [(0.23, 2), (0.77, 3), (0.4, 0), (0.6, 1), (0.20, 4), (0.80, 5)])
+def test_inner_fingers_lead_until_outer_pads_have_a_shorter_reach(x, finger):
     player = JudgmentController(replace(FIXED, fingers=8))
     target = (x, 0.70)
     presses = []
