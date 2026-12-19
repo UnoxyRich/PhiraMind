@@ -413,27 +413,35 @@
     }
     if (s.warning) message(s.warning,true);
   }
+  let currentPoll;
   async function poll() {
     clearTimeout(timer);
     if (quit) return;
+    const request = currentPoll = new AbortController();
     try {
-      const res = await fetch("state?"+Math.max(last,0));
+      const res = await fetch("state?"+Math.max(last,0), {signal: request.signal});
       if(!res.ok) throw new Error("Server unavailable");
       const state = await res.json();
+      if (request.signal.aborted) return;
       if(!pending) sync(state);
       if (failures) {text("connection","Offline guest"); $("connection").classList.remove("lost");}
       failures = 0;
     } catch (err) {
+      if (request.signal.aborted) return;
       if (++failures>2) {
         text("connection","Disconnected"); $("connection").classList.add("lost");
         message("Studio disconnected. Reopen PhiraMind Studio.command if its terminal has closed.", true);
       }
     }
-    if (!quit) timer = setTimeout(poll, failures ? 2000 : busy ? (phase==="playing" ? 31 : 240) : 1650);
+    if (quit) return;
+    // During play the server holds the request until a fresh frame arrives.
+    if (!failures && phase === "playing" && lastFrame) return void poll();
+    timer = setTimeout(poll, failures ? 2000 : busy ? 100 : 1650);
   }
   $("action").onclick = async () => {
     if (pending || !selected) return;
     pending=true; controls(); message(""); clearTimeout(timer);
+    currentPoll?.abort();
     try {
       await command(busy?"stop":"play",{id:selected.id,width:Number($("width").value),fingers:Number($("digits").value)});
     } catch (err) { message(err.message,true); }

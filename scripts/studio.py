@@ -133,6 +133,7 @@ class Studio:
         self.imports = Imports(out.parent / "imports", catalog) if desktop else None
         self.state = dict(phase="ready", id=0, run=None)
         self.lock = threading.RLock()
+        self.frame_ready = threading.Condition(self.lock)
         self.worker = self.proc = self.directory = None
         self.frame = None
         self.cancel = threading.Event()
@@ -164,8 +165,10 @@ class Studio:
             self.guest.close()
             raise
 
-    def snapshot(self, after=0):
-        with self.lock:
+    def snapshot(self, after=0, *, wait=False):
+        with self.frame_ready:
+            if wait and self.state["phase"] == "playing" and self.frame and self.frame["seq"] == after:
+                self.frame_ready.wait(timeout=0.1)
             state = self.state.copy()
             if self.frame and self.frame["seq"] > after:
                 state["frame"] = self.frame
@@ -275,9 +278,11 @@ class Studio:
                                 with self.lock:
                                     self.frame = frame
                                     self._set(phase="playing")
+                                    self.frame_ready.notify_all()
                             elif not self.frame:
                                 self._set(phase="start")
-                    self.cancel.wait(0.033 if dest.exists() else 0.3)
+                    # Sample faster than the 60 Hz source to absorb scheduler jitter.
+                    self.cancel.wait(0.004 if dest.exists() and preview else 0.1)
             if self.cancel.is_set():
                 return
             if proc.returncode:
@@ -439,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
         if key == "state":
             query = urlsplit(self.path).query
             after = int(query) if re.fullmatch(r"[0-9]{1,10}", query) else 0
-            return self.respond(app.snapshot(after))
+            return self.respond(app.snapshot(after, wait=True))
         if match := re.fullmatch(r"(art|thumb)/(-1|[0-9]{1,9})", key):
             chart_id = int(match[2])
             if chart_id in app.catalog.rows:

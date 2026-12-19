@@ -36,15 +36,20 @@ def check_frozen():
         raise ValueError("Frozen panel, model or actuator mismatch")
     for name, checksum in frozen["software"].items():
         if digest(ROOT / name) != checksum:
-            if name == "phiramind/play.py":
-                # Restore the launcher before the optional lower-edge HUD fix.
+            if name in ("phiramind/play.py", "phiramind/anatomical.py"):
+                # Check the archived launcher and original finger costs in isolation.
                 # This does not touch the working copy or the live controller.
                 with tempfile.TemporaryDirectory() as folder:
                     original = Path(folder) / name
                     original.parent.mkdir()
                     shutil.copyfile(ROOT / name, original)
                     subprocess.run(
-                        ["git", "apply", "--no-index", str(FREEZE.with_name("frozen-play.patch"))],
+                        [
+                            "git",
+                            "apply",
+                            "--no-index",
+                            str(FREEZE.with_name(f"frozen-{original.stem}.patch")),
+                        ],
                         cwd=folder,
                         check=True,
                     )

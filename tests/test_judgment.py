@@ -44,3 +44,25 @@ def test_no_press_on_clipped_offscreen_judgment_line():
         now = i / 60
         obs = Intent(0.5, 0.05, TAP, 0.3 - now, 0, 0.5, 0.05, 0, 0.99, 0.99, 0.99)
         assert all(e.phase != Phase.DOWN for e in player.update(now, [obs]))
+
+
+@pytest.mark.parametrize(("x", "finger"), [(0.20, 2), (0.80, 3), (0.4, 0), (0.6, 1)])
+def test_inner_fingers_lead_single_notes(x, finger):
+    player = JudgmentController(replace(FIXED, fingers=8))
+    target = (x, 0.70)
+    presses = []
+    for i in range(40):
+        now = i / 60
+        note = Intent(*target, TAP, 0.36 - now, 0, *target, 0, 0.98, 0.99, 0.99)
+        events = player.update(now, [note] if i < 24 else [])
+        presses.extend(e.finger for e in events if e.phase == Phase.DOWN)
+        assert player.hands.body.check() >= 0.0899
+    assert presses == [finger]
+
+
+def test_outer_fingers_can_still_reserve_a_chord():
+    player = JudgmentController(replace(FIXED, fingers=8))
+    targets = [(0.3, x, 0.7, TAP) for x in (0.43, 0.57, 0.31, 0.69, 0.19, 0.81)]
+    booked = player.hands._reserve(0, targets, {}, {})
+    assert len(booked) == 6
+    assert set(range(4)) <= booked.keys()

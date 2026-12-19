@@ -17,6 +17,9 @@ from .spec import ASPECT, DRAG, FLICK, HOLD
 
 
 class PhysicalHands(Hands):
+    reservation_cost = (0, 4, 11, 18)
+    strike_cost = (0, 1, 2, 3)
+
     def __init__(self, count, width):
         if count > 8:
             raise ValueError("The tabletop hand profile supports up to eight playing fingers")
@@ -72,7 +75,7 @@ class PhysicalHands(Hands):
                 hx, hy = self.homes[f]
                 rank = f // 2
                 d = separation(x, y, tip.x, tip.y, w)
-                score = 0.84 * d + 0.24 * separation(x, y, hx, hy, w) + (0, 4, 11, 18)[rank]
+                score = 0.84 * d + 0.24 * separation(x, y, hx, hy, w) + self.reservation_cost[rank]
                 score += max(0, abs(0.5 - x) * w - 4) * 0.87 if (x > 0.5) != (f % 2 == 1) else 0
                 # The index is usually worth keeping free inside a long hold.
                 if kind in (HOLD, DRAG) and rank == 0:
@@ -186,7 +189,7 @@ class PhysicalHands(Hands):
                 continue
             if not self.body.press(f):
                 continue
-            cost = 2.5 * lane + 0.88 * depth + velocity * 0.008 + (0, 1, 2, 3)[rank]
+            cost = 2.5 * lane + 0.88 * depth + velocity * 0.008 + self.strike_cost[rank]
             if f in self.reservations:
                 _, a, b, _ = self.reservations[f]
                 if separation(x, y, a, b, w) < 11:
