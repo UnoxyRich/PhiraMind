@@ -238,7 +238,7 @@
     return (kind ? kind[0] + " " : "Lv. ") + value;
   }
   function controls() {
-    show("archivedRun", Boolean(selected?.benchmark && !busy && !pending));
+    show("archivedRun", Boolean(!desktop && selected?.benchmark && !busy && !pending));
     $("action").disabled = !selected || (!busy && !!selected.issue) || pending || phase === "stopping" || phase === "save";
     $("action").classList.toggle("stop", busy);
     $("action").querySelector("span").textContent = busy ? (phase === "save" ? "Saving…" : "Stop") : (phase === "done" ? "Play again" : "Play with AI");
@@ -531,7 +531,7 @@
     try {
       desktop=(await (await fetch("settings")).json()).desktop;
       show("importChart",desktop);
-      if (desktop) { show("hands3d",false); show("compareHands",false); }
+      if (desktop) { show("hands3d",false); show("compareHands",false); show("navResults",false); }
       preview3D.auto(desktop);
       songs=await (await fetch("library")).json();
       choose(songs[0]); filter(); page(); poll();
